@@ -7,6 +7,7 @@ import com.azangoo.adhan.core.Astronomy
 import com.azangoo.adhan.core.CompassMath
 import com.azangoo.adhan.core.Coordinates
 import com.azangoo.adhan.core.Qibla
+import com.azangoo.adhan.data.LocationController
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityQiblaBinding
@@ -48,13 +49,45 @@ class QiblaActivity : LocalizedActivity() {
         // A fresh install has no coordinates, and coordinates() answers (0,0) rather than throwing.
         // At Null Island the bearing is a perfectly well-formed number that means nothing to the
         // user standing in Tehran, so the absent case is caught before the maths instead of after.
-        if (settings.hasCoordinates) {
-            val position = schedule.coordinates()
-            coordinates = position
-            bearing = runCatching { Qibla.bearing(position) }.getOrNull()
-        }
-        render()
+        loadBearing()
+        // The compass is built first on purpose: `render` asks it whether this phone has sensors at
+        // all, and a null there would send every phone, compass or not, down the no-compass branch.
         buildCompass()
+        render()
+        refreshFixIfStale()
+    }
+
+    private fun loadBearing() {
+        if (!settings.hasCoordinates) return
+        val position = schedule.coordinates()
+        coordinates = position
+        bearing = runCatching { Qibla.bearing(position) }.getOrNull()
+    }
+
+    /**
+     * Asks for one fresh GPS fix when the stored one is old.
+     *
+     * The bearing is a function of where the user stands, so a fix from yesterday's city is a
+     * wrong answer delivered with full confidence - and this screen is exactly where a user is
+     * most likely to open it after travelling. The request goes through the same one-shot path the
+     * main screen uses; when it yields nothing (no permission, GPS off) the stored position stays
+     * on screen rather than the dial going blank.
+     */
+    private fun refreshFixIfStale() {
+        if (settings.locationMode != SettingsStore.MODE_GPS) return
+        val ageMinutes = (System.currentTimeMillis() - settings.locationFixTime) / 60_000L
+        if (ageMinutes < STALE_FIX_MINUTES) return
+        LocationController.updatePosition(this, force = true) { position ->
+            if (position == null) return@updatePosition
+            runOnUiThread {
+                coordinates = schedule.coordinates()
+                bearing = coordinates?.let { runCatching { Qibla.bearing(it) }.getOrNull() }
+                coordinates?.let {
+                    compass?.setLocation(it.latitude, it.longitude, it.elevation)
+                }
+                render()
+            }
+        }
     }
 
     override fun onResume() {
@@ -179,4 +212,8 @@ class QiblaActivity : LocalizedActivity() {
         return getString(res)
     }
 
+    private companion object {
+        /** Older than this and the bearing is worth re-asking for. */
+        const val STALE_FIX_MINUTES = 30L
+    }
 }
