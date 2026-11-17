@@ -54,7 +54,6 @@ class SettingsActivity : LocalizedActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var settings: SettingsStore
     private lateinit var player: AdhanPlayer
-    private var previewing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +63,11 @@ class SettingsActivity : LocalizedActivity() {
         setContentView(binding.root)
         binding.buttonBack.setOnClickListener { finish() }
         build()
+    }
+
+    override fun onPause() {
+        player.stopPreview()
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -124,6 +128,9 @@ class SettingsActivity : LocalizedActivity() {
         section(R.string.section_sound)
         valueRow(R.string.pref_adhan_length, getString(R.string.minutes_value,
             settings.adhanDurationSeconds / 60)) { pickDuration() }
+        // An action row, not a preference: the value slot stays empty so the row reads as a button
+        // instead of showing the "—" that a missing value would print.
+        valueRow(R.string.pref_stop_preview, "") { player.stopPreview() }
         sliderRow(R.string.pref_volume, settings.volume)
         switchRow(R.string.pref_vibrate, settings.vibrate) { settings.vibrate = it }
         switchRow(R.string.pref_quiet_mode, settings.useNotificationInsteadOfAlarm) { on ->
@@ -267,11 +274,10 @@ class SettingsActivity : LocalizedActivity() {
 
             override fun onStartTrackingTouch(seek: SeekBar?) = Unit
             override fun onStopTrackingTouch(seek: SeekBar?) {
-                if (previewing) player.preview(settings.defaultSound, 3)
+                player.preview(settings.defaultSound, 3)
             }
         })
         view.findViewById<View>(R.id.slider_preview).setOnClickListener {
-            previewing = true
             player.preview(settings.defaultSound, 5)
         }
         binding.settingsContainer.addView(view)

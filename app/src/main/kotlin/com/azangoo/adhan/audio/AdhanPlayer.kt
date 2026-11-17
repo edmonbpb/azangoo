@@ -26,6 +26,7 @@ class AdhanPlayer(context: Context) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var player: MediaPlayer? = null
+    private var previewPlayer: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
     private var startedAt = 0L
     private var maxSeconds = 0
@@ -34,6 +35,13 @@ class AdhanPlayer(context: Context) {
     private var fadingOut = false
 
     val isPlaying: Boolean get() = player?.isPlaying == true
+
+    val isPreviewing: Boolean get() = previewPlayer?.isPlaying == true
+
+    // Named timers so stop() can clear exactly these two and nothing else (the fade steps in
+    // finishAfterFade() post anonymous runnables that must survive an unrelated stop).
+    private val realStopTask = Runnable { finishAfterFade() }
+    private val previewStopTask = Runnable { releasePreview() }
 
     /**
      * @param volumeOverride 0..1, or a negative value to follow the device alarm stream.
@@ -79,7 +87,7 @@ class AdhanPlayer(context: Context) {
             media.start()
             startedAt = SystemClock.elapsedRealtime()
             media.isLooping = false
-            mainHandler.postDelayed({ finishAfterFade() }, this.maxSeconds * 1000L)
+            mainHandler.postDelayed(realStopTask, this.maxSeconds * 1000L)
             true
         } catch (error: Exception) {
             release()
@@ -111,7 +119,7 @@ class AdhanPlayer(context: Context) {
 
     /** A short, focus-free preview for the settings screen. */
     fun preview(spec: SoundSpec, seconds: Int = 8) {
-        stop()
+        stopPreview()
         val media = runCatching { buildPlayer(spec) }.getOrNull() ?: return
         media.setAudioAttributes(
             AudioAttributes.Builder()
@@ -119,18 +127,30 @@ class AdhanPlayer(context: Context) {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
         )
-        media.setOnCompletionListener { release() }
-        media.setOnErrorListener { _, _, _ -> release(); true }
-        runCatching { media.prepare() }.onFailure { release() }
+        previewPlayer = media
+        media.setOnCompletionListener { releasePreview() }
+        media.setOnErrorListener { _, _, _ -> releasePreview(); true }
+        if (runCatching { media.prepare() }.isFailure) {
+            releasePreview()
+            return
+        }
         media.start()
         startedAt = SystemClock.elapsedRealtime()
         maxSeconds = seconds
-        mainHandler.postDelayed({ release() }, seconds * 1000L)
+        mainHandler.postDelayed(previewStopTask, seconds * 1000L)
+    }
+
+    /** Stops the current preview, if any, leaving the real Adhan untouched. */
+    fun stopPreview() {
+        mainHandler.removeCallbacks(previewStopTask)
+        releasePreview()
     }
 
     fun stop() {
-        mainHandler.removeCallbacksAndMessages(null)
+        mainHandler.removeCallbacks(realStopTask)
+        mainHandler.removeCallbacks(previewStopTask)
         release()
+        releasePreview()
     }
 
     private fun finishAfterFade() {
@@ -159,6 +179,12 @@ class AdhanPlayer(context: Context) {
         runCatching { player?.release() }
         player = null
         abandonFocus()
+    }
+
+    private fun releasePreview() {
+        runCatching { previewPlayer?.stop() }
+        runCatching { previewPlayer?.release() }
+        previewPlayer = null
     }
 
     private fun elapsedSeconds(): Double = (SystemClock.elapsedRealtime() - startedAt) / 1000.0

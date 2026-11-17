@@ -118,6 +118,7 @@
     <string name="pref_reminder_before">Remind before</string>
     <string name="pref_sound">Sound</string>
     <string name="pref_adhan_length">Adhan length</string>
+    <string name="pref_stop_preview">Stop the sound</string>
     <string name="pref_volume">Volume</string>
     <string name="pref_vibrate">Vibrate</string>
     <string name="pref_quiet_mode">Notification only, no full-screen Adhan</string>

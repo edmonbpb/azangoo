@@ -97,6 +97,7 @@
     <string name="pref_reminder_before">یادآوری پیش از</string>
     <string name="pref_sound">صدا</string>
     <string name="pref_adhan_length">طول مدت اذان</string>
+    <string name="pref_stop_preview">قطع صدا</string>
     <string name="pref_volume">بلندی صدا</string>
     <string name="pref_vibrate">لرزش</string>
     <string name="pref_quiet_mode">فقط اعلان، بدون اذان تمام‌صفحه</string>
