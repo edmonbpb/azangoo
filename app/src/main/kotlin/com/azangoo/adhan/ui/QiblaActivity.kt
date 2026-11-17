@@ -1,18 +1,40 @@
 package com.azangoo.adhan.ui
 
 import android.os.Bundle
+import android.view.View
 import com.azangoo.adhan.R
+import com.azangoo.adhan.core.Astronomy
+import com.azangoo.adhan.core.CompassMath
+import com.azangoo.adhan.core.Coordinates
 import com.azangoo.adhan.core.Qibla
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityQiblaBinding
 import com.azangoo.adhan.util.TimeFormat
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.math.roundToInt
 
+/**
+ * The Qibla screen: a needle that stays pointed at the Kaaba as the phone turns.
+ *
+ * One number decides everything here - `bearing`, the Qibla's direction from the user's position,
+ * measured from true north. The needle is drawn at `bearing - deviceHeading` via
+ * [CompassMath.needleRotation], so turning the phone moves the needle the other way at the same
+ * rate and it continues to point at the same patch of ground.
+ *
+ * When the phone has no compass at all the screen does not pretend: it shows the bearing as a
+ * number, keeps the rose upright as a fixed reference, and offers the sun-based hint, which needs
+ * no sensor and no network.
+ */
 class QiblaActivity : LocalizedActivity() {
 
     private lateinit var binding: ActivityQiblaBinding
     private lateinit var settings: SettingsStore
     private lateinit var schedule: ScheduleRepository
+    private var compass: CompassController? = null
+    private var bearing: Double? = null
+    private var coordinates: Coordinates? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,25 +48,135 @@ class QiblaActivity : LocalizedActivity() {
         // A fresh install has no coordinates, and coordinates() answers (0,0) rather than throwing.
         // At Null Island the bearing is a perfectly well-formed number that means nothing to the
         // user standing in Tehran, so the absent case is caught before the maths instead of after.
-        val bearing = if (settings.hasCoordinates) {
-            runCatching { Qibla.bearing(schedule.coordinates()) }.getOrNull()
-        } else {
-            null
+        if (settings.hasCoordinates) {
+            val position = schedule.coordinates()
+            coordinates = position
+            bearing = runCatching { Qibla.bearing(position) }.getOrNull()
         }
-        if (bearing != null) {
-            binding.azCompassDial.setBearing(bearing.toFloat())
-            val text = getString(R.string.qibla_bearing, bearing)
-            binding.textQiblaBearing.text = TimeFormat.toArabicIndicDigits(
-                text,
-                resources.configuration.locales[0]
-            )
-            binding.textQiblaHint.setText(R.string.qibla_hint)
-        } else {
-            binding.azCompassDial.setBearing(0f)
+        render()
+        buildCompass()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        compass?.start()
+    }
+
+    override fun onPause() {
+        compass?.stop()
+        super.onPause()
+    }
+
+    private fun buildCompass() {
+        val controller = CompassController(
+            this,
+            onHeading = { heading ->
+                val target = bearing
+                if (target != null) {
+                    // The dial turns its own rose by -heading and draws the needle at the Qibla
+                    // bearing inside it, which lands the needle on `bearing - heading` while keeping
+                    // the letters pointing at the real north.
+                    binding.azCompassDial.setOrientation(target.toFloat(), heading)
+                    val facing = CompassMath.isAligned(target, heading.toDouble())
+                    binding.azCompassDial.setAligned(facing)
+                    binding.textQiblaFacing.visibility = if (facing) View.VISIBLE else View.GONE
+                }
+            },
+            onAccuracy = { good ->
+                binding.textQiblaCalibrate.visibility = if (good) View.GONE else View.VISIBLE
+            }
+        )
+        compass = controller
+        coordinates?.let {
+            controller.setLocation(it.latitude, it.longitude, it.elevation)
+        }
+    }
+
+    private fun render() {
+        val target = bearing
+        val locale = resources.configuration.locales[0]
+        if (target == null) {
+            binding.azCompassDial.setOrientation(0f)
             binding.textQiblaBearing.text = "—"
             // The hint slot explains the missing number rather than repeating how the dial works,
             // which would be the answer to a question this user has not been able to ask yet.
             binding.textQiblaHint.setText(R.string.qibla_needs_location)
+            binding.textQiblaSun.visibility = View.GONE
+            binding.textQiblaCalibrate.visibility = View.GONE
+            binding.textQiblaFacing.visibility = View.GONE
+            return
+        }
+
+        // Before the first sensor reading the dial shows the bearing against an upright rose, which
+        // is the same picture as the fixed fallback: pointing the top of the phone north would put
+        // the needle in the right place.
+        binding.azCompassDial.setOrientation(target.toFloat())
+        // The format string is %1$.1f, so this must stay a Double: handing it an Int throws
+        // IllegalFormatConversionException and takes the screen down.
+        binding.textQiblaBearing.text = TimeFormat.toArabicIndicDigits(
+            getString(R.string.qibla_bearing, target),
+            locale
+        )
+        binding.textQiblaHint.setText(R.string.qibla_hint)
+        binding.textQiblaFacing.visibility = View.GONE
+
+        if (compass?.available == true) {
+            binding.textQiblaCalibrate.setText(R.string.qibla_calibrate)
+            binding.textQiblaSun.visibility = View.GONE
+        } else {
+            // No magnetometer: the number is still true, and the sun is the only free reference.
+            binding.textQiblaCalibrate.setText(R.string.qibla_no_compass)
+            binding.textQiblaSun.visibility = View.VISIBLE
+            binding.textQiblaSun.text = sunHint(target, locale)
         }
     }
+
+    /**
+     * "The sun is in the southwest right now; the Qibla is 40 degrees clockwise from the sun."
+     *
+     * Computed from the same solar model the prayer times use, so this screen needs no network and
+     * no sensor. Returns null-safe text only when the sun is actually up - below the horizon the
+     * hint would be an instruction to look at nothing.
+     */
+    private fun sunHint(target: Double, locale: java.util.Locale): CharSequence {
+        val position = coordinates ?: return getString(R.string.qibla_no_compass)
+        val now = Instant.now()
+        val jd = Astronomy.julianDate(now.epochSecond)
+        val solar = Astronomy.solarCoordinates(jd)
+        val hourAngle = CompassMath.hourAngle(
+            now.atZone(ZoneOffset.UTC).toLocalTime().toSecondOfDay().toLong(),
+            position.longitude,
+            solar.equationOfTime
+        )
+        val altitude = Astronomy.sunAltitude(position.latitude, solar.declination, hourAngle)
+        if (altitude < 0.0) {
+            // After dark the sun is not a usable landmark, so the screen says only that.
+            return getString(R.string.qibla_no_compass)
+        }
+        val sunAzimuth = CompassMath.sunAzimuth(position.latitude, solar.declination, hourAngle)
+        val turn = CompassMath.needleRotation(target, sunAzimuth).roundToInt()
+        val direction = compassPoint(sunAzimuth)
+        return getString(
+            R.string.qibla_sun_hint,
+            direction,
+            TimeFormat.number(turn, locale)
+        )
+    }
+
+    /** The nearest of the eight compass names, read from resources so it is translated. */
+    private fun compassPoint(azimuth: Double): String {
+        val index = ((((azimuth + 22.5) % 360.0) / 45.0).toInt()) % 8
+        val res = when (index) {
+            0 -> R.string.sun_dir_north
+            1 -> R.string.sun_dir_northeast
+            2 -> R.string.sun_dir_east
+            3 -> R.string.sun_dir_southeast
+            4 -> R.string.sun_dir_south
+            5 -> R.string.sun_dir_southwest
+            6 -> R.string.sun_dir_west
+            else -> R.string.sun_dir_northwest
+        }
+        return getString(res)
+    }
+
 }

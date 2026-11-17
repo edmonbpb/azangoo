@@ -11,6 +11,14 @@ import android.view.View
 import com.azangoo.adhan.R
 import kotlin.math.min
 
+/**
+ * A compass rose with a needle, plus an optional "you are facing it" highlight.
+ *
+ * The needle angle is set from outside: this view holds no opinion about sensors, so the same rose
+ * serves the live compass, the fixed-bearing fallback and any future preview. The cardinal letters
+ * are read from string resources rather than written as N/E/S/W in code, because a Persian reader
+ * should not have to translate a compass to use it.
+ */
 class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private val density = resources.displayMetrics.density
@@ -29,6 +37,11 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         strokeWidth = 5f * density
         strokeCap = Paint.Cap.ROUND
     }
+    private val tailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 5f * density
+        strokeCap = Paint.Cap.ROUND
+    }
     private val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val cardinalPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -36,11 +49,50 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
     }
     private val bounds = RectF()
     private var bearing = 0f
+    private var roseRotation = 0f
+    private var aligned = false
 
-    fun setBearing(value: Float) {
-        val normalized = if (value.isNaN() || value.isInfinite()) 0f else ((value % 360f) + 360f) % 360f
-        if (bearing != normalized) {
-            bearing = normalized
+    /** Cardinal letters, north first, read once from resources. */
+    private val cardinals: Array<String> by lazy {
+        arrayOf(
+            context.getString(R.string.compass_north),
+            context.getString(R.string.compass_east),
+            context.getString(R.string.compass_south),
+            context.getString(R.string.compass_west)
+        )
+    }
+
+    /**
+     * Draws the rose for a phone that is facing [deviceHeading] and a Qibla at [qiblaBearing],
+     * both in degrees clockwise from true north.
+     *
+     * The whole rose is turned by -[deviceHeading], not just the needle: with only the needle
+     * moving, the letter N would sit at the top of the screen no matter which way the user turned,
+     * and the dial would be readable only by someone who already knew where north was. Turning the
+     * rose keeps the letters honest, and the needle - drawn at the Qibla bearing inside that turned
+     * frame - still ends up at `qiblaBearing - deviceHeading` on the glass.
+     *
+     * A device with no compass passes 0 for the heading, which leaves the rose upright as a fixed
+     * reference and puts the needle at the bearing. That is the fallback picture, deliberately the
+     * same code path.
+     */
+    fun setOrientation(qiblaBearing: Float, deviceHeading: Float = 0f) {
+        val needle = wrap(qiblaBearing)
+        val rose = wrap(-deviceHeading)
+        if (bearing != needle || roseRotation != rose) {
+            bearing = needle
+            roseRotation = rose
+            invalidate()
+        }
+    }
+
+    private fun wrap(value: Float): Float =
+        if (value.isNaN() || value.isInfinite()) 0f else ((value % 360f) + 360f) % 360f
+
+    /** Colours the needle as "facing the Qibla" when true; the caller decides from the heading. */
+    fun setAligned(value: Boolean) {
+        if (aligned != value) {
+            aligned = value
             invalidate()
         }
     }
@@ -61,6 +113,7 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         tickPaint.color = ring
         cardinalPaint.color = ring
         needlePaint.color = gold
+        tailPaint.color = ring
         centerPaint.color = gold
         paintsReady = true
     }
@@ -75,7 +128,8 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         bounds.set(cx - radius, cy - radius, cx + radius, cy + radius)
         canvas.drawCircle(cx, cy, radius, ringPaint)
 
-        val labels = arrayOf("N", "E", "S", "W")
+        canvas.save()
+        canvas.rotate(roseRotation, cx, cy)
         for (index in 0..3) {
             val angle = Math.toRadians(index * 90.0 - 90.0)
             val inner = radius - 10f * density
@@ -89,13 +143,20 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
             val labelX = cx + kotlin.math.cos(angle).toFloat() * labelRadius
             val labelY = cy + kotlin.math.sin(angle).toFloat() * labelRadius -
                 (cardinalPaint.ascent() + cardinalPaint.descent()) / 2f
-            canvas.drawText(labels[index], labelX, labelY, cardinalPaint)
+            canvas.drawText(cardinals[index], labelX, labelY, cardinalPaint)
         }
+        canvas.restore()
 
         canvas.save()
-        canvas.rotate(bearing, cx, cy)
+        canvas.rotate(roseRotation + bearing, cx, cy)
+        // A tail as well as a point: one line from the centre leaves the reader guessing which end
+        // is north, and the tail is what makes the rotation legible at a glance.
         canvas.drawLine(cx, cy, cx, cy - radius * 0.66f, needlePaint)
+        canvas.drawLine(cx, cy, cx, cy + radius * 0.22f, tailPaint)
         canvas.restore()
         canvas.drawCircle(cx, cy, 6f * density, centerPaint)
+        if (aligned) {
+            canvas.drawCircle(cx, cy, radius * 0.9f, needlePaint)
+        }
     }
 }

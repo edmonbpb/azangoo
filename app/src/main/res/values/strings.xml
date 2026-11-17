@@ -260,7 +260,26 @@
 
     <!-- qibla page -->
     <string name="qibla_title">Qibla direction</string>
-    <string name="qibla_hint">The gold needle points towards the Qibla. Top of the dial is north.</string>
+    <!-- Live Qibla compass and the no-compass fallback -->
+    <string name="compass_north">N</string>
+    <string name="compass_east">E</string>
+    <string name="compass_south">S</string>
+    <string name="compass_west">W</string>
+    <string name="qibla_live">Live compass</string>
+    <string name="qibla_calibrate">If the needle jumps, wave the phone in a figure of eight.</string>
+    <string name="qibla_low_accuracy">Compass accuracy is low; wave the phone in a figure of eight to improve it.</string>
+    <string name="qibla_no_compass">This phone has no compass; the bearing above is measured from true north.</string>
+    <string name="qibla_sun_hint">The sun is in the %1$s right now; the Qibla is %2$s degrees clockwise from the sun.</string>
+    <string name="qibla_facing_you">You are facing the Qibla.</string>
+    <string name="sun_dir_north">north</string>
+    <string name="sun_dir_northeast">northeast</string>
+    <string name="sun_dir_east">east</string>
+    <string name="sun_dir_southeast">southeast</string>
+    <string name="sun_dir_south">south</string>
+    <string name="sun_dir_southwest">southwest</string>
+    <string name="sun_dir_west">west</string>
+    <string name="sun_dir_northwest">northwest</string>
+    <string name="qibla_hint">The gold needle points at the Qibla. The letters turn with the phone, so N always marks real north.</string>
     <string name="qibla_needs_location">Set your city in Settings and the Qibla direction will show here.</string>
 
     <!-- Calendar card and Shia occasions -->

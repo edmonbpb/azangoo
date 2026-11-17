@@ -47,6 +47,42 @@
         android:textSize="@dimen/text_body" />
 
     <TextView
+        android:id="@+id/text_qibla_facing"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/qibla_facing_you"
+        android:textColor="?attr/azOk"
+        android:textSize="@dimen/text_title"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/text_qibla_calibrate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_caption"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/text_qibla_sun"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_caption"
+        android:visibility="gone" />
+
+    <TextView
         android:id="@+id/text_qibla_hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

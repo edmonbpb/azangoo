@@ -223,7 +223,26 @@
 
     <!-- qibla page -->
     <string name="qibla_title">جهت قبله</string>
-    <string name="qibla_hint">سوزن طلایی به سمت قبله است. بالای صفحه‌نما شمال است.</string>
+    <!-- قبله‌نمای زنده و حالت بدونِ قبله‌نما -->
+    <string name="compass_north">ش</string>
+    <string name="compass_east">شر</string>
+    <string name="compass_south">ج</string>
+    <string name="compass_west">غ</string>
+    <string name="qibla_live">قبله‌نمای زنده</string>
+    <string name="qibla_calibrate">اگر عقره می‌پرد، گوشی را به شکل ۸ بچرخانید.</string>
+    <string name="qibla_low_accuracy">دقت قبله‌نما کم است؛ گوشی را به شکل ۸ بچرخانید تا درست شود.</string>
+    <string name="qibla_no_compass">این گوشی قبله‌نما ندارد؛ عدد بالا نسبت به شمال واقعی است.</string>
+    <string name="qibla_sun_hint">خورشید الان در سمت %1$s است؛ قبله %2$s درجه در جهت عقربه‌های ساعت از خورشید است.</string>
+    <string name="qibla_facing_you">به سمت قبله هستید.</string>
+    <string name="sun_dir_north">شمال</string>
+    <string name="sun_dir_northeast">شمال‌شرق</string>
+    <string name="sun_dir_east">شرق</string>
+    <string name="sun_dir_southeast">جنوب‌شرق</string>
+    <string name="sun_dir_south">جنوب</string>
+    <string name="sun_dir_southwest">جنوب‌غرب</string>
+    <string name="sun_dir_west">غرب</string>
+    <string name="sun_dir_northwest">شمال‌غرب</string>
+    <string name="qibla_hint">سوزن طلایی به سمت قبله است؛ حروف با گوشی می‌گردند، پس «ش» همیشه شمال را نشان می‌دهد.</string>
     <string name="qibla_needs_location">شهرتان را در تنظیمات انتخاب کنید تا جهت قبله اینجا نمایش داده شود.</string>
 
     <!-- کارت تقویم و مناسبت‌های مذهبی -->
