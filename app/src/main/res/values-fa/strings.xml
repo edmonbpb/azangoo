@@ -226,4 +226,46 @@
     <string name="qibla_hint">سوزن طلایی به سمت قبله است. بالای صفحه‌نما شمال است.</string>
     <string name="qibla_needs_location">شهرتان را در تنظیمات انتخاب کنید تا جهت قبله اینجا نمایش داده شود.</string>
 
+    <!-- کارت تقویم و مناسبت‌های مذهبی -->
+    <string name="event_nowruz_1">جشن نوروز</string>
+    <string name="event_nowruz_2">جشن نوروز</string>
+    <string name="event_nowruz_3">جشن نوروز</string>
+    <string name="event_nowruz_4">جشن نوروز</string>
+    <string name="event_republic">روز جمهوری اسلامی</string>
+    <string name="event_nature">روز طبیعت</string>
+    <string name="event_khomeini">رحلت امام خمینی</string>
+    <string name="event_khordad15">قیام ۱۵ خرداد</string>
+    <string name="event_bahman22">پیروزی انقلاب اسلامی</string>
+    <string name="event_oil">روز ملی شدن صنعت نفت</string>
+    <string name="event_muharram_1">آغاز ماه محرم</string>
+    <string name="event_tasua">تاسوعای حسینی</string>
+    <string name="event_ashura">عاشورای حسینی</string>
+    <string name="event_arbaeen">اربعین حسینی</string>
+    <string name="event_safar_28">رحلت پیامبر و شهادت امام حسن</string>
+    <string name="event_rabi1_8">شهادت امام حسن عسکری</string>
+    <string name="event_rabi1_17">میلاد پیامبر و امام صادق</string>
+    <string name="event_jumada2_3">شهادت حضرت فاطمه</string>
+    <string name="event_rajab_13">ولادت امیرالمؤمنین</string>
+    <string name="event_rajab_27">مبعث پیامبر</string>
+    <string name="event_shaban_15">ولادت امام مهدی</string>
+    <string name="event_fitr_1">عید سعید فطر</string>
+    <string name="event_fitr_2">عید سعید فطر</string>
+    <string name="event_fitr_3">عید سعید فطر</string>
+    <string name="event_ghadir">عید غدیر خم</string>
+    <string name="event_dhulhijjah_25">روز خانواده</string>
+    <string name="weekday_short_1">ش</string>
+    <string name="weekday_short_2">ی</string>
+    <string name="weekday_short_3">د</string>
+    <string name="weekday_short_4">س</string>
+    <string name="weekday_short_5">چ</string>
+    <string name="weekday_short_6">پ</string>
+    <string name="weekday_short_7">ج</string>
+    <string name="calendar_month_year">%1$s %2$s</string>
+    <string name="calendar_title">تقویم</string>
+    <string name="calendar_prev_month">ماه قبل</string>
+    <string name="calendar_next_month">ماه بعد</string>
+    <string name="event_days_until">%1$s روز مانده تا %2$s</string>
+    <string name="event_decade_day">روز %1$s از %2$s</string>
+    <string name="calendar_today">امروز</string>
+    <string name="calendar_no_events">مناسبتی برای این روز ثبت نشده</string>
 </resources>

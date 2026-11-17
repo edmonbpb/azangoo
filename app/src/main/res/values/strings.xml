@@ -263,4 +263,46 @@
     <string name="qibla_hint">The gold needle points towards the Qibla. Top of the dial is north.</string>
     <string name="qibla_needs_location">Set your city in Settings and the Qibla direction will show here.</string>
 
+    <!-- Calendar card and Shia occasions -->
+    <string name="event_nowruz_1">Nowruz</string>
+    <string name="event_nowruz_2">Nowruz</string>
+    <string name="event_nowruz_3">Nowruz</string>
+    <string name="event_nowruz_4">Nowruz</string>
+    <string name="event_republic">Islamic Republic Day</string>
+    <string name="event_nature">Nature Day</string>
+    <string name="event_khomeini">Passing of Imam Khomeini</string>
+    <string name="event_khordad15">15 Khordad uprising</string>
+    <string name="event_bahman22">Victory of the Islamic Revolution</string>
+    <string name="event_oil">Nationalisation of the oil industry</string>
+    <string name="event_muharram_1">Muharram begins</string>
+    <string name="event_tasua">Tasua</string>
+    <string name="event_ashura">Ashura</string>
+    <string name="event_arbaeen">Arbaeen</string>
+    <string name="event_safar_28">Passing of the Prophet</string>
+    <string name="event_rabi1_8">Martyrdom of Imam Hasan al-Askari</string>
+    <string name="event_rabi1_17">Birth of the Prophet</string>
+    <string name="event_jumada2_3">Passing of Fatimah</string>
+    <string name="event_rajab_13">Birth of Imam Ali</string>
+    <string name="event_rajab_27">The Prophet\'s mission</string>
+    <string name="event_shaban_15">Birth of Imam Mahdi</string>
+    <string name="event_fitr_1">Eid al-Fitr</string>
+    <string name="event_fitr_2">Eid al-Fitr</string>
+    <string name="event_fitr_3">Eid al-Fitr</string>
+    <string name="event_ghadir">Eid al-Ghadir</string>
+    <string name="event_dhulhijjah_25">Family Day</string>
+    <string name="weekday_short_1">S</string>
+    <string name="weekday_short_2">S</string>
+    <string name="weekday_short_3">M</string>
+    <string name="weekday_short_4">T</string>
+    <string name="weekday_short_5">W</string>
+    <string name="weekday_short_6">T</string>
+    <string name="weekday_short_7">F</string>
+    <string name="calendar_month_year">%1$s %2$s</string>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="event_days_until">%1$s days until %2$s</string>
+    <string name="event_decade_day">Day %1$s of %2$s</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_no_events">No occasion recorded for this day</string>
 </resources>

@@ -21,13 +21,18 @@ import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.core.CalculationMethod
+import com.azangoo.adhan.core.HijriCalendar
 import com.azangoo.adhan.core.HijriDate
 import com.azangoo.adhan.core.HijriText
 import com.azangoo.adhan.core.JalaliDate
+import com.azangoo.adhan.data.CalendarEvents
 import com.azangoo.adhan.core.PersianCalendarText
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.core.PrayerTimes
 import com.azangoo.adhan.data.LocationController
+import com.azangoo.adhan.data.HijriCalendarStore
+import com.azangoo.adhan.data.Occasion
+import com.azangoo.adhan.data.OccasionStore
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityMainBinding
@@ -55,6 +60,8 @@ class MainActivity : LocalizedActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val rows = LinkedHashMap<Prayer, View>()
     private var renderedDay: LocalDate? = null
+    private var shownMonth: JalaliDate? = null
+    private var selectedDay = 0
 
     private val askLocation = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -104,6 +111,8 @@ class MainActivity : LocalizedActivity() {
         binding.buttonHealth.setOnClickListener { startActivity(Intents.permissionHealth(this)) }
         binding.buttonUseLocation.setOnClickListener { askLocation.launch(LOCATION_PERMISSIONS) }
         binding.buttonChooseCity.setOnClickListener { startActivity(Intents.cityPicker(this)) }
+        binding.buttonPrevMonth.setOnClickListener { shiftShownMonth(-1) }
+        binding.buttonNextMonth.setOnClickListener { shiftShownMonth(1) }
     }
 
     override fun onResume() {
@@ -157,6 +166,7 @@ class MainActivity : LocalizedActivity() {
             renderedDay = today
             buildRows()
             renderHeader(today)
+            renderCalendar(today)
             renderRows(schedule.timesFor(today))
         }
         renderCountdown()
@@ -170,16 +180,120 @@ class MainActivity : LocalizedActivity() {
             today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(App.locale())),
             App.locale()
         )
+        // One Hijri date per screen. The measured table wins when it covers today, because it is
+        // the official month starts; the arithmetic calendar is only the fallback for a date
+        // outside the table's range, where the header still needs something to show.
+        val calendar = HijriCalendarStore.get(this)
+        val measured = calendar?.hijriOf(today)
         binding.textHijri.visibility = if (settings.showHijri) View.VISIBLE else View.GONE
         if (settings.showHijri) {
-            binding.textHijri.text = hijriLine(HijriDate.of(today, settings.hijriOffsetDays))
+            binding.textHijri.text =
+                hijriLine(measured ?: HijriDate.of(today, settings.hijriOffsetDays))
         }
         binding.textJalali.text = jalaliLine(JalaliDate.of(today))
+        val hijri = calendar
+        val occasions = OccasionStore.get(this)
+        if (hijri == null) {
+            binding.textOccasion.visibility = View.GONE
+        } else {
+            val decadeDay = CalendarEvents.decadeDay(today, hijri, 1)
+            if (decadeDay != null) {
+                binding.textOccasion.visibility = View.VISIBLE
+                binding.textOccasion.text = getString(
+                    R.string.event_decade_day,
+                    TimeFormat.number(decadeDay, resources.configuration.locales[0]),
+                    getString(R.string.hijri_month_1)
+                )
+            } else {
+                val next = CalendarEvents.next(today, hijri, occasions)
+                if (next != null) {
+                    val titleRes = CalendarText.titleRes(next.first.key)
+                    binding.textOccasion.visibility = if (titleRes == 0) View.GONE else View.VISIBLE
+                    if (titleRes != 0) {
+                        binding.textOccasion.text = getString(
+                            R.string.event_days_until,
+                            TimeFormat.number(next.second, resources.configuration.locales[0]),
+                            getString(titleRes)
+                        )
+                    }
+                } else {
+                    binding.textOccasion.visibility = View.GONE
+                }
+            }
+        }
         binding.textMethod.text = getString(
             R.string.calculation_method_label,
             getString(CalculationMethod.labelRes(settings.methodId))
         )
         binding.groupWelcome.visibility = if (settings.onboardingDone) View.GONE else View.VISIBLE
+    }
+
+    private fun renderCalendar(today: LocalDate) {
+        val hijri = HijriCalendarStore.get(this)
+        val occasions = OccasionStore.get(this)
+        val todayJalali = JalaliDate.of(today)
+        if (shownMonth == null) {
+            shownMonth = todayJalali
+            selectedDay = todayJalali.day
+        }
+        val month = shownMonth!!
+        val locale = resources.configuration.locales[0]
+        binding.textMonthTitle.text = getString(
+            R.string.calendar_month_year,
+            getString(JALALI_MONTH_RES[month.month - 1]),
+            TimeFormat.number(month.year, locale)
+        )
+        // The measured table is authoritative: arithmetic Hijri dates are one day behind the official dates.
+        val holidays = if (hijri == null) emptySet() else CalendarEvents.holidaysIn(month, hijri, occasions)
+        binding.monthGrid.show(
+            month,
+            todayOfMonth = if (month.year == todayJalali.year && month.month == todayJalali.month) todayJalali.day else 0,
+            selectedDay = selectedDay,
+            holidayDays = holidays,
+            format = { TimeFormat.number(it, locale) }
+        )
+        binding.monthGrid.onDayClick = { day ->
+            selectedDay = day
+            renderEvents(hijri, occasions)
+        }
+        renderEvents(hijri, occasions)
+    }
+
+    private fun renderEvents(hijri: HijriCalendar?, occasions: List<Occasion>) {
+        val month = shownMonth ?: return
+        val date = JalaliDate.toLocalDate(JalaliDate(month.year, month.month, selectedDay))
+        // Keep Jalali occasions visible even when the measured Hijri table is unavailable.
+        val eventCalendar = hijri ?: HijriCalendar.fromCsv("")
+        val events = CalendarEvents.on(date, eventCalendar, occasions)
+        val container = binding.calendarEvents
+        container.removeAllViews()
+        val titleResources = events.mapNotNull { event ->
+            CalendarText.titleRes(event.key).takeIf { it != 0 }
+        }
+        val lines = titleResources.ifEmpty { listOf(R.string.calendar_no_events) }
+        lines.forEach { titleRes ->
+            container.addView(TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                setText(titleRes)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
+            })
+        }
+    }
+
+    private fun shiftShownMonth(delta: Int) {
+        val current = shownMonth ?: JalaliDate.of(LocalDate.now(schedule.zone()))
+        val next = when {
+            delta < 0 && current.month == 1 -> JalaliDate(current.year - 1, 12, 1)
+            delta < 0 -> JalaliDate(current.year, current.month - 1, 1)
+            current.month == 12 -> JalaliDate(current.year + 1, 1, 1)
+            else -> JalaliDate(current.year, current.month + 1, 1)
+        }
+        shownMonth = next
+        selectedDay = 1
+        renderCalendar(LocalDate.now(schedule.zone()))
     }
 
     /**

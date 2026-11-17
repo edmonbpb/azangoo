@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Weekday initials for the month grid, Saturday first. Kept as an array referencing the same
+     strings the grid draws, so the calendar never invents its own abbreviations. -->
+<resources>
+    <string-array name="weekday_short">
+        <item>@string/weekday_short_1</item>
+        <item>@string/weekday_short_2</item>
+        <item>@string/weekday_short_3</item>
+        <item>@string/weekday_short_4</item>
+        <item>@string/weekday_short_5</item>
+        <item>@string/weekday_short_6</item>
+        <item>@string/weekday_short_7</item>
+    </string-array>
+</resources>

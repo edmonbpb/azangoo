@@ -160,6 +160,73 @@ class PersianCalendarTextTest {
             rendered.contains("\u06F2\u06F6"))
     }
 
+    /**
+     * The column of day 1 that the month grid opens on, pinned to real calendar facts.
+     *
+     * The numbers were measured by running the repo's own Jalali arithmetic (a Python port of
+     * [JalaliDate], build/tmp/jalali_cols.py) and printing the column for every month of 1405;
+     * they are copied here literally so a formula slip fails the build instead of shipping a
+     * calendar shifted by one day. Aban 1405 starting in column 6 (Friday) is the visible fact a
+     * one-off would break first: its day 1 sits under the last weekday label.
+     */
+    @Test
+    fun theFirstColumnPlacesDay1UnderTheRightWeekdayLabel() {
+        // Aban 1405 (month 8): 1 Aban 1405 = Friday 2026-10-23 -> Saturday-first column 6.
+        assertEquals(6, PersianCalendarText.firstColumn(1405, 8))
+        // Farvardin 1405: 1 Farvardin 1405 = Saturday 2026-03-21 -> column 0, the first cell.
+        assertEquals(0, PersianCalendarText.firstColumn(1405, 1))
+        // Ordibehesht 1405: 1 Ordibehesht 1405 = Tuesday 2026-04-21 -> column 3, measured
+        // by the same script. Kept literal so any change here is a deliberate calendar change.
+        assertEquals(3, PersianCalendarText.firstColumn(1405, 2))
+        // 1 Esfand 1405 = Saturday 2027-02-20 -> column 0.
+        assertEquals(0, PersianCalendarText.firstColumn(1405, 12))
+    }
+
+    /**
+     * The row count the grid needs, for measured months and for the arithmetic's edges.
+     *
+     * The count includes the weekday-header row, which is why a 31-day month starting in column 6
+     * needs 7 rows (6 + 31 = 37 days spread over the grid + header). Aban 1405 is the concrete
+     * case: starts in column 6 with 30 days, so 36 filled cells + header = 7 rows.
+     */
+    @Test
+    fun theRowCountFitsEveryDayOfTheMeasuredMonths() {
+        // Measured above: Aban 1405 = column 6, 30 days -> 7 rows including the header.
+        assertEquals(7, PersianCalendarText.rowsNeeded(6, 30))
+        // A 31-day month starting in the first cell fits in 5 rows of days + header.
+        assertEquals(6, PersianCalendarText.rowsNeeded(0, 31))
+        // A non-positive length answers 1, so a bad call cannot produce a zero-height grid.
+        assertEquals(1, PersianCalendarText.rowsNeeded(0, 0))
+        assertEquals(1, PersianCalendarText.rowsNeeded(3, -5))
+    }
+
+    /**
+     * Every month of 1405 opens in a real column and fits in the rows the formula asks for.
+     *
+     * The columns and lengths below were printed by the same measurement script as in
+     * [theFirstColumnPlacesDay1UnderTheRightWeekdayLabel]; the assertion on each row is the
+     * property that matters for the drawing code: the last day of the month must land inside
+     * the rows the View allocates, or the grid would draw fewer days than the month has.
+     */
+    @Test
+    fun everyMonthOf1405FitsInItsMeasuredRows() {
+        val lengths1405 = listOf(31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29)
+        val columns1405 = listOf(0, 3, 6, 2, 5, 1, 4, 6, 1, 3, 5, 0)
+        // The measured row counts for 1405, header row included: three months (Khordad, Mordad,
+        // Aban) open late enough in the week to need a seventh row, and the other nine fit in six.
+        val rows1405 = listOf(6, 6, 7, 6, 7, 6, 6, 7, 6, 6, 6, 6)
+        for (month in 1..12) {
+            val column = PersianCalendarText.firstColumn(1405, month)
+            assertTrue("month $month must open in a real column",
+                column in 0..6)
+            assertEquals("column for month $month", columns1405[month - 1], column)
+            val rows = PersianCalendarText.rowsNeeded(column, lengths1405[month - 1])
+            assertEquals("rows for month $month", rows1405[month - 1], rows)
+            assertTrue("the last day of month $month must fit inside its rows",
+                rows * 7 >= column + lengths1405[month - 1])
+        }
+    }
+
     companion object {
         /**
          * The two patterns from values/strings.xml, written out as literals.
