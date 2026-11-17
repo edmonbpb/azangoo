@@ -221,6 +221,28 @@
     <string name="hijri_month_11">Dhul Qa\'dah</string>
     <string name="hijri_month_12">Dhul Hijjah</string>
     <string name="hijri_with_year">%1$s %2$s %3$s</string>
+
+    <!-- Solar Hijri (Jalali) names for the header and the month grid -->
+    <string name="jalali_month_1">Farvardin</string>
+    <string name="jalali_month_2">Ordibehesht</string>
+    <string name="jalali_month_3">Khordad</string>
+    <string name="jalali_month_4">Tir</string>
+    <string name="jalali_month_5">Mordad</string>
+    <string name="jalali_month_6">Shahrivar</string>
+    <string name="jalali_month_7">Mehr</string>
+    <string name="jalali_month_8">Aban</string>
+    <string name="jalali_month_9">Azar</string>
+    <string name="jalali_month_10">Dey</string>
+    <string name="jalali_month_11">Bahman</string>
+    <string name="jalali_month_12">Esfand</string>
+    <string name="weekday_1">Saturday</string>
+    <string name="weekday_2">Sunday</string>
+    <string name="weekday_3">Monday</string>
+    <string name="weekday_4">Tuesday</string>
+    <string name="weekday_5">Wednesday</string>
+    <string name="weekday_6">Thursday</string>
+    <string name="weekday_7">Friday</string>
+    <string name="jalali_with_year">%1$s %2$s %3$s</string>
     <string name="hijri_without_year">%1$s %2$s</string>
 
     <!-- theme picker -->

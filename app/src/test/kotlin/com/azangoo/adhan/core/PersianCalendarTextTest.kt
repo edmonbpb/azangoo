@@ -1,0 +1,184 @@
+package com.azangoo.adhan.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+/**
+ * Checks on the header line builder for the Solar Hijri date.
+ *
+ * The header is assembled by handing this object three already-resolved pieces - the day as
+ * digits, the month as a name, the year as digits - plus a pattern that says where each one goes.
+ * Nothing here touches Android resources: the month list and the pattern are written out as
+ * literals below, on purpose, so the test runs as plain JUnit and so the expectations do not
+ * silently follow a resource edit. Persian digits are spelled as `\uXXXX` escapes so no editor or
+ * file-encoding step can turn the expectation into something else from what was intended.
+ */
+class PersianCalendarTextTest {
+
+    /**
+     * The whole line, in the order the pattern asks for: day, month name, year.
+     *
+     * This is the exact string a reader sees above the prayer times, so it is asserted literally
+     * rather than by substring: a pattern whose placeholders were transposed would still contain
+     * "Aban" and the two digit runs, and only a whole-string comparison catches that.
+     */
+    @Test
+    fun theLineShowsTheDayTheMonthAndTheYearInOrder() {
+        val date = JalaliDate.of(LocalDate.of(2026, 11, 17))
+        // The date under test is 26 Aban 1405 - Aban is the eighth Jalali month.
+        assertEquals(JalaliDate(1405, 8, 26), date)
+
+        val rendered = PersianCalendarText.line(
+            date,
+            LATIN_MONTHS,
+            WITH_YEAR,
+            DAY_TEXT,
+            YEAR_TEXT
+        )
+
+        assertEquals("26 Aban 1405, with the Persian digit runs intact",
+            "\u06F2\u06F6 Aban \u06F1\u06F4\u06F0\u06F5", rendered)
+        // The two digit runs also checked on their own: U+06F2 U+06F6 for the day and
+        // U+06F1 U+06F4 U+06F0 U+06F5 for the year, so an order slip fails the test as well.
+        assertTrue("the day must be the two Persian digits for 26",
+            rendered.contains("\u06F2\u06F6"))
+        assertTrue("the year must be the four Persian digits for 1405",
+            rendered.contains("\u06F1\u06F4\u06F0\u06F5"))
+        assertTrue("the month name must be the eighth one",
+            rendered.contains("Aban"))
+    }
+
+    /**
+     * Digits handed in are shown as they arrived - never re-formatted.
+     *
+     * The reader-facing bug this guards is a mixture: the Persian digits for the day and year
+     * sitting next to an ASCII digit somewhere in the same line, which looks broken on a phone.
+     * Since the builder is handed text, it has no business converting any of it, so any ASCII
+     * digit in the output must have come in with one of the arguments.
+     */
+    @Test
+    fun theSuppliedDigitsAreNeverReFormatted() {
+        val rendered = PersianCalendarText.line(
+            JalaliDate.of(LocalDate.of(2026, 11, 17)),
+            LATIN_MONTHS,
+            WITH_YEAR,
+            DAY_TEXT,
+            YEAR_TEXT
+        )
+
+        assertFalse(
+            "no ASCII digit may survive in a rendering built from Persian digits",
+            rendered.any { it in '0'..'9' }
+        )
+    }
+
+    /**
+     * A two-argument pattern drops the year, even though the year is still passed.
+     *
+     * The short header form still supplies the year text; what removes it is the pattern alone.
+     * If the builder ever interpolated the year regardless of the pattern, the year would appear
+     * in the short line - so this asserts both that the year is gone and that nothing else was
+     * left behind in its place.
+     */
+    @Test
+    fun aTwoArgumentPatternDropsTheYearWhileTheYearIsStillPassed() {
+        val rendered = PersianCalendarText.line(
+            JalaliDate.of(LocalDate.of(2026, 11, 17)),
+            LATIN_MONTHS,
+            WITHOUT_YEAR,
+            DAY_TEXT,
+            YEAR_TEXT
+        )
+
+        assertEquals("26 Aban, without the year", "\u06F2\u06F6 Aban", rendered)
+        assertFalse("the year must not appear in the short form",
+            rendered.contains("\u06F1\u06F4\u06F0\u06F5"))
+        assertTrue("the day must still be there",
+            rendered.contains("\u06F2\u06F6"))
+    }
+
+    /**
+     * A month outside the list renders blank instead of throwing.
+     *
+     * Month 0 and a month past the end of the list can reach this call - a short or
+     * mis-translated month list, a sentinel date - and an index crash on the main thread would
+     * take the whole screen down, so an empty string is the safe answer.
+     */
+    @Test
+    fun aMonthOutsideTheListRendersBlankRatherThanThrowing() {
+        assertEquals("", PersianCalendarText.monthName(LATIN_MONTHS, 0))
+        assertEquals("", PersianCalendarText.monthName(LATIN_MONTHS, LATIN_MONTHS.size + 1))
+        assertEquals("", PersianCalendarText.monthName(LATIN_MONTHS, -1))
+        assertEquals("", PersianCalendarText.monthName(emptyList(), 1))
+        // Inside the range the name comes back, which is the case that has to keep working.
+        assertEquals("Aban", PersianCalendarText.monthName(LATIN_MONTHS, 8))
+    }
+
+    /**
+     * The weekday numbering the header uses: Saturday first, Friday last.
+     *
+     * Iranian weeks begin on Saturday, so the index is not the JDK's `DayOfWeek.value` - it is one
+     * higher, wrapping around. Getting this wrong shifts every weekday column by one, so all
+     * seven values are asserted here, taken straight from the JDK constants.
+     */
+    @Test
+    fun theWeekdayIndexStartsOnSaturday() {
+        assertEquals(0, PersianCalendarText.weekdayIndex(DayOfWeek.SATURDAY))
+        assertEquals(1, PersianCalendarText.weekdayIndex(DayOfWeek.SUNDAY))
+        assertEquals(2, PersianCalendarText.weekdayIndex(DayOfWeek.MONDAY))
+        assertEquals(3, PersianCalendarText.weekdayIndex(DayOfWeek.TUESDAY))
+        assertEquals(4, PersianCalendarText.weekdayIndex(DayOfWeek.WEDNESDAY))
+        assertEquals(5, PersianCalendarText.weekdayIndex(DayOfWeek.THURSDAY))
+        assertEquals(6, PersianCalendarText.weekdayIndex(DayOfWeek.FRIDAY))
+    }
+
+    /**
+     * An empty month list still produces a line.
+     *
+     * If the month names fail to load - a missing translation, a resource read that came back
+     * empty - the header must still render the day rather than crash. The day text is what must
+     * survive, because it carries the actual date.
+     */
+    @Test
+    fun anEmptyMonthListStillProducesALineContainingTheDay() {
+        val rendered = PersianCalendarText.line(
+            JalaliDate.of(LocalDate.of(2026, 11, 17)),
+            emptyList(),
+            WITH_YEAR,
+            DAY_TEXT,
+            YEAR_TEXT
+        )
+
+        assertTrue("a line must still come back", rendered.isNotEmpty())
+        assertTrue("the day text must survive an empty month list",
+            rendered.contains(DAY_TEXT))
+        assertTrue("the day must be readable as the Persian digits for 26",
+            rendered.contains("\u06F2\u06F6"))
+    }
+
+    companion object {
+        /**
+         * The two patterns from values/strings.xml, written out as literals.
+         *
+         * Duplicated on purpose for the same reason as in [HijriDateTest]: a test that read the
+         * patterns back out of the resource tree would need an Android runtime, and a test that
+         * cannot run proves nothing.
+         */
+        private const val WITH_YEAR = "%1\$s %2\$s %3\$s"
+        private const val WITHOUT_YEAR = "%1\$s %2\$s"
+
+        /** 26 and 1405 in the U+06F0 block, spelled as escapes so the file cannot be mangled. */
+        private const val DAY_TEXT = "\u06F2\u06F6"
+        private const val YEAR_TEXT = "\u06F1\u06F4\u06F0\u06F5"
+
+        /** Stands in for `R.string.jalali_month_1..12` in values/, the Latin transliterations. */
+        private val LATIN_MONTHS = listOf(
+            "Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar",
+            "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"
+        )
+    }
+}

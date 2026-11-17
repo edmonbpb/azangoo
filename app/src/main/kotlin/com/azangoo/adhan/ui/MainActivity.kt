@@ -23,6 +23,8 @@ import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.core.CalculationMethod
 import com.azangoo.adhan.core.HijriDate
 import com.azangoo.adhan.core.HijriText
+import com.azangoo.adhan.core.JalaliDate
+import com.azangoo.adhan.core.PersianCalendarText
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.core.PrayerTimes
 import com.azangoo.adhan.data.LocationController
@@ -172,6 +174,7 @@ class MainActivity : LocalizedActivity() {
         if (settings.showHijri) {
             binding.textHijri.text = hijriLine(HijriDate.of(today, settings.hijriOffsetDays))
         }
+        binding.textJalali.text = jalaliLine(JalaliDate.of(today))
         binding.textMethod.text = getString(
             R.string.calculation_method_label,
             getString(CalculationMethod.labelRes(settings.methodId))
@@ -213,6 +216,18 @@ class MainActivity : LocalizedActivity() {
         )
     }
 
+    private fun jalaliLine(date: JalaliDate): String {
+        val locale = App.locale()
+        val context = App.effectiveContext(this)
+        return PersianCalendarText.line(
+            date = date,
+            monthNames = JALALI_MONTH_RES.map { context.getString(it) },
+            pattern = context.getString(R.string.jalali_with_year),
+            dayText = TimeFormat.number(date.day, locale),
+            yearText = TimeFormat.number(date.year, locale)
+        )
+    }
+
     private fun renderRows(times: PrayerTimes) {
         val hour12 = !settings.display24Hour
         for ((prayer, row) in rows) {
@@ -247,6 +262,9 @@ class MainActivity : LocalizedActivity() {
 
     private fun renderCountdown() {
         val now = LocalDateTime.now(schedule.zone())
+        binding.textClock.text = TimeFormat.civil(
+            now.toLocalTime(), !settings.display24Hour, resources.configuration.locales[0]
+        )
         val next = runCatching { schedule.countdown(now) }.getOrNull()
         if (next == null) {
             binding.textCountdown.setText(R.string.all_prayers_disabled)
@@ -351,6 +369,12 @@ class MainActivity : LocalizedActivity() {
             R.string.hijri_month_4, R.string.hijri_month_5, R.string.hijri_month_6,
             R.string.hijri_month_7, R.string.hijri_month_8, R.string.hijri_month_9,
             R.string.hijri_month_10, R.string.hijri_month_11, R.string.hijri_month_12
+        )
+        val JALALI_MONTH_RES = intArrayOf(
+            R.string.jalali_month_1, R.string.jalali_month_2, R.string.jalali_month_3,
+            R.string.jalali_month_4, R.string.jalali_month_5, R.string.jalali_month_6,
+            R.string.jalali_month_7, R.string.jalali_month_8, R.string.jalali_month_9,
+            R.string.jalali_month_10, R.string.jalali_month_11, R.string.jalali_month_12
         )
     }
 }

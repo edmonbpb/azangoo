@@ -184,6 +184,28 @@
     <string name="hijri_month_11">ذی‌القعده</string>
     <string name="hijri_month_12">ذی‌الحجة</string>
     <string name="hijri_with_year">%1$s %2$s %3$s</string>
+
+    <!-- نام ماه‌های شمسی و روزهای هفته، برای سربرگ و شبکهٔ تقویم -->
+    <string name="jalali_month_1">فروردین</string>
+    <string name="jalali_month_2">اردیبهشت</string>
+    <string name="jalali_month_3">خرداد</string>
+    <string name="jalali_month_4">تیر</string>
+    <string name="jalali_month_5">مرداد</string>
+    <string name="jalali_month_6">شهریور</string>
+    <string name="jalali_month_7">مهر</string>
+    <string name="jalali_month_8">آبان</string>
+    <string name="jalali_month_9">آذر</string>
+    <string name="jalali_month_10">دی</string>
+    <string name="jalali_month_11">بهمن</string>
+    <string name="jalali_month_12">اسفند</string>
+    <string name="weekday_1">شنبه</string>
+    <string name="weekday_2">یک‌شنبه</string>
+    <string name="weekday_3">دوشنبه</string>
+    <string name="weekday_4">سه‌شنبه</string>
+    <string name="weekday_5">چهارشنبه</string>
+    <string name="weekday_6">پنج‌شنبه</string>
+    <string name="weekday_7">جمعه</string>
+    <string name="jalali_with_year">%1$s %2$s %3$s</string>
     <string name="hijri_without_year">%1$s %2$s</string>
 
     <!-- theme picker -->
