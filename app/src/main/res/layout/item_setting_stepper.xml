@@ -22,17 +22,25 @@
         android:gravity="center"
         android:textSize="@dimen/text_body" />
 
-    <Button
+    <ImageButton
         android:id="@+id/stepper_down"
-        style="@style/Button.Azangoo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="−" />
+        android:layout_width="@dimen/stepper_button_size"
+        android:layout_height="@dimen/stepper_button_size"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:importantForAccessibility="yes"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_minus"
+        android:tint="?attr/colorPrimary" />
 
-    <Button
+    <ImageButton
         android:id="@+id/stepper_up"
-        style="@style/Button.Azangoo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="+" />
+        android:layout_width="@dimen/stepper_button_size"
+        android:layout_height="@dimen/stepper_button_size"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:importantForAccessibility="yes"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_plus"
+        android:tint="?attr/colorPrimary" />
 </LinearLayout>

@@ -101,20 +101,7 @@
     <string name="pref_asr">Asr shadow (madhhab)</string>
     <string name="asr_standard">Standard (Shafi‘i, Maliki, Hanbali)</string>
     <string name="asr_hanafi">Hanafi</string>
-    <string name="pref_high_latitude">High-latitude rule</string>
-    <string name="high_lat_none">Do not adjust</string>
-    <string name="high_lat_middle">Half of the night</string>
-    <string name="high_lat_seventh">One seventh of the night</string>
-    <string name="high_lat_ahlulbayt">Two fifths of the night</string>
-    <string name="high_lat_angle">Twilight angle</string>
-    <string name="pref_rounding">Rounding</string>
-    <string name="round_none">None</string>
-    <string name="round_minute">Nearest minute</string>
-    <string name="round_quarter">Nearest 15 minutes</string>
-    <string name="round_five">Nearest 5 minutes</string>
-    <string name="pref_offset">Adjust all times (minutes)</string>
     <string name="pref_imsak">Imsak before Fajr (minutes)</string>
-    <string name="pref_hijri_offset">Hijri date adjustment (days)</string>
     <string name="pref_reminder_before">Remind before</string>
     <string name="pref_sound">Sound</string>
     <string name="pref_adhan_length">Adhan length</string>
@@ -147,6 +134,8 @@
          belongs to the resource. stepper_positive is the positive stepper value; percent_value is
          the volume slider's opening percentage, as opposed to volume_percent's raw step count. -->
     <string name="stepper_positive">+%1$d</string>
+    <string name="stepper_decrease">Decrease</string>
+    <string name="stepper_increase">Increase</string>
     <string name="percent_value">%1$d%%</string>
 
     <!-- sounds -->

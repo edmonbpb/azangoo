@@ -80,20 +80,7 @@
     <string name="pref_asr">نماز عصر بر پایه مذهب</string>
     <string name="asr_standard">مشهور (شافعی، مالکی، حنبلی)</string>
     <string name="asr_hanafi">حنفی</string>
-    <string name="pref_high_latitude">قاعده عرض جغرافیایی بالا</string>
-    <string name="high_lat_none">بدون تعدیل</string>
-    <string name="high_lat_middle">نیمی از شب</string>
-    <string name="high_lat_seventh">یک‌هفتم شب</string>
-    <string name="high_lat_ahlulbayt">دوپنجم شب</string>
-    <string name="high_lat_angle">زاویه شفق</string>
-    <string name="pref_rounding">گرد کردن اوقات</string>
-    <string name="round_none">بدون گرد کردن</string>
-    <string name="round_minute">نزدیک‌ترین دقیقه</string>
-    <string name="round_quarter">نزدیک‌ترین ۱۵ دقیقه</string>
-    <string name="round_five">نزدیک‌ترین ۵ دقیقه</string>
-    <string name="pref_offset">تعدیل همه اوقات (دقیقه)</string>
     <string name="pref_imsak">امساک پیش از اذان صبح (دقیقه)</string>
-    <string name="pref_hijri_offset">تعدیل تاریخ قمری (روز)</string>
     <string name="pref_reminder_before">یادآوری پیش از</string>
     <string name="pref_sound">صدا</string>
     <string name="pref_adhan_length">طول مدت اذان</string>
@@ -122,6 +109,8 @@
     <string name="volume_device">همان بلندی صدای زنگ هشدار دستگاه</string>
 
     <string name="stepper_positive">⁦+%1$d⁩</string>
+    <string name="stepper_decrease">کم کردن</string>
+    <string name="stepper_increase">افزودن</string>
     <string name="percent_value">%1$d%%</string>
     <!-- sounds -->
     <string name="sound_adhan">اذان همراه برنامه (ناصر القطامی)</string>

@@ -23,9 +23,7 @@ import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.audio.AdhanPlayer
 import com.azangoo.adhan.core.CalculationMethod
-import com.azangoo.adhan.core.HighLatitudeRule
 import com.azangoo.adhan.core.Prayer
-import com.azangoo.adhan.core.RoundingRule
 import com.azangoo.adhan.core.ShadowFactor
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
@@ -94,18 +92,8 @@ class SettingsActivity : LocalizedActivity() {
             pickMethod()
         }
         valueRow(R.string.pref_asr, asrLabel()) { pickAsr() }
-        valueRow(R.string.pref_high_latitude, highLatitudeLabel()) { pickHighLatitude() }
-        valueRow(R.string.pref_rounding, roundingLabel()) { pickRounding() }
-        stepperRow(R.string.pref_offset, settings.userOffsetMinutes, -30, 30, 1) {
-            settings.userOffsetMinutes = it
-            rearm()
-        }
         stepperRow(R.string.pref_imsak, settings.imsakMinutes, 0, 30, 5) {
             settings.imsakMinutes = it
-            rearm()
-        }
-        stepperRow(R.string.pref_hijri_offset, settings.hijriOffsetDays, -3, 3, 1) {
-            settings.hijriOffsetDays = it
             rearm()
         }
 
@@ -229,6 +217,10 @@ class SettingsActivity : LocalizedActivity() {
             .inflate(R.layout.item_setting_stepper, binding.settingsContainer, false)
         view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
         val label = view.findViewById<TextView>(R.id.stepper_value)
+        val down = view.findViewById<View>(R.id.stepper_down)
+        val up = view.findViewById<View>(R.id.stepper_up)
+        down.contentDescription = getString(R.string.stepper_decrease)
+        up.contentDescription = getString(R.string.stepper_increase)
         var current = value
         // "3" and "+" are separate tokens to the bidi algorithm, so "+5" in an RTL paragraph can
         // render as "5+" - which reads as a minus. The resource owns the order instead of string
@@ -237,11 +229,11 @@ class SettingsActivity : LocalizedActivity() {
             label.text = if (current > 0) getString(R.string.stepper_positive, current) else current.toString()
         }
         show()
-        view.findViewById<View>(R.id.stepper_down).setOnClickListener {
+        down.setOnClickListener {
             current = (current - step).coerceAtLeast(min)
             show(); onChange(current)
         }
-        view.findViewById<View>(R.id.stepper_up).setOnClickListener {
+        up.setOnClickListener {
             current = (current + step).coerceAtMost(max)
             show(); onChange(current)
         }
@@ -301,26 +293,6 @@ class SettingsActivity : LocalizedActivity() {
         singleChoice(R.string.pref_asr, arrayOf(getString(R.string.asr_standard), getString(R.string.asr_hanafi)),
             values.indexOf(settings.shadowFactor)) { which ->
             settings.shadowFactor = values[which]
-            rearm()
-        }
-    }
-
-    private fun pickHighLatitude() {
-        val values = HighLatitudeRule.values()
-        singleChoice(R.string.pref_high_latitude,
-            values.map { highLatitudeName(it) }.toTypedArray(),
-            values.indexOf(settings.highLatitudeRule)) { which ->
-            settings.highLatitudeRule = values[which]
-            rearm()
-        }
-    }
-
-    private fun pickRounding() {
-        val values = RoundingRule.values()
-        singleChoice(R.string.pref_rounding,
-            values.map { roundingName(it) }.toTypedArray(),
-            values.indexOf(settings.roundingRule)) { which ->
-            settings.roundingRule = values[which]
             rearm()
         }
     }
@@ -492,29 +464,6 @@ class SettingsActivity : LocalizedActivity() {
 
     private fun asrLabel() = getString(
         if (settings.shadowFactor == ShadowFactor.HANAFI) R.string.asr_hanafi else R.string.asr_standard
-    )
-
-    private fun highLatitudeLabel() = highLatitudeName(settings.highLatitudeRule)
-
-    private fun highLatitudeName(rule: HighLatitudeRule) = getString(
-        when (rule) {
-            HighLatitudeRule.NONE -> R.string.high_lat_none
-            HighLatitudeRule.MIDDLE_OF_THE_NIGHT -> R.string.high_lat_middle
-            HighLatitudeRule.SEVENTH_OF_THE_NIGHT -> R.string.high_lat_seventh
-            HighLatitudeRule.AHLUL_BAYT -> R.string.high_lat_ahlulbayt
-            HighLatitudeRule.TWILIGHT_ANGLE -> R.string.high_lat_angle
-        }
-    )
-
-    private fun roundingLabel() = roundingName(settings.roundingRule)
-
-    private fun roundingName(rule: RoundingRule) = getString(
-        when (rule) {
-            RoundingRule.NONE -> R.string.round_none
-            RoundingRule.MINUTE -> R.string.round_minute
-            RoundingRule.QUARTER_HOUR -> R.string.round_quarter
-            RoundingRule.FIVE_MINUTES -> R.string.round_five
-        }
     )
 
     private fun reminderLabel(prayer: Prayer): String {

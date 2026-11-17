@@ -20,6 +20,9 @@
     <dimen name="overlay_padding_h">10dp</dimen>
     <dimen name="overlay_padding_v">5dp</dimen>
     <dimen name="stepper_width">46dp</dimen>
+    <!-- Touch target for the +/- stepper buttons: 48dp is the smallest size a finger can hit
+         reliably, and these two are the only controls on a settings row without a text label. -->
+    <dimen name="stepper_button_size">48dp</dimen>
     <dimen name="button_height">48dp</dimen>
     <dimen name="icon_size">24dp</dimen>
     <dimen name="indicator_size">8dp</dimen>
