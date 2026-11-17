@@ -93,17 +93,22 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         headerPaint.textSize = 11f * density
         dayPaint.textSize = 14f * density
 
+        // Persian reads right to left, so Saturday is drawn in the rightmost cell and the week
+        // runs leftwards. A left-to-right grid would put day 1 of a month under the wrong weekday
+        // letter - the calendar would be off by up to six days and look perfectly normal.
         val weekdays = resources.getStringArray(R.array.weekday_short)
         for (column in 0 until 7) {
             val label = if (weekdays.size == 7) weekdays[column] else ""
-            canvas.drawText(label, column * cw + cw / 2f, ch * 0.72f, headerPaint)
+            val slot = 6 - column
+            canvas.drawText(label, slot * cw + cw / 2f, ch * 0.72f, headerPaint)
         }
 
         val padding = 2f * density
         for (day in 1..monthLength) {
             val index = firstCell + day - 1
             val row = index / 7
-            val column = index % 7
+            // Mirrored, to match the header above.
+            val column = 6 - (index % 7)
             val left = column * cw + padding
             val top = ch * (row + 1) + padding
             val right = (column + 1) * cw - padding
@@ -131,12 +136,17 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         if (event.action != MotionEvent.ACTION_UP) return true
         val cw = width / 7f
         val ch = cellHeight(width)
-        val column = (event.x / cw).toInt()
+        // The reverse of the mirror used in onDraw: the rightmost cell is column 0.
+        val column = 6 - (event.x / cw).toInt()
         val row = (event.y / ch).toInt() - 1
         if (row < 0 || column !in 0..6) return true
         val day = row * 7 + column - firstCell + 1
         if (day in 1..monthLength) {
             selected = day
+            // A drawn-only grid is invisible to a screen reader and to a UI dump, so the selected
+            // day is published as the view's description. That is also how this was verified on a
+            // phone: the text dump named the day that had been tapped.
+            contentDescription = digits(day)
             invalidate()
             onDayClick?.invoke(day)
         }
