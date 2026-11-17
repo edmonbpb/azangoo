@@ -12,8 +12,6 @@
     <string name="none">None</string>
     <string name="all_prayers_disabled">All prayers are muted</string>
     <string name="next_day_tomorrow">Tomorrow</string>
-    <string name="imsak_at">Imsak %1$s</string>
-    <string name="midnight_at">Shar‘i midnight %1$s</string>
     <string name="qibla_bearing">Qibla %1$.1f° from north</string>
 
     <!-- location -->
@@ -83,6 +81,7 @@
     <string name="adhan_subtitle">Allah is the Greatest</string>
     <string name="adhan_auto_close">Closes in %1$d minutes</string>
     <string name="adhan_seconds_left">%1$d s left</string>
+    <string name="adhan_preview_silent">Preview — no sound is played</string>
     <string name="audio_error">No playable sound was found on this device</string>
 
     <!-- settings: sections -->
@@ -133,7 +132,7 @@
     <string name="pref_overlay_ticker">Show the next-prayer ticker over other apps</string>
     <string name="pref_24h">24-hour clock</string>
     <string name="pref_show_hijri">Show the Hijri date</string>
-    <string name="pref_show_extras">Show sunrise and imsak</string>
+    <string name="pref_show_extras">Show sunrise</string>
     <string name="pref_language">Language</string>
     <string name="pref_theme">Theme</string>
     <string name="pref_health">Check what could block the Adhan</string>
@@ -255,7 +254,4 @@
     <string name="qibla_hint">The gold needle points towards the Qibla. Top of the dial is north.</string>
     <string name="qibla_needs_location">Set your city in Settings and the Qibla direction will show here.</string>
 
-    <!-- prayer alarm toggle -->
-    <string name="prayer_alarm_on">Alarm on for %1$s</string>
-    <string name="prayer_alarm_off">Alarm off for %1$s</string>
 </resources>

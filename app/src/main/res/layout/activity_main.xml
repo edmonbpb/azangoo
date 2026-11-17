@@ -70,8 +70,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/screen_margin"
                 android:background="?attr/azCard"
-                android:clickable="true"
-                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding">
@@ -185,27 +183,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:orientation="vertical" />
-
-            <TextView
-                android:id="@+id/text_imsak"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="@dimen/text_caption" />
-
-            <TextView
-                android:id="@+id/text_midnight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="@dimen/text_caption" />
-
-            <TextView
-                android:id="@+id/text_qibla"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="@dimen/text_caption" />
 
             <LinearLayout
                 android:id="@+id/group_health"

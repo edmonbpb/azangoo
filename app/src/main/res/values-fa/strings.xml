@@ -10,8 +10,6 @@
     <string name="none">هیچ‌کدام</string>
     <string name="all_prayers_disabled">صدای همه نمازها خاموش است</string>
     <string name="next_day_tomorrow">فردا</string>
-    <string name="imsak_at">امساک %1$s</string>
-    <string name="midnight_at">نیمه‌شب شرعی %1$s</string>
     <string name="qibla_bearing">قبله %1$.1f° از شمال</string>
 
     <!-- location -->
@@ -62,6 +60,7 @@
     <string name="adhan_subtitle">الله اکبر</string>
     <string name="adhan_auto_close">%1$d دقیقه دیگر بسته می‌شود</string>
     <string name="adhan_seconds_left">%1$d ثانیه مانده است</string>
+    <string name="adhan_preview_silent">پیش‌نمایش — صدایی پخش نمی‌شود</string>
     <string name="audio_error">هیچ صدای قابل پخشی در این دستگاه یافت نشد</string>
 
     <!-- settings: sections -->
@@ -112,7 +111,7 @@
     <string name="pref_overlay_ticker">نوار نماز بعدی روی سایر برنامه‌ها نمایش داده شود</string>
     <string name="pref_24h">نمایش ساعت ۲۴ ساعته</string>
     <string name="pref_show_hijri">نمایش تاریخ قمری</string>
-    <string name="pref_show_extras">نمایش طلوع آفتاب و امساک</string>
+    <string name="pref_show_extras">نمایش طلوع آفتاب</string>
     <string name="pref_language">زبان</string>
     <string name="pref_theme">پوسته</string>
     <string name="pref_health">بررسی مواردی که ممکن است مانع پخش اذان شوند</string>
@@ -218,7 +217,4 @@
     <string name="qibla_hint">سوزن طلایی به سمت قبله است. بالای صفحه‌نما شمال است.</string>
     <string name="qibla_needs_location">شهرتان را در تنظیمات انتخاب کنید تا جهت قبله اینجا نمایش داده شود.</string>
 
-    <!-- prayer alarm toggle -->
-    <string name="prayer_alarm_on">وقت %1$s روشن است</string>
-    <string name="prayer_alarm_off">وقت %1$s خاموش است</string>
 </resources>

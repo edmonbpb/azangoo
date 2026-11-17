@@ -11,7 +11,6 @@ import android.os.Looper
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,7 +25,6 @@ import com.azangoo.adhan.core.HijriDate
 import com.azangoo.adhan.core.HijriText
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.core.PrayerTimes
-import com.azangoo.adhan.core.Qibla
 import com.azangoo.adhan.data.LocationController
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
@@ -102,12 +100,6 @@ class MainActivity : LocalizedActivity() {
         binding.navTimes.setOnClickListener { }
         binding.buttonLocation.setOnClickListener { startActivity(Intents.cityPicker(this)) }
         binding.buttonHealth.setOnClickListener { startActivity(Intents.permissionHealth(this)) }
-        binding.cardNext.setOnClickListener {
-            startActivity(
-                Intents.adhanScreen(this, runCatching { schedule.next()?.prayer }
-                    .getOrNull() ?: Prayer.FAJR, 0)
-            )
-        }
         binding.buttonUseLocation.setOnClickListener { askLocation.launch(LOCATION_PERMISSIONS) }
         binding.buttonChooseCity.setOnClickListener { startActivity(Intents.cityPicker(this)) }
     }
@@ -150,29 +142,6 @@ class MainActivity : LocalizedActivity() {
         for (prayer in shown) {
             val row = LayoutInflater.from(this).inflate(R.layout.item_prayer_time, container, false)
             row.findViewById<TextView>(R.id.prayer_name).setText(labelOf(prayer))
-            val toggle = row.findViewById<ImageButton>(R.id.prayer_toggle)
-            if (prayer == Prayer.SUNRISE) {
-                toggle.visibility = View.INVISIBLE
-                // Sunrise is not a prayer and never rings, so the button is hidden. Its description
-                // is cleared too: the XML default still carries the %1$s placeholder unformatted,
-                // and an unformatted placeholder would be read out verbatim if the row were ever
-                // made visible.
-                toggle.contentDescription = null
-            } else {
-                toggle.visibility = View.VISIBLE
-                renderToggle(row, prayer)
-                toggle.setOnClickListener {
-                    val next = !settings.isEnabled(prayer)
-                    settings.setEnabled(prayer, next)
-                    AlarmScheduler.rescheduleAll(this, "toggle")
-                    renderToggle(row, prayer)
-                }
-            }
-            row.setOnClickListener {
-                if (prayer != Prayer.SUNRISE) {
-                    startActivity(Intents.adhanScreen(this, prayer, prayer.name.hashCode()))
-                }
-            }
             rows[prayer] = row
             container.addView(row)
         }
@@ -244,40 +213,12 @@ class MainActivity : LocalizedActivity() {
         )
     }
 
-    private fun renderToggle(row: View, prayer: Prayer) {
-        val toggle = row.findViewById<ImageButton>(R.id.prayer_toggle)
-        if (prayer == Prayer.SUNRISE) return
-        val enabled = settings.isEnabled(prayer)
-        toggle.isSelected = enabled
-        toggle.setImageResource(if (enabled) R.drawable.ic_bell_on else R.drawable.ic_bell_off)
-        toggle.alpha = if (enabled) 1f else 0.4f
-        // The talk-back label names the prayer, because a list of eight identical "alarm on" buttons
-        // is useless to a screen reader. labelOf() is the same name the row shows.
-        toggle.contentDescription = getString(
-            if (enabled) R.string.prayer_alarm_on else R.string.prayer_alarm_off,
-            getString(labelOf(prayer))
-        )
-    }
-
     private fun renderRows(times: PrayerTimes) {
         val hour12 = !settings.display24Hour
         for ((prayer, row) in rows) {
             row.findViewById<TextView>(R.id.prayer_time).text =
                 times.timeOf(prayer)?.let { TimeFormat.civil(it, hour12, resources.configuration.locales[0]) } ?: "—"
-            renderToggle(row, prayer)
         }
-        val extras = if (settings.showSunriseAndImsak) View.VISIBLE else View.GONE
-        binding.textImsak.visibility = extras
-        binding.textImsak.text = getString(
-            R.string.imsak_at, times.imsak?.let { TimeFormat.civil(it, hour12, resources.configuration.locales[0]) } ?: "—"
-        )
-        binding.textMidnight.text = getString(
-            R.string.midnight_at, times.shariMidnight?.let { TimeFormat.civil(it, hour12, resources.configuration.locales[0]) } ?: "—"
-        )
-        binding.textQibla.text = getString(
-            R.string.qibla_bearing,
-            runCatching { Qibla.bearing(schedule.coordinates()) }.getOrDefault(0.0)
-        )
     }
 
     /**

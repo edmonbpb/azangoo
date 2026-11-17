@@ -3,6 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="@dimen/row_height"
     android:background="?attr/azRow"
+    android:clickable="false"
+    android:focusable="false"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="@dimen/screen_margin"
@@ -33,18 +35,4 @@
         android:textColor="?attr/colorPrimary"
         android:textSize="@dimen/text_body"
         android:textStyle="bold" />
-
-    <!-- Alarm toggle sits on the trailing edge, after the time. The row's own click stays on the
-         row; this button is a click target of its own and swallows its taps. -->
-    <ImageButton
-        android:id="@+id/prayer_toggle"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="8dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/prayer_alarm_on"
-        android:padding="8dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_bell_on"
-        android:tint="?attr/colorPrimary" />
 </LinearLayout>

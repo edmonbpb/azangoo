@@ -39,6 +39,7 @@ class AdhanActivity : LocalizedActivity() {
     private lateinit var settings: SettingsStore
     private var prayer: Prayer = Prayer.FAJR
     private var eventId: Int = 0
+    private var preview = false
     private val handler = Handler(Looper.getMainLooper())
 
     private val stoppedReceiver = object : BroadcastReceiver() {
@@ -56,6 +57,7 @@ class AdhanActivity : LocalizedActivity() {
         settings = SettingsStore.get(this)
         prayer = Intents.prayerOf(intent)
         eventId = intent.getIntExtra(Intents.EXTRA_EVENT_ID, prayer.name.hashCode())
+        preview = eventId == PREVIEW_EVENT
         binding = ActivityAdhanBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -86,13 +88,16 @@ class AdhanActivity : LocalizedActivity() {
             if (settings.adhanLaunchMode == SettingsStore.LAUNCH_FULL_SCREEN_INTENT) View.GONE
             else View.VISIBLE
 
-        // Reaching this screen from a row in the main list is a preview request, so the audio is
-        // started here when it is not already running. When it *is* running the service owns it and
-        // this Activity only draws progress - that split is what lets the screen close without
-        // cutting the call short, and the call keep playing without a screen.
-        if (!AdhanService.Playing.active) AdhanService.start(this, prayer, eventId)
-        startProgressPulse()
-        autoClose()
+        // Real alarm screens only display the service-owned call; previews stay silent and manual.
+        if (preview) {
+            binding.progressAdhan.visibility = View.GONE
+            binding.buttonStop.visibility = View.GONE
+            binding.textRemain.text = getString(R.string.adhan_preview_silent)
+        } else {
+            if (!AdhanService.Playing.active) AdhanService.start(this, prayer, eventId)
+            startProgressPulse()
+            autoClose()
+        }
     }
 
     override fun onResume() {
@@ -143,6 +148,10 @@ class AdhanActivity : LocalizedActivity() {
     }
 
     private fun stopEverything() {
+        if (preview) {
+            close()
+            return
+        }
         AdhanService.stop(this)
         AlarmReceiver.markDismissed(this, prayer)
         Notifier.cancel(this, Notifier.notificationIdFor(eventId))
