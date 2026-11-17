@@ -17,6 +17,9 @@
     <string name="not_set">تنظیم نشده</string>
     <string name="locating">در حال یافتن موقعیت شما…</string>
     <string name="cities_available">%1$d شهر بدون اینترنت در دسترس است</string>
+    <string name="cities_search_online">جست‌وجو در اینترنت</string>
+    <string name="cities_searching_online">در حال جست‌وجو در اینترنت…</string>
+    <string name="cities_not_found_offline">در فهرست آفلاین پیدا نشد</string>
     <string name="calculation_method_label">روش محاسبه: %1$s</string>
 
     <string name="method_mwl">اتحادیه جهان اسلامی</string>

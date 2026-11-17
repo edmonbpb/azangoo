@@ -21,3 +21,6 @@ keystore.properties
 # Scratch files at the repository root
 /get
 /stitch
+
+# Python bytecode from the data generator
+__pycache__/

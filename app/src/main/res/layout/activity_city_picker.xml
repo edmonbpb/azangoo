@@ -79,7 +79,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="@dimen/screen_margin"
-                android:text="@string/not_set"
+                android:text="@string/cities_not_found_offline"
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="@dimen/text_caption"
                 android:visibility="gone" />

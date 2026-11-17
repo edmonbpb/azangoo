@@ -16,16 +16,22 @@ import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.data.City
 import com.azangoo.adhan.data.CityRepository
+import com.azangoo.adhan.data.CitySearchOnline
+import com.azangoo.adhan.data.PersianText
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityCityPickerBinding
 
 /**
- * Offline city chooser over the bundled gazetteer.
+ * City chooser over the bundled gazetteer, with an online fallback.
  *
  * The list is built from inflated rows inside a ScrollView rather than a ListView, and only the
  * first [VISIBLE_RESULTS] matches are shown. Typing "Teh" over 34 000 rows filters in about a
  * millisecond, but handing 34 000 views to a 1 GB device's layout pass would not come back, so the
  * cap is the design, not an optimisation.
+ *
+ * The bundled CSV is Latin-only for most of the world, so an online lookup is offered for whatever
+ * the offline gazetteer cannot answer. The lookup is best effort: no network simply leaves the
+ * offline results, or a short "nothing found" line, on screen.
  */
 class CityPickerActivity : LocalizedActivity() {
 
@@ -33,6 +39,25 @@ class CityPickerActivity : LocalizedActivity() {
     private lateinit var cities: CityRepository
     private lateinit var settings: SettingsStore
     private val handler = Handler(Looper.getMainLooper())
+    private val online = CitySearchOnline()
+
+    /** Rows from the bundled CSV, shown first. */
+    private var offlineResults: List<City> = emptyList()
+
+    /** Rows from the last online lookup, shown after the offline ones. */
+    private var onlineResults: List<City> = emptyList()
+
+    /** True while an online lookup is in flight, so a "searching" row can be shown. */
+    private var onlinePending = false
+
+    /** The text the user typed most recently; the online lookup uses it. */
+    private var queryText = ""
+
+    /**
+     * Bumped whenever the text changes and whenever a lookup starts. A reply whose token is stale
+     * belongs to an older text and is dropped instead of overwriting the newer list.
+     */
+    private var requestToken = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +69,8 @@ class CityPickerActivity : LocalizedActivity() {
         binding.buttonBack.setOnClickListener { finish() }
         binding.editSearch.addTextChangedListener(debounceWatcher())
         binding.buttonUseDevice.setOnClickListener { useDeviceLocation() }
-        render(cities.popular)
+        offlineResults = cities.popular
+        render()
         binding.textCount.text = getString(R.string.cities_available, cities.size)
     }
 
@@ -57,34 +83,131 @@ class CityPickerActivity : LocalizedActivity() {
         override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
         override fun afterTextChanged(s: Editable?) {
             handler.removeCallbacksAndMessages(null)
+            val query = s?.toString().orEmpty().trim()
+            queryText = query
+            // The lookup for the previous text is worthless the moment the text changes: stop it
+            // now rather than after the debounce, and make any reply that is already on its way
+            // stale so it cannot land in the new list.
+            online.cancel()
+            requestToken++
+            onlinePending = false
+            onlineResults = emptyList()
+            // Repaint right away so the rows of the previous lookup do not linger under the new
+            // text. The offline rows stay: they are still a fair answer to what is on screen.
+            render()
             handler.postDelayed({
-                val query = s?.toString().orEmpty()
-                render(
-                    if (query.isBlank()) cities.popular
-                    else cities.search(query, VISIBLE_RESULTS)
-                )
+                val results = if (query.isBlank()) cities.popular else cities.search(query, VISIBLE_RESULTS)
+                offlineResults = results
+                if (results.isEmpty() && longEnoughForOnline(query)) {
+                    startOnlineSearch(query)
+                } else {
+                    render()
+                }
             }, SEARCH_DELAY_MS)
         }
     }
 
-    private fun render(list: List<City>) {
-        val container: LinearLayout = binding.listContainer
-        container.removeAllViews()
-        if (list.isEmpty()) {
-            binding.textEmpty.visibility = View.VISIBLE
+    /**
+     * Asks the geocoder for the current text and shows its rows under the offline ones.
+     *
+     * A failure is silent by design: the online search returns an empty list, the screen keeps the
+     * offline rows it already had, and the "search the internet" row stays available for a retry.
+     */
+    private fun startOnlineSearch(query: String) {
+        val trimmed = query.trim()
+        if (!longEnoughForOnline(trimmed)) {
+            render()
             return
         }
-        binding.textEmpty.visibility = View.GONE
-        for (city in list) {
-            val row = LayoutInflater.from(this)
-                .inflate(R.layout.item_city, container, false)
-            row.findViewById<TextView>(R.id.city_name).text = city.name
-            row.findViewById<TextView>(R.id.city_country).text = city.country
-            row.findViewById<TextView>(R.id.city_tz).text = city.timezoneId
-            row.isSelected = city.name == settings.cityName
-            row.setOnClickListener { choose(city) }
-            container.addView(row)
+        online.cancel()
+        val token = ++requestToken
+        onlinePending = true
+        onlineResults = emptyList()
+        render()
+        online.search(trimmed) { hits ->
+            runOnUiThread {
+                if (token != requestToken || isFinishing || isDestroyed) return@runOnUiThread
+                onlinePending = false
+                onlineResults = hits.map { it.toCity() }
+                render()
+            }
         }
+    }
+
+    /**
+     * Two characters is the shortest worth sending: "ته" is already a useful Persian prefix, one
+     * character is not. The count is taken on the folded text, exactly as the lookup itself counts
+     * it, so the two never disagree - a folded query that is too short would leave the "searching"
+     * row on screen with no answer coming.
+     */
+    private fun longEnoughForOnline(query: String): Boolean =
+        PersianText.fold(query).length >= MIN_ONLINE_QUERY
+
+    /** Draws the whole list: offline rows, then the online ones, then the online-search row. */
+    private fun render() {
+        val container: LinearLayout = binding.listContainer
+        container.removeAllViews()
+        val nothingAtAll = offlineResults.isEmpty() && onlineResults.isEmpty() && !onlinePending
+        binding.textEmpty.visibility = if (nothingAtAll) View.VISIBLE else View.GONE
+        for (city in offlineResults) {
+            addCityRow(container, city)
+        }
+        if (onlinePending) {
+            addMessageRow(container, getString(R.string.cities_searching_online))
+        }
+        for (city in onlineResults) {
+            addCityRow(container, city)
+        }
+        if (queryText.isNotBlank()) {
+            addSearchRow(container)
+        }
+    }
+
+    private fun addCityRow(container: LinearLayout, city: City) {
+        val row = LayoutInflater.from(this)
+            .inflate(R.layout.item_city, container, false)
+        row.findViewById<TextView>(R.id.city_name).text = city.name
+        row.findViewById<TextView>(R.id.city_country).text = subtitleFor(city)
+        row.findViewById<TextView>(R.id.city_tz).text = city.timezoneId
+        row.isSelected = city.name == settings.cityName
+        row.setOnClickListener { choose(city) }
+        container.addView(row)
+    }
+
+    /**
+     * The Persian name of an offline city, when the lookup table has one, sits next to the country
+     * on the second line. The row keeps the Latin name on the first line; the layout does not move.
+     */
+    private fun subtitleFor(city: City): String {
+        val fa = city.nameFa.trim()
+        if (fa.isEmpty()) return city.country
+        if (city.country.isBlank()) return fa
+        return "$fa - ${city.country}"
+    }
+
+    /** A plain, non-selectable line inside the list, for the "searching" notice. */
+    private fun addMessageRow(container: LinearLayout, text: String) {
+        val row = LayoutInflater.from(this)
+            .inflate(R.layout.item_city, container, false)
+        row.findViewById<TextView>(R.id.city_name).text = text
+        row.findViewById<TextView>(R.id.city_country).text = ""
+        row.findViewById<TextView>(R.id.city_tz).text = ""
+        row.isClickable = false
+        container.addView(row)
+    }
+
+    /**
+     * The last row of the list: it runs the internet lookup for the current text even when the
+     * offline gazetteer already found something, because the user may be after a different place.
+     */
+    private fun addSearchRow(container: LinearLayout) {
+        val row = LayoutInflater.from(this)
+            .inflate(R.layout.item_city, container, false)
+        row.findViewById<TextView>(R.id.city_name).text = getString(R.string.cities_search_online)
+        row.findViewById<TextView>(R.id.city_country).text = ""
+        row.findViewById<TextView>(R.id.city_tz).text = ""
+        row.setOnClickListener { startOnlineSearch(queryText) }
+        container.addView(row)
     }
 
     private fun choose(city: City) {
@@ -109,8 +232,16 @@ class CityPickerActivity : LocalizedActivity() {
         finish()
     }
 
+    override fun onDestroy() {
+        online.cancel()
+        super.onDestroy()
+    }
+
     private companion object {
         const val VISIBLE_RESULTS = 120
         const val SEARCH_DELAY_MS = 220L
+
+        /** Two characters: "ته" is already a useful Persian prefix, one is not. */
+        const val MIN_ONLINE_QUERY = 2
     }
 }

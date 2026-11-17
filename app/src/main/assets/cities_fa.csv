@@ -1,0 +1,563 @@
+name,countryCode,name_fa
+Abu Dhabi,AE,ابوظبی
+Dubai,AE,دبی
+Sharjah,AE,شارجه
+Herat,AF,هرات
+Kabul,AF,کابل
+Kandahar,AF,قندهار
+Mazar-e Sharif,AF,مزار شریف
+Yerevan,AM,شهر ایروان
+Buenos Aires,AR,بوئنوس آیرس
+Vienna,AT,وین
+Melbourne,AU,ملبورن
+Sydney,AU,سیدنی
+Baku,AZ,باکو
+Dhaka,BD,داکا
+Brussels,BE,بروکسل
+Manama,BH,منامه
+Rio de Janeiro,BR,ریو دو ژانیرو
+Sao Paulo,BR,سائوپائولو
+Calgary,CA,کلگری
+Montreal,CA,مونترآل
+Ottawa,CA,اتاوا
+Toronto,CA,تورنتو
+Vancouver,CA,ونکوور
+Geneva,CH,ژنو
+Zuerich,CH,زوریخ
+Santiago,CL,سانتیاگو
+Beijing,CN,پکن
+Guangzhou,CN,گوانگ‌ژو
+Shanghai,CN,شانگهای
+Shenzhen,CN,شن‌ژن
+Bogota,CO,بوگوتا
+Prague,CZ,پراگ
+Berlin,DE,برلین
+Frankfurt am Main,DE,فرانکفورت
+Hamburg,DE,هامبورگ
+Munich,DE,مونیخ
+Copenhagen,DK,کپنهاگ
+Algiers,DZ,الجزیره
+Quito,EC,کیتو
+Alexandria,EG,اسکندریه
+Cairo,EG,قاهره
+Barcelona,ES,بارسلون
+Madrid,ES,مادرید
+Addis Ababa,ET,آدیس آبابا
+Helsinki,FI,هلسینکی
+Paris,FR,پاریس
+London,GB,لندن
+Tbilisi,GE,تفلیس
+Accra,GH,آکرا
+Athens,GR,آتن
+Hong Kong,HK,هنگ کنگ
+Budapest,HU,بوداپست
+Jakarta,ID,جاکارتا
+Dublin,IE,دوبلین
+Bengaluru,IN,بنگلور
+Chennai,IN,چنای
+Delhi,IN,دهلی قدیم
+Hyderabad,IN,حیدرآباد
+Kolkata,IN,کلکته
+Mumbai,IN,مومبای
+Baghdad,IQ,بغداد
+Basrah,IQ,بصره
+Erbil,IQ,اربیل
+Karbala,IQ,کربلا
+Kirkuk,IQ,کرکوک
+Najaf,IQ,نجف
+Sulaymaniyah,IQ,سلیمانیه
+'Ali Abad-e Katul,IR,علی آباد
+'Ali Shahr,IR,عالی شهر
+'Anbarabad,IR,عنبر آباد
+'Eyn-e Do,IR,عین دو
+Ab Pakhsh,IR,آب پخش
+Abadan,IR,آبادان
+Abadeh,IR,آباده
+Abarkuh,IR,ابرکوه
+Abdanan,IR,قلعۀ آب دانان
+Abhar,IR,ابهر
+Abrisham,IR,باغ ابریشم
+Abyek,IR,آبیک پائین
+Aghajari,IR,آغاجاری
+Ahar,IR,اهر
+Ahram,IR,اهرم
+Ahvaz,IR,اهواز
+Ajab Shir,IR,اجبشهر
+Aleshtar,IR,الشتر
+Aligudarz,IR,الیگودرز
+Alvand,IR,الوند
+Amir Kola,IR,امیر کلا
+Amlash,IR,املش
+Amol,IR,آمل
+Anar,IR,انار
+Andimeshk,IR,اندیمشک
+Andisheh,IR,اندیشه
+Aq Qala,IR,آق قلا
+Arak,IR,اراک
+Aran Bidgol,IR,آران
+Ardabil,IR,اردبیل
+Ardakan,IR,اردکان
+Ardestan,IR,اردستان
+Arsanjan,IR,ارسنجان
+Asadabad,IR,اسد آباد
+Ashkezar,IR,آشککزار
+Ashkhaneh,IR,آشخانه
+Astaneh-ye Ashrafiyeh,IR,آستانه اشرفیه
+Astara,IR,آستارا
+Azadshahr,IR,شاه پسند
+Azarshahr,IR,آذرشهر
+Azna,IR,ازنا
+Babol,IR,بابل
+Babolsar,IR,بابلسر
+Bafq,IR,بافق
+Baft,IR,بافت
+Bagh-e Malek,IR,باغ ملک
+Baghestan,IR,باغستان
+Bahar,IR,بهار
+Baharestan,IR,بهارستان
+Bam,IR,بم
+Bandar Abbas,IR,بندر عباس
+Bandar-e Anzali,IR,بندر انزلی
+Bandar-e Deylam,IR,بندر دیلم
+Bandar-e Deyr,IR,قلئه دیر
+Bandar-e Emam Khomeyni,IR,بندرامام خمینی
+Bandar-e Gaz,IR,بندر گز
+Bandar-e Genaveh,IR,بندر گناوه
+Bandar-e Kangan,IR,بندر کنگان
+Bandar-e Khamir,IR,بندر خمیر
+Bandar-e Kong,IR,بندر گنگ
+Bandar-e Lengeh,IR,بندر لنگه
+Bandar-e Mahshahr,IR,بندر ماهشهر
+Bandar-e Torkaman,IR,بندر ترکمن
+Baneh,IR,بن
+Baqershahr,IR,باقراباد باقرف
+Baravat,IR,بروات
+Bardaskan,IR,بردسکن
+Bardsir,IR,بردسیر
+Behbahan,IR,بهبهان
+Behshahr,IR,اشرف
+Bidestan,IR,بیدستان
+Bijar,IR,بیجار
+Birjand,IR,بیرجند
+Bojnurd,IR,بجنورد
+Bonab,IR,بناب
+Borazjan,IR,برزدجن
+Borujen,IR,امروجان
+Borujerd,IR,بروجرد
+Boshruyeh,IR,بشرویه
+Bostanabad,IR,بستان آباد
+Bukan,IR,بوکان
+Bumahen,IR,بوم هن
+Bushehr,IR,بوشهر
+Chabahar,IR,چاه بهار
+Chahar Dangeh,IR,چهار دانگه
+Chaharbagh,IR,چهار دانگه
+Chalus,IR,چالوس
+Chamgordan,IR,چمگردان
+Chamran,IR,شهرک شهید چمران
+Charam,IR,تل گرد
+Chenaran,IR,چناران
+Choghadak,IR,چقادک
+Damavand,IR,دماوند
+Damghan,IR,دامغان
+Darab,IR,داراب
+Daran,IR,داران
+Dargaz,IR,دره گز
+Darreh Shahr,IR,دره شهر
+Dastgerd,IR,دستگرد
+Dehaqan,IR,دهاقان
+Dehdasht,IR,دهدست
+Dehloran,IR,دهلران
+Delijan,IR,دلیجان
+Dezful,IR,دزفول
+Divandarreh,IR,دیواندره
+Dizicheh,IR,دیزیچه
+Dogonbadan,IR,دو گنبدان
+Dorcheh Piaz,IR,درچه‌پیاز
+Dorud,IR,دورود
+Dowlatabad,IR,دولت آباد
+Eqbaliyeh,IR,سلطان آباد اقبالیه
+Eqlid,IR,اقلید
+Esfarayen,IR,اسفراین
+Eshtehard,IR,اشتهارد
+Eslamabad-e Gharb,IR,اسلام آباد غرب
+Eslamshahr,IR,اسلامشهر
+Estahban,IR,استهبان
+Evaz,IR,اوز
+Eyvan,IR,ایوان
+Falavarjan,IR,ملاورجان
+Fardis,IR,فردیس
+Farrashband,IR,فراشبند
+Farrokh Shahr,IR,فرخ شهر
+Farsan,IR,فارسان
+Fasa,IR,فسا
+Fazelabad,IR,فاضل‌آباد
+Ferdows,IR,فردوس
+Ferdowsiyeh,IR,فردوس
+Fereydun Kenar,IR,فریدونکنار
+Ferunabad,IR,فرون آباد
+Firuzabad,IR,فیروزآباد
+Firuzkuh,IR,فیروزکوه
+Fulad Shahr,IR,فولاد شهر
+Fuman,IR,فومن
+Galikesh,IR,گالیکش
+Galugah,IR,گلوگاه
+Garmdarreh,IR,گرمدره
+Garmsar,IR,گرمسار
+Gaz-e Borkhar,IR,گز
+Gerash,IR,گراش
+Germi,IR,گرمی
+Golbahar,IR,سایبان گلی
+Goldasht,IR,گلدشت
+Golestan,IR,گلستان
+Golpayegan,IR,گلپایگان
+Gomishan,IR,گمیشان
+Gonabad,IR,گناباد
+Gonbad-e Kavus,IR,گنبد کاووس
+Gorgan,IR,گرگان
+Gorji-ye Sofla,IR,گرجی سفلی
+Gotvand,IR,گتوند
+Hadishahr,IR,هادیشهر
+Hafshejan,IR,هفشجان
+Haftkel,IR,هفتگل
+Hajjiabad,IR,حاجی آباد
+Hamadan,IR,همدان
+Hamidiyeh,IR,حمیدیه
+Harsin,IR,هرسین
+Hasanabad,IR,حسن آباد فشافویه
+Hashtgerd,IR,هشتگرد
+Hashtpar,IR,هشتپر
+Hashtrud,IR,هشترود
+Hendijan,IR,هندیجان
+Hoveyzeh,IR,هویزه
+Ilam,IR,ایلام
+Ilkhchi,IR,ایلخچی
+Iranshahr,IR,ایرانشهر
+Isfahan,IR,اصفهان
+Istgah-e Rah Ahan-e Garmsar,IR,یستگاه راهاهن گرمسار
+Izeh,IR,ایذه
+Jahrom,IR,جهرم
+Jajarm,IR,جاجرم
+Jalq,IR,خوشاب
+Jam,IR,جم
+Jask,IR,جاسک
+Javanrud,IR,جوانرود
+Jiroft,IR,جیرفت
+Juybar,IR,جویبار
+Kabudarahang,IR,کبودر آهنگ
+Kahnuj,IR,کهنوج
+Kahrizak,IR,کهریزک
+Kalaleh,IR,کلاله
+Kamalshahr,IR,قرنطینۀ کمال آباد
+Kamyaran,IR,کامیاران
+Kangavar,IR,کنگاور
+Karahrud,IR,کرهرود
+Karaj,IR,کرج
+Kashan,IR,کاشان
+Kashmar,IR,کاشمر
+Katalem va Sadat Shahr,IR,سادات محله
+Kavar,IR,کوار
+Kazerun,IR,کازرون
+Kelishad va Sudarjan,IR,کلیشاد
+Kerman,IR,کرمان
+Kermanshah,IR,کرمانشاه
+Khabarabad,IR,خبر آباد
+Khalkhal,IR,خلخال
+Khansar,IR,خوانسار
+Khash,IR,خاش
+Kherameh,IR,خرامه
+Khomam,IR,خمام
+Khomeyn,IR,خمین
+Khomeyni Shahr,IR,خمینی شهر
+Khonj,IR,خنج
+Khorramabad,IR,خرم آباد
+Khorramdarreh,IR,خرمدره
+Khorramshahr,IR,بندر خرمشهر
+Khosrowshahr,IR,خسرو شهر
+Khowrzuq,IR,خورزوق
+Khurmuj,IR,خورموج
+Khuy,IR,خوی
+Khvaf,IR,خواف
+Kish,IR,کیش
+Konarak,IR,کنارک
+Kord Kuy,IR,کردکوی
+Kuhdasht,IR,کوهدشت
+Kut-e 'Abdollah,IR,کوت عبدالله
+Lahijan,IR,لاهیجان
+Lali,IR,دشت لالی
+Lamerd,IR,لامرد
+Langarud,IR,لنگرود
+Lar,IR,لار
+Lavasan,IR,لواسان
+Likak,IR,لیکک
+Lordegan,IR,لرد جن
+Madavan,IR,مادوان پائین
+Mahabad,IR,مهاباد
+Mahajeran,IR,محدوده شهر جدید مهاجران
+Mahallat,IR,محلات
+Mahan,IR,ماهان
+Mahdasht,IR,ماهدشت
+Mahdishahr,IR,سنگسر
+Mahmudabad,IR,محمود آباد
+Mahmudabad Nemuneh,IR,محمود آباد نمونه
+Mahriz,IR,مهریز
+Maku,IR,ماکو
+Malard,IR,ملارد
+Malayer,IR,ملایر
+Malekabad,IR,ملک‌آباد
+Malekan,IR,ملک کندی
+Mamuniyeh,IR,مامونیه
+Manjil,IR,منجیل
+Manujan,IR,منوجان
+Maragheh,IR,مراغه
+Marand,IR,مرند
+Marivan,IR,قلعۀ مریوان
+Marvdasht,IR,مرودشت
+Masal,IR,بازار ماسال
+Mashhad,IR,مشهد
+Masjed Soleyman,IR,مسجد سلیمان
+Mehestan,IR,شهر جدید مهستان
+Meshgin Shahr,IR,مشگین شهر
+Meshkin Dasht,IR,مشگین آباد
+Meybod,IR,میبد
+Miandoab,IR,میاندوآب
+Mianeh,IR,میانه
+Minab,IR,میناب
+Minudasht,IR,مینودشت
+Mobarakeh,IR,مبارکه
+Mohammad Shahr,IR,محمد شهر
+Mohammadiyeh,IR,شهرک محمدیه
+Mojtame'-e Maskuni-ye Namju,IR,مجتمع مسکونی نامجو
+Morteza Gerd,IR,مرتضی گرد
+Na'in,IR,نائین
+Nahavand,IR,نهاوند
+Najafabad,IR,نجف آباد
+Najafshahr,IR,نجف آباد
+Nakhl-e Taqi,IR,نخل تقی
+Naqadeh,IR,نقده
+Nasim Shahr,IR,اکبر آباد
+Nasimshahr,IR,نسیم‌شهر
+Nasir Abaad,IR,نصیراباد بدر
+Nasirshahr,IR,نصیر آباد
+Natanz,IR,نطنز
+Nazarabad,IR,نظر آباد
+Nehbandan,IR,نهبندان
+Neka,IR,نکا
+Neyriz,IR,نیریز
+Neyshabur,IR,نیشابور
+Nikshahr,IR,نیکشهر
+Nowshahr,IR,نوشهر
+Nur,IR,نور
+Nurabad,IR,نور آباد
+Omidiyeh,IR,امیدیه
+Orumiyeh,IR,شهرستان ارومیه
+Oshnaviyeh,IR,اشنویه
+Osku,IR,اسکو
+Ovrin,IR,اورین
+Padegan-e Manjil,IR,پادگان منجیل
+Pakdasht,IR,پاکدشت
+Parand,IR,شهر جدید پرند
+Pardis,IR,شهر جدید پردیس
+Parsabad,IR,پارس آباد
+Parsian,IR,گاوبندی
+Pasargad,IR,پاسارگاد
+Paveh,IR,پاوه
+Piranshahr,IR,پیرانشهر
+Pishin,IR,پیشین
+Pishva,IR,پیشوا
+Poldasht,IR,پلدشت
+Poldokhtar,IR,پل دختر
+Qa'em Shahr,IR,قائم شهر
+Qa'emiyeh,IR,قائمیه
+Qa'en,IR,قائن
+Qahderijan,IR,قهدریجان
+Qarah Zia' od Din,IR,قره ضیاء الدین
+Qarchak,IR,قرچک
+Qasr-e Qand,IR,قصرقند
+Qasr-e Shirin,IR,قصر شیرین
+Qazvin,IR,قزوین
+Qeshm,IR,قشم
+Qiamdasht,IR,شهرک قیام دشت
+Qidar,IR,قیدر
+Qir,IR,قیر
+Qods,IR,شهرک قدس
+Qom,IR,قم
+Qorveh,IR,قروه
+Quchan,IR,قوچان
+Rafsanjan,IR,رفسنجان
+Ramhormoz,IR,رامهرمز
+Ramsar,IR,رامسر
+Ramshir,IR,رامشیر
+Rasht,IR,رشت
+Ravansar,IR,روانسر
+Ravar,IR,راور
+Rehnan,IR,رهنان
+Rezvanshahr,IR,رضوانده
+Robat Karim,IR,رباط کریم
+Rudan,IR,دهبارز
+Rudehen,IR,رودهن
+Rudsar,IR,رودسر
+Sa'adat Shahr,IR,سعادت شهر
+Sa'idabad,IR,سعید آباد
+Sabbashahr,IR,قاسم آباد
+Sabzevar,IR,سبزوار
+Safadasht,IR,صفادشت
+Safashahr,IR,صفاشهر
+Sahand,IR,سهند
+Sahneh,IR,صحنه
+Salehieh,IR,شهرک صالح آباد
+Salmas,IR,سلماس
+Sanandaj,IR,سن
+Saqqez,IR,سقز
+Sarab,IR,سراب
+Sarakhs,IR,سرخس
+Saravan,IR,سراوان
+Sardasht,IR,سردشت
+Sardrud,IR,سردرود
+Sari,IR,ساری
+Sarpol-e Zahab,IR,سر پل ذهاب
+Sarvestan,IR,سروستان
+Saveh,IR,ساوه
+Sedeh Lanjan,IR,سده لنجان
+Semirom,IR,سمیرم
+Semnan,IR,سمنان
+Seyah Cheshmeh,IR,سیه چشمه
+Shabestar,IR,شبستر
+Shadegan,IR,شادگان
+Shahedshahr,IR,علیاباد درازه
+Shahin Dezh,IR,شاهین دژ
+Shahin Shahr,IR,شاهین شهر
+Shahr-e Babak,IR,شهر بابک
+Shahr-e Kord,IR,شهر کرد
+Shahr-e Sadra,IR,صدرا شیراز
+Shahrak-e 'Ala'in,IR,علائین
+Shahrak-e Mohandesi-ye Zera'i,IR,شهرک مهندسی زراعی
+Shahrak-e Pardisan,IR,شهرک الهیه
+Shahrak-e Qods,IR,شهرک قدس
+Shahrak-e Taleqani,IR,شهرک طالقانی
+Shahre Jadide Andisheh,IR,شهر جدید اندیشه
+Shahreza,IR,شهرضا
+Shahriar,IR,شهریار
+Shahrud,IR,شاهرود
+Shal,IR,شال
+Sharifabad,IR,شریف آباد
+Shazand,IR,شازند
+Sheyban,IR,شیبان
+Shiraz,IR,شیراز
+Shirvan,IR,شیروان
+Showt,IR,شط
+Shush,IR,شوش
+Shushtar,IR,شوشتر
+Siahkal,IR,سیاهکل
+Simin Shahr,IR,کتوک
+Sirjan,IR,سیرجان
+Sonqor,IR,سنقر
+Sowme'eh Sara,IR,صومعه سرا
+Surian,IR,سوریان
+Susangerd,IR,سوسنگرد
+Tabas,IR,طبس
+Tabriz,IR,تبریز
+Tafresh,IR,تفرش
+Taft,IR,تفت
+Tajrish,IR,تجریش
+Takab,IR,تکاب
+Takestan,IR,تاکستان
+Taybad,IR,تایباد
+Tehran,IR,تهران
+Tiran,IR,تیران
+Tonekabon,IR,تنکابن
+Torbat-e Heydariyeh,IR,تربت حیدریه
+Torbat-e Jam,IR,تربت جام
+Torqabeh,IR,طرقبه
+Tuyserkan,IR,تیسرکن
+Vahidiyeh,IR,وحیدیه
+Varamin,IR,ورامین
+Varnamkhvast,IR,ورنامخواست
+Veys,IR,ویس
+Yasuj,IR,یاسوج
+Yazd,IR,یزد
+Zabol,IR,زابل
+Zahedan,IR,زاهدان
+Zanjan,IR,زنجان
+Zarand,IR,زرند
+Zarqan,IR,زرقان
+Zarrin Shahr,IR,زرین شهر
+Zir Ab,IR,بالا زیراب
+Milan,IT,میلان
+Rome,IT,رم
+Amman,JO,عمان
+Osaka,JP,اوزاکا
+Tokyo,JP,توکیو
+Nairobi,KE,نایروبی
+Bishkek,KG,بیشکک
+Seoul,KR,سئول
+Kuwait City,KW,کویت
+Almaty,KZ,آلماآتی
+Beirut,LB,بیروت
+Colombo,LK,کلمبو
+Tripoli,LY,طرابلس
+Casablanca,MA,دارالبیضا
+Mexico City,MX,مکزیکوسیتی
+Kuala Lumpur,MY,کوالالامپور
+Lagos,NG,لاگوس
+Amsterdam,NL,آمستردام
+Oslo,NO,اسلو
+Kathmandu,NP,کاتماندو
+Auckland,NZ,آوکلند
+Muscat,OM,مسقط
+Lima,PE,لیما
+Manila,PH,مانیل
+Islamabad,PK,اسلام‌آباد
+Karachi,PK,کراچی
+Lahore,PK,لاهور
+Peshawar,PK,پیشاور
+Quetta,PK,کویته
+Rawalpindi,PK,راولپندی
+Warsaw,PL,ورشو
+Lisbon,PT,لیسبون
+Doha,QA,دوحه
+Moscow,RU,مسکو
+Jeddah,SA,جده
+Madinah,SA,مدینه
+Makkah,SA,مکه
+Riyadh,SA,ریاض
+Khartoum,SD,خارطوم
+Stockholm,SE,استکهلم
+Singapore,SG,سنگاپور
+Damascus,SY,دمشق
+Bangkok,TH,بانکوک
+Dushanbe,TJ,دوشنبه
+Ashgabat,TM,عشق‌آباد
+Tunis,TN,تونس
+Ankara,TR,آنکارا
+Antalya,TR,آنتالیا
+Istanbul,TR,استانبول
+Izmir,TR,ازمیر
+Taipei,TW,تایپه
+Dar es Salaam,TZ,دارالسلام
+Kyiv,UA,کی‌یف
+Kampala,UG,کامپالا
+Atlanta,US,آتلانتا
+Boston,US,بوستون
+Chicago,US,شیکاگو
+Dallas,US,دالاس
+Denver,US,دنور
+Detroit,US,دیترویت
+Houston,US,هیوستون
+Las Vegas,US,لاس وگاس
+Los Angeles,US,لس آنجلس
+Miami,US,میامی
+New York City,US,نیویورک
+Orlando,US,اورلندو
+Philadelphia,US,فیلادلفیا
+Phoenix,US,فینیکس
+San Francisco,US,سان فرانسیسکو
+Seattle,US,سیاتل
+Washington,US,واشینگتن
+Samarkand,UZ,سمرقند
+Tashkent,UZ,تاشکند
+Caracas,VE,کاراکاس
+Hanoi,VN,هانوی
+Cape Town,ZA,کیپ‌تاون
+Durban,ZA,دوربان
+Johannesburg,ZA,ژوهانسبورگ
