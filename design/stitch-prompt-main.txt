@@ -1,0 +1,14 @@
+Android prayer-times app MAIN screen. Light theme, RIGHT-TO-LEFT, Persian language. "Soft glass" surface treatment. 393x852dp.
+
+BACKGROUND: vertical gradient. Deep teal #0E6E63 across the top fifth, easing through #12867A, into cream #F5F2EA for the lower two thirds. A soft gold radial bloom #C8A24A at 15% alpha sits in the upper third, behind the cards. This gradient is what makes the glass read as glass - a flat background would not work.
+
+HEADER - sits directly on the teal band, no card behind it: large cream city name "تهران" right-aligned, with the Gregorian date and the hijri date below it in small muted cream.
+
+NEXT-PRAYER CARD - the largest glass surface. Fill #B3FFFFFF (70% white), corner radius 20dp, 1dp lighter stroke along its top edge, soft 2dp shadow. Contents: prayer name "عصر" large, a large teal countdown "02:14:37", the time "۳:۲۴ بعد از ظهر" beneath it, and a thin horizontal progress bar at the bottom.
+
+PRAYER LIST CARD - a second glass surface at 50% white, same radius and stroke. It holds a flat vertical list of rows separated by hairline dividers - do NOT give each row its own card. Each row: prayer name on the right, time on the left. The row for the upcoming prayer carries a small solid teal dot at its right edge as the current marker.
+
+BOTTOM - two pill buttons side by side: left one outlined, right one filled teal, both with Persian labels.
+
+TYPOGRAPHY: Persian/Arabic script throughout, right-aligned, generous line height. Calm and restrained.
+Explicitly AVOID: purple or magenta gradients, neon glow, glass orbs, floating 3D shapes, heavy drop shadows.

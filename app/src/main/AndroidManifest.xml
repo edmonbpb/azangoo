@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Location: optional. The app is fully usable from the offline city list. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Alarms and playback. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Harmless on API 29, required from API 31; lets the app keep exact alarms on newer ROMs. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!--
+      The Android 10 workaround: SYSTEM_ALERT_WINDOW is only offered as an *optional* convenience
+      (a persistent next-prayer ticker). Every feature works without it, so the app never asks the
+      user to grant a permission that Android 10 restricts for full-screen use. See
+      overlay/OverlayController.kt and the NOTES section of README.md.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <supports-screens
+        android:largeScreens="true"
+        android:normalScreens="true"
+        android:smallScreens="true"
+        android:xlargeScreens="true" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="false"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Azangoo"
+        tools:targetApi="29">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="azangoo" android:host="adhan" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Launched by a full-screen notification intent, which is the sanctioned Android 10 way to
+          bring a call-to-prayer screen up from the background. singleInstance + excludeFromRecents
+          keeps it out of the task switcher on 1 GB RAM devices.
+        -->
+        <activity
+            android:name=".ui.AdhanActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=".adhan"
+            android:theme="@style/Theme.Azangoo.Adhan"
+            android:turnScreenOn="true"
+            tools:ignore="UnusedAttribute">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="azangoo" android:host="adhan-screen" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/settings_title"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.CityPickerActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/choose_city"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.PermissionHealthActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/permission_health"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.ThemePickerActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/nav_theme"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.QiblaActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/qibla_title"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <receiver
+            android:name=".alarm.AlarmReceiver"
+            android:directBootAware="false"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarm.BootReceiver"
+            android:directBootAware="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.MY_PACKAGE_FULLY_REPLACED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.CALENDAR_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".alarm.NotificationActionReceiver"
+            android:exported="false" />
+
+        <!-- Plays the Adhan with audio focus; the only component allowed to outlive the Activity. -->
+        <service
+            android:name=".alarm.AdhanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService" />
+
+        <!-- Optional next-prayer ticker, only started when the user granted the overlay. -->
+        <service
+            android:name=".overlay.OverlayService"
+            android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

@@ -1,0 +1,189 @@
+package com.azangoo.adhan.ui
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.appcompat.app.AppCompatActivity
+import com.azangoo.adhan.Intents
+import com.azangoo.adhan.R
+import com.azangoo.adhan.alarm.AdhanService
+import com.azangoo.adhan.alarm.AlarmReceiver
+import com.azangoo.adhan.core.Prayer
+import com.azangoo.adhan.data.SettingsStore
+import com.azangoo.adhan.databinding.ActivityAdhanBinding
+import com.azangoo.adhan.notif.Notifier
+import java.util.concurrent.TimeUnit
+
+/**
+ * The full-screen call-to-prayer page.
+ *
+ * It is reached in one of two sanctioned ways and never by an overlay: a `CATEGORY_ALARM`
+ * notification's full-screen intent, which Android 10 explicitly allows from the background, or a
+ * direct tap. `showWhenLocked` and `turnScreenOn` in the manifest do the lock-screen half, so
+ * SYSTEM_ALERT_WINDOW is not consulted anywhere on this path.
+ *
+ * singleInstance + noHistory mean that answering the Adhan cannot leave a stale task behind, and that
+ * pressing home or letting it time out really does destroy it - which matters on a Go device where
+ * a retained Activity is retained RAM.
+ */
+class AdhanActivity : LocalizedActivity() {
+
+    private lateinit var binding: ActivityAdhanBinding
+    private lateinit var settings: SettingsStore
+    private var prayer: Prayer = Prayer.FAJR
+    private var eventId: Int = 0
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val stoppedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.getBooleanExtra(Intents.EXTRA_PLAYING, false)) close()
+        }
+    }
+
+    /** The Adhan page paints its own palette, so it is the one screen that swaps the skin styles. */
+    override fun themeRes(): Int = Skins.adhanThemeRes(SettingsStore.get(this).skin)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        supportRequestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        super.onCreate(savedInstanceState)
+        settings = SettingsStore.get(this)
+        prayer = Intents.prayerOf(intent)
+        eventId = intent.getIntExtra(Intents.EXTRA_EVENT_ID, prayer.name.hashCode())
+        binding = ActivityAdhanBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            @Suppress("DEPRECATION")
+            setShowWhenLocked(true)
+            @Suppress("DEPRECATION")
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    android.view.WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+            )
+        }
+        if (settings.keepScreenOnDuringAdhan) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+
+        binding.textPrayer.setText(labelOf(prayer))
+        binding.textSubtitle.setText(R.string.adhan_subtitle)
+        binding.textRemain.text = TimeUnit.SECONDS.toMinutes(settings.adhanDurationSeconds.toLong())
+            .let { getString(R.string.adhan_auto_close, it) }
+        binding.buttonStop.setOnClickListener { stopEverything() }
+        binding.buttonDismiss.setOnClickListener { stopEverything() }
+        binding.textOverlayNote.visibility =
+            if (settings.adhanLaunchMode == SettingsStore.LAUNCH_FULL_SCREEN_INTENT) View.GONE
+            else View.VISIBLE
+
+        // Reaching this screen from a row in the main list is a preview request, so the audio is
+        // started here when it is not already running. When it *is* running the service owns it and
+        // this Activity only draws progress - that split is what lets the screen close without
+        // cutting the call short, and the call keep playing without a screen.
+        if (!AdhanService.Playing.active) AdhanService.start(this, prayer, eventId)
+        startProgressPulse()
+        autoClose()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LocalBroadcastManager.getInstance(this)
+            .registerReceiver(stoppedReceiver, IntentFilter(Intents.ACTION_PLAYING))
+    }
+
+    override fun onPause() {
+        runCatching {
+            LocalBroadcastManager.getInstance(this).unregisterReceiver(stoppedReceiver)
+        }
+        super.onPause()
+    }
+
+    /** Only ticks the bar; the audio itself is owned by the service, never by this Activity. */
+    private fun startProgressPulse() {
+        handler.removeCallbacks(pulse)
+        handler.postDelayed(pulse, 1_000L)
+    }
+
+    private val pulse = object : Runnable {
+        override fun run() {
+            val total = settings.adhanDurationSeconds
+            val remaining = (total - elapsed).coerceAtLeast(0)
+            binding.progressAdhan.progress = (1000 - remaining * 1000 / total.coerceAtLeast(1))
+            binding.textRemain.text = getString(R.string.adhan_seconds_left, remaining)
+            elapsed++
+            // When this screen started the service itself, the flag is set on a later main-thread
+            // pass than the first tick, and a cold-started service can trail it by seconds on a
+            // Go device. Hold the screen through that window before concluding nothing is playing.
+            if (AdhanService.Playing.active || elapsed < STARTUP_GRACE_SECONDS) {
+                handler.postDelayed(this, 1_000L)
+            } else {
+                close()
+            }
+        }
+    }
+
+    private var elapsed = 0
+
+    private fun autoClose() {
+        if (!settings.autoDismissAdhanScreen) return
+        handler.postDelayed(
+            { if (!isFinishing) close() },
+            (settings.adhanDurationSeconds + 15) * 1_000L
+        )
+    }
+
+    private fun stopEverything() {
+        AdhanService.stop(this)
+        AlarmReceiver.markDismissed(this, prayer)
+        Notifier.cancel(this, Notifier.notificationIdFor(eventId))
+        close()
+    }
+
+    private fun close() {
+        handler.removeCallbacksAndMessages(null)
+        finish()
+        overridePendingTransitionSafely()
+    }
+
+    private fun overridePendingTransitionSafely() {
+        runCatching { overridePendingTransition(0, 0) }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() = stopEverything()
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    private fun labelOf(prayer: Prayer): Int = when (prayer) {
+        Prayer.FAJR -> R.string.fajr
+        Prayer.SUNRISE -> R.string.sunrise
+        Prayer.DHUHR -> R.string.dhuhr
+        Prayer.ASR -> R.string.asr
+        Prayer.MAGHRIB -> R.string.maghrib
+        Prayer.ISHA -> R.string.isha
+    }
+
+    companion object {
+        /** Not a real scheduled event, so it never collides with a scheduled notification id. */
+        const val PREVIEW_EVENT = -1
+
+        /** How long the screen waits for a service it started itself to raise its flag. */
+        private const val STARTUP_GRACE_SECONDS = 5
+
+        fun intent(context: Context, prayer: Prayer, eventId: Int): Intent =
+            Intents.adhanScreen(context, prayer, eventId)
+    }
+}

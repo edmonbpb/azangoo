@@ -1,0 +1,48 @@
+label	date	lat	lng	tz	reference	latitudeRule	fajrAngle	ishaSpec	maghribAdjust	asrSchool	fajr	sunrise	dhuhr	asr	sunset	maghrib	isha	tol	tolReason
+tehran-equinox	20-03-2026	35.6892	51.389	Asia/Tehran	Institute of Geophysics, University of Tehran	ANGLE_BASED	17.7	14	4.5	0	04:45	06:08	12:12	15:38	18:16	18:34	19:21		
+tehran-midsummer	21-06-2026	35.6892	51.389	Asia/Tehran	Institute of Geophysics, University of Tehran	ANGLE_BASED	17.7	14	4.5	0	03:02	04:49	12:06	15:55	19:24	19:45	20:44		
+tehran-midwinter	22-12-2026	35.6892	51.389	Asia/Tehran	Institute of Geophysics, University of Tehran	ANGLE_BASED	17.7	14	4.5	0	05:41	07:11	12:03	14:37	16:55	17:15	18:06		
+makkah-january	15-01-2026	21.4225	39.8262	Asia/Riyadh	Umm Al-Qura University, Makkah	ANGLE_BASED	18.5	interval:90	0	0	05:41	07:01	12:30	15:37	17:59	17:59	19:29		
+makkah-ramadan	20-03-2026	21.4225	39.8262	Asia/Riyadh	Umm Al-Qura University, Makkah	ANGLE_BASED	18.5	interval:90	0	0	05:09	06:25	12:28	15:52	18:32	18:32	20:02		
+medi-na	08-07-2026	24.4672	39.6111	Asia/Riyadh	Umm Al-Qura University, Makkah	ANGLE_BASED	18.5	interval:90	0	0	04:09	05:39	12:27	15:48	19:14	19:14	20:44		
+london-mwl-equinox	20-03-2026	51.5074	-0.1278	Europe/London	Muslim World League	ANGLE_BASED	18	17	0	0	04:10	06:03	12:08	15:24	18:14	18:14	20:00	2	"printed Asr for this authority differs from one solar model by 1-2 min"
+london-mwl-midsummer	21-06-2026	51.5074	-0.1278	Europe/London	Muslim World League	ONE_SEVENTH	18	17	0	0	03:40	04:43	13:02	17:25	21:22	21:22	22:25		
+london-hanafi	21-06-2026	51.5074	-0.1278	Europe/London	Muslim World League	ONE_SEVENTH	18	17	0	1	03:40	04:43	13:02	18:40	21:22	21:22	22:25		
+reykjavik-midsummer-seventh	21-06-2026	64.1466	-21.9426	Atlantic/Reykjavik	Muslim World League	ONE_SEVENTH	18	17	0	0	02:31	02:55	13:30	18:22	00:04	00:04	00:28		
+reykjavik-midsummer-middle	21-06-2026	64.1466	-21.9426	Atlantic/Reykjavik	Muslim World League	MIDDLE_OF_THE_NIGHT	18	17	0	0	01:30	02:55	13:30	18:22	00:04	00:04	01:30		
+tromso-arctic	01-12-2026	69.6492	18.9553	Europe/Oslo	Muslim World League	ONE_SEVENTH	18	17	0	0	08:07	11:33	11:33		11:33	11:33	14:59	1	"polar night: the sun never rises, so Asr has no shadow to measure"
+newyork-isna	23-09-2026	40.7128	-74.006	America/New_York	Islamic Society of North America (ISNA)	ANGLE_BASED	15	15	0	0	05:29	06:45	12:48	16:14	18:51	18:51	20:07		
+newyork-isna-hanafi	23-09-2026	40.7128	-74.006	America/New_York	Islamic Society of North America (ISNA)	ANGLE_BASED	15	15	0	1	05:29	06:45	12:48	17:05	18:51	18:51	20:07		
+toronto-dst	12-07-2026	43.6532	-79.3832	America/Toronto	Islamic Society of North America (ISNA)	ANGLE_BASED	15	15	0	0	04:02	05:47	13:23	17:28	20:59	20:59	22:44		
+losangeles-dst	02-11-2026	34.0522	-118.2437	America/Los_Angeles	Islamic Society of North America (ISNA)	ANGLE_BASED	15	15	0	0	05:03	06:14	11:37	14:37	16:59	16:59	18:09		
+karachi	01-05-2026	24.8607	67.0011	Asia/Karachi	University of Islamic Sciences, Karachi	ANGLE_BASED	18	18	0	0	04:35	05:57	12:29	15:56	19:02	19:02	20:23	2	"printed Asr for this authority differs from one solar model by 1-2 min"
+lahore	10-11-2026	31.5204	74.3587	Asia/Karachi	University of Islamic Sciences, Karachi	ANGLE_BASED	18	18	0	0	05:02	06:26	11:46	14:46	17:07	17:07	18:30		
+delhi	10-11-2026	28.6139	77.209	Asia/Kolkata	University of Islamic Sciences, Karachi	ANGLE_BASED	18	18	0	0	05:19	06:40	12:05	15:09	17:30	17:30	18:51		
+dhaka-halfhour-tz	22-12-2026	23.8103	90.4125	Asia/Dhaka	University of Islamic Sciences, Karachi	ANGLE_BASED	18	18	0	0	05:16	06:37	11:57	14:57	17:17	17:17	18:38		
+kathmandu-45min-tz	22-12-2026	27.7172	85.324	Asia/Kathmandu	University of Islamic Sciences, Karachi	ANGLE_BASED	18	18	0	0	05:27	06:50	12:02	14:55	17:14	17:14	18:37		
+yangon-30min-tz	05-06-2026	16.8409	96.1735	Asia/Yangon	University of Islamic Sciences, Karachi	ANGLE_BASED	18	18	0	0	04:10	05:31	12:04	15:26	18:37	18:37	19:57		
+istanbul	05-02-2026	41.0082	28.9784	Europe/Istanbul	Muslim World League	ANGLE_BASED	18	17	0	0	06:37	08:11	13:18	16:02	18:26	18:26	19:54		
+cairo	25-08-2026	30.0444	31.2357	Africa/Cairo	Egyptian General Authority of Survey	ANGLE_BASED	19.5	17.5	0	0	04:57	06:28	12:57	16:33	19:26	19:26	20:47		
+casablanca	14-02-2026	33.5731	-7.5898	Africa/Casablanca	Morocco	ANGLE_BASED	19	17	0	0	06:47	08:16	13:49	16:49	19:14	19:19	20:33	5	"authority's table places Dhuhr minutes after true noon; the buffer is not published"
+algiers	14-02-2026	36.7538	3.0588	Africa/Algiers	Algeria	ANGLE_BASED	18	17	0	0	06:10	07:37	13:02	16:02	18:27	18:27	19:49		
+sydney-winter	15-07-2026	-33.8688	151.2093	Australia/Sydney	Muslim World League	ANGLE_BASED	18	17	0	0	05:30	06:58	12:01	14:45	17:04	17:04	18:27		
+melbourne-spring	01-10-2026	-37.8136	144.9631	Australia/Melbourne	Muslim World League	ANGLE_BASED	18	17	0	0	04:27	05:56	12:10	15:41	18:24	18:24	19:48		
+perth-no-dst	15-07-2026	-31.9505	115.8605	Australia/Perth	Muslim World League	ANGLE_BASED	18	17	0	0	05:49	07:15	12:23	15:10	17:30	17:30	18:51		
+jakarta-equator	10-04-2026	-6.2088	106.8456	Asia/Jakarta	Kementerian Agama Republik Indonesia	ANGLE_BASED	20	18	0	0	04:36	05:54	11:54	15:13	17:54	17:54	19:03		
+singapore-equator	10-04-2026	1.3521	103.8198	Asia/Singapore	Majlis Ugama Islam Singapura, Singapore	ANGLE_BASED	20	18	0	0	05:45	07:02	13:06	16:18	19:10	19:10	20:20		
+kualalumpur	10-04-2026	3.139	101.6869	Asia/Kuala_Lumpur	Jabatan Kemajuan Islam Malaysia (JAKIM)	ANGLE_BASED	20	18	0	0	05:52	07:10	13:15	16:25	19:20	19:20	20:29		
+kuwait	03-09-2026	29.3759	47.9774	Asia/Kuwait	Kuwait	ANGLE_BASED	18	17.5	0	0	04:05	05:27	11:47	15:21	18:08	18:08	19:27		
+doha-interval	03-09-2026	25.2854	51.531	Asia/Qatar	Qatar	ANGLE_BASED	18	interval:90	0	0	03:57	05:15	11:33	15:03	17:51	17:51	19:21		
+dubai	17-01-2026	25.2048	55.2708	Asia/Dubai	Dubai (experimental)	ANGLE_BASED	18.2	18.2	0	0	05:45	07:06	12:32	15:31	17:55	17:55	19:13	3	"authority's table places Dhuhr after true noon and Maghrib after sunset; neither buffer is published"
+auckland-newyear	01-01-2026	-36.8485	174.7633	Pacific/Auckland	Muslim World League	ANGLE_BASED	18	17	0	0	04:14	06:05	13:24	17:16	20:43	20:43	22:27		
+suva-date-line	01-01-2026	-18.1248	178.4501	Pacific/Fiji	Muslim World League	ANGLE_BASED	18	17	0	0	04:11	05:34	12:10	15:31	18:45	18:45	20:03		
+berlin	18-04-2026	52.52	13.405	Europe/Berlin	Muslim World League	ANGLE_BASED	18	17	0	0	03:46	06:02	13:06	16:56	20:10	20:10	22:18	2	"printed Asr for this authority differs from one solar model by 1-2 min"
+moscow	09-05-2026	55.7558	37.6173	Europe/Moscow	Spiritual Administration of Muslims of Russia	ANGLE_BASED	16	15	0	0	02:20	04:30	12:26	16:39	20:23	20:23	22:25		
+johannesburg	27-06-2026	-26.2041	28.0473	Africa/Johannesburg	Muslim World League	ANGLE_BASED	18	17	0	0	05:33	06:56	12:11	15:07	17:26	17:26	18:44		
+nairobi	27-06-2026	-1.2921	36.8219	Africa/Nairobi	Muslim World League	ANGLE_BASED	18	17	0	0	05:19	06:34	12:36	16:01	18:37	18:37	19:48		
+isfahan	08-10-2026	32.6546	51.668	Asia/Tehran	Institute of Geophysics, University of Tehran	ANGLE_BASED	17.7	14	4.5	0	04:42	06:02	11:51	15:10	17:39	17:57	18:42		
+mashhad	08-10-2026	36.2605	59.6168	Asia/Tehran	Institute of Geophysics, University of Tehran	ANGLE_BASED	17.7	14	4.5	0	04:08	05:32	11:19	14:36	17:05	17:24	18:11		
+qom-jafari	19-02-2026	34.6416	50.8746	Asia/Tehran	Shia Ithna-Ashari, Leva Institute, Qum	ANGLE_BASED	16	14	4	0	05:33	06:48	12:20	15:27	17:53	18:09	18:58		
+paris-uoif	24-06-2026	48.8566	2.3522	Europe/Paris	Union Organization Islamic de France	ONE_SEVENTH	12	12	0	0	04:41	05:48	13:53	18:10	21:58	21:58	23:05		
+lisbon	11-03-2026	38.7223	-9.1393	Europe/Lisbon	Comunidade Islamica de Lisboa	ANGLE_BASED	18	interval:77	3 min	0	05:26	06:54	12:52	16:05	18:40	18:43	20:00	5	"authority's table places Dhuhr minutes after true noon; the buffer is not published"
+amman	11-03-2026	31.9539	35.9106	Asia/Amman	Ministry of Awqaf, Islamic Affairs and Holy Places, Jordan	ANGLE_BASED	18	18	5 min	0	05:31	06:52	12:46	16:08	18:41	18:46	20:02		

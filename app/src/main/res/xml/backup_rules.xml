@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Only settings travel. Everything else lives outside this path and is never backed up.
+         A picked ringtone is a content URI into another app's storage, so a restored device can
+         hold one it cannot open; AdhanPlayer answers that by falling back to the bundled call. -->
+    <include domain="sharedpref" path="." />
+</full-backup-content>

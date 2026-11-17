@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اذان‌گو — چهار جهتِ پوسته</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%238B7CFF' d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Azangoo theme lab — four directions, each in light + dark.
+   All copy is taken verbatim from res/values-fa/strings.xml.
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --r-lg:26px; --r-md:18px; --r-sm:12px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif;
+  background:var(--page);color:var(--page-ink);
+  min-height:100vh;transition:background .45s var(--ease),color .45s var(--ease);
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- page chrome ---------- */
+body[data-theme="celestial"]{--page:#05080A;--page-ink:#E9EDF2;--page-mut:#8C99A6;--page-line:#FFFFFF14;--chip:#111A22;--chip-on:#8B7CFF}
+body[data-theme="kashi"]{--page:#12211F;--page-ink:#F2EDE1;--page-mut:#9DB3AC;--page-line:#FFFFFF17;--chip:#1B302C;--chip-on:#E8A33D}
+body[data-theme="glass"]{--page:#0B1A18;--page-ink:#EAF2EF;--page-mut:#93AAA4;--page-line:#FFFFFF14;--chip:#122623;--chip-on:#3FBFA8}
+body[data-theme="ink"]{--page:#0A0A0B;--page-ink:#F1F1EE;--page-mut:#8E8E88;--page-line:#FFFFFF14;--chip:#151517;--chip-on:#60A5FA}
+body[data-mode="light"][data-theme="celestial"]{--page:#EEF0F6;--page-ink:#111722;--page-mut:#5C6878;--page-line:#00000012;--chip:#FFFFFF;--chip-on:#4F46E5}
+body[data-mode="light"][data-theme="kashi"]{--page:#EFE7D8;--page-ink:#1B2622;--page-mut:#5F6E66;--page-line:#00000012;--chip:#FFFCF5;--chip-on:#B45309}
+body[data-mode="light"][data-theme="glass"]{--page:#E7EDEA;--page-ink:#12211E;--page-mut:#4E625C;--page-line:#00000012;--chip:#FFFFFF;--chip-on:#0E6E63}
+body[data-mode="light"][data-theme="ink"]{--page:#F4F4F1;--page-ink:#101012;--page-mut:#63635E;--page-line:#00000012;--chip:#FFFFFF;--chip-on:#1D4ED8}
+
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:16px 30px;border-bottom:1px solid var(--page-line);
+  background:color-mix(in srgb,var(--page) 86%,transparent);
+  backdrop-filter:blur(18px) saturate(150%);
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+.brand .mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--chip-on),color-mix(in srgb,var(--chip-on) 45%,#000));color:#fff}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--page-mut);letter-spacing:0}
+.themes{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+.tchip{
+  border:1px solid var(--page-line);background:var(--chip);color:var(--page-ink);
+  padding:9px 15px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:8px;transition:all .25s var(--ease);
+}
+.tchip .sw{width:12px;height:12px;border-radius:4px;background:var(--sw);box-shadow:0 0 0 1px #0003 inset}
+.tchip:hover{transform:translateY(-2px);border-color:var(--chip-on)}
+.tchip[aria-pressed="true"]{background:var(--chip-on);border-color:transparent;color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--chip-on) 40%,transparent)}
+.tchip[aria-pressed="true"] .sw{box-shadow:0 0 0 1px #fff6 inset}
+.modebtn{border:1px solid var(--page-line);background:var(--chip);color:var(--page-ink);
+  width:42px;height:42px;border-radius:12px;cursor:pointer;display:grid;place-items:center;transition:all .25s var(--ease)}
+.modebtn:hover{border-color:var(--chip-on);transform:translateY(-2px)}
+
+.stage{padding:34px 30px 70px;max-width:1720px;margin:0 auto}
+.intro{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap;margin-bottom:30px}
+.intro h1{font-size:clamp(26px,3.4vw,42px);font-weight:900;letter-spacing:-.8px;line-height:1.25}
+.intro h1 em{font-style:normal;color:var(--chip-on)}
+.intro p{max-width:640px;color:var(--page-mut);font-size:14.5px;line-height:2;margin-top:10px}
+.palette{display:flex;gap:7px;margin-inline-start:auto;align-items:center}
+.palette i{width:30px;height:44px;border-radius:9px;box-shadow:0 4px 14px #0004,0 0 0 1px #ffffff1f inset;transition:transform .3s var(--ease)}
+.palette i:hover{transform:translateY(-5px) scale(1.06)}
+
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(348px,1fr));gap:34px 26px;justify-items:center}
+.unit{width:348px}
+.unit .label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px;padding:0 4px}
+.unit .label b{font-size:14px;font-weight:700}
+.unit .label span{font-size:11.5px;color:var(--page-mut)}
+
+/* ---------- phone shell ---------- */
+.phone{
+  width:348px;height:802px;border-radius:42px;padding:11px;position:relative;
+  background:linear-gradient(160deg,#2A2F36,#0C0E11 60%);
+  box-shadow:0 34px 70px -18px #000000b0,0 0 0 1px #ffffff1a inset,0 2px 0 #ffffff2e inset;
+}
+.phone::after{content:"";position:absolute;inset:0;border-radius:42px;pointer-events:none;
+  box-shadow:0 0 0 1px #00000066}
+.screen{
+  height:100%;border-radius:32px;overflow:hidden;position:relative;
+  background:var(--bg);color:var(--ink);display:flex;flex-direction:column;
+  transition:background .45s var(--ease),color .45s var(--ease);
+}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:22px;border-radius:12px;background:#000;z-index:9}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--ink);position:relative;z-index:3}
+.sbar .ic{display:flex;gap:5px;align-items:center;opacity:.85}
+.body{flex:1;overflow-y:auto;padding:6px 16px 10px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:2}
+.body>*{flex:none}
+.body::-webkit-scrollbar{width:5px}
+.body::-webkit-scrollbar-track{background:transparent}
+.body::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:9px}
+.body::-webkit-scrollbar-thumb:hover{background:var(--scroll-h)}
+
+/* ---------- shared atoms ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);transition:background .45s var(--ease),border-color .45s var(--ease)}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px 2px 0}
+.city{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:800;letter-spacing:-.3px;cursor:pointer}
+.city svg{opacity:.55}
+.dates{text-align:left;font-size:11.5px;line-height:1.85;color:var(--muted)}
+.dates .hj{color:var(--gold);font-weight:700}
+.pill{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.3px;
+  background:var(--pill-bg);color:var(--pill-ink);vertical-align:middle}
+
+.hero{padding:16px;border-radius:var(--r-lg);position:relative;overflow:hidden;
+  background:var(--hero);color:var(--hero-ink);box-shadow:var(--hero-shadow)}
+.hero::before{content:"";position:absolute;inset:0;background:var(--hero-tex);opacity:var(--hero-tex-o,0);pointer-events:none}
+.hero .top{display:flex;align-items:center;gap:11px;position:relative}
+.hero .orb{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;
+  background:var(--orb);color:var(--orb-ink);box-shadow:0 6px 18px #00000040}
+.hero .nm{font-size:22px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.hero .loc{font-size:11.5px;opacity:.92;margin-top:3px;display:flex;align-items:center;gap:5px}
+.hero .at{margin-inline-start:auto;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.cd{margin-top:14px;border-radius:var(--r-md);padding:12px 10px 10px;background:var(--cd-bg);position:relative}
+.cd .cap{text-align:center;font-size:9.5px;letter-spacing:2.5px;font-weight:700;opacity:.62;margin-bottom:7px}
+.cd .nums{display:flex;justify-content:center;align-items:flex-start;gap:4px;direction:ltr}
+.cd .seg{text-align:center;min-width:62px}
+.cd .seg b{display:block;font-size:33px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.cd .seg span{display:block;font-size:9px;opacity:.6;margin-top:5px;font-weight:600}
+.cd .sep{font-size:26px;font-weight:300;opacity:.35;line-height:1.25}
+.arc{height:5px;border-radius:9px;background:var(--track);margin-top:13px;overflow:hidden;position:relative}
+.arc i{position:absolute;inset-block:0;inset-inline-start:0;width:38%;border-radius:9px;background:var(--arc-fill)}
+
+.sechead{display:flex;align-items:center;gap:8px;padding:2px 2px 0;font-size:13px;font-weight:800}
+.sechead::before{content:"";width:3px;height:14px;border-radius:3px;background:var(--accent)}
+.sechead .cnt{margin-inline-start:auto;font-size:11px;font-weight:600;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+
+.rows{padding:5px 6px}
+.prow{display:flex;align-items:center;gap:11px;padding:7px 8px;border-radius:var(--r-sm);cursor:pointer;
+  border-bottom:1px solid var(--line);transition:background .2s var(--ease)}
+.prow:last-child{border-bottom:0}
+.prow:hover{background:var(--hover)}
+.prow .chip{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none;
+  background:var(--chipbg);color:var(--chipink)}
+.prow .nm{flex:1;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.prow .tm{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.prow .tg{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.prow.on{background:var(--sel);border-bottom-color:transparent}
+.prow.on .nm{color:var(--accent);font-weight:800}
+.prow.on .tm{color:var(--accent)}
+.prow.on .chip{background:var(--accent);color:var(--on-accent)}
+.prow.on .tg{border-color:var(--accent);background:var(--accent)}
+.prow.on .tg::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--on-accent)}
+.prow.off .nm,.prow.off .tm{opacity:.42}
+
+.extras{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--muted);padding:0 4px}
+.extras b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+
+.nav{display:flex;justify-content:space-around;align-items:center;padding:9px 8px 15px;
+  border-top:1px solid var(--line);background:var(--navbg);position:relative;z-index:3}
+.nav button{border:0;background:none;font:inherit;color:var(--muted);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9.5px;font-weight:600;
+  padding:5px 12px;border-radius:13px;transition:all .22s var(--ease)}
+.nav button:hover{color:var(--ink)}
+.nav button[aria-current="page"]{color:var(--accent);background:var(--sel)}
+
+/* ---------- adhan screen ---------- */
+.adhan{background:var(--adhan-bg);color:var(--adhan-ink);align-items:center;justify-content:center;
+  text-align:center;gap:0;padding:26px 22px;position:relative;overflow:hidden}
+.adhan::before{content:"";position:absolute;inset:-30%;background:var(--adhan-glow);pointer-events:none;
+  animation:breathe 7s var(--ease) infinite}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:.95;transform:scale(1.08)}}
+.adhan .glyph{width:96px;height:96px;border-radius:32px;display:grid;place-items:center;margin-bottom:22px;
+  background:var(--adhan-orb);color:var(--adhan-accent);box-shadow:0 0 60px var(--adhan-halo);position:relative}
+.adhan .kal{font-size:15px;letter-spacing:5px;font-weight:600;color:var(--adhan-accent);opacity:.9;position:relative}
+.adhan .pname{font-size:44px;font-weight:900;letter-spacing:-1.4px;margin:12px 0 4px;position:relative}
+.adhan .ptime{font-size:17px;font-weight:700;opacity:.72;font-variant-numeric:tabular-nums;position:relative}
+.wave{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:52px;margin:26px 0 8px;position:relative}
+.wave i{width:4px;border-radius:4px;background:var(--adhan-accent);opacity:.85;animation:wv 1.15s ease-in-out infinite}
+@keyframes wv{0%,100%{height:12%}50%{height:100%}}
+.adhan .left{font-size:11.5px;opacity:.6;margin-bottom:24px;position:relative}
+.adhan .acts{display:flex;gap:11px;width:100%;position:relative}
+.adhan .acts button{flex:1;font:inherit;font-size:14px;font-weight:700;padding:14px;border-radius:16px;cursor:pointer;
+  border:1px solid var(--adhan-line);background:var(--adhan-btn);color:var(--adhan-ink);transition:all .22s var(--ease)}
+.adhan .acts button:hover{transform:translateY(-2px)}
+.adhan .acts .stop{background:var(--adhan-accent);color:var(--adhan-on-accent);border-color:transparent}
+
+/* ---------- settings / health ---------- */
+.subhdr{display:flex;align-items:center;gap:10px;padding:4px 2px 2px}
+.subhdr .bk{width:32px;height:32px;border-radius:11px;border:1px solid var(--line);background:var(--surface);
+  display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.subhdr h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.grp{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--muted);padding:4px 4px 0}
+.srow{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line);font-size:13px}
+.srow:last-child{border-bottom:0}
+.srow .k{flex:1;font-weight:600;line-height:1.6}
+.srow .v{font-size:11.5px;color:var(--muted);text-align:left;max-width:46%;line-height:1.6}
+.sw{width:38px;height:22px;border-radius:999px;background:var(--track);position:relative;cursor:pointer;flex:none;
+  border:0;transition:background .25s var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px #0005;transition:transform .25s var(--ease)}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(-16px)}
+.slider{height:5px;border-radius:9px;background:var(--track);position:relative;flex:1;max-width:110px;cursor:pointer}
+.slider i{position:absolute;inset-block:0;inset-inline-start:0;width:64%;border-radius:9px;background:var(--accent)}
+.slider b{position:absolute;top:50%;inset-inline-start:64%;transform:translate(50%,-50%);width:15px;height:15px;
+  border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--surface),0 2px 6px #0006}
+.hrow{padding:12px 13px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .t{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.hrow .s{font-size:11px;margin-top:5px;line-height:1.7}
+.hrow .f{font-size:10.5px;margin-top:6px;color:var(--accent);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.hrow .f:hover{text-decoration:underline}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.note{font-size:10.5px;line-height:1.95;color:var(--muted);padding:11px 13px}
+
+/* ============================================================
+   THEME 1 — celestial / شبانه
+   ============================================================ */
+body[data-theme="celestial"]{
+  --bg:#070B0A;--surface:#101615;--ink:#EDEFF2;--muted:#93A0A6;--line:#FFFFFF12;
+  --accent:#8B7CFF;--on-accent:#0B0716;--gold:#F2B544;--ok:#4ADE80;--bad:#F87171;
+  --hero:linear-gradient(145deg,#22307A 0%,#3A2C86 48%,#141A3E 100%);
+  --hero-ink:#F2F3FF;--hero-shadow:0 18px 40px -14px #2A2C86aa;--hero-tex:none;
+  --orb:#FFFFFF1F;--orb-ink:#C9C2FF;--cd-bg:#00000042;
+  --pill-bg:#8B7CFF33;--pill-ink:#CFC7FF;
+  --track:#FFFFFF1A;--arc-fill:linear-gradient(90deg,#8B7CFF,#F2B544);
+  --chipbg:#FFFFFF0F;--chipink:#A9B4C0;--sel:#8B7CFF1F;--hover:#FFFFFF0A;
+  --navbg:#0B100F;--shadow:0 8px 24px -12px #00000090;
+  --scroll:#8B7CFF55;--scroll-h:#8B7CFF99;
+  --adhan-bg:#05070C;--adhan-ink:#EEF0FA;--adhan-accent:#A79BFF;--adhan-on-accent:#0B0716;
+  --adhan-orb:#1A1F3D;--adhan-halo:#6D5BFF55;--adhan-line:#FFFFFF1F;--adhan-btn:#FFFFFF0D;
+  --adhan-glow:radial-gradient(ellipse at 50% 32%,#3A2C8655,transparent 62%);
+}
+body[data-mode="light"][data-theme="celestial"]{
+  --bg:#F3F4F9;--surface:#FFFFFF;--ink:#111722;--muted:#5C6878;--line:#10182814;
+  --accent:#4F46E5;--on-accent:#FFFFFF;--gold:#B45309;--ok:#15803D;--bad:#B91C1C;
+  --hero:linear-gradient(145deg,#3730A3 0%,#5B4BC4 52%,#2E2A72 100%);
+  --hero-ink:#F4F4FF;--hero-shadow:0 18px 38px -16px #4F46E580;
+  --orb:#FFFFFF26;--orb-ink:#E4E0FF;--cd-bg:#00000030;
+  --pill-bg:#FFFFFF2E;--pill-ink:#FFFFFF;
+  --track:#1018281A;--arc-fill:linear-gradient(90deg,#F2B544,#8B7CFF);
+  --chipbg:#1018280A;--chipink:#5C6878;--sel:#4F46E514;--hover:#10182808;
+  --navbg:#FFFFFF;--shadow:0 8px 22px -14px #10182840;
+  --scroll:#4F46E544;--scroll-h:#4F46E588;
+  --adhan-bg:#0A0C18;--adhan-ink:#EEF0FA;--adhan-accent:#A79BFF;--adhan-on-accent:#0B0716;
+  --adhan-orb:#1A1F3D;--adhan-halo:#6D5BFF55;--adhan-line:#FFFFFF1F;--adhan-btn:#FFFFFF0D;
+  --adhan-glow:radial-gradient(ellipse at 50% 32%,#3A2C8655,transparent 62%);
+}
+/* ============================================================
+   THEME 2 — kashi / کاشی  (Persian tilework)
+   ============================================================ */
+body[data-theme="kashi"]{
+  --bg:#0C1514;--surface:#14201E;--ink:#EDE7DA;--muted:#9DB3AC;--line:#FFFFFF12;
+  --accent:#4F86F7;--on-accent:#04101F;--gold:#E8A33D;--ok:#5CC98E;--bad:#F2A29B;
+  --hero:linear-gradient(150deg,#0B5D5A 0%,#124E6B 55%,#0A2E3F 100%);
+  --hero-ink:#F4EFE2;--hero-shadow:0 18px 40px -16px #0B5D5Aaa;
+  --hero-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23E8A33D' stroke-width='1' opacity='.5'%3E%3Cpath d='M28 4l6.9 17.1L52 28l-17.1 6.9L28 52l-6.9-17.1L4 28l17.1-6.9z'/%3E%3Cpath d='M28 13l4.2 10.8L43 28l-10.8 4.2L28 43l-4.2-10.8L13 28l10.8-4.2z'/%3E%3C/g%3E%3C/svg%3E");
+  --hero-tex-o:.16;
+  --orb:#E8A33D26;--orb-ink:#F0C070;--cd-bg:#00000038;
+  --pill-bg:#E8A33D2E;--pill-ink:#F0C070;
+  --track:#FFFFFF1A;--arc-fill:linear-gradient(90deg,#E8A33D,#4F86F7);
+  --chipbg:#FFFFFF0D;--chipink:#9DB3AC;--sel:#4F86F71F;--hover:#FFFFFF0A;
+  --navbg:#0F1A18;--shadow:0 8px 24px -12px #00000090;
+  --scroll:#E8A33D55;--scroll-h:#E8A33D99;
+  --adhan-bg:#04100F;--adhan-ink:#F4EFE2;--adhan-accent:#E8A33D;--adhan-on-accent:#1A1206;
+  --adhan-orb:#0E2B28;--adhan-halo:#E8A33D40;--adhan-line:#FFFFFF1F;--adhan-btn:#FFFFFF0D;
+  --adhan-glow:radial-gradient(ellipse at 50% 30%,#0B5D5A66,transparent 62%);
+}
+body[data-mode="light"][data-theme="kashi"]{
+  --bg:#F6F1E7;--surface:#FFFDF8;--ink:#17211F;--muted:#5C6B66;--line:#17211F14;
+  --accent:#1D4ED8;--on-accent:#FFFFFF;--gold:#92400E;--ok:#15803D;--bad:#B91C1C;
+  --hero:linear-gradient(150deg,#0B5D5A 0%,#155E75 58%,#0A3A4A 100%);
+  --hero-ink:#F7F2E6;--hero-shadow:0 18px 38px -16px #0B5D5A80;
+  --hero-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23F0C070' stroke-width='1' opacity='.55'%3E%3Cpath d='M28 4l6.9 17.1L52 28l-17.1 6.9L28 52l-6.9-17.1L4 28l17.1-6.9z'/%3E%3Cpath d='M28 13l4.2 10.8L43 28l-10.8 4.2L28 43l-4.2-10.8L13 28l10.8-4.2z'/%3E%3C/g%3E%3C/svg%3E");
+  --hero-tex-o:.2;
+  --orb:#F0C07029;--orb-ink:#F7DFAE;--cd-bg:#0000002E;
+  --pill-bg:#F0C07033;--pill-ink:#FBEBC8;
+  --track:#17211F1A;--arc-fill:linear-gradient(90deg,#B45309,#1D4ED8);
+  --chipbg:#17211F0A;--chipink:#5C6B66;--sel:#1D4ED812;--hover:#17211F08;
+  --navbg:#FFFDF8;--shadow:0 8px 22px -14px #17211F38;
+  --scroll:#B4530944;--scroll-h:#B4530988;
+  --adhan-bg:#04100F;--adhan-ink:#F4EFE2;--adhan-accent:#E8A33D;--adhan-on-accent:#1A1206;
+  --adhan-orb:#0E2B28;--adhan-halo:#E8A33D40;--adhan-line:#FFFFFF1F;--adhan-btn:#FFFFFF0D;
+  --adhan-glow:radial-gradient(ellipse at 50% 30%,#0B5D5A66,transparent 62%);
+}
+/* ============================================================
+   THEME 3 — glass / شیشهٔ نو  (the current direction, repaired)
+   ============================================================ */
+body[data-theme="glass"]{
+  --bg:#0E1413;--surface:#1B2624;--ink:#E8E6DE;--muted:#9DAFAA;--line:#FFFFFF14;
+  --accent:#5CC98E;--on-accent:#04140B;--gold:#D9B45C;--ok:#5CC98E;--bad:#F2A29B;
+  --hero:linear-gradient(150deg,#12312C 0%,#1B4A42 60%,#0E1F1C 100%);
+  --hero-ink:#F2EFE6;--hero-shadow:0 18px 40px -16px #00000090;--hero-tex:none;
+  --orb:#FFFFFF1A;--orb-ink:#9FE7C0;--cd-bg:#00000038;
+  --pill-bg:#5CC98E29;--pill-ink:#A9EFC8;
+  --track:#FFFFFF1A;--arc-fill:linear-gradient(90deg,#5CC98E,#D9B45C);
+  --chipbg:#FFFFFF0D;--chipink:#9DAFAA;--sel:#5CC98E1C;--hover:#FFFFFF0A;
+  --navbg:#121A18;--shadow:0 8px 24px -12px #00000090;
+  --scroll:#5CC98E55;--scroll-h:#5CC98E99;
+  --adhan-bg:#05100F;--adhan-ink:#F2EFE6;--adhan-accent:#D9B45C;--adhan-on-accent:#1A1206;
+  --adhan-orb:#0E2B28;--adhan-halo:#D9B45C40;--adhan-line:#FFFFFF1F;--adhan-btn:#FFFFFF0D;
+  --adhan-glow:radial-gradient(ellipse at 50% 30%,#12867A4D,transparent 62%);
+}
+body[data-mode="light"][data-theme="glass"]{
+  --bg:#F5F2EA;--surface:#FFFFFF;--ink:#15242A;--muted:#41535A;--line:#15242A14;
+  --accent:#0E6E63;--on-accent:#FFFFFF;--gold:#8A6410;--ok:#1B7F4B;--bad:#B3261E;
+  --hero:linear-gradient(150deg,#0E6E63 0%,#0B5F55 62%,#084A43 100%);
+  --hero-ink:#F2EFE6;--hero-shadow:0 18px 38px -16px #0E6E6380;--hero-tex:none;
+  --orb:#FFFFFF24;--orb-ink:#DFF3EC;--cd-bg:#00000029;
+  --pill-bg:#FFFFFF2E;--pill-ink:#FFFFFF;
+  --track:#15242A1A;--arc-fill:linear-gradient(90deg,#C8A24A,#0E6E63);
+  --chipbg:#15242A0A;--chipink:#41535A;--sel:#0E6E6312;--hover:#15242A08;
+  --navbg:#FFFFFF;--shadow:0 8px 22px -14px #15242A38;
+  --scroll:#0E6E6344;--scroll-h:#0E6E6388;
+  --adhan-bg:#05100F;--adhan-ink:#F2EFE6;--adhan-accent:#D9B45C;--adhan-on-accent:#1A1206;
+  --adhan-orb:#0E2B28;--adhan-halo:#D9B45C40;--adhan-line:#FFFFFF1F;--adhan-btn:#FFFFFF0D;
+  --adhan-glow:radial-gradient(ellipse at 50% 30%,#12867A4D,transparent 62%);
+}
+/* ============================================================
+   THEME 4 — ink / مرکب  (editorial, one accent, no cards)
+   ============================================================ */
+body[data-theme="ink"]{
+  --bg:#0B0B0C;--surface:#0B0B0C;--ink:#F2F2EF;--muted:#8E8E88;--line:#FFFFFF1A;
+  --accent:#60A5FA;--on-accent:#04101F;--gold:#E8B54A;--ok:#4ADE80;--bad:#F87171;
+  --hero:none;--hero-ink:#F2F2EF;--hero-shadow:none;--hero-tex:none;
+  --orb:#FFFFFF12;--orb-ink:#9CC6FF;--cd-bg:#FFFFFF0A;
+  --pill-bg:#60A5FA26;--pill-ink:#A8CDFF;
+  --track:#FFFFFF1A;--arc-fill:#60A5FA;
+  --chipbg:transparent;--chipink:#8E8E88;--sel:#60A5FA14;--hover:#FFFFFF08;
+  --navbg:#0B0B0C;--shadow:none;
+  --scroll:#60A5FA55;--scroll-h:#60A5FA99;
+  --adhan-bg:#08080A;--adhan-ink:#F2F2EF;--adhan-accent:#60A5FA;--adhan-on-accent:#04101F;
+  --adhan-orb:#101826;--adhan-halo:#60A5FA3D;--adhan-line:#FFFFFF24;--adhan-btn:#FFFFFF0A;
+  --adhan-glow:radial-gradient(ellipse at 50% 30%,#1E3A8A40,transparent 62%);
+}
+body[data-mode="light"][data-theme="ink"]{
+  --bg:#FAFAF7;--surface:#FAFAF7;--ink:#101012;--muted:#63635E;--line:#1010121F;
+  --accent:#1D4ED8;--on-accent:#FFFFFF;--gold:#7C5200;--ok:#15803D;--bad:#B91C1C;
+  --hero:none;--hero-ink:#101012;--hero-shadow:none;--hero-tex:none;
+  --orb:#1010120A;--orb-ink:#1D4ED8;--cd-bg:#1010120A;
+  --pill-bg:#1D4ED81A;--pill-ink:#1D4ED8;
+  --track:#1010121A;--arc-fill:#1D4ED8;
+  --chipbg:transparent;--chipink:#63635E;--sel:#1D4ED80F;--hover:#10101208;
+  --navbg:#FAFAF7;--shadow:none;
+  --scroll:#1D4ED844;--scroll-h:#1D4ED888;
+  --adhan-bg:#08080A;--adhan-ink:#F2F2EF;--adhan-accent:#60A5FA;--adhan-on-accent:#04101F;
+  --adhan-orb:#101826;--adhan-halo:#60A5FA3D;--adhan-line:#FFFFFF24;--adhan-btn:#FFFFFF0A;
+  --adhan-glow:radial-gradient(ellipse at 50% 30%,#1E3A8A40,transparent 62%);
+}
+/* ink strips the card chrome: rules instead of boxes */
+body[data-theme="ink"] .card{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent}
+body[data-theme="ink"] .rows{padding:0}
+body[data-theme="ink"] .hero{border-top:2px solid var(--ink);border-radius:0;padding:16px 2px}
+body[data-theme="ink"] .hero .nm{font-size:26px}
+body[data-theme="ink"] .cd{border-radius:0;border:1px solid var(--line)}
+body[data-theme="ink"] .cd .seg b{font-size:38px;font-weight:900}
+body[data-theme="ink"] .prow{border-radius:0;padding:11px 2px}
+body[data-theme="ink"] .prow .chip{width:26px;height:26px;border-radius:0;background:none}
+body[data-theme="ink"] .nav{border-top:2px solid var(--ink)}
+body[data-theme="ink"] .subhdr .bk{border-radius:0}
+body[data-theme="ink"] .grp{letter-spacing:2px;text-transform:uppercase}
+
+@media (max-width:760px){
+  .topbar{padding:14px 16px}.stage{padding:24px 14px 60px}
+  .palette{margin-inline-start:0}
+}
+</style>
+</head>
+<body data-theme="celestial" data-mode="dark">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </span>
+    <span>اذان‌گو<small>آزمایشگاه پوسته — نسخهٔ ۲٫۱</small></span>
+  </div>
+  <div class="themes" id="themes">
+    <button class="tchip" data-t="celestial" aria-pressed="true" style="--sw:#8B7CFF"><span class="sw"></span>شبانه</button>
+    <button class="tchip" data-t="kashi" aria-pressed="false" style="--sw:#E8A33D"><span class="sw"></span>کاشی</button>
+    <button class="tchip" data-t="glass" aria-pressed="false" style="--sw:#3FBFA8"><span class="sw"></span>شیشهٔ نو</button>
+    <button class="tchip" data-t="ink" aria-pressed="false" style="--sw:#60A5FA"><span class="sw"></span>مرکب</button>
+  </div>
+  <button class="modebtn" id="mode" title="روشن / تیره" aria-label="تغییر حالت روشن و تیره">
+    <svg id="modeicon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+</header>
+
+<main class="stage">
+  <div class="intro">
+    <div>
+      <h1 id="tname">شبانه — <em>آسمانِ نیمه‌شب</em></h1>
+      <p id="tdesc"></p>
+    </div>
+    <div class="palette" id="pal"></div>
+  </div>
+
+  <div class="phones">
+
+    <!-- ============ MAIN ============ -->
+    <div class="unit">
+      <div class="label"><b>صفحهٔ اصلی</b><span>اوقات + شمارش معکوس</span></div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sbar"><span>۰۴:۱۲</span><span class="ic">
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+          <svg width="19" height="11" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="19" height="10" rx="3"/><rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M22 4v4" stroke-linecap="round"/></svg>
+        </span></div>
+        <div class="body">
+          <div class="hdr">
+            <div class="city">هشتگرد
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div class="dates">جمعه ۹ اکتبر ۲۰۲۶<br><span class="hj">۲۶ ربیع‌الثانی ۱۴۴۸</span></div>
+          </div>
+
+          <div class="hero">
+            <div class="top">
+              <span class="orb"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+              <div>
+                <div class="nm">صبح <span class="pill">بعدی</span></div>
+                <div class="loc">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  هشتگرد · مؤسسه ژئوفیزیک تهران
+                </div>
+              </div>
+              <div class="at">۰۴:۴۰</div>
+            </div>
+            <div class="cd">
+              <div class="cap">زمان باقی‌مانده</div>
+              <div class="nums">
+                <div class="seg"><b id="h">۰۶</b><span>ساعت</span></div><div class="sep">:</div>
+                <div class="seg"><b id="m">۴۲</b><span>دقیقه</span></div><div class="sep">:</div>
+                <div class="seg"><b id="s">۱۵</b><span>ثانیه</span></div>
+              </div>
+            </div>
+            <div class="arc"><i></i></div>
+          </div>
+
+          <div class="sechead">اوقات امروز <span class="cnt">۱ / ۶</span></div>
+          <div class="card rows" id="rows"></div>
+          <div class="extras">
+            <span>امساک <b>۰۴:۲۹</b></span>
+            <span>نیمه‌شب شرعی <b>۲۳:۱۳</b></span>
+            <span>قبله <b>۲۱۶٫۲°</b></span>
+          </div>
+        </div>
+        <nav class="nav">
+          <button aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>اوقات</button>
+          <button><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke-linejoin="round"/></svg>قبله</button>
+          <button><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H1a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 2.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H7a1.6 1.6 0 0 0 1-1.5V1a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V7a1.6 1.6 0 0 0 1.5 1H23a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>تنظیمات</button>
+          <button><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 4v5c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>سلامت</button>
+        </nav>
+      </div></div>
+    </div>
+
+    <!-- ============ ADHAN ============ -->
+    <div class="unit">
+      <div class="label"><b>صفحهٔ اذان</b><span>تمام‌صفحه، روی قفلِ صفحه</span></div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sbar" style="color:var(--adhan-ink)"><span>۰۴:۴۰</span><span class="ic">
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+          <svg width="19" height="11" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="19" height="10" rx="3"/><rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M22 4v4" stroke-linecap="round"/></svg>
+        </span></div>
+        <div class="body adhan">
+          <div class="glyph">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/><path d="M5 21V11"/><path d="M19 21V11"/>
+              <path d="M5 11c0-3 3.2-4.4 7-7 3.8 2.6 7 4 7 7"/>
+              <path d="M9 21v-4a3 3 0 0 1 6 0v4"/><path d="M12 4V2"/>
+            </svg>
+          </div>
+          <div class="kal">الله اکبر</div>
+          <div class="pname">صبح</div>
+          <div class="ptime">۰۴:۴۰ · هشتگرد</div>
+          <div class="wave" id="wave"></div>
+          <div class="left">۲ دقیقه دیگر بسته می‌شود</div>
+          <div class="acts">
+            <button class="stop">توقف</button>
+            <button>تعویق ۵ دقیقه‌ای</button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ============ SETTINGS ============ -->
+    <div class="unit">
+      <div class="label"><b>تنظیمات</b><span>بخش‌بندی و کلیدها</span></div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sbar"><span>۰۴:۱۲</span><span class="ic">
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+          <svg width="19" height="11" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="19" height="10" rx="3"/><rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M22 4v4" stroke-linecap="round"/></svg>
+        </span></div>
+        <div class="body">
+          <div class="subhdr">
+            <span class="bk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+            <h2>تنظیمات</h2>
+          </div>
+          <div class="grp">موقعیت مکانی</div>
+          <div class="card">
+            <div class="srow"><span class="k">شهر</span><span class="v">هشتگرد</span></div>
+            <div class="srow"><span class="k">استفاده خودکار از موقعیت‌یاب (GPS) دستگاه</span><button class="sw" aria-checked="true" aria-label="موقعیت‌یاب"></button></div>
+          </div>
+          <div class="grp">محاسبه اوقات</div>
+          <div class="card">
+            <div class="srow"><span class="k">روش محاسبه اوقات</span><span class="v">مؤسسه ژئوفیزیک دانشگاه تهران</span></div>
+            <div class="srow"><span class="k">نماز عصر بر پایه مذهب</span><span class="v">مشهور (شافعی، مالکی، حنبلی)</span></div>
+            <div class="srow"><span class="k">گرد کردن اوقات</span><span class="v">نزدیک‌ترین دقیقه</span></div>
+            <div class="srow"><span class="k">امساک پیش از اذان صبح (دقیقه)</span><span class="v" style="color:var(--accent);font-weight:800">⁦+۱۰⁩</span></div>
+          </div>
+          <div class="grp">نمایش</div>
+          <div class="card">
+            <div class="srow"><span class="k">نمایش ساعت ۲۴ ساعته</span><button class="sw" aria-checked="true" aria-label="ساعت ۲۴ ساعته"></button></div>
+            <div class="srow"><span class="k">نمایش تاریخ قمری</span><button class="sw" aria-checked="true" aria-label="تاریخ قمری"></button></div>
+            <div class="srow"><span class="k">زبان</span><span class="v">فارسی</span></div>
+            <div class="srow"><span class="k">پوسته</span><span class="v" id="themename">شبانه</span></div>
+          </div>
+          <div class="grp">صدا</div>
+          <div class="card">
+            <div class="srow"><span class="k">طول مدت اذان</span><span class="v">۳ دقیقه</span></div>
+            <div class="srow"><span class="k">بلندی صدا</span><span class="slider" id="vol"><i></i><b></b></span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ============ HEALTH ============ -->
+    <div class="unit">
+      <div class="label"><b>بررسی سلامت اذان</b><span>چیزهایی که صدا را قطع می‌کنند</span></div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sbar"><span>۰۴:۱۲</span><span class="ic">
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+          <svg width="19" height="11" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="19" height="10" rx="3"/><rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M22 4v4" stroke-linecap="round"/></svg>
+        </span></div>
+        <div class="body">
+          <div class="subhdr">
+            <span class="bk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+            <h2>بررسی سلامت اذان</h2>
+          </div>
+          <div class="card note">بعضی تنظیمات می‌توانند صدای اذان را قطع کنند. موارد علامت‌دار را در پایین درست کنید.</div>
+          <div class="card">
+            <div class="hrow"><div class="t"><span class="dot" style="background:var(--ok)"></span>اعلان‌ها</div><div class="s ok">سالم</div></div>
+            <div class="hrow"><div class="t"><span class="dot" style="background:var(--ok)"></span>هشدارهای دقیق</div><div class="s ok">سالم</div></div>
+            <div class="hrow"><div class="t"><span class="dot" style="background:var(--bad)"></span>بهینه‌سازی باتری</div>
+              <div class="s bad">مسدود — ممکن است اذان نمایش داده نشود</div>
+              <div class="f">باز کردن تنظیمات باتری
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+            <div class="hrow"><div class="t"><span class="dot" style="background:var(--ok)"></span>منبع موقعیت</div><div class="s ok">سالم</div></div>
+            <div class="hrow"><div class="t"><span class="dot" style="background:var(--ok)"></span>نمایش تمام‌صفحهٔ اذان</div><div class="s ok">سالم</div></div>
+            <div class="hrow"><div class="t"><span class="dot" style="background:var(--muted)"></span>نوار اطلاعات بالای برنامه‌ها</div><div class="s" style="color:var(--muted)">خاموش (اختیاری)</div>
+              <div class="f">باز کردن تنظیمات نمایش روی برنامه‌ها
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>
+          </div>
+          <div class="card note">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد.</div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var FA="۰۱۲۳۴۵۶۷۸۹";
+  function fa(n){return String(n).replace(/\d/g,function(d){return FA[+d];});}
+  function pad(n){return (n<10?"0":"")+n;}
+
+  /* ---- prayer rows, real names + real times from the device ---- */
+  var ICONS={
+    fajr:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    sunrise:'<circle cx="12" cy="14" r="4"/><path d="M12 4v2M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M2 18h20M6 21h12" stroke-linecap="round"/>',
+    dhuhr:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke-linecap="round"/>',
+    asr:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke-linecap="round"/>',
+    maghrib:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V3M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M16 6l-4 4-4-4" stroke-linecap="round" stroke-linejoin="round"/>',
+    isha:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17 4l.6 1.6L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.4z"/>'
+  };
+  var PRAYERS=[
+    {k:"fajr",n:"صبح",t:"۰۴:۳۹",on:true},
+    {k:"sunrise",n:"طلوع آفتاب",t:"۰۶:۰۳"},
+    {k:"dhuhr",n:"ظهر",t:"۱۱:۵۵"},
+    {k:"asr",n:"عصر",t:"۱۵:۱۸"},
+    {k:"maghrib",n:"مغرب",t:"۱۷:۵۱"},
+    {k:"isha",n:"عشاء",t:"۱۸:۵۲"}
+  ];
+  var rows=document.getElementById("rows");
+  PRAYERS.forEach(function(p,i){
+    var d=document.createElement("div");
+    d.className="prow"+(p.on?" on":"");
+    d.innerHTML='<span class="chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICONS[p.k]+'</svg></span>'+
+      '<span class="nm">'+p.n+(p.on?' <span class="pill">بعدی</span>':'')+'</span>'+
+      '<span class="tm">'+p.t+'</span><span class="tg"></span>';
+    d.addEventListener("click",function(){
+      rows.querySelectorAll(".prow").forEach(function(r){r.classList.remove("on");});
+      d.classList.add("on");
+    });
+    rows.appendChild(d);
+  });
+
+  /* ---- live countdown ---- */
+  var left=6*3600+42*60+15;
+  var H=document.getElementById("h"),M=document.getElementById("m"),S=document.getElementById("s");
+  function tick(){
+    left=left>0?left-1:6*3600+42*60+15;
+    H.textContent=fa(pad(Math.floor(left/3600)));
+    M.textContent=fa(pad(Math.floor(left%3600/60)));
+    S.textContent=fa(pad(left%60));
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ---- waveform ---- */
+  var wave=document.getElementById("wave");
+  for(var i=0;i<28;i++){
+    var b=document.createElement("i");
+    b.style.animationDelay=(i*0.055)+"s";
+    b.style.animationDuration=(0.9+((i*37)%9)/10)+"s";
+    wave.appendChild(b);
+  }
+
+  /* ---- toggles ---- */
+  document.querySelectorAll(".sw").forEach(function(s){
+    s.addEventListener("click",function(){
+      s.setAttribute("aria-checked", s.getAttribute("aria-checked")==="true"?"false":"true");
+    });
+  });
+
+  /* ---- volume slider, draggable ---- */
+  var vol=document.getElementById("vol");
+  function setVol(e){
+    var r=vol.getBoundingClientRect();
+    var x=(r.right-e.clientX)/r.width;           /* RTL: right = 0 */
+    x=Math.max(0,Math.min(1,x));
+    vol.querySelector("i").style.width=(x*100)+"%";
+    vol.querySelector("b").style.insetInlineStart=(x*100)+"%";
+  }
+  vol.addEventListener("pointerdown",function(e){
+    setVol(e);
+    var mv=function(ev){setVol(ev);};
+    var up=function(){window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);};
+    window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);
+  });
+
+  /* ---- nav ---- */
+  document.querySelectorAll(".nav button").forEach(function(b){
+    b.addEventListener("click",function(){
+      b.parentNode.querySelectorAll("button").forEach(function(x){x.removeAttribute("aria-current");});
+      b.setAttribute("aria-current","page");
+    });
+  });
+
+  /* ---- theme switching ---- */
+  var META={
+    celestial:{
+      name:"شبانه", em:"آسمانِ نیمه‌شب",
+      desc:"الهام از برنامه‌های امروزیِ اوقات: زمینهٔ تقریباً سیاه با ته‌رنگِ سبز، یک کارتِ قهرمانِ نیلی–بنفش که شمارش معکوس را در یک قابِ تیره‌ترِ تودرتو نشان می‌دهد، آیکنِ جدا برای هر نماز، و نوارِ پایینِ ثابت. تاریخ قمری کهربایی می‌ماند تا در یک نگاه از تاریخ میلادی جدا شود.",
+      pal:["#070B0A","#22307A","#8B7CFF","#F2B544","#4ADE80","#93A0A6"]
+    },
+    kashi:{
+      name:"کاشی", em:"کاشیِ ایرانی",
+      desc:"رنگ‌ها از کاشیِ مسجد گرفته شده: فیروزه‌ایِ تیره، لاجوردی و زعفرانی. روی کارتِ قهرمان یک نقشِ گره‌چینیِ هشت‌پرِ خیلی محو نشسته تا هویتِ برنامه دیده شود بدون آنکه شلوغ شود. زمینهٔ روشنِ شنی، متنِ تیره و کنتراستِ بالا — مناسبِ گوشی‌های کم‌نور.",
+      pal:["#F6F1E7","#0B5D5A","#1D4ED8","#92400E","#15803D","#5C6B66"]
+    },
+    glass:{
+      name:"شیشهٔ نو", em:"همان شیشه، اصلاح‌شده",
+      desc:"همان جهتِ فعلیِ برنامه، ولی با سه ایرادِ اندازه‌گیری‌شده رفع شده: تدریجِ سبزآبی فقط در سرصفحه می‌ماند و زیرِ آن سطحِ توپُر است تا متن هرگز روی تدریج ننشیند؛ کهرباییِ دکمه پررنگ‌تر شده؛ و ناوبری به نوارِ پایینِ ثابت رفته تا دیگر زیرِ تاشو نباشد.",
+      pal:["#F5F2EA","#0E6E63","#0B5F55","#8A6410","#1B7F4B","#41535A"]
+    },
+    ink:{
+      name:"مرکب", em:"سادهٔ سردبیری",
+      desc:"یک رنگِ تأکیدِ کبالت روی کاغذِ تقریباً سفید، بدون کارت و بدون سایه — فقط خطِ جداکننده و تایپوگرافیِ درشت. شمارش معکوس بزرگ‌ترین عنصرِ صفحه است. سبک‌ترین گزینه برای رندر روی گوشی‌های Go و خوانا‌ترین در نورِ مستقیم.",
+      pal:["#FAFAF7","#101012","#1D4ED8","#7C5200","#15803D","#63635E"]
+    }
+  };
+  var body=document.body, pal=document.getElementById("pal");
+  function apply(t){
+    body.setAttribute("data-theme",t);
+    var m=META[t];
+    document.getElementById("tname").innerHTML=m.name+" — <em>"+m.em+"</em>";
+    document.getElementById("tdesc").textContent=m.desc;
+    document.getElementById("themename").textContent=m.name;
+    pal.innerHTML="";
+    m.pal.forEach(function(c){var i=document.createElement("i");i.style.background=c;i.title=c;pal.appendChild(i);});
+    document.querySelectorAll(".tchip").forEach(function(c){
+      c.setAttribute("aria-pressed", c.getAttribute("data-t")===t ? "true":"false");
+    });
+  }
+  document.getElementById("themes").addEventListener("click",function(e){
+    var b=e.target.closest(".tchip"); if(b) apply(b.getAttribute("data-t"));
+  });
+  document.getElementById("mode").addEventListener("click",function(){
+    var light=body.getAttribute("data-mode")==="light";
+    body.setAttribute("data-mode", light?"dark":"light");
+    document.getElementById("modeicon").innerHTML = light
+      ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+      : '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>';
+  });
+  apply("celestial");
+})();
+</script>
+</body>
+</html>

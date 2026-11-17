@@ -1,0 +1,118 @@
+package com.azangoo.adhan.data
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.net.Uri
+import java.util.UUID
+
+/**
+ * Where the sound for one prayer comes from. Encoded as a compact string so a pick made in
+ * Settings survives a process kill and can be replayed by the alarm path without any extra state.
+ *
+ * Formats:
+ *  - `bundled:<asset>`  a sound shipped in res/raw (no storage permission needed)
+ *  - `ringtone:<uri>`   any URI RingtoneManager knows about (notification/alarm picker result)
+ *  - `file:<uri>`       a document the user chose with the system picker (persistable URI)
+ *  - `silent`           show the visual alert only
+ */
+data class SoundSpec(val kind: Kind, val value: String = "") {
+
+    enum class Kind { BUNDLED, RINGTONE, FILE, SILENT }
+
+    fun encode(): String = when (kind) {
+        Kind.BUNDLED -> "bundled:$value"
+        Kind.RINGTONE -> "ringtone:$value"
+        Kind.FILE -> "file:$value"
+        Kind.SILENT -> "silent"
+    }
+
+    val isSilent: Boolean get() = kind == Kind.SILENT
+
+    /** A stable id so RecyclerView can diff rows without comparing long URI strings. */
+    val cacheKey: String get() = encode()
+
+    companion object {
+        val BUNDLED_ADHAN = SoundSpec(Kind.BUNDLED, "adhan")
+        val BUNDLED_CHIME = SoundSpec(Kind.BUNDLED, "chime")
+        val BUNDLED_BEEP = SoundSpec(Kind.BUNDLED, "beep")
+        val SILENT = SoundSpec(Kind.SILENT)
+
+        /** The five bundled sounds offered in the picker, in display order. */
+        val bundledOptions = listOf(BUNDLED_ADHAN, BUNDLED_CHIME, BUNDLED_BEEP, SILENT)
+
+        fun decode(raw: String): SoundSpec = when {
+            raw == "silent" -> SILENT
+            raw.startsWith("bundled:") -> SoundSpec(Kind.BUNDLED, raw.removePrefix("bundled:"))
+            raw.startsWith("ringtone:") -> SoundSpec(Kind.RINGTONE, raw.removePrefix("ringtone:"))
+            raw.startsWith("file:") -> SoundSpec(Kind.FILE, raw.removePrefix("file:"))
+            else -> BUNDLED_ADHAN
+        }
+
+        fun fromRingtoneUri(uri: Uri?): SoundSpec =
+            if (uri == null) SILENT else SoundSpec(Kind.RINGTONE, uri.toString())
+
+        fun fromDocumentUri(uri: Uri?): SoundSpec =
+            if (uri == null) BUNDLED_ADHAN else SoundSpec(Kind.FILE, uri.toString())
+
+        fun randomDeviceSound(context: Context): SoundSpec {
+            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            return if (uri == null) BUNDLED_CHIME else SoundSpec(Kind.RINGTONE, uri.toString())
+        }
+
+        fun newPickId(): String = UUID.randomUUID().toString()
+    }
+}
+
+/**
+ * Resolves a [SoundSpec] into something the media layer can play, and describes how loud it should
+ * be. Kept free of MediaPlayer state so the UI can preview a sound without touching the alarm.
+ */
+object SoundResolver {
+
+    /** @return the raw resource id, or 0 when the spec is not a bundled asset. */
+    fun bundledResId(context: Context, spec: SoundSpec): Int {
+        if (spec.kind != SoundSpec.Kind.BUNDLED) return 0
+        val table = mapOf(
+            "adhan" to com.azangoo.adhan.R.raw.adhan,
+            "chime" to com.azangoo.adhan.R.raw.chime,
+            "beep" to com.azangoo.adhan.R.raw.beep
+        )
+        return table[spec.value] ?: 0
+    }
+
+    fun uriOf(spec: SoundSpec): Uri? = when (spec.kind) {
+        SoundSpec.Kind.RINGTONE, SoundSpec.Kind.FILE -> runCatching { Uri.parse(spec.value) }.getOrNull()
+        else -> null
+    }
+
+    /**
+     * A `android.resource://` URI for a bundled sound, which is what a notification channel needs.
+     * Returns null for silent or externally-sourced specs, and the caller then leaves the channel
+     * sound untouched rather than pointing at a non-existent resource.
+     */
+    fun bundledUri(context: Context, spec: SoundSpec): Uri? {
+        if (spec.kind == SoundSpec.Kind.SILENT) return null
+        if (spec.kind != SoundSpec.Kind.BUNDLED) return uriOf(spec)
+        val resId = bundledResId(context, spec)
+        if (resId == 0) return null
+        return Uri.parse(
+            "${android.content.ContentResolver.SCHEME_ANDROID_RESOURCE}://" +
+                "${context.packageName}/$resId"
+        )
+    }
+
+    /** Alarm stream + the attributes that let it duck media and wake a locked device. */
+    fun playbackAttributes(): AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    fun ringtoneModeName(spec: SoundSpec): String = when (spec.kind) {
+        SoundSpec.Kind.BUNDLED -> "bundled"
+        SoundSpec.Kind.RINGTONE -> "ringtone"
+        SoundSpec.Kind.FILE -> "file"
+        SoundSpec.Kind.SILENT -> "silent"
+    }
+}

@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Azangoo</string>
+
+    <!-- prayers -->
+    <string name="fajr">Fajr</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="dhuhr">Dhuhr</string>
+    <string name="asr">Asr</string>
+    <string name="maghrib">Maghrib</string>
+    <string name="isha">Isha</string>
+    <string name="none">None</string>
+    <string name="all_prayers_disabled">All prayers are muted</string>
+    <string name="next_day_tomorrow">Tomorrow</string>
+    <string name="imsak_at">Imsak %1$s</string>
+    <string name="midnight_at">Shar‘i midnight %1$s</string>
+    <string name="qibla_bearing">Qibla %1$.1f° from north</string>
+
+    <!-- location -->
+    <string name="current_location">Current location</string>
+    <string name="not_set">Not set</string>
+    <string name="locating">Finding your location…</string>
+    <string name="cities_available">%1$d cities available offline</string>
+    <string name="calculation_method_label">Method: %1$s</string>
+
+    <!-- calculation methods: the name of the moon-sighting authority, transliterated rather than
+         translated in other locales. `else` in CalculationMethod.labelRes lands on method_custom,
+         which is also what SettingsStore.METHOD_CUSTOM puts through the picker. -->
+    <string name="method_mwl">Muslim World League</string>
+    <string name="method_isna">Islamic Society of North America</string>
+    <string name="method_egyptian">Egyptian General Authority of Survey</string>
+    <string name="method_makkah">Umm Al-Qura University, Makkah</string>
+    <string name="method_karachi">University of Islamic Sciences, Karachi</string>
+    <string name="method_dubai">Dubai (experimental)</string>
+    <string name="method_qatar">Qatar</string>
+    <string name="method_kuwait">Kuwait</string>
+    <string name="method_gulf">Gulf Region</string>
+    <string name="method_singapore">Majlis Ugama Islam Singapura, Singapore</string>
+    <string name="method_malaysia">Jabatan Kemajuan Islam Malaysia (JAKIM)</string>
+    <string name="method_indonesia">Kementerian Agama Republik Indonesia</string>
+    <string name="method_turkey">Diyanet İşleri Başkanlığı, Türkiye</string>
+    <string name="method_tehran">Institute of Geophysics, University of Tehran</string>
+    <string name="method_morocco">Morocco</string>
+    <string name="method_algeria">Algeria</string>
+    <string name="method_tunisia">Tunisia</string>
+    <string name="method_uoif_france">Union Organization Islamic de France</string>
+    <string name="method_russia">Spiritual Administration of Muslims of Russia</string>
+    <string name="method_jordan">Ministry of Awqaf, Jordan</string>
+    <string name="method_lisbon">Comunidade Islamica de Lisboa</string>
+    <string name="method_jafari">Shia Ithna-Ashari, Leva Institute, Qum</string>
+    <string name="method_moonsighting">Moonsighting Committee Worldwide</string>
+    <string name="method_custom">Custom</string>
+
+    <!-- notifications -->
+    <string name="notification_time_now">%1$s — it is time for prayer</string>
+    <string name="notification_adhan_now">%1$s has begun</string>
+    <string name="notification_in_minutes">%1$d minutes until prayer</string>
+    <string name="notification_playing">Playing the %1$s Adhan</string>
+    <string name="notification_playing_hint">Tap to open the Adhan screen</string>
+    <string name="stop">Stop</string>
+    <string name="snooze_5min">Snooze 5 min</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+
+    <!-- notification channels -->
+    <!-- Notification channels. Android freezes a channel's name and description the moment the
+         channel is created, and the only way to change one afterwards is to delete it - which
+         discards the user's per-channel mute and custom sound with it. So these are deliberately
+         NOT translated: every user sees the same channel list, and a language change never costs
+         anyone their settings. -->
+    <string name="channel_adhan" translatable="false">Prayer alert</string>
+    <string name="channel_adhan_desc" translatable="false">Opens the full-screen Adhan. Silent by design; the call itself is played by the app so it cannot sound twice.</string>
+    <string name="channel_adhan_ringing" translatable="false">Prayer alert (heads-up)</string>
+    <string name="channel_adhan_ringing_desc" translatable="false">Used when the full-screen Adhan is not allowed. This notification plays the call itself.</string>
+    <string name="channel_reminder" translatable="false">Prayer reminders</string>
+    <string name="channel_reminder_desc" translatable="false">A short notice a few minutes before each prayer</string>
+    <string name="channel_service" translatable="false">Adhan playing</string>
+    <string name="channel_service_desc" translatable="false">Shows that the call to prayer is running</string>
+    <string name="channel_silent" translatable="false">Status</string>
+    <string name="channel_silent_desc" translatable="false">Warnings about settings that could silence the Adhan, and silent alerts</string>
+
+    <!-- Adhan screen -->
+    <string name="adhan_subtitle">Allah is the Greatest</string>
+    <string name="adhan_auto_close">Closes in %1$d minutes</string>
+    <string name="adhan_seconds_left">%1$d s left</string>
+    <string name="audio_error">No playable sound was found on this device</string>
+
+    <!-- settings: sections -->
+    <string name="section_location">Location</string>
+    <string name="section_calculation">Calculation</string>
+    <string name="section_prayers">Prayers</string>
+    <string name="section_sound">Sound</string>
+    <string name="section_adhan_screen">Adhan screen</string>
+    <string name="section_overlay">Ticker over other apps</string>
+    <string name="section_display">Display</string>
+    <string name="section_about">About</string>
+
+    <!-- settings: rows -->
+    <string name="pref_position">City</string>
+    <string name="pref_use_gps">Use the device GPS automatically</string>
+    <string name="pref_method">Calculation method</string>
+    <string name="pref_asr">Asr shadow (madhhab)</string>
+    <string name="asr_standard">Standard (Shafi‘i, Maliki, Hanbali)</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="pref_high_latitude">High-latitude rule</string>
+    <string name="high_lat_none">Do not adjust</string>
+    <string name="high_lat_middle">Half of the night</string>
+    <string name="high_lat_seventh">One seventh of the night</string>
+    <string name="high_lat_ahlulbayt">Two fifths of the night</string>
+    <string name="high_lat_angle">Twilight angle</string>
+    <string name="pref_rounding">Rounding</string>
+    <string name="round_none">None</string>
+    <string name="round_minute">Nearest minute</string>
+    <string name="round_quarter">Nearest 15 minutes</string>
+    <string name="round_five">Nearest 5 minutes</string>
+    <string name="pref_offset">Adjust all times (minutes)</string>
+    <string name="pref_imsak">Imsak before Fajr (minutes)</string>
+    <string name="pref_hijri_offset">Hijri date adjustment (days)</string>
+    <string name="pref_reminder_before">Remind before</string>
+    <string name="pref_sound">Sound</string>
+    <string name="pref_adhan_length">Adhan length</string>
+    <string name="pref_volume">Volume</string>
+    <string name="pref_vibrate">Vibrate</string>
+    <string name="pref_quiet_mode">Notification only, no full-screen Adhan</string>
+    <string name="pref_launch_mode">How the Adhan screen appears</string>
+    <string name="launch_full_screen">Full-screen Adhan (recommended)</string>
+    <string name="launch_heads_up">Loud pop-up notification</string>
+    <string name="launch_notification_only">Notification only, no sound</string>
+    <string name="pref_auto_dismiss">Close the Adhan screen automatically</string>
+    <string name="pref_keep_screen_on">Keep the screen on during the Adhan</string>
+    <string name="pref_adhan_now">Preview the Adhan screen</string>
+    <string name="preview_sound">Preview the sound</string>
+    <string name="pref_overlay_ticker">Show the next-prayer ticker over other apps</string>
+    <string name="pref_24h">24-hour clock</string>
+    <string name="pref_show_hijri">Show the Hijri date</string>
+    <string name="pref_show_extras">Show sunrise and imsak</string>
+    <string name="pref_language">Language</string>
+    <string name="pref_theme">Theme</string>
+    <string name="pref_health">Check what could block the Adhan</string>
+    <string name="minutes_value">%1$d min</string>
+    <string name="seconds_value">%1$d s</string>
+    <string name="volume_percent">%1$d steps</string>
+    <string name="volume_device">Follow the device alarm volume</string>
+
+    <!-- A number glued to a sign or a unit. Concatenating these in Kotlin lets the bidi algorithm
+         reorder the two halves ("3+" reads as a minus, "%" lands on the wrong side), so the order
+         belongs to the resource. stepper_positive is the positive stepper value; percent_value is
+         the volume slider's opening percentage, as opposed to volume_percent's raw step count. -->
+    <string name="stepper_positive">+%1$d</string>
+    <string name="percent_value">%1$d%%</string>
+
+    <!-- sounds -->
+    <string name="sound_adhan">Bundled Adhan (Nasser al-Qatami)</string>
+    <string name="sound_chime">Chime</string>
+    <string name="sound_beep">Beep</string>
+    <string name="sound_silent">Silent</string>
+    <string name="sound_ringtone_picker">Choose from the device ringtones…</string>
+    <string name="sound_file_picker">Choose an audio file…</string>
+    <string name="sound_custom">Chosen by you</string>
+
+    <!-- languages and themes -->
+    <string name="language_system">System language</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
+    <string name="theme_system">Follow the system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="pref_skin">Skin</string>
+    <string name="skin_glass">Glass</string>
+    <string name="skin_kashi">Kashi tile</string>
+    <string name="skin_celestial">Midnight sky</string>
+    <string name="skin_ink">Ink</string>
+    <string name="skin_applied_hint">Applies immediately</string>
+
+    <!-- permission health -->
+    <string name="permission_health">Adhan health check</string>
+    <string name="settings_title">Settings</string>
+    <string name="choose_city">Choose a city</string>
+    <string name="health_card_notifications">Notifications</string>
+    <string name="health_card_exact_alarms">Exact alarms</string>
+    <string name="health_card_battery">Battery optimisation</string>
+    <string name="health_card_location">Location source</string>
+    <string name="health_card_full_screen">Full-screen alerts</string>
+    <string name="health_card_autostart">Autostart after reboot</string>
+    <string name="health_card_overlay">Ticker over other apps</string>
+    <string name="health_ok">OK</string>
+    <string name="health_blocked">Blocked — the Adhan may not appear</string>
+    <string name="health_optional_off">Off (optional)</string>
+    <string name="health_fix_notifications">Open notification settings</string>
+    <string name="health_fix_battery">Open battery settings</string>
+    <string name="health_fix_autostart">Locked by the ROM? No check is possible — see the hints below</string>
+    <string name="health_fix_overlay">Open the overlay settings</string>
+    <string name="health_fix_generic">Open app settings</string>
+    <string name="health_all_good">Everything needed for a reliable Adhan is enabled.</string>
+    <string name="health_problems">Some settings can silence the Adhan. Fix the ones marked below.</string>
+    <string name="health_notifications_off">Notifications are off, so prayer alerts will not appear</string>
+    <string name="health_exact_alarms_off">Exact alarms are off, so times may drift by up to 30 minutes</string>
+    <string name="health_battery_optimised">Battery optimisation may delay or drop your alarms</string>
+    <string name="health_location_off">Location is off, so times use the last known position</string>
+
+    <!-- Autostart hints for the ROMs whose app-killer has no API. The arrow is a neutral character,
+         so a locale that writes right to left may need to isolate the hint - see values-fa. -->
+    <string name="autostart_hint_security">Security app → Autostart → enable</string>
+    <string name="autostart_hint_battery">Battery → Unrestricted / No restrictions</string>
+    <string name="autostart_hint_recent">Recent apps → lock this app</string>
+    <string name="autostart_hint_optimisation">Disable data-saving battery optimisation for this app</string>
+
+    <!-- the Android 10 workaround, in the user's words -->
+    <string name="overlay_explained">Android 10 stopped apps from drawing over other apps in the background, so this app never depends on that permission for the Adhan itself. The call is played by a foreground service, and the screen is opened with a full-screen alarm alert, both of which the system allows. “Display over other apps” is only used for the small ticker above, and the Adhan works completely without it.</string>
+    <string name="app_license">Azangoo 2.1.0 · MIT licence · all calculation code, sounds and the city list are free and open source (see ASSETS.md)</string>
+
+    <!-- overlay ticker -->
+    <string name="overlay_next">%1$s in %2$s</string>
+    <string name="overlay_playing">%1$s Adhan</string>
+    <string name="overlay_playing_generic">Adhan</string>
+
+    <!-- Hijri calendar: the Latin transliterations, resolved at runtime from HIJRI_MONTH_RES in
+         MainActivity. The month names are transliteration, not translation - they are the same in
+         every language that writes them in Latin letters.
+         The two patterns are translatable on purpose. Word order is not the same everywhere, and
+         carrying it as text is what stops the line from being hardcoded to English; see the note on
+         HijriText.format. %1$s is the day, %2$s the month, %3$s the year, each already carrying the
+         locale's digits. -->
+    <string name="hijri_month_1">Muharram</string>
+    <string name="hijri_month_2">Safar</string>
+    <string name="hijri_month_3">Rabi al-Awwal</string>
+    <string name="hijri_month_4">Rabi al-Thani</string>
+    <string name="hijri_month_5">Jumada al-Ula</string>
+    <string name="hijri_month_6">Jumada al-Akhirah</string>
+    <string name="hijri_month_7">Rajab</string>
+    <string name="hijri_month_8">Sha\'ban</string>
+    <string name="hijri_month_9">Ramadan</string>
+    <string name="hijri_month_10">Shawwal</string>
+    <string name="hijri_month_11">Dhul Qa\'dah</string>
+    <string name="hijri_month_12">Dhul Hijjah</string>
+    <string name="hijri_with_year">%1$s %2$s %3$s</string>
+    <string name="hijri_without_year">%1$s %2$s</string>
+
+    <!-- theme picker -->
+    <string name="section_skin">Skin</string>
+    <string name="section_layout">Layout style</string>
+    <string name="theme_picker_hint">Changes apply to every screen right away</string>
+    <string name="layout_arc">Arc</string>
+    <string name="layout_minimal">Minimal</string>
+    <string name="layout_celestial">Celestial</string>
+
+    <!-- bottom navigation -->
+    <string name="nav_times">Prayer times</string>
+    <string name="nav_qibla">Qibla</string>
+    <string name="nav_theme">Appearance</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- qibla page -->
+    <string name="qibla_title">Qibla direction</string>
+    <string name="qibla_hint">The gold needle points towards the Qibla. Top of the dial is north.</string>
+    <string name="qibla_needs_location">Set your city in Settings and the Qibla direction will show here.</string>
+
+    <!-- prayer alarm toggle -->
+    <string name="prayer_alarm_on">Alarm on for %1$s</string>
+    <string name="prayer_alarm_off">Alarm off for %1$s</string>
+</resources>

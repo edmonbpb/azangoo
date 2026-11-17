@@ -1,0 +1,596 @@
+package com.azangoo.adhan.ui
+
+import android.app.Dialog
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.CompoundButton
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
+import com.azangoo.adhan.App
+import com.azangoo.adhan.Intents
+import com.azangoo.adhan.R
+import com.azangoo.adhan.alarm.AlarmScheduler
+import com.azangoo.adhan.audio.AdhanPlayer
+import com.azangoo.adhan.core.CalculationMethod
+import com.azangoo.adhan.core.HighLatitudeRule
+import com.azangoo.adhan.core.Prayer
+import com.azangoo.adhan.core.RoundingRule
+import com.azangoo.adhan.core.ShadowFactor
+import com.azangoo.adhan.data.ScheduleRepository
+import com.azangoo.adhan.data.SettingsStore
+import com.azangoo.adhan.data.SoundResolver
+import com.azangoo.adhan.data.SoundSpec
+import com.azangoo.adhan.databinding.ActivitySettingsBinding
+import com.azangoo.adhan.notif.AdhanDisplayMode
+import com.azangoo.adhan.notif.AdhanLaunchPlanner
+import com.azangoo.adhan.overlay.OverlayAccess
+import com.azangoo.adhan.overlay.OverlayService
+import com.azangoo.adhan.util.TimeFormat
+
+/**
+ * Every preference the app has, in one scrolling list built from two row layouts.
+ *
+ * Hand-built instead of `androidx.preference` on purpose: the preference framework keeps its own
+ * fragment back stack and a RecyclerView adapter alive for the life of the screen, and this app's
+ * settings are a fixed list of about twenty switches. A 1 GB device gets the same result from
+ * inflated rows for a fraction of the retained heap.
+ *
+ * Each control writes straight through [SettingsStore] and then re-arms the alarms, so a change
+ * cannot sit in the UI without reaching the scheduler.
+ */
+class SettingsActivity : LocalizedActivity() {
+
+    private lateinit var binding: ActivitySettingsBinding
+    private lateinit var settings: SettingsStore
+    private lateinit var player: AdhanPlayer
+    private var previewing = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        settings = SettingsStore.get(this)
+        player = AdhanPlayer(this)
+        binding = ActivitySettingsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.buttonBack.setOnClickListener { finish() }
+        build()
+    }
+
+    override fun onDestroy() {
+        player.stop()
+        super.onDestroy()
+    }
+
+    private fun build() {
+        val root: LinearLayout = binding.settingsContainer
+        root.removeAllViews()
+
+        section(R.string.section_location)
+        valueRow(
+            R.string.pref_position, ScheduleRepository.get(this).positionLabel(this),
+            onClick = { startActivity(Intents.cityPicker(this)) }
+        )
+        switchRow(R.string.pref_use_gps, settings.locationMode == SettingsStore.MODE_GPS) { on ->
+            settings.locationMode = if (on) SettingsStore.MODE_GPS else SettingsStore.MODE_MANUAL
+            rearm()
+        }
+
+        section(R.string.section_calculation)
+        valueRow(R.string.pref_method, getString(CalculationMethod.labelRes(settings.methodId))) {
+            pickMethod()
+        }
+        valueRow(R.string.pref_asr, asrLabel()) { pickAsr() }
+        valueRow(R.string.pref_high_latitude, highLatitudeLabel()) { pickHighLatitude() }
+        valueRow(R.string.pref_rounding, roundingLabel()) { pickRounding() }
+        stepperRow(R.string.pref_offset, settings.userOffsetMinutes, -30, 30, 1) {
+            settings.userOffsetMinutes = it
+            rearm()
+        }
+        stepperRow(R.string.pref_imsak, settings.imsakMinutes, 0, 30, 5) {
+            settings.imsakMinutes = it
+            rearm()
+        }
+        stepperRow(R.string.pref_hijri_offset, settings.hijriOffsetDays, -3, 3, 1) {
+            settings.hijriOffsetDays = it
+            rearm()
+        }
+
+        section(R.string.section_prayers)
+        for (prayer in Prayer.alarmOrder) {
+            switchRow(prayerLabel(prayer), settings.isEnabled(prayer)) { on ->
+                settings.setEnabled(prayer, on)
+                rearm()
+            }
+            valueRow(
+                R.string.pref_reminder_before,
+                reminderLabel(prayer),
+                indent = true
+            ) { pickReminder(prayer) }
+            valueRow(R.string.pref_sound, soundLabel(prayer), indent = true) {
+                pickSound(prayer)
+            }
+        }
+
+        section(R.string.section_sound)
+        valueRow(R.string.pref_adhan_length, getString(R.string.minutes_value,
+            settings.adhanDurationSeconds / 60)) { pickDuration() }
+        sliderRow(R.string.pref_volume, settings.volume)
+        switchRow(R.string.pref_vibrate, settings.vibrate) { settings.vibrate = it }
+        switchRow(R.string.pref_quiet_mode, settings.useNotificationInsteadOfAlarm) { on ->
+            settings.useNotificationInsteadOfAlarm = on
+            rearm()
+        }
+
+        section(R.string.section_adhan_screen)
+        valueRow(R.string.pref_launch_mode, launchModeLabel()) { pickLaunchMode() }
+        switchRow(R.string.pref_auto_dismiss, settings.autoDismissAdhanScreen) {
+            settings.autoDismissAdhanScreen = it
+        }
+        switchRow(R.string.pref_keep_screen_on, settings.keepScreenOnDuringAdhan) {
+            settings.keepScreenOnDuringAdhan = it
+        }
+        valueRow(R.string.pref_adhan_now, null) {
+            startActivity(Intents.adhanScreen(this, Prayer.FAJR, AdhanActivity.PREVIEW_EVENT))
+        }
+
+        section(R.string.section_overlay)
+        switchRow(R.string.pref_overlay_ticker, settings.overlayTickerEnabled) { on ->
+            settings.overlayTickerEnabled = on
+            if (on && !OverlayAccess.canDrawOverlays(this)) {
+                runCatching { startActivity(OverlayAccess.requestOverlayIntent(this)) }
+            }
+            applyOverlay()
+        }
+        textRow(R.string.overlay_explained)
+
+        section(R.string.section_display)
+        switchRow(R.string.pref_24h, settings.display24Hour) { settings.display24Hour = it }
+        switchRow(R.string.pref_show_hijri, settings.showHijri) { settings.showHijri = it }
+        switchRow(R.string.pref_show_extras, settings.showSunriseAndImsak) {
+            settings.showSunriseAndImsak = it
+        }
+        valueRow(R.string.pref_language, languageLabel()) { pickLanguage() }
+        // Both appearance choices now live on one screen with a preview, so this row is a doorway
+        // rather than a dialog: picking a palette blind, from a list of four words, told the user
+        // nothing about what they were choosing.
+        valueRow(R.string.pref_skin, skinLabel()) { startActivity(Intents.themePicker(this)) }
+        valueRow(R.string.section_layout, layoutLabel()) { startActivity(Intents.themePicker(this)) }
+        textRow(R.string.skin_applied_hint)
+        valueRow(R.string.pref_theme, themeLabel()) { pickTheme() }
+
+        section(R.string.section_about)
+        valueRow(R.string.pref_health, 0) { startActivity(Intents.permissionHealth(this)) }
+        textRow(R.string.app_license)
+    }
+
+    // ---- row builders ---------------------------------------------------------------------------
+
+    private fun section(titleRes: Int) {
+        val view = LayoutInflater.from(this).inflate(R.layout.item_section, binding.settingsContainer, false)
+        view.findViewById<TextView>(R.id.section_title).setText(titleRes)
+        binding.settingsContainer.addView(view)
+    }
+
+    private fun valueRow(
+        titleRes: Int,
+        value: Any?,
+        indent: Boolean = false,
+        onClick: () -> Unit
+    ) {
+        val view = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_value, binding.settingsContainer, false)
+        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+        view.findViewById<TextView>(R.id.setting_value).text = value?.toString() ?: "—"
+        if (indent) {
+            val edge = (20 * resources.displayMetrics.density).toInt()
+            view.setPadding(edge, view.paddingTop, view.paddingRight, view.paddingBottom)
+        }
+        view.setOnClickListener { onClick() }
+        binding.settingsContainer.addView(view)
+    }
+
+    private fun textRow(textRes: Int) {
+        val view = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_text, binding.settingsContainer, false)
+        view.findViewById<TextView>(R.id.setting_text).setText(textRes)
+        binding.settingsContainer.addView(view)
+    }
+
+    private fun switchRow(titleRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+        val view = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_switch, binding.settingsContainer, false)
+        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+        val toggle = view.findViewById<SwitchCompat>(R.id.setting_switch)
+        toggle.isChecked = checked
+        toggle.setOnCheckedChangeListener { _: CompoundButton, on -> onChange(on) }
+        view.setOnClickListener { toggle.toggle() }
+        binding.settingsContainer.addView(view)
+    }
+
+    private fun stepperRow(titleRes: Int, value: Int, min: Int, max: Int, step: Int, onChange: (Int) -> Unit) {
+        val view = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_stepper, binding.settingsContainer, false)
+        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+        val label = view.findViewById<TextView>(R.id.stepper_value)
+        var current = value
+        // "3" and "+" are separate tokens to the bidi algorithm, so "+5" in an RTL paragraph can
+        // render as "5+" - which reads as a minus. The resource owns the order instead of string
+        // concatenation doing it, and the Persian variant isolates the whole run.
+        fun show() {
+            label.text = if (current > 0) getString(R.string.stepper_positive, current) else current.toString()
+        }
+        show()
+        view.findViewById<View>(R.id.stepper_down).setOnClickListener {
+            current = (current - step).coerceAtLeast(min)
+            show(); onChange(current)
+        }
+        view.findViewById<View>(R.id.stepper_up).setOnClickListener {
+            current = (current + step).coerceAtMost(max)
+            show(); onChange(current)
+        }
+        binding.settingsContainer.addView(view)
+    }
+
+    /**
+     * Volume is a slider over the alarm stream, with -1 meaning "follow the device". A Go device
+     * often has a single quiet speaker, so being able to push past the media volume via the alarm
+     * stream is the difference between hearing the Adhan and not.
+     */
+    private fun sliderRow(titleRes: Int, initial: Float) {
+        val view = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_slider, binding.settingsContainer, false)
+        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+        val label = view.findViewById<TextView>(R.id.slider_value)
+        val bar = view.findViewById<SeekBar>(R.id.setting_slider)
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+        bar.max = max
+        bar.progress = if (initial < 0f) max else (initial * max).toInt().coerceIn(0, max)
+        label.text = if (initial < 0f) getString(R.string.volume_device)
+        else getString(R.string.percent_value, (initial * 100).toInt())
+        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seek: SeekBar?, progress: Int, fromUser: Boolean) {
+                val ratio = progress.toFloat() / max
+                label.text = getString(R.string.volume_percent, progress)
+                settings.volume = if (progress >= max) -1f else ratio
+            }
+
+            override fun onStartTrackingTouch(seek: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seek: SeekBar?) {
+                if (previewing) player.preview(settings.defaultSound, 3)
+            }
+        })
+        view.findViewById<View>(R.id.slider_preview).setOnClickListener {
+            previewing = true
+            player.preview(settings.defaultSound, 5)
+        }
+        binding.settingsContainer.addView(view)
+    }
+
+    // ---- pickers --------------------------------------------------------------------------------
+
+    private fun pickMethod() {
+        val ids = (CalculationMethod.all.map { it.id } + SettingsStore.METHOD_CUSTOM).distinct()
+        val labels = ids.map { getString(CalculationMethod.labelRes(it)) }.toTypedArray()
+        val current = ids.indexOf(settings.methodId).coerceAtLeast(0)
+        singleChoice(R.string.pref_method, labels, current) { which ->
+            settings.methodId = ids[which]
+            rearm()
+            rebuildSoon()
+        }
+    }
+
+    private fun pickAsr() {
+        val values = ShadowFactor.values()
+        singleChoice(R.string.pref_asr, arrayOf(getString(R.string.asr_standard), getString(R.string.asr_hanafi)),
+            values.indexOf(settings.shadowFactor)) { which ->
+            settings.shadowFactor = values[which]
+            rearm()
+        }
+    }
+
+    private fun pickHighLatitude() {
+        val values = HighLatitudeRule.values()
+        singleChoice(R.string.pref_high_latitude,
+            values.map { highLatitudeName(it) }.toTypedArray(),
+            values.indexOf(settings.highLatitudeRule)) { which ->
+            settings.highLatitudeRule = values[which]
+            rearm()
+        }
+    }
+
+    private fun pickRounding() {
+        val values = RoundingRule.values()
+        singleChoice(R.string.pref_rounding,
+            values.map { roundingName(it) }.toTypedArray(),
+            values.indexOf(settings.roundingRule)) { which ->
+            settings.roundingRule = values[which]
+            rearm()
+        }
+    }
+
+    private fun pickReminder(prayer: Prayer) {
+        val options = intArrayOf(0, 5, 10, 15, 20, 30, 45, 60)
+        singleChoice(
+            R.string.pref_reminder_before,
+            options.map {
+                if (it == 0) getString(R.string.none)
+                else getString(R.string.minutes_value, it)
+            }.toTypedArray(),
+            options.indexOf(settings.preReminderMinutes(prayer)).coerceAtLeast(0)
+        ) { which ->
+            settings.setPreReminderMinutes(prayer, options[which])
+            rearm()
+        }
+    }
+
+    private fun pickDuration() {
+        val options = intArrayOf(60, 120, 180, 240, 300, 420, 600)
+        singleChoice(R.string.pref_adhan_length,
+            options.map { getString(R.string.seconds_value, it) }.toTypedArray(),
+            options.indexOf(settings.adhanDurationSeconds).coerceAtLeast(0)) { which ->
+            settings.adhanDurationSeconds = options[which]
+        }
+    }
+
+    private fun pickLaunchMode() {
+        val values = AdhanDisplayMode.values()
+        singleChoice(R.string.pref_launch_mode,
+            values.map { launchModeName(it) }.toTypedArray(),
+            values.indexOf(modeFromPreference())) { which ->
+            settings.adhanLaunchMode = when (values[which]) {
+                AdhanDisplayMode.FULL_SCREEN_INTENT -> SettingsStore.LAUNCH_FULL_SCREEN_INTENT
+                AdhanDisplayMode.HEADS_UP -> SettingsStore.LAUNCH_HEADS_UP
+                AdhanDisplayMode.NOTIFICATION_ONLY -> SettingsStore.LAUNCH_NOTIFICATION_ONLY
+            }
+        }
+    }
+
+    /**
+     * Per-prayer sound choice. The system ringtone picker and the document picker are used instead of
+     * a custom file browser: both already exist on every Android build and both persist read access
+     * for us, which is the part that is easy to get wrong.
+     */
+    private fun pickSound(prayer: Prayer) {
+        val stored = settings.soundFor(prayer)
+        val options = ArrayList<Pair<String, SoundSpec?>>()
+        for (spec in SoundSpec.bundledOptions) options += soundName(spec) to spec
+        options += getString(R.string.sound_ringtone_picker) to null
+        options += getString(R.string.sound_file_picker) to null
+        val labels = options.map { it.first }.toTypedArray()
+        val current = options.indexOfFirst { it.second == stored }.coerceAtLeast(0)
+        singleChoice(R.string.pref_sound, labels, current) { which ->
+            val chosen = options[which].second
+            soundTargetPrayer = prayer
+            soundUsesDocument = which == options.size - 1
+            when {
+                chosen != null -> {
+                    settings.setSoundFor(prayer, chosen)
+                    player.preview(chosen, 5)
+                    rebuildSoon()
+                }
+                soundUsesDocument -> launchSafely(documentPickerIntent())
+                else -> launchSafely(ringtonePickerIntent())
+            }
+        }
+    }
+
+    private fun ringtonePickerIntent() = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+    }
+
+    private fun documentPickerIntent() = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+        addCategory(Intent.CATEGORY_OPENABLE)
+        type = "audio/*"
+    }
+
+    private fun launchSafely(intent: Intent) {
+        runCatching { soundPicker.launch(intent) }
+            .onFailure { android.util.Log.w("Settings", "system sound picker unavailable", it) }
+    }
+
+    private val soundPicker = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val prayer = soundTargetPrayer ?: return@registerForActivityResult
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val picked = result.data?.let { data ->
+           @Suppress("DEPRECATION")
+            data.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                ?: data.data
+        }
+        if (picked == null) return@registerForActivityResult
+        persistSound(prayer, picked)
+    }
+
+    /**
+     * A ringtone URI and a document URI need different SoundSpec kinds because they are played back
+     * differently - only the document one carries a persistable permission.
+     */
+    private fun persistSound(prayer: Prayer, uri: Uri) {
+        val spec = if (soundUsesDocument) SoundSpec.fromDocumentUri(uri)
+        else SoundSpec.fromRingtoneUri(uri)
+        settings.setSoundFor(prayer, spec)
+        val take = takePersistableUriPermission(uri)
+        if (!take) {
+            android.util.Log.w("Settings", "could not persist read access for $uri")
+        }
+        rebuildSoon()
+    }
+
+    private fun takePersistableUriPermission(uri: Uri): Boolean = runCatching {
+        contentResolver.takePersistableUriPermission(
+            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+        )
+        true
+    }.getOrDefault(false)
+
+    private var soundTargetPrayer: Prayer? = null
+    private var soundUsesDocument = false
+
+    private fun pickLanguage() {
+        val tags = App.languageTags()
+        singleChoice(R.string.pref_language,
+            tags.map { getString(it.second) }.toTypedArray(),
+            tags.indexOfFirst { it.first == settings.languageTag }.coerceAtLeast(0)) { which ->
+            settings.languageTag = tags[which].first
+            // setApplicationLocales was tried first and failed silently on this device: AppCompat
+            // only restarts Activities for apps targeting API 33+, so the screen kept the old
+            // language while the system per-app locale setting claimed the new one.
+            (application as App).onLanguageChanged()
+        }
+    }
+
+    private fun pickTheme() {
+        singleChoice(R.string.pref_theme,
+            arrayOf(getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark)),
+            settings.darkMode) { which ->
+            settings.darkMode = which
+            // recreate() alone re-inflates against the old night mode, so the mode has to be applied
+            // first or the choice would only land on the next cold start.
+            (application as App).applyThemeMode()
+            recreate()
+        }
+    }
+
+    private fun singleChoice(titleRes: Int, items: Array<String>, current: Int, onPick: (Int) -> Unit): Dialog =
+        AlertDialog.Builder(this)
+            .setTitle(titleRes)
+            .setSingleChoiceItems(items, current) { dialog, which ->
+                onPick(which)
+                dialog.dismiss()
+                // Every row shows a computed value, so any choice can change what another row reads.
+                binding.settingsContainer.post { build() }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+
+    /** Rows show computed text, so a change to one preference must repaint the others. */
+    private fun rebuildSoon() {
+        binding.settingsContainer.post { build() }
+    }
+
+    // ---- labels ---------------------------------------------------------------------------------
+
+    private fun asrLabel() = getString(
+        if (settings.shadowFactor == ShadowFactor.HANAFI) R.string.asr_hanafi else R.string.asr_standard
+    )
+
+    private fun highLatitudeLabel() = highLatitudeName(settings.highLatitudeRule)
+
+    private fun highLatitudeName(rule: HighLatitudeRule) = getString(
+        when (rule) {
+            HighLatitudeRule.NONE -> R.string.high_lat_none
+            HighLatitudeRule.MIDDLE_OF_THE_NIGHT -> R.string.high_lat_middle
+            HighLatitudeRule.SEVENTH_OF_THE_NIGHT -> R.string.high_lat_seventh
+            HighLatitudeRule.AHLUL_BAYT -> R.string.high_lat_ahlulbayt
+            HighLatitudeRule.TWILIGHT_ANGLE -> R.string.high_lat_angle
+        }
+    )
+
+    private fun roundingLabel() = roundingName(settings.roundingRule)
+
+    private fun roundingName(rule: RoundingRule) = getString(
+        when (rule) {
+            RoundingRule.NONE -> R.string.round_none
+            RoundingRule.MINUTE -> R.string.round_minute
+            RoundingRule.QUARTER_HOUR -> R.string.round_quarter
+            RoundingRule.FIVE_MINUTES -> R.string.round_five
+        }
+    )
+
+    private fun reminderLabel(prayer: Prayer): String {
+        val minutes = settings.preReminderMinutes(prayer)
+        return if (minutes == 0) getString(R.string.none)
+        else getString(R.string.minutes_value, minutes)
+    }
+
+    private fun soundLabel(prayer: Prayer) = soundName(settings.soundFor(prayer))
+
+    private fun soundName(spec: SoundSpec) = getString(
+        when (spec) {
+            SoundSpec.BUNDLED_ADHAN -> R.string.sound_adhan
+            SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
+            SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
+            SoundSpec.SILENT -> R.string.sound_silent
+            else -> R.string.sound_custom
+        }
+    )
+
+    private fun launchModeLabel() = launchModeName(modeFromPreference())
+
+    private fun launchModeName(mode: AdhanDisplayMode) = getString(
+        when (mode) {
+            AdhanDisplayMode.FULL_SCREEN_INTENT -> R.string.launch_full_screen
+            AdhanDisplayMode.HEADS_UP -> R.string.launch_heads_up
+            AdhanDisplayMode.NOTIFICATION_ONLY -> R.string.launch_notification_only
+        }
+    )
+
+    private fun modeFromPreference(): AdhanDisplayMode = runCatching {
+        AdhanLaunchPlanner.plan(this, OverlayAccess.canDrawOverlays(this))
+    }.getOrDefault(AdhanDisplayMode.HEADS_UP)
+
+    private fun languageLabel() = getString(
+        App.languageTags().firstOrNull { it.first == settings.languageTag }?.second
+            ?: R.string.language_system
+    )
+
+    private fun skinLabel() = getString(
+        when (settings.skin) {
+            "kashi" -> R.string.skin_kashi
+            "celestial" -> R.string.skin_celestial
+            "ink" -> R.string.skin_ink
+            else -> R.string.skin_glass
+        }
+    )
+
+    private fun layoutLabel() = getString(
+        when (settings.layoutStyle) {
+            SettingsStore.LAYOUT_MINIMAL -> R.string.layout_minimal
+            SettingsStore.LAYOUT_CELESTIAL -> R.string.layout_celestial
+            else -> R.string.layout_arc
+        }
+    )
+
+    private fun themeLabel() = getString(
+        when (settings.darkMode) {
+            1 -> R.string.theme_light
+            2 -> R.string.theme_dark
+            else -> R.string.theme_system
+        }
+    )
+
+    private fun prayerLabel(prayer: Prayer) = when (prayer) {
+        Prayer.FAJR -> R.string.fajr
+        Prayer.SUNRISE -> R.string.sunrise
+        Prayer.DHUHR -> R.string.dhuhr
+        Prayer.ASR -> R.string.asr
+        Prayer.MAGHRIB -> R.string.maghrib
+        Prayer.ISHA -> R.string.isha
+    }
+
+    private fun applyOverlay() {
+        if (settings.overlayTickerEnabled && OverlayAccess.canDrawOverlays(this)) {
+            OverlayService.show(this)
+        } else {
+            OverlayService.hide(this)
+        }
+    }
+
+    private fun rearm() {
+        AlarmScheduler.rescheduleAll(this, "settings")
+    }
+}

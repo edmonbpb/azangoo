@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+build/
+app/build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keystores and secrets
+*.jks
+*.keystore
+keystore.properties
+
+# Scratch files at the repository root
+/get
+/stitch

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ink's card: no fill, no radius, one hairline on the top edge only. A <layer-list> rather than a
+     <shape> because a stroke cannot be limited to one side. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="top" android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azDivider" />
+        </shape>
+    </item>
+</layer-list>

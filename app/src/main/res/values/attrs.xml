@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom colour attributes, so a layout can ask for "whatever the skin calls a card surface"
+     instead of naming a concrete colour. One set of layouts then serves all four skins; the theme
+     in force at inflate time decides what each name resolves to.
+
+     Declared here rather than in a library because the app has no theme module: these seventeen
+     names are the whole public surface of the skin system. See docs/THEME-CONTRACT.md. -->
+<resources>
+
+    <!-- Surfaces and strokes -->
+    <attr name="azSurface" format="color" />
+    <attr name="azSurfaceMuted" format="color" />
+    <attr name="azStrokeEdge" format="color" />
+    <attr name="azRowSelected" format="color" />
+    <attr name="azRowPressed" format="color" />
+    <attr name="azDivider" format="color" />
+
+    <!-- Text that sits on something other than the page: a primary fill, the Adhan page, the hero
+         band, or a card. A single "text_secondary" cannot serve all four, which is why these are
+         separate names rather than one darkening rule. -->
+    <attr name="azTextOnPrimary" format="color" />
+    <attr name="azTextOnDark" format="color" />
+    <attr name="azTextOnTeal" format="color" />
+    <attr name="azTextSecondaryGlass" format="color" />
+
+    <!-- Status -->
+    <attr name="azOk" format="color" />
+    <attr name="azWarn" format="color" />
+
+    <!-- Adhan page -->
+    <attr name="azAdhanBg" format="color" />
+    <attr name="azAdhanAccent" format="color" />
+    <attr name="azAdhanInk" format="color" />
+
+    <!-- The hero band. Three stops because a two-stop gradient bands visibly on an 8-bit panel at
+         this size; the middle stop is what keeps the transition smooth. -->
+    <attr name="azHeroTop" format="color" />
+    <attr name="azHeroMid" format="color" />
+    <attr name="azHeroBottom" format="color" />
+
+    <!-- Drawables rather than colours: the ink skin changes the shape of a card (no radius, no
+         fill, one top rule), so a layout cannot express it as a colour swap. -->
+    <attr name="azCard" format="reference" />
+    <attr name="azRow" format="reference" />
+</resources>

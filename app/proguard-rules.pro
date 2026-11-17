@@ -1,0 +1,3 @@
+-keepclassmembers class * extends android.app.Application { *; }
+-keep class com.azangoo.adhan.core.** { *; }
+-dontwarn org.jetbrains.annotations.**

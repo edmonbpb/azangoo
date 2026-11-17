@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ring drawn around each skin colour swatch in the theme picker: a solid themed edge colour,
+     sized as an oval; the layout makes it 12dp and lays the swatch circles inside it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="?attr/azStrokeEdge" />
+</shape>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/azRow"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:padding="@dimen/screen_margin">
+
+    <!-- Three swatches preview the skin: primary, hero top, hero bottom. The concrete colours are
+         applied by the activity, since they depend on the row's skin, not on the row's own theme. -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/theme_swatch_a"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:background="@drawable/bg_swatch" />
+
+        <View
+            android:id="@+id/theme_swatch_b"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_swatch" />
+
+        <View
+            android:id="@+id/theme_swatch_c"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_swatch" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/theme_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:textSize="@dimen/text_body" />
+
+    <ImageView
+        android:id="@+id/theme_check"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="@string/skin_applied_hint"
+        android:src="@drawable/ic_check"
+        android:tint="?attr/colorPrimary"
+        android:visibility="invisible" />
+</LinearLayout>

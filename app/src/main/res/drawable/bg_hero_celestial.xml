@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Celestial's window backdrop: same two-layer shape, stops from its own tokens so night mode
+     resolves them against the celestial night palette and not the glass one.
+
+     The flat layer under the band is the PAGE colour, not the gradient's last stop. Those are two
+     different colours in the lab: the band fades into the page, and using the gradient's own end
+     colour here painted the whole lower screen in the dark hero tone. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/celestial_bg" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top"
+        android:height="300dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="@color/celestial_hero_top"
+                android:centerColor="@color/celestial_hero_mid"
+                android:endColor="@color/celestial_hero_bottom" />
+        </shape>
+    </item>
+</layer-list>

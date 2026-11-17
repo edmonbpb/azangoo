@@ -1,0 +1,395 @@
+# ASSETS — provenance and licence record
+
+Scope: the two bundled asset deliverables of this project.
+
+* `app/src/main/res/raw/{adhan,chime,beep}.ogg` — referenced from Kotlin as
+  `R.raw.adhan`, `R.raw.chime`, `R.raw.beep` (see
+  `app/src/main/kotlin/com/azangoo/adhan/data/SoundSpec.kt`).
+* `app/src/main/assets/cities.csv` — parsed by
+  `app/src/main/kotlin/com/azangoo/adhan/data/CityRepository.kt`.
+
+Toolchain used for everything below: **ffmpeg / ffprobe 9.0.1**
+(`ffmpeg version 9.0.1-full_build-www.gyan.dev`), **Python 3.12.10**, Git Bash on
+Windows. Every command listed was actually run; nothing was paraphrased.
+
+---
+
+## 1. Bundled audio — `app/src/main/res/raw/`
+
+### Licence verdict
+
+| File | Origin | Licence | Verified from |
+|---|---|---|---|
+| `adhan.ogg` | Archive.org item `adhan.notifications`, file `Nasser_al_Qatami_Adhan.mp3` | **CC Public Domain Mark 1.0** (`licenseurl = http://creativecommons.org/publicdomain/mark/1.0/`) — no attribution obligation, no NC/ND restriction | item metadata JSON `https://archive.org/metadata/adhan.notifications` |
+| `chime.ogg` | generated locally with ffmpeg 9.0.1 by this project | no third-party work involved → project-owned | — |
+| `beep.ogg` | generated locally with ffmpeg 9.0.1 by this project | no third-party work involved → project-owned | — |
+
+All three are free for commercial reuse. No CC-BY-NC, CC-BY-ND, "all rights
+reserved" or "no reuse" material was used, and no URL in this file is invented —
+each one was fetched with HTTP 200 during this build.
+
+### 1.1 `adhan.ogg` — genuine Adhan recording (not a synthesised placeholder)
+
+The synthesised fallback described in the brief was **not needed**: the
+Internet Archive search API yielded recordings whose `licenseurl` field is the
+Creative Commons **Public Domain Mark**, which satisfies the CC0 / PD / CC-BY
+requirement.
+
+Search that found it (run against the API, HTTP 200):
+
+```bash
+curl -sS -G "https://archive.org/advancedsearch.php" \
+  --data-urlencode 'q=mediatype:(audio) AND (adhan OR muezzin) AND licenseurl:("http://creativecommons.org/publicdomain/mark/1.0/")' \
+  --data-urlencode 'fl[]=identifier' --data-urlencode 'fl[]=licenseurl' --data-urlencode 'fl[]=title' \
+  --data-urlencode 'rows=40' --data-urlencode 'output=json'
+```
+
+`numFound: 12`. The PD-marked candidates examined and their disposition:
+
+| identifier | title / file | licence field | disposition |
+|---|---|---|---|
+| `adhan.notifications` | "Adhan Notifications" — `Nasser_al_Qatami_Adhan.mp3` 1 158 044 B / 132.4 s | `publicdomain/mark/1.0` | **selected** — studio-quality Adhan by named muezzins, explicitly packaged as prayer-time notification audio, and the only candidate inside the ≤ 2 MB download budget |
+| `adhan.recordings.from.doha.qatar` | 5 files, 2.4–2.9 MB each | `publicdomain/mark/1.0` | rejected: every file > 2 MB |
+| `AdanAlfajrFouadAdan` | 0.9–2.7 MB per file | `publicdomain/mark/1.0` | not needed |
+| `zied_hadj_hassen1` | muezzin of Quba Mosque, 3.3 MB mp3 | `publicdomain/mark/1.0` | rejected: > 2 MB |
+| `aporee_58324_66900`, `aporee_58326_6690{3,5,6}`, `aporee_58324_66913`, `aporee_51290_58535`, `aporee_23335_27099`, `aporee_27316_31468`, `aporee_33970_39071`, `aporee_65048_75137`, `aporee_70595_82325`, `aporee_62186_71573` (field recordings, radio-aporee-maps) | 4:00–8:36 muezzin field recordings | `publicdomain/mark/1.0` | rejected: 4.4–19 MB each, and they carry marina/traffic/animal ambience that is wrong for an indoor alarm |
+| `aporee_*` items with `licenses/by-nc`, `by-nc-nd`, `by-nc-sa`, `by-sa`, `by-nd` | various | NC / ND / SA | **excluded up front** — NC and ND breach the brief; SA (share-alike) would put a copyleft obligation on the derived asset |
+
+Source record:
+
+* item page: <https://archive.org/details/adhan.notifications>
+* metadata (licence evidence): <https://archive.org/metadata/adhan.notifications>
+  → `"licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/"`,
+  `"title": "Adhan Notifications"`, `"description": "Adhan Notifications for Prayer Times."`,
+  `collection: cratediggers, folksoundomy`, uploader `abd.al.rahman@hushmail.com`
+* downloaded file: <https://archive.org/download/adhan.notifications/Nasser_al_Qatami_Adhan.mp3>
+  → HTTP 200, **1 158 044 bytes**
+* SHA-256 of the downloaded mp3: `7b315dc7ff14127608a4794e2d099055509788d4491f8c1488aa1624d2681a80`
+* ffprobe of the source: `mp3`, duration **132.378500 s**, 22050 Hz, 2 channels,
+  69 983 bit/s, plus one embedded `mjpeg` cover-art stream (dropped with
+  `-map 0:a:0`). Duration > 20 s ⇒ audio verified.
+
+Transcode actually run:
+
+```bash
+ffmpeg -y -i nasser.mp3 -map 0:a:0 -t 131.0 \
+  -af "volume=-4dB,afade=t=in:st=0:d=0.8,afade=t=out:st=129.0:d=2.0,aresample=22050,aformat=channel_layouts=mono" \
+  -c:a libvorbis -b:a 48k adhan.ogg
+```
+
+`-t 131.0` drops the last 1.4 s of trailing silence; `-4 dB` exists because the
+source hits 0 dBFS and the lossy encode adds inter-sample overshoot (without it
+the encoded true peak was +0.7 dBTP). The trailing 2 s fade prevents a click when
+the alarm stops.
+
+`adhan.ogg` — ffprobe / ebur128:
+
+```
+codec Vorbis, Ogg container, mono, 22050 Hz
+duration  131.000000 s
+size      829162 bytes (809 KiB)
+bit rate  48000 bit/s nominal, 50635 bit/s container average
+loudness  -17.5 LUFS integrated, LRA 6.8 LU, true peak -1.4 dBFS
+sha256    a80502ee8ae3d2a3b11a93c7666a1d77afce86ec667d8af09a05d2879611c686
+```
+
+Integrity checks performed: the mp3 decode logged exactly one malformed frame
+(`[mp3float] Header missing`, 1 occurrence of 1 message); the decoded 131 s of
+`adhan.ogg` were then swept sample-by-sample in 1-second blocks — no block below
+-45 dBFS RMS (minimum -33.1 dBFS), no abrupt > 18 dB RMS step, so the packet loss
+produced no audible dropout. **Caveat, stated honestly:** the audio was analysed,
+not auditioned by a human, and the recording is a performance of the Adhan whose
+upload was PD-marked by the uploader; the licence claim above is exactly what the
+source metadata asserts.
+
+### 1.2 `chime.ogg` — generated locally, no third-party work involved
+
+Gentle three-note ascending bell motif (G5 783.99 Hz → B5 987.77 Hz → D6
+1174.66 Hz, 620 ms apart), each stroke a fundamental plus two quiet partials with
+a `(1-exp(-160t))` attack and `exp(-k t)` decay, low-passed, with a short echo:
+
+```bash
+ffmpeg -y \
+  -f lavfi -i "aevalsrc=0.30*(1-exp(-160*t))*exp(-1.5*t)*sin(2*PI*783.99*t)+0.09*(1-exp(-160*t))*exp(-2.4*t)*sin(2*PI*1567.98*t)+0.035*(1-exp(-160*t))*exp(-3.2*t)*sin(2*PI*2351.97*t):s=22050:d=3.9" \
+  -f lavfi -i "aevalsrc=0.30*(1-exp(-160*t))*exp(-1.7*t)*sin(2*PI*987.77*t)+0.09*(1-exp(-160*t))*exp(-2.6*t)*sin(2*PI*1975.53*t)+0.035*(1-exp(-160*t))*exp(-3.4*t)*sin(2*PI*2963.3*t):s=22050:d=3.4" \
+  -f lavfi -i "aevalsrc=0.32*(1-exp(-160*t))*exp(-1.4*t)*sin(2*PI*1174.66*t)+0.10*(1-exp(-160*t))*exp(-2.3*t)*sin(2*PI*2349.32*t)+0.04*(1-exp(-160*t))*exp(-3.1*t)*sin(2*PI*3523.98*t):s=22050:d=3.1" \
+  -filter_complex "[0:a]adelay=0:all=1,apad=whole_dur=4[p0];[1:a]adelay=620:all=1,apad=whole_dur=4[p1];[2:a]adelay=1240:all=1,apad=whole_dur=4[p2];[p0][p1][p2]amix=inputs=3:duration=longest:normalize=0,aecho=0.7:0.35:38:0.3,lowpass=f=5200,highpass=f=180,volume=13.1dB,afade=t=in:st=0:d=0.01,afade=t=out:st=3.6:d=0.4,aresample=22050,aformat=channel_layouts=mono[out]" \
+  -map "[out]" -t 4.0 -c:a libvorbis -b:a 56k chime.ogg
+```
+
+```
+codec Vorbis, Ogg, mono, 22050 Hz
+duration  4.000000 s   size 12910 bytes (13 KiB)
+bit rate  56000 nominal, 25820 container average
+loudness  -17.9 LUFS, LRA 3.4 LU, true peak -5.3 dBFS
+sha256    ab0acaa2d96aa9d7145df74529f84dd3d86aff6df22a53041fe012ee9d2a7080
+```
+
+The three strokes were confirmed present and in ascending order by a Goertzel
+scan of the decoded PCM (loudest of {784, 988, 1175} Hz per 2048-sample window:
+784 → 784 → 988 → 1175 → 1175 …).
+
+### 1.3 `beep.ogg` — generated locally, no third-party work involved
+
+Two-tone alert (A5 880 Hz then D6 1174.66 Hz, 520 ms apart), fast attack, short
+ring-out, small echo tail:
+
+```bash
+ffmpeg -y \
+  -f lavfi -i "aevalsrc=0.34*(1-exp(-400*t))*exp(-6.5*t)*sin(2*PI*880*t)+0.10*(1-exp(-400*t))*exp(-9*t)*sin(2*PI*1760*t):s=22050:d=1.5" \
+  -f lavfi -i "aevalsrc=0.34*(1-exp(-400*t))*exp(-5.0*t)*sin(2*PI*1174.66*t)+0.10*(1-exp(-400*t))*exp(-7.5*t)*sin(2*PI*2349.32*t):s=22050:d=1.4" \
+  -filter_complex "[0:a]adelay=0:all=1,apad=whole_dur=2[q0];[1:a]adelay=520:all=1,apad=whole_dur=2[q1];[q0][q1]amix=inputs=2:duration=longest:normalize=0,highpass=f=200,lowpass=f=4200,aecho=0.6:0.3:120:0.25,volume=16.2dB,afade=t=in:st=0:d=0.005,afade=t=out:st=1.8:d=0.18,aresample=22050,aformat=channel_layouts=mono[out]" \
+  -map "[out]" -t 2.0 -c:a libvorbis -b:a 56k beep.ogg
+```
+
+```
+codec Vorbis, Ogg, mono, 22050 Hz
+duration  2.000000 s   size 7007 bytes (7 KiB)
+bit rate  56000 nominal, 28028 container average
+loudness  -17.9 LUFS, true peak -7.0 dBFS
+sha256    adbac67e0c6a1fa1d5e8493a603eab6abd162c2fa98cfce2daee25944c518fcc
+```
+
+### 1.4 Size budget
+
+`829162 + 12910 + 7007 = 849079 bytes` = **829 KiB total**, i.e. ~28 % of the
+3 MB budget for 1-2 GB RAM devices. All three sit within ~0.5 dB of each other in
+perceived loudness (-17.5 / -17.9 / -17.9 LUFS) so a chime → Adhan sequence does
+not jump in level, and none clips on playback.
+
+### 1.5 Build compatibility notes
+
+* File names are `adhan.ogg` / `chime.ogg` / `beep.ogg`, so AAPT emits exactly
+  `R.raw.adhan`, `R.raw.chime`, `R.raw.beep` as used by
+  `SoundResolver.bundledResId`. Lowercase a-z only, no digits or underscores.
+* Ogg/Vorbis in `res/raw` is decoded by `MediaPlayer` on every supported API
+  level, and `.ogg` is in AAPT2's default **do-not-compress** extension list.
+  That matters: `AdhanPlayer.buildPlayer` uses
+  `resources.openRawResourceFd(...)` + `setDataSource(fd, startOffset, length)`,
+  which only works for uncompressed raw resources. Do not add a `noCompress`
+  override that excludes `.ogg`.
+
+---
+
+## 2. Bundled gazetteer — `app/src/main/assets/cities.csv`
+
+**Dataset:** GeoNames gazetteer extract, *cities15000* ("all cities with a
+population > 15000 or capitals").
+**Licence:** Creative Commons Attribution 4.0 — verified from the dataset itself,
+`https://download.geonames.org/export/dump/readme.txt` lines 6-7:
+"This work is licensed under a Creative Commons Attribution 4.0 License, see
+https://creativecommons.org/licenses/by/4.0/". The same statement is served at
+`https://download.geonames.org/export/dump/`. **Attribution required** — see §3.
+
+**Downloads (all HTTP 200, fetched in this build):**
+
+| file | URL | bytes | served Last-Modified |
+|---|---|---|---|
+| `cities15000.zip` | `https://download.geonames.org/export/dump/cities15000.zip` | 3 359 451 | Wed, 23 Sep 2026 01:52:12 GMT (ETag `"3342db-65c1cbb5cc721"`) |
+| `cities15000.txt` (inside the zip) | — | 8 533 919 (34 148 tab-separated records) | — |
+| `countryInfo.txt` | `https://download.geonames.org/export/dump/countryInfo.txt` | 31 678 | — |
+| `timeZones.txt` | `https://download.geonames.org/export/dump/timeZones.txt` | 13 896 | — |
+
+`countryCodes.txt`, referenced in the brief, **does not exist** (404);
+`countryInfo.txt` column 5 ("Country") is the English country name actually used.
+
+**Column-layout correction.** The brief said field 1 = name, 3 = lat, 4 = lon,
+8 = country code, 14 = timezone, 16 = population. That is not what the downloaded
+file contains. Verified against the file header documented in `readme.txt`
+("main 'geoname' table"), 0-based:
+`0 geonameid, 1 name, 2 asciiname, 3 alternatenames, 4 latitude, 5 longitude,
+6 feature class, 7 feature code, 8 country code, 9 cc2, 10 admin1, 11 admin2,
+12 admin3, 13 admin4, 14 population, 15 elevation, 16 gtopo30, 17 timezone,
+18 modification date`. Spot-checked against the `Shanghai` record (population
+24 874 500 at index 14, `Asia/Shanghai` at index 17). The script below uses these
+real indices.
+
+**Processing.** Exact retrieval and unzip:
+
+```bash
+curl -sSL "https://download.geonames.org/export/dump/cities15000.zip" -o cities15000.zip
+unzip -o cities15000.zip cities15000.txt
+curl -sSL "https://download.geonames.org/export/dump/countryInfo.txt" -o countryInfo.txt
+curl -sSL "https://download.geonames.org/export/dump/timeZones.txt"   -o timeZones.txt
+GEOSRC=/path/to/above python3 build_cities.py app/src/main/assets/cities.csv
+```
+
+where `build_cities.py` is verbatim:
+
+```python
+#!/usr/bin/env python3
+import os, re, sys
+from pathlib import Path
+
+SRC = Path(os.environ.get("GEOSRC", "."))
+OUT = Path(sys.argv[1])
+
+# IANA zone ids published by GeoNames itself - used to validate column 17.
+TZ_OK = set()
+for line in (SRC / "timeZones.txt").read_text(encoding="utf-8").splitlines()[1:]:
+    f = line.split("\t")
+    if len(f) >= 2:
+        TZ_OK.add(f[1].strip())
+
+CC2NAME = {}
+for line in (SRC / "countryInfo.txt").read_text(encoding="utf-8", errors="replace").splitlines():
+    if line.startswith("#") or not line.strip():
+        continue
+    f = line.split("\t")
+    if len(f) >= 5 and f[0].strip():
+        CC2NAME[f[0].strip()] = f[4].strip()
+
+BAD = re.compile(r"[^A-Za-z0-9 .'\-()/]")
+
+
+def clean(s):
+    """ASCII-safe, separator-safe display name (no commas, quotes or tabs)."""
+    s = s.replace(",", " ").replace('"', " ").replace("\t", " ")
+    s = BAD.sub("", s)
+    return re.sub(r"\s+", " ", s).strip(" .-()/").strip()
+
+
+rows, stats = [], dict.fromkeys(
+    ("total", "short", "nontz", "badcoord", "noname", "nocountry",
+     "ele_fallback", "ele_sentinel"), 0)
+
+for line in (SRC / "cities15000.txt").read_text(encoding="utf-8").splitlines():
+    stats["total"] += 1
+    f = line.split("\t")
+    if len(f) < 19:
+        stats["short"] += 1; continue
+    tz = f[17].strip()
+    if tz not in TZ_OK:
+        stats["nontz"] += 1; continue
+    try:
+        lat, lon = round(float(f[4]), 4), round(float(f[5]), 4)
+    except ValueError:
+        stats["badcoord"] += 1; continue
+    if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+        stats["badcoord"] += 1; continue
+    try:
+        pop = int(f[14])
+    except ValueError:
+        pop = 0
+    # column 15 (measured elevation) is empty for ~87% of cities15000 rows;
+    # fall back to column 16 (gtopo30 = SRTM 30 m digital elevation model).
+    ele_src = f[15].strip() or f[16].strip()
+    if not f[15].strip():
+        stats["ele_fallback"] += 1
+    try:
+        ele = int(round(float(ele_src)))
+    except ValueError:
+        ele = 0
+    if ele == -9999:                      # GeoNames SRTM "no data" sentinel
+        ele = 0; stats["ele_sentinel"] += 1
+    cc = f[8].strip()
+    country = clean(CC2NAME.get(cc, ""))
+    name = clean(f[2] or f[1])
+    if not name:
+        stats["noname"] += 1; continue
+    if not country:
+        stats["nocountry"] += 1
+    rows.append((pop, name.lower(), name, country, cc, lat, lon, ele, tz))
+
+# population descending, name/country as a stable tie-break -> reproducible order
+rows.sort(key=lambda r: (-r[0], r[1], r[4]))
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+with OUT.open("w", encoding="utf-8", newline="\n") as fh:
+    fh.write("name,country,countryCode,latitude,longitude,elevation,timezoneId\n")
+    for _, _, n, c, cc, lat, lon, ele, tz in rows:
+        fh.write("%s,%s,%s,%.4f,%.4f,%d,%s\n" % (n, c, cc, lat, lon, ele, tz))
+```
+
+Run output:
+
+```
+input lines            : 34148     dropped short row      : 0
+dropped unknown zone   : 0         dropped bad coords     : 0
+dropped unusable name  : 0         rows without country   : 0
+elevation from gtopo30 : 29656     elevation -9999 -> 0   : 56
+data rows written      : 34148     distinct countries     : 244
+distinct timezones     : 356       top-60 have a cc       : True
+bytes                  : 1935452
+```
+
+**Result: 34 148 data rows + 1 header = 34 149 lines, 1 935 452 bytes (1.85 MB).**
+Nothing from `cities15000.txt` was discarded — the dump's whole coverage
+(population > 15 000, plus every national and provincial capital) is in the file,
+which is why the curated-fallback list was not needed. Sorted by population
+descending. First 5 lines:
+
+```
+name,country,countryCode,latitude,longitude,elevation,timezoneId
+Shanghai,China,CN,31.2222,121.4581,12,Asia/Shanghai
+Chongqing,China,CN,29.5603,106.5577,289,Asia/Shanghai
+Chengdu,China,CN,30.6667,104.0667,499,Asia/Shanghai
+Beijing,China,CN,39.9075,116.3972,49,Asia/Shanghai
+```
+
+The first 60 rows are what `CityRepository.popular` returns: Shanghai, Chongqing,
+Chengdu, Beijing, Guangzhou, Shenzhen, Kinshasa, Istanbul, Lagos, Ho Chi Minh
+City, Tianjin, Wuhan, Lahore, Xi'an, Mumbai, Sao Paulo, Mexico City, … — i.e.
+world's-most-populous, not a curated "Muslim-world first" list. Every one of the
+60 has a non-empty `countryCode`, so none is filtered out by `popular`.
+
+**Validation performed:**
+
+* Re-implemented `CityRepository.readAsset` (`split(',', limit = 7)`, ≥ 6 parts,
+  `toDouble()` on columns 4-6): **34 148 rows parsed, 0 skipped, 0 empty
+  `timezoneId`.**
+* `awk -F, '{print NF}'` ⇒ every one of the 34 149 lines has exactly 7 fields;
+  the file is pure ASCII, LF-only, no BOM, no `"` and no tab, so **no field can
+  contain a comma**.
+* All 356 distinct zone ids matched against `java.util.TimeZone.getAvailableIDs()`
+  from a real JDK (632 ids): **0 unknown**, so `timezoneOf()` will never silently
+  degrade to GMT. Spot coordinates checked: Tehran 35.6944/51.4215 1178 m
+  `Asia/Tehran`, Cairo 30.0626/31.2497 23 m `Africa/Cairo`, Istanbul
+  41.0138/28.9497 39 m `Europe/Istanbul`, Jakarta -6.2146/106.8451 16 m
+  `Asia/Jakarta`.
+* Coverage spot-check per requested country (capitals + provincial capitals):
+  Iran 428 rows, Turkey 432, Pakistan 372, India 3 779, Indonesia 448, Egypt 241,
+  Morocco 180, Iraq 105, Saudi Arabia 98, Algeria 295, Tunisia 130, Nigeria 270,
+  Bangladesh 137, Malaysia 355, UK 866, France 692, Germany 1140, USA 3 408,
+  Canada 510, Australia 313, Russia 1108, Kazakhstan 84, Uzbekistan 112, Georgia
+  17, Armenia 29, Azerbaijan 65, UAE 63, Qatar 26, Kuwait 18, Bahrain 8, Oman 28,
+  Jordan 34 — 244 distinct country codes in total.
+
+**Known limitations of the source data (not introduced by this pipeline):**
+
+1. `name` is GeoNames `asciiname` (the brief's allowed option), so English
+   exonyms are absent: *Makkah* not "Mecca", *Koeln* not "Cologne", *Fes* not
+   "Fez", *Hamadan*, *Basrah*, *Sulaymaniyah*, *Madinah*, *New York City*. The
+   English forms live in GeoNames `alternateNamesV2.zip`, which is 204 799 221
+   bytes — far too heavy to justify as a one-off build input. If "Mecca" must be
+   findable, the fix is a small alias table in Kotlin or a follow-up that joins
+   the EN-tagged alternate names.
+2. ~87 % of `cities15000` rows have an empty measured elevation, so the column
+   falls back to GeoNames' SRTM-30 m `gtopo30` DEM value (56 rows had the `-9999`
+   "no data" sentinel, mapped to 0). Elevation only shifts sunrise/sunset by a
+   few tens of seconds, so this is well within the app's tolerance.
+3. 1 106 rows share a `(name, countryCode)` pair with another row (median
+   pairwise distance 884 km — mostly Argentina and Angola: several distinct
+   "San Pedro", "San Lorenzo", …). They are **kept** rather than deduplicated so
+   that no town becomes unselectable; `byName()` returns the most populous match
+   because the file is population-sorted.
+
+---
+
+## 3. Required third-party notice (keep verbatim in any distribution)
+
+GeoNames (CC-BY 4.0) — `cities.csv` is derived from the GeoNames gazetteer:
+
+> GeoNames geographical database (https://www.geonames.org), license:
+> Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+> Data provided "as is" without warranty or any representation of accuracy,
+> timeliness or completeness.
+
+The Adhan recording carries a Public Domain Mark, so no attribution is legally
+required; it is credited here anyway for goodwill — archive.org item
+`adhan.notifications` ("Adhan Notifications for Prayer Times"), reading by
+Nasser Al-Qatami, uploaded to the Internet Archive by `abd.al.rahman@hushmail.com`
+into the `folksoundomy` collection. `chime.ogg` and `beep.ogg` are original
+syntheses of this project with no third-party input.
+
+*Record generated during the asset build for Android 10 (Go edition).*

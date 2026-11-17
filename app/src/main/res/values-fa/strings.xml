@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- prayers -->
+    <string name="fajr">صبح</string>
+    <string name="sunrise">طلوع آفتاب</string>
+    <string name="dhuhr">ظهر</string>
+    <string name="asr">عصر</string>
+    <string name="maghrib">مغرب</string>
+    <string name="isha">عشاء</string>
+    <string name="none">هیچ‌کدام</string>
+    <string name="all_prayers_disabled">صدای همه نمازها خاموش است</string>
+    <string name="next_day_tomorrow">فردا</string>
+    <string name="imsak_at">امساک %1$s</string>
+    <string name="midnight_at">نیمه‌شب شرعی %1$s</string>
+    <string name="qibla_bearing">قبله %1$.1f° از شمال</string>
+
+    <!-- location -->
+    <string name="current_location">موقعیت فعلی</string>
+    <string name="not_set">تنظیم نشده</string>
+    <string name="locating">در حال یافتن موقعیت شما…</string>
+    <string name="cities_available">%1$d شهر بدون اینترنت در دسترس است</string>
+    <string name="calculation_method_label">روش محاسبه: %1$s</string>
+
+    <string name="method_mwl">اتحادیه جهان اسلامی</string>
+    <string name="method_isna">جامعه اسلامی آمریکای شمالی</string>
+    <string name="method_egyptian">سازمان عمومی نقشه برداری مصر</string>
+    <string name="method_makkah">دانشگاه ام القری مکه</string>
+    <string name="method_karachi">دانشگاه علوم اسلامی کراچی</string>
+    <string name="method_dubai">دبی (آزمایشی)</string>
+    <string name="method_qatar">قطر</string>
+    <string name="method_kuwait">کویت</string>
+    <string name="method_gulf">منطقه خلیج فارس</string>
+    <string name="method_singapore">مجلس عالی اسلام سنگاپور</string>
+    <string name="method_malaysia">اداره توسعه اسلامی مالزی</string>
+    <string name="method_indonesia">وزارت امور دینی اندونزی</string>
+    <string name="method_turkey">معاونت امور دینی ترکیه</string>
+    <string name="method_tehran">مؤسسه ژئوفیزیک دانشگاه تهران</string>
+    <string name="method_morocco">مراکش</string>
+    <string name="method_algeria">الجزایر</string>
+    <string name="method_tunisia">تونس</string>
+    <string name="method_uoif_france">اتحادیه اسلامی فرانسه</string>
+    <string name="method_russia">اداره معنوی مسلمانان روسیه</string>
+    <string name="method_jordan">وزارت اوقاف اردن</string>
+    <string name="method_lisbon">جامعه اسلامی لیسبون</string>
+    <string name="method_jafari">شیعه اثناعشری، مؤسسه لوا قم</string>
+    <string name="method_moonsighting">کمیته رصد ماه در سراسر جهان</string>
+    <string name="method_custom">سفارشی</string>
+    <!-- notifications -->
+    <string name="notification_time_now">%1$s — حالا وقت نماز است</string>
+    <string name="notification_adhan_now">وقت %1$s آغاز شده است</string>
+    <string name="notification_in_minutes">%1$d دقیقه تا نماز باقی مانده است</string>
+    <string name="notification_playing">در حال پخش اذان %1$s</string>
+    <string name="notification_playing_hint">برای باز کردن صفحه اذان، لمس کنید</string>
+    <string name="stop">توقف</string>
+    <string name="snooze_5min">تعویق ۵ دقیقه‌ای</string>
+    <string name="cancel">لغو</string>
+    <string name="back">بازگشت</string>
+
+    <!-- notification channels -->
+
+    <!-- Adhan screen -->
+    <string name="adhan_subtitle">الله اکبر</string>
+    <string name="adhan_auto_close">%1$d دقیقه دیگر بسته می‌شود</string>
+    <string name="adhan_seconds_left">%1$d ثانیه مانده است</string>
+    <string name="audio_error">هیچ صدای قابل پخشی در این دستگاه یافت نشد</string>
+
+    <!-- settings: sections -->
+    <string name="section_location">موقعیت مکانی</string>
+    <string name="section_calculation">محاسبه اوقات</string>
+    <string name="section_prayers">نمازها</string>
+    <string name="section_sound">صدا</string>
+    <string name="section_adhan_screen">صفحه اذان</string>
+    <string name="section_overlay">نوار اطلاعات بالای برنامه‌ها</string>
+    <string name="section_display">نمایش</string>
+    <string name="section_about">درباره</string>
+
+    <!-- settings: rows -->
+    <string name="pref_position">شهر</string>
+    <string name="pref_use_gps">استفاده خودکار از موقعیت‌یاب (GPS) دستگاه</string>
+    <string name="pref_method">روش محاسبه اوقات</string>
+    <string name="pref_asr">نماز عصر بر پایه مذهب</string>
+    <string name="asr_standard">مشهور (شافعی، مالکی، حنبلی)</string>
+    <string name="asr_hanafi">حنفی</string>
+    <string name="pref_high_latitude">قاعده عرض جغرافیایی بالا</string>
+    <string name="high_lat_none">بدون تعدیل</string>
+    <string name="high_lat_middle">نیمی از شب</string>
+    <string name="high_lat_seventh">یک‌هفتم شب</string>
+    <string name="high_lat_ahlulbayt">دوپنجم شب</string>
+    <string name="high_lat_angle">زاویه شفق</string>
+    <string name="pref_rounding">گرد کردن اوقات</string>
+    <string name="round_none">بدون گرد کردن</string>
+    <string name="round_minute">نزدیک‌ترین دقیقه</string>
+    <string name="round_quarter">نزدیک‌ترین ۱۵ دقیقه</string>
+    <string name="round_five">نزدیک‌ترین ۵ دقیقه</string>
+    <string name="pref_offset">تعدیل همه اوقات (دقیقه)</string>
+    <string name="pref_imsak">امساک پیش از اذان صبح (دقیقه)</string>
+    <string name="pref_hijri_offset">تعدیل تاریخ قمری (روز)</string>
+    <string name="pref_reminder_before">یادآوری پیش از</string>
+    <string name="pref_sound">صدا</string>
+    <string name="pref_adhan_length">طول مدت اذان</string>
+    <string name="pref_volume">بلندی صدا</string>
+    <string name="pref_vibrate">لرزش</string>
+    <string name="pref_quiet_mode">فقط اعلان، بدون اذان تمام‌صفحه</string>
+    <string name="pref_launch_mode">شیوه نمایش صفحه اذان</string>
+    <string name="launch_full_screen">اذان تمام‌صفحه (توصیه می‌شود)</string>
+    <string name="launch_heads_up">اعلان بلند با پنجره بازشو</string>
+    <string name="launch_notification_only">فقط اعلان، بدون صدا</string>
+    <string name="pref_auto_dismiss">بستن خودکار صفحه اذان</string>
+    <string name="pref_keep_screen_on">روشن نگه داشتن صفحه هنگام پخش اذان</string>
+    <string name="pref_adhan_now">پیش‌نمایش صفحه اذان</string>
+    <string name="preview_sound">پیش‌نمایش صدا</string>
+    <string name="pref_overlay_ticker">نوار نماز بعدی روی سایر برنامه‌ها نمایش داده شود</string>
+    <string name="pref_24h">نمایش ساعت ۲۴ ساعته</string>
+    <string name="pref_show_hijri">نمایش تاریخ قمری</string>
+    <string name="pref_show_extras">نمایش طلوع آفتاب و امساک</string>
+    <string name="pref_language">زبان</string>
+    <string name="pref_theme">پوسته</string>
+    <string name="pref_health">بررسی مواردی که ممکن است مانع پخش اذان شوند</string>
+    <string name="minutes_value">%1$d دقیقه</string>
+    <string name="seconds_value">%1$d ثانیه</string>
+    <string name="volume_percent">%1$d پله</string>
+    <string name="volume_device">همان بلندی صدای زنگ هشدار دستگاه</string>
+
+    <string name="stepper_positive">⁦+%1$d⁩</string>
+    <string name="percent_value">%1$d%%</string>
+    <!-- sounds -->
+    <string name="sound_adhan">اذان همراه برنامه (ناصر القطامی)</string>
+    <string name="sound_chime">زنگ ملایم</string>
+    <string name="sound_beep">بوق کوتاه</string>
+    <string name="sound_silent">بی‌صدا</string>
+    <string name="sound_ringtone_picker">انتخاب از زنگ‌های دستگاه…</string>
+    <string name="sound_file_picker">انتخاب یک فایل صوتی…</string>
+    <string name="sound_custom">انتخاب خود شما</string>
+
+    <!-- languages and themes -->
+    <string name="language_system">زبان سیستم</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
+    <string name="theme_system">همان تنظیم سیستم</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_dark">تیره</string>
+    <string name="pref_skin">پوستهٔ رنگ</string>
+    <string name="skin_glass">شیشهٔ نو</string>
+    <string name="skin_kashi">کاشی</string>
+    <string name="skin_celestial">شبانه</string>
+    <string name="skin_ink">مرکب</string>
+    <string name="skin_applied_hint">بی‌درنگ اعمال می‌شود</string>
+
+    <!-- permission health -->
+    <string name="permission_health">بررسی سلامت اذان</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="choose_city">انتخاب شهر</string>
+    <string name="health_card_notifications">اعلان‌ها</string>
+    <string name="health_card_exact_alarms">هشدارهای دقیق</string>
+    <string name="health_card_battery">بهینه‌سازی باتری</string>
+    <string name="health_card_location">منبع موقعیت</string>
+    <string name="health_card_full_screen">نمایش تمام‌صفحهٔ اذان</string>
+    <string name="health_card_autostart">اجازه اجرای خودکار پس از روشن شدن دستگاه</string>
+    <string name="health_card_overlay">نوار اطلاعات بالای برنامه‌ها</string>
+    <string name="health_ok">سالم</string>
+    <string name="health_blocked">مسدود — ممکن است اذان نمایش داده نشود</string>
+    <string name="health_optional_off">خاموش (اختیاری)</string>
+    <string name="health_fix_notifications">باز کردن تنظیمات اعلان‌ها</string>
+    <string name="health_fix_battery">باز کردن تنظیمات باتری</string>
+    <string name="health_fix_autostart">ممکن است توسط رم قفل شده باشد؛ امکان بررسی وجود ندارد — راهنمایی‌های پایین را ببینید</string>
+    <string name="health_fix_overlay">باز کردن تنظیمات نمایش روی برنامه‌ها</string>
+    <string name="health_fix_generic">باز کردن تنظیمات برنامه</string>
+    <string name="health_all_good">همه موارد لازم برای پخش بی‌نقص اذان فعال است.</string>
+    <string name="health_problems">بعضی تنظیمات می‌توانند صدای اذان را قطع کنند. موارد علامت‌دار را در پایین درست کنید.</string>
+    <string name="health_notifications_off">اعلان‌ها خاموش‌اند، بنابراین هشدارهای نماز نمایش داده نمی‌شوند</string>
+    <string name="health_exact_alarms_off">هشدارهای دقیق خاموش‌اند، بنابراین ممکن است اوقات تا ۳۰ دقیقه جابه‌جا شوند</string>
+    <string name="health_battery_optimised">بهینه‌سازی باتری ممکن است هشدارها را به تأخیر بیندازد یا حذف کند</string>
+    <string name="health_location_off">موقعیت مکانی خاموش است، بنابراین اوقات از آخرین موقعیت شناخته‌شده محاسبه می‌شوند</string>
+
+    <string name="autostart_hint_security">⁨برنامه امنیتی ← اجرای خودکار ← فعال کردن⁩</string>
+    <string name="autostart_hint_battery">⁨باتری ← بدون محدودیت⁩</string>
+    <string name="autostart_hint_recent">⁨برنامههای اخیر ← قفل کردن این برنامه⁩</string>
+    <string name="autostart_hint_optimisation">⁨غیرفعال کردن بهینهسازی باتری برای این برنامه⁩</string>
+    <!-- the Android 10 workaround, in the user's words -->
+    <string name="overlay_explained">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد. صدای اذان از یک سرویس فعال پخش می‌شود و صفحه هم با هشدار تمام‌صفحه‌ی زنگ باز می‌شود؛ هر دو را خود سیستم اجازه می‌دهد. اجازه «نمایش روی سایر برنامه‌ها» فقط برای همان نوار کوچک بالا به کار می‌رود و اذان بدون آن هم کامل کار می‌کند.</string>
+    <string name="app_license">Azangoo 2.1.0 · پروانه MIT · همه کدهای محاسبه، صداها و فهرست شهرها رایگان و متن‌باز هستند (به ASSETS.md نگاه کنید)</string>
+
+    <!-- overlay ticker -->
+    <string name="overlay_next">تا %1$s %2$s مانده است</string>
+    <string name="overlay_playing">اذان %1$s</string>
+    <string name="overlay_playing_generic">اذان</string>
+    <string name="hijri_month_1">محرم</string>
+    <string name="hijri_month_2">صفر</string>
+    <string name="hijri_month_3">ربیع‌الاول</string>
+    <string name="hijri_month_4">ربیع‌الثانی</string>
+    <string name="hijri_month_5">جمادی‌الاول</string>
+    <string name="hijri_month_6">جمادی‌الثانی</string>
+    <string name="hijri_month_7">رجب</string>
+    <string name="hijri_month_8">شعبان</string>
+    <string name="hijri_month_9">رمضان</string>
+    <string name="hijri_month_10">شوال</string>
+    <string name="hijri_month_11">ذی‌القعده</string>
+    <string name="hijri_month_12">ذی‌الحجة</string>
+    <string name="hijri_with_year">%1$s %2$s %3$s</string>
+    <string name="hijri_without_year">%1$s %2$s</string>
+
+    <!-- theme picker -->
+    <string name="section_skin">پوستهٔ رنگ</string>
+    <string name="section_layout">چیدمان صفحه</string>
+    <string name="theme_picker_hint">هر تغییر بی‌درنگ روی همهٔ صفحه‌ها اعمال می‌شود</string>
+    <string name="layout_arc">کمان</string>
+    <string name="layout_minimal">ساده</string>
+    <string name="layout_celestial">شبانه</string>
+
+    <!-- bottom navigation -->
+    <string name="nav_times">اوقات نماز</string>
+    <string name="nav_qibla">قبله</string>
+    <string name="nav_theme">نمای برنامه</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- qibla page -->
+    <string name="qibla_title">جهت قبله</string>
+    <string name="qibla_hint">سوزن طلایی به سمت قبله است. بالای صفحه‌نما شمال است.</string>
+    <string name="qibla_needs_location">شهرتان را در تنظیمات انتخاب کنید تا جهت قبله اینجا نمایش داده شود.</string>
+
+    <!-- prayer alarm toggle -->
+    <string name="prayer_alarm_on">وقت %1$s روشن است</string>
+    <string name="prayer_alarm_off">وقت %1$s خاموش است</string>
+</resources>

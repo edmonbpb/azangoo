@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/overlay_root"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/overlay_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/overlay_padding_h"
+    android:paddingTop="@dimen/overlay_padding_v"
+    android:paddingEnd="@dimen/overlay_padding_h"
+    android:paddingBottom="@dimen/overlay_padding_v">
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:src="@drawable/ic_notification"
+        android:tint="?attr/azTextOnPrimary" />
+
+    <TextView
+        android:id="@+id/overlay_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:textColor="?attr/azTextOnDark"
+        android:textSize="@dimen/overlay_text" />
+</LinearLayout>

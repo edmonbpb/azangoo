@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Literal colours for the three non-default skins, light column.
+
+     They live beside the glass palette in the same file because Android has no way to qualify a
+     resource by anything other than configuration, and inventing a folder name here is not an
+     option: AAPT would parse the unknown segment as a language and resourceConfigurations would
+     strip it. The values are reached only through the theme attributes, so a name never escapes
+     into a layout. Generated from design/theme-lab.html and measured there; see
+     docs/THEME-CONTRACT.md before changing one by hand. -->
+<resources>
+    <!-- kashi -->
+    <color name="kashi_primary">#FF1D4ED8</color>
+    <color name="kashi_primary_dark">#FF15389C</color>
+    <color name="kashi_gold">#FF92400E</color>
+    <color name="kashi_bg">#FFF6F1E7</color>
+    <color name="kashi_text_primary">#FF17211F</color>
+    <color name="kashi_text_secondary">#FF5C6B66</color>
+    <color name="kashi_surface">#FFFFFDF8</color>
+    <color name="kashi_surface_muted">#80FFFDF8</color>
+    <color name="kashi_stroke">#1417211F</color>
+    <color name="kashi_row_selected">#121D4ED8</color>
+    <color name="kashi_row_pressed">#0817211F</color>
+    <color name="kashi_divider">#1417211F</color>
+    <color name="kashi_on_primary">#FFFFFFFF</color>
+    <color name="kashi_text_on_dark">#FFF4EFE2</color>
+    <color name="kashi_hero_ink">#FFF7F2E6</color>
+    <color name="kashi_hero_top">#FF0B5D5A</color>
+    <color name="kashi_hero_mid">#FF155E75</color>
+    <color name="kashi_hero_bottom">#FF0A3A4A</color>
+    <color name="kashi_ok">#FF15803D</color>
+    <color name="kashi_warn">#FFB91C1C</color>
+    <color name="kashi_adhan_bg">#FF04100F</color>
+    <color name="kashi_adhan_accent">#FFE8A33D</color>
+    <color name="kashi_adhan_ink">#FFF4EFE2</color>
+
+    <!-- celestial -->
+    <color name="celestial_primary">#FF4F46E5</color>
+    <color name="celestial_primary_dark">#FF3932A5</color>
+    <color name="celestial_gold">#FFB45309</color>
+    <color name="celestial_bg">#FFF3F4F9</color>
+    <color name="celestial_text_primary">#FF111722</color>
+    <color name="celestial_text_secondary">#FF5C6878</color>
+    <color name="celestial_surface">#FFFFFFFF</color>
+    <color name="celestial_surface_muted">#80FFFFFF</color>
+    <color name="celestial_stroke">#14101828</color>
+    <color name="celestial_row_selected">#144F46E5</color>
+    <color name="celestial_row_pressed">#08101828</color>
+    <color name="celestial_divider">#14101828</color>
+    <color name="celestial_on_primary">#FFFFFFFF</color>
+    <color name="celestial_text_on_dark">#FFEEF0FA</color>
+    <color name="celestial_hero_ink">#FFF4F4FF</color>
+    <color name="celestial_hero_top">#FF3730A3</color>
+    <color name="celestial_hero_mid">#FF5B4BC4</color>
+    <color name="celestial_hero_bottom">#FF2E2A72</color>
+    <color name="celestial_ok">#FF15803D</color>
+    <color name="celestial_warn">#FFB91C1C</color>
+    <color name="celestial_adhan_bg">#FF0A0C18</color>
+    <color name="celestial_adhan_accent">#FFA79BFF</color>
+    <color name="celestial_adhan_ink">#FFEEF0FA</color>
+
+    <!-- ink -->
+    <color name="ink_primary">#FF1D4ED8</color>
+    <color name="ink_primary_dark">#FF15389C</color>
+    <color name="ink_gold">#FF7C5200</color>
+    <color name="ink_bg">#FFFAFAF7</color>
+    <color name="ink_text_primary">#FF101012</color>
+    <color name="ink_text_secondary">#FF63635E</color>
+    <color name="ink_surface">#FFFAFAF7</color>
+    <color name="ink_surface_muted">#80FAFAF7</color>
+    <color name="ink_stroke">#1F101012</color>
+    <color name="ink_row_selected">#0F1D4ED8</color>
+    <color name="ink_row_pressed">#08101012</color>
+    <color name="ink_divider">#1F101012</color>
+    <color name="ink_on_primary">#FFFFFFFF</color>
+    <color name="ink_text_on_dark">#FFF2F2EF</color>
+    <color name="ink_hero_ink">#FF101012</color>
+    <color name="ink_hero_top">#FFFAFAF7</color>
+    <color name="ink_hero_mid">#FFFAFAF7</color>
+    <color name="ink_hero_bottom">#FFFAFAF7</color>
+    <color name="ink_ok">#FF15803D</color>
+    <color name="ink_warn">#FFB91C1C</color>
+    <color name="ink_adhan_bg">#FF08080A</color>
+    <color name="ink_adhan_accent">#FF60A5FA</color>
+    <color name="ink_adhan_ink">#FFF2F2EF</color>
+
+</resources>

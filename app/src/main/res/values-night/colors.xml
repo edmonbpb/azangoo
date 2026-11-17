@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A palette swap only: the theme already uses a DayNight parent, so night mode needs no new
+         theme, just different values for the same colour names. Hex literals rather than @color
+         references so the resolution order cannot matter. -->
+    <color name="bg">#0E1413</color>
+    <color name="bg_card">#CC1B2624</color>
+    <color name="bg_row_selected">#1E3A36</color>
+    <color name="text_primary">#E8E6DE</color>
+    <color name="text_secondary">#9DAFAA</color>
+    <color name="divider">#1FFFFFFF</color>
+    <color name="ok_green">#5CC98E</color>
+    <color name="warn_red">#F2A29B</color>
+
+    <!-- Soft glass, night column of design/glass-design.md, under the same token names as the light
+         file so no layout has to know which mode it is in. The fill is 80% rather than 70%: raising
+         glass opacity raises text contrast, and the fill floor is a minimum. -->
+    <color name="glass_surface">#CC1B2624</color>
+    <color name="glass_surface_muted">#99243230</color>
+    <color name="glass_stroke">#33FFFFFF</color>
+    <color name="glass_stroke_edge">#1FFFFFFF</color>
+    <color name="glass_row_selected">#CC1E3A36</color>
+    <color name="glass_row_pressed">#33FFFFFF</color>
+    <color name="text_secondary_glass">#9DAFAA</color>
+
+    <!-- Pale cream on the night teal band. The night bg_glass_top is near-black (#0E1413), so the
+         same cream as the light column clears 16.19:1 there. -->
+    <color name="text_on_teal">#F2EFE6</color>
+
+    <!-- Night inverts the light backdrop: low value at the top, near-black at the bottom. -->
+    <color name="bg_glass_top">#0E1413</color>
+    <color name="bg_glass_mid">#12312C</color>
+    <color name="bg_glass_bottom">#0A0F0E</color>
+    <color name="bg_glass_glow">#26C8A24A</color>
+</resources>

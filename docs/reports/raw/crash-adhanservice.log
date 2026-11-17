@@ -1,0 +1,34 @@
+--------- beginning of crash
+E/AndroidRuntime( 5953): FATAL EXCEPTION: main
+E/AndroidRuntime( 5953): Process: com.azangoo.adhan, PID: 5953
+E/AndroidRuntime( 5953): android.app.RemoteServiceException$ForegroundServiceDidNotStartInTimeException: Context.startForegroundService() did not then call Service.startForeground(): ServiceRecord{748ec71 u0 com.azangoo.adhan/.alarm.AdhanService c:com.azangoo.adhan}
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread.generateForegroundServiceDidNotStartInTimeException(ActivityThread.java:2810)
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread.throwRemoteServiceException(ActivityThread.java:2778)
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread.-$$Nest$mthrowRemoteServiceException(ActivityThread.java:0)
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3205)
+E/AndroidRuntime( 5953): 	at android.os.Handler.dispatchMessage(Handler.java:132)
+E/AndroidRuntime( 5953): 	at android.os.Looper.dispatchMessage(Looper.java:358)
+E/AndroidRuntime( 5953): 	at android.os.Looper.loopOnce(Looper.java:288)
+E/AndroidRuntime( 5953): 	at android.os.Looper.loop(Looper.java:392)
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread.main(ActivityThread.java:10346)
+E/AndroidRuntime( 5953): 	at java.lang.reflect.Method.invoke(Native Method)
+E/AndroidRuntime( 5953): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:638)
+E/AndroidRuntime( 5953): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:972)
+E/AndroidRuntime( 5953): Caused by: android.app.StackTrace: Last startServiceCommon() call for this service was made here
+E/AndroidRuntime( 5953): 	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:2191)
+E/AndroidRuntime( 5953): 	at android.app.ContextImpl.startForegroundService(ContextImpl.java:2135)
+E/AndroidRuntime( 5953): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:903)
+E/AndroidRuntime( 5953): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:903)
+E/AndroidRuntime( 5953): 	at com.azangoo.adhan.alarm.AdhanService$Companion.start(AdhanService.kt:166)
+E/AndroidRuntime( 5953): 	at com.azangoo.adhan.ui.AdhanActivity.onCreate(AdhanActivity.kt:90)
+E/AndroidRuntime( 5953): 	at android.app.Activity.performCreate(Activity.java:9758)
+E/AndroidRuntime( 5953): 	at android.app.Activity.performCreate(Activity.java:9727)
+E/AndroidRuntime( 5953): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1544)
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:5024)
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:5290)
+E/AndroidRuntime( 5953): 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:224)
+E/AndroidRuntime( 5953): 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:133)
+E/AndroidRuntime( 5953): 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:103)
+E/AndroidRuntime( 5953): 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:80)
+E/AndroidRuntime( 5953): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:3287)
+E/AndroidRuntime( 5953): 	... 8 more

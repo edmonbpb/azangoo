@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Only the export folder. A FileProvider root of "external-path" would hand a caller
+         readable access to the whole shared storage, which a prayer app has no reason to do. -->
+    <files-path name="exports" path="exports/" />
+    <cache-path name="previews" path="previews/" />
+</paths>

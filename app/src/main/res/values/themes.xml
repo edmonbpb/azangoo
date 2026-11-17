@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The palette the layouts talk to. Every colour a layout needs is a theme attribute, so one set
+     of layouts serves all four skins; the theme applied at inflate time decides the concrete value.
+     See docs/THEME-CONTRACT.md for the mapping and the measured contrast of every pair.
+
+     This file is the LIGHT column. values-night/themes.xml carries the DARK values under the same
+     style names, which is how AppCompat's DayNight machinery already works: no extra code, just a
+     second qualified resource. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- AppCompat rather than MaterialComponents on purpose: the Material theme pulls in a token
+         layer and state-list drawables this app never uses, and on a 1 GB device the whole APK and
+         the first-inflate cost is what the user feels. -->
+    <style name="Theme.Azangoo" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@drawable/bg_hero_glass</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/bg_glass_top</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/bg_glass_bottom</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+
+        <item name="azSurface">@color/glass_surface</item>
+        <item name="azSurfaceMuted">@color/glass_surface_muted</item>
+        <item name="azStrokeEdge">@color/glass_stroke_edge</item>
+        <item name="azRowSelected">@color/glass_row_selected</item>
+        <item name="azRowPressed">@color/glass_row_pressed</item>
+        <item name="azDivider">@color/divider</item>
+        <item name="azTextOnPrimary">@color/text_on_primary</item>
+        <item name="azTextOnDark">@color/text_on_dark</item>
+        <item name="azTextOnTeal">@color/text_on_teal</item>
+        <item name="azTextSecondaryGlass">@color/text_secondary_glass</item>
+        <item name="azOk">@color/ok_green</item>
+        <item name="azWarn">@color/warn_red</item>
+        <item name="azAdhanBg">@color/adhan_bg</item>
+        <item name="azAdhanAccent">@color/adhan_accent</item>
+        <item name="azAdhanInk">@color/text_on_dark</item>
+        <item name="azHeroTop">@color/bg_glass_top</item>
+        <item name="azHeroMid">@color/bg_glass_mid</item>
+        <item name="azHeroBottom">@color/bg_glass_bottom</item>
+        <item name="azCard">@drawable/bg_card</item>
+        <item name="azRow">@drawable/bg_row</item>
+    </style>
+
+    <!-- AAPT infers a dotted style's parent from its name prefix, so a root has to exist for each
+         new prefix or the children fail to link. These carry no attributes on purpose. -->
+    <style name="Theme.Azangoo.Skin" />
+    <style name="Theme.Azangoo.Adhan.Skin" />
+
+    <!-- Glass is the default skin, so this is the style the app already ships: the existing colour
+         names, unchanged, reached through the same attributes as the other three. -->
+    <style name="Theme.Azangoo.Skin.Glass" parent="Theme.Azangoo" />
+
+    <!-- Kashi: Persian tilework. Sand field, teal hero with a faint girih tile, lapis + saffron. -->
+    <style name="Theme.Azangoo.Skin.Kashi" parent="Theme.Azangoo">
+        <item name="colorPrimary">@color/kashi_primary</item>
+        <item name="colorPrimaryDark">@color/kashi_primary_dark</item>
+        <item name="colorAccent">@color/kashi_gold</item>
+        <item name="android:windowBackground">@drawable/bg_hero_kashi</item>
+        <item name="android:textColorPrimary">@color/kashi_text_primary</item>
+        <item name="android:textColorSecondary">@color/kashi_text_secondary</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/kashi_hero_top</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/kashi_bg</item>
+
+        <item name="azSurface">@color/kashi_surface</item>
+        <item name="azSurfaceMuted">@color/kashi_surface_muted</item>
+        <item name="azStrokeEdge">@color/kashi_stroke</item>
+        <item name="azRowSelected">@color/kashi_row_selected</item>
+        <item name="azRowPressed">@color/kashi_row_pressed</item>
+        <item name="azDivider">@color/kashi_divider</item>
+        <item name="azTextOnPrimary">@color/text_on_primary</item>
+        <item name="azTextOnDark">@color/kashi_text_on_dark</item>
+        <item name="azTextOnTeal">@color/kashi_hero_ink</item>
+        <item name="azTextSecondaryGlass">@color/kashi_text_secondary</item>
+        <item name="azOk">@color/kashi_ok</item>
+        <item name="azWarn">@color/kashi_warn</item>
+        <item name="azAdhanBg">@color/kashi_adhan_bg</item>
+        <item name="azAdhanAccent">@color/kashi_adhan_accent</item>
+        <item name="azAdhanInk">@color/kashi_adhan_ink</item>
+        <item name="azHeroTop">@color/kashi_hero_top</item>
+        <item name="azHeroMid">@color/kashi_hero_mid</item>
+        <item name="azHeroBottom">@color/kashi_hero_bottom</item>
+        <item name="azCard">@drawable/bg_card</item>
+        <item name="azRow">@drawable/bg_row</item>
+    </style>
+
+    <!-- Celestial: near-black green-tinted field, indigo-violet hero, amber Hijri line. -->
+    <style name="Theme.Azangoo.Skin.Celestial" parent="Theme.Azangoo">
+        <item name="colorPrimary">@color/celestial_primary</item>
+        <item name="colorPrimaryDark">@color/celestial_primary_dark</item>
+        <item name="colorAccent">@color/celestial_gold</item>
+        <item name="android:windowBackground">@drawable/bg_hero_celestial</item>
+        <item name="android:textColorPrimary">@color/celestial_text_primary</item>
+        <item name="android:textColorSecondary">@color/celestial_text_secondary</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/celestial_hero_top</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/celestial_bg</item>
+
+        <item name="azSurface">@color/celestial_surface</item>
+        <item name="azSurfaceMuted">@color/celestial_surface_muted</item>
+        <item name="azStrokeEdge">@color/celestial_stroke</item>
+        <item name="azRowSelected">@color/celestial_row_selected</item>
+        <item name="azRowPressed">@color/celestial_row_pressed</item>
+        <item name="azDivider">@color/celestial_divider</item>
+        <item name="azTextOnPrimary">@color/celestial_on_primary</item>
+        <item name="azTextOnDark">@color/celestial_text_primary</item>
+        <item name="azTextOnTeal">@color/celestial_hero_ink</item>
+        <item name="azTextSecondaryGlass">@color/celestial_text_secondary</item>
+        <item name="azOk">@color/celestial_ok</item>
+        <item name="azWarn">@color/celestial_warn</item>
+        <item name="azAdhanBg">@color/celestial_adhan_bg</item>
+        <item name="azAdhanAccent">@color/celestial_adhan_accent</item>
+        <item name="azAdhanInk">@color/celestial_adhan_ink</item>
+        <item name="azHeroTop">@color/celestial_hero_top</item>
+        <item name="azHeroMid">@color/celestial_hero_mid</item>
+        <item name="azHeroBottom">@color/celestial_hero_bottom</item>
+        <item name="azCard">@drawable/bg_card</item>
+        <item name="azRow">@drawable/bg_row</item>
+    </style>
+
+    <!-- Ink: one cobalt accent, rules instead of cards, no shadows. The only skin that changes the
+         shape of a surface, which is why the card and row are drawables and not colours. -->
+    <style name="Theme.Azangoo.Skin.Ink" parent="Theme.Azangoo">
+        <item name="colorPrimary">@color/ink_primary</item>
+        <item name="colorPrimaryDark">@color/ink_primary_dark</item>
+        <item name="colorAccent">@color/ink_gold</item>
+        <item name="android:windowBackground">@drawable/bg_hero_ink</item>
+        <item name="android:textColorPrimary">@color/ink_text_primary</item>
+        <item name="android:textColorSecondary">@color/ink_text_secondary</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/ink_bg</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/ink_bg</item>
+
+        <item name="azSurface">@android:color/transparent</item>
+        <item name="azSurfaceMuted">@color/ink_surface_muted</item>
+        <item name="azStrokeEdge">@color/ink_divider</item>
+        <item name="azRowSelected">@color/ink_row_selected</item>
+        <item name="azRowPressed">@color/ink_row_pressed</item>
+        <item name="azDivider">@color/ink_divider</item>
+        <item name="azTextOnPrimary">@color/ink_on_primary</item>
+        <item name="azTextOnDark">@color/ink_text_primary</item>
+        <item name="azTextOnTeal">@color/ink_text_primary</item>
+        <item name="azTextSecondaryGlass">@color/ink_text_secondary</item>
+        <item name="azOk">@color/ink_ok</item>
+        <item name="azWarn">@color/ink_warn</item>
+        <item name="azAdhanBg">@color/ink_adhan_bg</item>
+        <item name="azAdhanAccent">@color/ink_adhan_accent</item>
+        <item name="azAdhanInk">@color/ink_adhan_ink</item>
+        <item name="azHeroTop">@color/ink_bg</item>
+        <item name="azHeroMid">@color/ink_bg</item>
+        <item name="azHeroBottom">@color/ink_bg</item>
+        <item name="azCard">@drawable/bg_card_ink</item>
+        <item name="azRow">@drawable/bg_row_ink</item>
+    </style>
+
+    <!-- Window animations cost a compositor pass each; a Go device has that CPU budget better
+         spent on the prayer-time calculation. -->
+    <style name="Animation.Azangoo" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@android:anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
+    </style>
+
+    <!-- Parented to Theme.Azangoo rather than straight to Theme.AppCompat.NoActionBar so the whole
+         custom attribute set comes along. The Adhan layout only names three of them today, but a
+         page whose theme knows ten of the twenty a layout may reference is a crash waiting for the
+         first person who reuses a row or a card here; the base is the same either way. -->
+    <style name="Theme.Azangoo.Adhan" parent="Theme.Azangoo">
+        <item name="colorPrimary">@color/adhan_accent</item>
+        <item name="colorPrimaryDark">@color/adhan_bg</item>
+        <item name="colorAccent">@color/adhan_accent</item>
+        <item name="android:windowBackground">@color/adhan_bg</item>
+        <item name="android:textColorPrimary">@color/text_on_dark</item>
+        <item name="android:textColorSecondary">@color/text_on_dark</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/adhan_bg</item>
+        <item name="android:navigationBarColor" tools:targetApi="21">@color/adhan_bg</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- The Adhan page has its own palette per skin, and that palette does not change with light or
+         dark: the page is meant to be dim at 4 a.m. in either mode, so these are defined once here
+         and not repeated in values-night. -->
+    <style name="Theme.Azangoo.Adhan.Skin.Glass" parent="Theme.Azangoo.Adhan">
+        <item name="azAdhanBg">@color/adhan_bg</item>
+        <item name="azAdhanAccent">@color/adhan_accent</item>
+        <item name="azAdhanInk">@color/text_on_dark</item>
+        <item name="azSurface">@color/adhan_bg</item>
+        <item name="azTextOnDark">@color/text_on_dark</item>
+        <item name="azTextOnPrimary">@color/text_on_dark</item>
+    </style>
+
+    <style name="Theme.Azangoo.Adhan.Skin.Kashi" parent="Theme.Azangoo.Adhan">
+        <item name="colorPrimary">@color/kashi_adhan_accent</item>
+        <item name="colorAccent">@color/kashi_adhan_accent</item>
+        <item name="android:windowBackground">@color/kashi_adhan_bg</item>
+        <item name="android:textColorPrimary">@color/kashi_adhan_ink</item>
+        <item name="azAdhanBg">@color/kashi_adhan_bg</item>
+        <item name="azAdhanAccent">@color/kashi_adhan_accent</item>
+        <item name="azAdhanInk">@color/kashi_adhan_ink</item>
+        <item name="azSurface">@color/kashi_adhan_bg</item>
+        <item name="azTextOnDark">@color/kashi_adhan_ink</item>
+        <item name="azTextOnPrimary">@color/kashi_adhan_ink</item>
+    </style>
+
+    <style name="Theme.Azangoo.Adhan.Skin.Celestial" parent="Theme.Azangoo.Adhan">
+        <item name="colorPrimary">@color/celestial_adhan_accent</item>
+        <item name="colorAccent">@color/celestial_adhan_accent</item>
+        <item name="android:windowBackground">@color/celestial_adhan_bg</item>
+        <item name="android:textColorPrimary">@color/celestial_adhan_ink</item>
+        <item name="azAdhanBg">@color/celestial_adhan_bg</item>
+        <item name="azAdhanAccent">@color/celestial_adhan_accent</item>
+        <item name="azAdhanInk">@color/celestial_adhan_ink</item>
+        <item name="azSurface">@color/celestial_adhan_bg</item>
+        <item name="azTextOnDark">@color/celestial_adhan_ink</item>
+        <item name="azTextOnPrimary">@color/celestial_adhan_ink</item>
+    </style>
+
+    <style name="Theme.Azangoo.Adhan.Skin.Ink" parent="Theme.Azangoo.Adhan">
+        <item name="colorPrimary">@color/ink_adhan_accent</item>
+        <item name="colorAccent">@color/ink_adhan_accent</item>
+        <item name="android:windowBackground">@color/ink_adhan_bg</item>
+        <item name="android:textColorPrimary">@color/ink_adhan_ink</item>
+        <item name="azAdhanBg">@color/ink_adhan_bg</item>
+        <item name="azAdhanAccent">@color/ink_adhan_accent</item>
+        <item name="azAdhanInk">@color/ink_adhan_ink</item>
+        <item name="azSurface">@color/ink_adhan_bg</item>
+        <item name="azTextOnDark">@color/ink_adhan_ink</item>
+        <item name="azTextOnPrimary">@color/ink_adhan_ink</item>
+    </style>
+
+    <style name="Theme.Azangoo.Translucent" parent="Theme.Azangoo">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- reusable widget styles -->
+    <style name="Card">
+        <item name="android:background">?attr/azCard</item>
+        <item name="android:padding">@dimen/card_padding</item>
+    </style>
+
+    <!-- AAPT infers a dotted style's parent from its name prefix, so Text.Body etc. fail to link
+         unless the root exists. It carries no attributes on purpose. -->
+    <style name="Text" />
+
+    <style name="Text.Caption">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <style name="Text.Body">
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <style name="Text.Title">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.Headline">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Button.Azangoo" parent="Widget.AppCompat.Button.Borderless.Colored">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <style name="Button.Azangoo.Filled" parent="Widget.AppCompat.Button.Colored">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+</resources>

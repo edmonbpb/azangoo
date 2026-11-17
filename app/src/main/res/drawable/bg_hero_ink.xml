@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat, no band: ink's "hero" is a rule drawn by the card, not a painted surface. The window is
+     the page colour and every other element is separated by hairlines, so a gradient band here
+     would fight the one thing this skin is for.
+
+     The colour is ink's own token, not the shared @color/bg: that shared name resolves to the glass
+     night value in night mode, which is how this drawable first shipped and why the ink skin painted
+     itself in the glass palette. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ink_bg" />
+</shape>

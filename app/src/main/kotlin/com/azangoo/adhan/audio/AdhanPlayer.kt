@@ -1,0 +1,210 @@
+package com.azangoo.adhan.audio
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import com.azangoo.adhan.data.SoundResolver
+import com.azangoo.adhan.data.SoundSpec
+
+/**
+ * Plays the Adhan. Deliberately the only place in the app that owns a MediaPlayer.
+ *
+ * Two properties matter for a Go device: the player is released eagerly (a leaked MediaPlayer holds
+ * tens of MB of native memory on a 1-2 GB device), and the audio path is completely independent of
+ * the display path, so a denied or restricted overlay permission can never silence the call.
+ */
+class AdhanPlayer(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private var player: MediaPlayer? = null
+    private var focusRequest: AudioFocusRequest? = null
+    private var startedAt = 0L
+    private var maxSeconds = 0
+    private var volume = 1f
+    private var onFinished: (() -> Unit)? = null
+    private var fadingOut = false
+
+    val isPlaying: Boolean get() = player?.isPlaying == true
+
+    /**
+     * @param volumeOverride 0..1, or a negative value to follow the device alarm stream.
+     * @param maxSeconds hard stop so a silent or looping file can never keep the service alive.
+     */
+    fun start(
+        spec: SoundSpec,
+        maxSeconds: Int,
+        volumeOverride: Float = -1f,
+        fadeSeconds: Int = FADE_SECONDS,
+        onFinished: () -> Unit
+    ): Boolean {
+        stop()
+        if (spec.isSilent) {
+            onFinished()
+            return false
+        }
+        this.maxSeconds = maxSeconds.coerceAtLeast(5)
+        this.onFinished = onFinished
+
+        val created = runCatching { buildPlayer(spec) }.getOrNull()
+        if (created == null) {
+            // A missing or unreadable user sound must not lose the reminder: fall back to the
+            // bundled call, and only if that also fails report completion.
+            val fallback = runCatching { buildPlayer(SoundSpec.BUNDLED_ADHAN) }.getOrNull()
+                ?: run {
+                    onFinished()
+                    return false
+                }
+            player = fallback
+        } else {
+            player = created
+        }
+
+        val media = player ?: return false
+        return try {
+            volume = if (volumeOverride in 0f..1f) volumeOverride else 1f
+            media.setVolume(volume, volume)
+            requestFocus()
+            media.prepare()
+            media.setOnCompletionListener { finishAfterFade() }
+            media.setOnErrorListener { _, _, _ -> finishAfterFade(); true }
+            media.start()
+            startedAt = SystemClock.elapsedRealtime()
+            media.isLooping = false
+            mainHandler.postDelayed({ finishAfterFade() }, this.maxSeconds * 1000L)
+            true
+        } catch (error: Exception) {
+            release()
+            onFinished()
+            false
+        }
+    }
+
+    private fun buildPlayer(spec: SoundSpec): MediaPlayer {
+        val media = MediaPlayer()
+        media.setAudioAttributes(SoundResolver.playbackAttributes())
+        when (spec.kind) {
+            SoundSpec.Kind.BUNDLED -> {
+                val resId = SoundResolver.bundledResId(appContext, spec)
+                if (resId == 0) throw IllegalStateException("unknown bundled sound ${spec.value}")
+                val resources = appContext.resources
+                resources.openRawResourceFd(resId).use { fd ->
+                    media.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                }
+            }
+            SoundSpec.Kind.RINGTONE, SoundSpec.Kind.FILE -> {
+                val uri = SoundResolver.uriOf(spec) ?: throw IllegalStateException("no uri")
+                media.setDataSource(appContext, uri)
+            }
+            SoundSpec.Kind.SILENT -> throw IllegalStateException("silent")
+        }
+        return media
+    }
+
+    /** A short, focus-free preview for the settings screen. */
+    fun preview(spec: SoundSpec, seconds: Int = 8) {
+        stop()
+        val media = runCatching { buildPlayer(spec) }.getOrNull() ?: return
+        media.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+        )
+        media.setOnCompletionListener { release() }
+        media.setOnErrorListener { _, _, _ -> release(); true }
+        runCatching { media.prepare() }.onFailure { release() }
+        media.start()
+        startedAt = SystemClock.elapsedRealtime()
+        maxSeconds = seconds
+        mainHandler.postDelayed({ release() }, seconds * 1000L)
+    }
+
+    fun stop() {
+        mainHandler.removeCallbacksAndMessages(null)
+        release()
+    }
+
+    private fun finishAfterFade() {
+        if (fadingOut || player == null) return
+        fadingOut = true
+        val media = player ?: return
+        val steps = 8
+        val current = volume
+        for (i in 1..steps) {
+            val factor = 1f - i / steps.toFloat()
+            mainHandler.postDelayed({
+                runCatching { media.setVolume(current * factor, current * factor) }
+            }, (FADE_SECONDS * 1000L / steps) * i)
+        }
+        mainHandler.postDelayed({
+            release()
+            val callback = onFinished
+            onFinished = null
+            callback?.invoke()
+        }, FADE_SECONDS * 1000L + 120)
+    }
+
+    private fun release() {
+        fadingOut = false
+        runCatching { player?.stop() }
+        runCatching { player?.release() }
+        player = null
+        abandonFocus()
+    }
+
+    private fun elapsedSeconds(): Double = (SystemClock.elapsedRealtime() - startedAt) / 1000.0
+
+    fun progress(): Float =
+        if (maxSeconds <= 0 || player == null) 0f else (elapsedSeconds() / maxSeconds).toFloat().coerceIn(0f, 1f)
+
+    // ---- audio focus --------------------------------------------------------------------------
+
+    private fun requestFocus() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+                .setAudioAttributes(SoundResolver.playbackAttributes())
+                .setWillPauseWhenDucked(false)
+                .setOnAudioFocusChangeListener({ }, mainHandler)
+                .build()
+            focusRequest = request
+            audioManager.requestAudioFocus(request)
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.requestAudioFocus(
+                focusListener, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+            )
+        }
+    }
+
+    private fun abandonFocus() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+            focusRequest = null
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.abandonAudioFocus(focusListener)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS ||
+            change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+        ) {
+            mainHandler.post { finishAfterFade() }
+        }
+    }
+
+    companion object {
+        private const val FADE_SECONDS = 2
+    }
+}

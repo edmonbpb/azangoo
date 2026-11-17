@@ -1,0 +1,20 @@
+// Optional build-time workaround for networks that cannot reach dl.google.com.
+//
+//   ./gradlew -I gradle/sandbox-mirror.init.gradle :app:assembleDebug
+//
+// Google's own Maven repository is the canonical source for every artifact this project uses, so
+// nothing here is committed to the build itself: this script only reorders the repositories Gradle
+// already declares, putting a public read-only mirror of them in front. Without -I the build talks
+// to google() and mavenCentral() as usual.
+def mirror = 'https://maven.aliyun.com/repository/google'
+def centralMirror = 'https://maven.aliyun.com/repository/central'
+
+settingsEvaluated { settings ->
+    [settings.pluginManagement.repositories, settings.dependencyResolutionManagement.repositories].each { repoHandler ->
+        def declared = new ArrayList(repoHandler)
+        repoHandler.clear()
+        repoHandler.maven { name = 'sandboxGoogleMirror'; url = mirror }
+        repoHandler.maven { name = 'sandboxCentralMirror'; url = centralMirror }
+        repoHandler.addAll(declared)
+    }
+}

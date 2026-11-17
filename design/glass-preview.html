@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>Azangoo - Glass</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Vazirmatn","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;
+ background:linear-gradient(178deg,#0E6E63 0%,#12867A 26%,#8FBDB4 52%,#F5F2EA 74%,#F5F2EA 100%);
+ min-height:100vh;padding:28px;display:flex;gap:26px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+body::before{content:"";position:fixed;top:-140px;left:50%;transform:translateX(-50%);
+ width:900px;height:520px;background:radial-gradient(ellipse at center,rgba(200,162,74,.34),rgba(200,162,74,0) 70%);pointer-events:none}
+.phone{width:330px;height:700px;border-radius:38px;padding:14px;position:relative;
+ background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);
+ box-shadow:0 26px 60px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.34);backdrop-filter:blur(9px)}
+.cap{position:absolute;bottom:-30px;right:6px;color:rgba(255,255,255,.82);font-size:13px;font-weight:600}
+.screen{height:100%;border-radius:26px;padding:18px 14px;overflow:hidden;
+ background:linear-gradient(178deg,rgba(14,110,99,.93) 0%,rgba(18,134,122,.86) 30%,rgba(245,242,234,.80) 62%,rgba(245,242,234,.86) 100%);
+ display:flex;flex-direction:column;gap:11px}
+.hcity{color:#F2EFE6;font-size:25px;font-weight:700}
+.hsub{color:rgba(242,239,230,.80);font-size:12.5px;line-height:1.75}
+.glass{background:rgba(255,255,255,.70);border:1px solid rgba(255,255,255,.55);border-radius:20px;
+ padding:15px;box-shadow:0 3px 12px rgba(14,110,99,.14), inset 0 1px 0 rgba(255,255,255,.95);
+ backdrop-filter:blur(16px) saturate(140%)}
+.glass2{background:rgba(255,255,255,.52)}
+.big{font-size:30px;font-weight:700;color:#15242A;text-align:center;margin:1px 0 3px}
+.sub{font-size:12px;color:#41535A;text-align:center}
+.bar{height:4px;border-radius:3px;background:rgba(21,36,42,.14);margin-top:11px;overflow:hidden}
+.bar i{display:block;height:100%;width:63%;background:linear-gradient(90deg,#0E6E63,#C8A24A);border-radius:3px}
+.prow{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid rgba(21,36,42,.10)}
+.prow:last-child{border-bottom:0}
+.pname{flex:1;font-size:15px;color:#15242A}
+.ptime{font-size:14px;color:#41535A;font-variant-numeric:tabular-nums}
+.pdot{width:7px;height:7px;border-radius:50%;background:#0E6E63;opacity:0}
+.on .pdot{opacity:1}
+.on .pname{font-weight:700;color:#0E6E63}
+.btns{display:flex;gap:9px;margin-top:auto}
+.b{flex:1;padding:11px;border-radius:22px;text-align:center;font-size:13.5px;font-weight:600}
+.bo{border:1.5px solid rgba(14,110,99,.55);color:#0E6E63}
+.bf{background:#0E6E63;color:#fff}
+.sechead{color:rgba(242,239,230,.92);font-size:12px;font-weight:700;margin:5px 2px 0;letter-spacing:.2px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(21,36,42,.09);font-size:14px}
+.srow:last-child{border-bottom:0}
+.sval{color:#41535A;font-size:13px}
+.hrow{padding:11px 0;border-bottom:1px solid rgba(21,36,42,.09)}
+.hrow:last-child{border-bottom:0}
+.ht{font-size:14.5px;color:#15242A;font-weight:600}
+.hs{font-size:12px;margin-top:3px}
+.ok{color:#1B7F4B}.bad{color:#B3261E}
+.hf{color:#0E6E63;font-size:11.5px;margin-top:4px}
+</style></head><body>
+
+<div class="phone"><div class="screen">
+  <div class="hcity">تهران</div>
+  <div class="hsub">شنبه ۳ اکتبر ۲۰۲۶<br>۲۰ ربیع‌الثانی ۱۴۴۸</div>
+  <div class="glass">
+    <div class="big">عصر</div>
+    <div class="big" style="color:#0E6E63;font-size:34px;letter-spacing:1px">02:14:37</div>
+    <div class="sub">۳:۲۴ بعد از ظهر</div>
+    <div class="bar"><i></i></div>
+  </div>
+  <div class="glass glass2"><div class="prow"><span class="pdot"></span><span class="pname">صبح</span><span class="ptime">04:33</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">طلوع آفتاب</span><span class="ptime">05:58</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">ظهر</span><span class="ptime">11:57</span></div>
+<div class="prow on"><span class="pdot"></span><span class="pname">عصر</span><span class="ptime">15:24</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">مغرب</span><span class="ptime">17:55</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">عشاء</span><span class="ptime">19:15</span></div></div>
+  <div class="btns"><div class="b bo">شهر</div><div class="b bf">تنظیمات</div></div>
+</div><div class="cap">صفحهٔ اصلی — تم روز</div></div>
+
+<div class="phone"><div class="screen" style="background:linear-gradient(178deg,rgba(14,20,19,.95) 0%,rgba(18,50,44,.90) 45%,rgba(10,15,14,.88) 100%)">
+  <div class="hcity">تهران</div>
+  <div class="hsub">شنبه ۳ اکتبر ۲۰۲۶<br>۲۰ ربیع‌الثانی ۱۴۴۸</div>
+  <div class="glass" style="background:rgba(27,38,36,.80);border-color:rgba(255,255,255,.14)">
+    <div class="big" style="color:#E8E6DE">عصر</div>
+    <div class="big" style="color:#5CC98E;font-size:34px">02:14:37</div>
+    <div class="sub" style="color:#9DAFAA">۳:۲۴ بعد از ظهر</div>
+    <div class="bar" style="background:rgba(232,230,222,.14)"><i></i></div>
+  </div>
+  <div class="glass glass2" style="background:rgba(27,38,36,.62)"><div class="prow"><span class="pdot"></span><span class="pname">صبح</span><span class="ptime">04:33</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">طلوع آفتاب</span><span class="ptime">05:58</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">ظهر</span><span class="ptime">11:57</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">عصر</span><span class="ptime">15:24</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">مغرب</span><span class="ptime">17:55</span></div>
+<div class="prow"><span class="pdot"></span><span class="pname">عشاء</span><span class="ptime">19:15</span></div></div>
+  <div class="btns"><div class="b bo" style="border-color:rgba(92,201,142,.55);color:#5CC98E">شهر</div><div class="b bf" style="background:#1B7F4B">تنظیمات</div></div>
+</div><div class="cap">صفحهٔ اصلی — تم شب</div></div>
+
+<div class="phone"><div class="screen">
+  <div class="hcity" style="font-size:20px">تنظیمات</div>
+  <div class="sechead">موقعیت مکانی</div>
+  <div class="glass"><div class="srow"><span>شهر</span><span class="sval">تهران</span></div>
+  <div class="srow"><span>استفاده خودکار از GPS</span></div></div>
+  <div class="sechead">روش محاسبه اوقات</div>
+  <div class="glass"><div class="srow"><span>روش محاسبه</span><span class="sval">Muslim World League</span></div>
+  <div class="srow"><span>مذهب</span><span class="sval">شافعی</span></div>
+  <div class="srow"><span>گرد کردن</span><span class="sval">نزدیک‌ترین دقیقه</span></div></div>
+  <div class="btns"><div class="b bo">شهر</div><div class="b bf">بستن</div></div>
+</div><div class="cap">تنظیمات</div></div>
+
+<div class="phone"><div class="screen">
+  <div class="hcity" style="font-size:19px">بررسی سلامت اذان</div>
+  <div class="glass"><div class="hrow"><div class="ht">اعلان‌ها</div>
+  <div class="hs ok">سالم</div><div class="hf">باز کردن تنظیمات اعلانها</div></div>
+  <div class="hrow"><div class="ht">هشدارهای دقیق</div><div class="hs ok">سالم</div></div>
+  <div class="hrow"><div class="ht">بهینه‌سازی باتری</div>
+  <div class="hs bad">مسدود — ممکن است اذان نمایش داده نشود</div><div class="hf">باز کردن تنظیمات باتری</div></div>
+  <div class="hrow"><div class="ht">منبع موقعیت</div><div class="hs ok">سالم</div></div></div>
+</div><div class="cap">بررسی سلامت</div></div>
+
+</body></html>

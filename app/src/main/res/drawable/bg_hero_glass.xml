@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The backdrop the cards sit on for every skin: a flat field at the bottom stop, plus a band
+     pinned to the top that carries the three-stop hero gradient.
+
+     The dark band is deliberately NOT full height. When the gradient spanned the whole window its
+     midpoint landed near 50% of the height, so mid-screen was still deep teal and every secondary
+     grey text there was illegible. Instead the whole area is filled with the flat bottom stop and
+     the gradient is clipped into a 300dp band at the top, so the band fades into the field below
+     it with no visible seam.
+
+     android:gravity and android:height on <item> are API 23+; minSdk here is 26. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/bg_glass_bottom" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top"
+        android:height="300dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="@color/bg_glass_top"
+                android:centerColor="@color/bg_glass_mid"
+                android:endColor="@color/bg_glass_bottom" />
+        </shape>
+    </item>
+</layer-list>

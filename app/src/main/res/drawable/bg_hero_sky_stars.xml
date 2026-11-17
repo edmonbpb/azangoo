@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Star field behind the hero band for the celestial layout: a sparse scatter of 1dp dots at low
+     alpha over transparent. A true tile needs a raster source in res/raw, which is outside this
+     file set, so the dots are spread across one 24x24 viewport and the layout can scale or repeat
+     the drawable as needed. The stars are literal colours on purpose - they belong to the sky
+     itself, not to the skin's foreground tokens, and must stay faint in both day and night
+     palettes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <path android:fillColor="#14FFFFFF" android:pathData="M12,10 a1,1 0 1,0 0.1,0 Z M58,36 a1,1 0 1,0 0.1,0 Z M110,14 a1,1 0 1,0 0.1,0 Z M170,42 a1,1 0 1,0 0.1,0 Z M222,20 a1,1 0 1,0 0.1,0 Z M34,78 a1,1 0 1,0 0.1,0 Z M92,66 a1,1 0 1,0 0.1,0 Z M148,88 a1,1 0 1,0 0.1,0 Z M204,72 a1,1 0 1,0 0.1,0 Z M18,126 a1,1 0 1,0 0.1,0 Z M76,118 a1,1 0 1,0 0.1,0 Z M132,140 a1,1 0 1,0 0.1,0 Z M186,122 a1,1 0 1,0 0.1,0 Z M228,150 a1,1 0 1,0 0.1,0 Z M46,168 a1,1 0 1,0 0.1,0 Z M104,186 a1,1 0 1,0 0.1,0 Z M160,172 a1,1 0 1,0 0.1,0 Z M214,196 a1,1 0 1,0 0.1,0 Z M28,214 a1,1 0 1,0 0.1,0 Z M84,228 a1,1 0 1,0 0.1,0 Z M140,216 a1,1 0 1,0 0.1,0 Z M198,232 a1,1 0 1,0 0.1,0 Z" />
+</vector>

@@ -1,0 +1,363 @@
+package com.azangoo.adhan.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import com.azangoo.adhan.App
+import com.azangoo.adhan.core.CalculationMethod
+import com.azangoo.adhan.core.CalculationParameters
+import com.azangoo.adhan.core.HighLatitudeRule
+import com.azangoo.adhan.core.Prayer
+import com.azangoo.adhan.core.PrayerAdjustments
+import com.azangoo.adhan.core.RoundingRule
+import com.azangoo.adhan.core.ShadowFactor
+import java.util.Locale
+
+/**
+ * The single source of truth for user intent. Everything else - scheduler, notifier, player, UI -
+ * reads through this class, so a change made in Settings cannot be missed by the alarm path.
+ *
+ * Backed by [SharedPreferences] because Go devices can kill the process at any moment and we must
+ * survive that without a database.
+ */
+class SettingsStore private constructor(context: Context) {
+
+    private val prefs: SharedPreferences = defaultPrefs(context)
+
+    init {
+        // Runs once per process, at the single place the store is created. Deliberately not in the
+        // languageTag getter: that is read on every locale decision and must stay a plain read.
+        migrateRetiredLanguageTags()
+    }
+
+    // ---- location -------------------------------------------------------------------------------
+
+    /** "gps", "manual" (a city from the bundled list) or "device" (last known fix). */
+    var locationMode: String
+        get() = prefs.getString(KEY_LOCATION_MODE, MODE_GPS) ?: MODE_GPS
+        set(value) = prefs.edit().putString(KEY_LOCATION_MODE, value).apply()
+
+    var latitude: Double
+        get() = Float.fromBits(prefs.getInt(KEY_LAT_BITS, 0)).toDouble()
+        set(value) = prefs.edit().putInt(KEY_LAT_BITS, value.toFloat().toRawBits()).apply()
+
+    var longitude: Double
+        get() = Float.fromBits(prefs.getInt(KEY_LNG_BITS, 0)).toDouble()
+        set(value) = prefs.edit().putInt(KEY_LNG_BITS, value.toFloat().toRawBits()).apply()
+
+    var elevationMeters: Double
+        get() = prefs.getFloat(KEY_ELEVATION, 0f).toDouble()
+        set(value) = prefs.edit().putFloat(KEY_ELEVATION, value.toFloat()).apply()
+
+    val hasCoordinates: Boolean get() = prefs.contains(KEY_LAT_BITS)
+
+    var cityName: String
+        get() = prefs.getString(KEY_CITY_NAME, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_CITY_NAME, value).apply()
+
+    var countryName: String
+        get() = prefs.getString(KEY_COUNTRY, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_COUNTRY, value).apply()
+
+    var timezoneId: String
+        get() = prefs.getString(KEY_TIMEZONE, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_TIMEZONE, value).apply()
+
+    /** Stamp used to decide whether a GPS fix is still fresh enough to skip a re-fix. */
+    var locationFixTime: Long
+        get() = prefs.getLong(KEY_FIX_TIME, 0L)
+        set(value) = prefs.edit().putLong(KEY_FIX_TIME, value).apply()
+
+    // ---- calculation --------------------------------------------------------------------------
+
+    val calculationParams: CalculationParameters
+        get() {
+            val base = if (methodId == METHOD_CUSTOM) {
+                CalculationMethod.custom(customFajrAngle.toDouble(), customIshaAngle.toDouble())
+            } else {
+                CalculationMethod.byId(methodId)
+            }
+            return base.copy(
+                adjustments = base.adjustments + PrayerAdjustments.of(userOffsetMinutes.toDouble()),
+                asrShadowFactor = shadowFactor,
+                highLatitudeRule = highLatitudeRule,
+                roundingRule = roundingRule
+            )
+        }
+
+    var methodId: String
+        get() = prefs.getString(KEY_METHOD, METHOD_MWL_DEFAULT) ?: METHOD_MWL_DEFAULT
+        set(value) = prefs.edit().putString(KEY_METHOD, value).apply()
+
+    var customFajrAngle: Float
+        get() = prefs.getFloat(KEY_CUSTOM_FAJR, 18f)
+        set(value) = prefs.edit().putFloat(KEY_CUSTOM_FAJR, value).apply()
+
+    var customIshaAngle: Float
+        get() = prefs.getFloat(KEY_CUSTOM_ISHA, 17f)
+        set(value) = prefs.edit().putFloat(KEY_CUSTOM_ISHA, value).apply()
+
+    var shadowFactor: ShadowFactor
+        get() = if (prefs.getBoolean(KEY_HANAFI, false)) ShadowFactor.HANAFI else ShadowFactor.STANDARD
+        set(value) = prefs.edit().putBoolean(KEY_HANAFI, value == ShadowFactor.HANAFI).apply()
+
+    var highLatitudeRule: HighLatitudeRule
+        get() = enumOrDefault(KEY_HIGH_LATITUDE, HighLatitudeRule.SEVENTH_OF_THE_NIGHT)
+        set(value) = prefs.edit().putString(KEY_HIGH_LATITUDE, value.name).apply()
+
+    var roundingRule: RoundingRule
+        get() = enumOrDefault(KEY_ROUNDING, RoundingRule.MINUTE)
+        set(value) = prefs.edit().putString(KEY_ROUNDING, value.name).apply()
+
+    /** A single offset applied to every prayer; many users need +1/-1 against their local mosque. */
+    var userOffsetMinutes: Int
+        get() = prefs.getInt(KEY_OFFSET_MINUTES, 0)
+        set(value) = prefs.edit().putInt(KEY_OFFSET_MINUTES, value).apply()
+
+    var imsakMinutes: Int
+        get() = prefs.getInt(KEY_IMSAK_MINUTES, 10)
+        set(value) = prefs.edit().putInt(KEY_IMSAK_MINUTES, value).apply()
+
+    var hijriOffsetDays: Int
+        get() = prefs.getInt(KEY_HIJRI_OFFSET, 0)
+        set(value) = prefs.edit().putInt(KEY_HIJRI_OFFSET, value).apply()
+
+    // ---- alarms and sounds --------------------------------------------------------------------
+
+    fun isEnabled(prayer: Prayer): Boolean =
+        prayer != Prayer.SUNRISE && prefs.getBoolean("${KEY_PRAYER_ON}${prayer.name}", prayer != Prayer.ISHA)
+
+    fun setEnabled(prayer: Prayer, enabled: Boolean) {
+        prefs.edit().putBoolean("$KEY_PRAYER_ON$prayer", enabled).apply()
+    }
+
+    val enabledPrayers: Set<Prayer>
+        get() = Prayer.alarmOrder.filter { isEnabled(it) }.toSet()
+
+    /** Minutes before the prayer at which the early reminder notification appears. */
+    fun preReminderMinutes(prayer: Prayer): Int =
+        prefs.getInt("${KEY_PRE_REMINDER}${prayer.name}", 0)
+
+    fun setPreReminderMinutes(prayer: Prayer, minutes: Int) {
+        prefs.edit().putInt("$KEY_PRE_REMINDER$prayer", minutes).apply()
+    }
+
+    /** Where the sound for a prayer comes from. See [SoundSpec]. */
+    fun soundFor(prayer: Prayer): SoundSpec =
+        SoundSpec.decode(prefs.getString("${KEY_SOUND}${prayer.name}", null) ?: defaultSound.encode())
+
+    fun setSoundFor(prayer: Prayer, spec: SoundSpec) {
+        prefs.edit().putString("$KEY_SOUND$prayer", spec.encode()).apply()
+    }
+
+    var defaultSound: SoundSpec
+        get() = SoundSpec.decode(
+            prefs.getString(KEY_DEFAULT_SOUND, SoundSpec.BUNDLED_ADHAN.encode())
+                ?: SoundSpec.BUNDLED_ADHAN.encode()
+        ) ?: SoundSpec.BUNDLED_ADHAN
+        set(value) = prefs.edit().putString(KEY_DEFAULT_SOUND, value.encode()).apply()
+
+    var adhanDurationSeconds: Int
+        get() = prefs.getInt(KEY_ADHAN_DURATION, 180)
+        set(value) = prefs.edit().putInt(KEY_ADHAN_DURATION, value).apply()
+
+    var preAdhanMessageSeconds: Int
+        get() = prefs.getInt(KEY_PRE_ADHAN_MESSAGE, 0)
+        set(value) = prefs.edit().putInt(KEY_PRE_ADHAN_MESSAGE, value).apply()
+
+    var volume: Float
+        get() = prefs.getFloat(KEY_VOLUME, -1f)
+        set(value) = prefs.edit().putFloat(KEY_VOLUME, value).apply()
+
+    var vibrate: Boolean
+        get() = prefs.getBoolean(KEY_VIBRATE, true)
+        set(value) = prefs.edit().putBoolean(KEY_VIBRATE, value).apply()
+
+    var useNotificationInsteadOfAlarm: Boolean
+        get() = prefs.getBoolean(KEY_QUIET_NOTIFICATION, false)
+        set(value) = prefs.edit().putBoolean(KEY_QUIET_NOTIFICATION, value).apply()
+
+    // ---- presentation -------------------------------------------------------------------------
+
+    var display24Hour: Boolean
+        get() = prefs.getBoolean(KEY_24H, App.locale().equals(Locale.US).not())
+        set(value) = prefs.edit().putBoolean(KEY_24H, value).apply()
+
+    var showHijri: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_HIJRI, true)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_HIJRI, value).apply()
+
+    var showSunriseAndImsak: Boolean
+        get() = prefs.getBoolean(KEY_SHOW_EXTRA, true)
+        set(value) = prefs.edit().putBoolean(KEY_SHOW_EXTRA, value).apply()
+
+    var languageTag: String
+        get() = prefs.getString(KEY_LANGUAGE, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
+
+    /**
+     * Arabic and Kurdish were dropped from the language picker, so a stored "ar" or "ku" tag can no
+     * longer be displayed: the picker would show the user with no row selected while the app kept
+     * using a language it no longer offers. Reset those two tags to "" (follow the system locale),
+     * which shows the user Persian if their phone is Persian and English otherwise.
+     *
+     * Only [RETIRED_LANGUAGE_TAGS] are rewritten. Any other tag is left exactly as it was, so an
+     * unrecognised value for some other reason keeps its existing behaviour. Idempotent: after the
+     * first run the stored tag is no longer a retired one, so this becomes a no-op that never even
+     * opens an editor.
+     */
+    private fun migrateRetiredLanguageTags() {
+        val stored = prefs.getString(KEY_LANGUAGE, null) ?: return
+        if (stored !in RETIRED_LANGUAGE_TAGS) return
+        prefs.edit().putString(KEY_LANGUAGE, "").apply()
+    }
+
+    var darkMode: Int
+        get() = prefs.getInt(KEY_DARK_MODE, 0)
+        set(value) = prefs.edit().putInt(KEY_DARK_MODE, value).apply()
+
+    /**
+     * The chosen palette. A stored value that is no longer a known skin falls back to glass, because a
+     * name the skin resolver cannot map must not leave the screen without a theme.
+     */
+    var skin: String
+        get() = prefs.getString(KEY_SKIN, SKIN_GLASS)?.takeIf { it in SKINS } ?: SKIN_GLASS
+        set(value) = prefs.edit().putString(KEY_SKIN, value).apply()
+
+    /**
+     * The chosen composition of the main screen. A stored value that is no longer a known layout
+     * falls back to arc, for the same reason the skin falls back to glass: a name the screen
+     * cannot map must not leave it in an undefined state.
+     */
+    var layoutStyle: String
+        get() = prefs.getString(KEY_LAYOUT_STYLE, LAYOUT_ARC)?.takeIf { it in LAYOUTS } ?: LAYOUT_ARC
+        set(value) = prefs.edit().putString(KEY_LAYOUT_STYLE, value).apply()
+
+    // ---- Android 10 overlay workaround --------------------------------------------------------
+
+    /** The ticker is opt-in: with no SYSTEM_ALERT_WINDOW grant the app degrades silently. */
+    var overlayTickerEnabled: Boolean
+        get() = prefs.getBoolean(KEY_OVERLAY, false)
+        set(value) = prefs.edit().putBoolean(KEY_OVERLAY, value).apply()
+
+    /** How the Adhan screen is brought up; see ui/AdhanLaunchMode. */
+    var adhanLaunchMode: String
+        get() = prefs.getString(KEY_LAUNCH_MODE, LAUNCH_FULL_SCREEN_INTENT) ?: LAUNCH_FULL_SCREEN_INTENT
+        set(value) = prefs.edit().putString(KEY_LAUNCH_MODE, value).apply()
+
+    var autoDismissAdhanScreen: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_DISMISS, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_DISMISS, value).apply()
+
+    var keepScreenOnDuringAdhan: Boolean
+        get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
+        set(value) = prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
+
+    // ---- bookkeeping --------------------------------------------------------------------------
+
+    var lastScheduledDay: String
+        get() = prefs.getString(KEY_LAST_SCHEDULED, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_LAST_SCHEDULED, value).apply()
+
+    var onboardingDone: Boolean
+        get() = prefs.getBoolean(KEY_ONBOARDED, false)
+        set(value) = prefs.edit().putBoolean(KEY_ONBOARDED, value).apply()
+
+    fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
+    companion object {
+        const val MODE_GPS = "gps"
+        const val MODE_CITY = "city"
+        const val MODE_MANUAL = "manual"
+
+        const val METHOD_MWL_DEFAULT = "MWL"
+        const val METHOD_CUSTOM = "CUSTOM"
+
+        const val LAUNCH_FULL_SCREEN_INTENT = "full_screen_intent"
+        const val LAUNCH_HEADS_UP = "heads_up"
+        const val LAUNCH_NOTIFICATION_ONLY = "notification_only"
+
+        const val SKIN_GLASS = "glass"
+
+        /** The pickable palettes, in the order the picker shows them. */
+        val SKINS = listOf("glass", "kashi", "celestial", "ink")
+
+        const val LAYOUT_ARC = "arc"
+        const val LAYOUT_MINIMAL = "minimal"
+        const val LAYOUT_CELESTIAL = "celestial"
+
+        /** The pickable compositions, in the order the picker shows them. */
+        val LAYOUTS = listOf(LAYOUT_ARC, LAYOUT_MINIMAL, LAYOUT_CELESTIAL)
+
+        /**
+         * Language tags that used to be offered by the picker and have since been removed. Stored
+         * values in here are migrated to "" (follow the system) exactly once; nothing else is.
+         */
+        private val RETIRED_LANGUAGE_TAGS = setOf("ar", "ku")
+
+        /**
+         * The default preference file, named exactly the way the framework names it. Written out
+         * here so the app does not carry `androidx.preference` - a library its hand-built settings
+         * screen never uses - just to find a file name.
+         */
+        internal fun defaultPrefs(context: Context): SharedPreferences =
+            context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
+
+        private const val KEY_LOCATION_MODE = "location_mode"
+        private const val KEY_LAT_BITS = "lat_bits"
+        private const val KEY_LNG_BITS = "lng_bits"
+        private const val KEY_ELEVATION = "elevation"
+        private const val KEY_CITY_NAME = "city_name"
+        private const val KEY_COUNTRY = "country"
+        private const val KEY_TIMEZONE = "timezone_id"
+        private const val KEY_FIX_TIME = "location_fix_time"
+        private const val KEY_METHOD = "calc_method"
+        private const val KEY_CUSTOM_FAJR = "custom_fajr_angle"
+        private const val KEY_CUSTOM_ISHA = "custom_isha_angle"
+        private const val KEY_HANAFI = "hanafi_asr"
+        private const val KEY_HIGH_LATITUDE = "high_latitude_rule"
+        private const val KEY_ROUNDING = "rounding_rule"
+        private const val KEY_OFFSET_MINUTES = "offset_minutes"
+        private const val KEY_IMSAK_MINUTES = "imsak_minutes"
+        private const val KEY_HIJRI_OFFSET = "hijri_offset"
+        private const val KEY_PRAYER_ON = "prayer_on_"
+        private const val KEY_PRE_REMINDER = "pre_reminder_"
+        private const val KEY_SOUND = "sound_"
+        private const val KEY_DEFAULT_SOUND = "default_sound"
+        private const val KEY_ADHAN_DURATION = "adhan_duration"
+        private const val KEY_PRE_ADHAN_MESSAGE = "pre_adhan_message"
+        private const val KEY_VOLUME = "volume"
+        private const val KEY_VIBRATE = "vibrate"
+        private const val KEY_QUIET_NOTIFICATION = "quiet_notification"
+        private const val KEY_24H = "display_24h"
+        private const val KEY_SHOW_HIJRI = "show_hijri"
+        private const val KEY_SHOW_EXTRA = "show_extra_events"
+        private const val KEY_LANGUAGE = "app_language"
+        private const val KEY_DARK_MODE = "dark_mode"
+        private const val KEY_SKIN = "skin"
+        private const val KEY_LAYOUT_STYLE = "layout_style"
+        private const val KEY_OVERLAY = "overlay_ticker"
+        private const val KEY_LAUNCH_MODE = "adhan_launch_mode"
+        private const val KEY_AUTO_DISMISS = "auto_dismiss_adhan"
+        private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_LAST_SCHEDULED = "last_scheduled_day"
+        private const val KEY_ONBOARDED = "onboarding_done"
+
+        @Volatile
+        private var instance: SettingsStore? = null
+
+        fun get(context: Context): SettingsStore =
+            instance ?: synchronized(this) {
+                instance ?: SettingsStore(context.applicationContext).also { instance = it }
+            }
+    }
+
+    private inline fun <reified T : Enum<T>> enumOrDefault(key: String, fallback: T): T =
+        runCatching { java.lang.Enum.valueOf(T::class.java, prefs.getString(key, fallback.name)!!) }
+            .getOrDefault(fallback)
+}
