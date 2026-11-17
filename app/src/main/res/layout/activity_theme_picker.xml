@@ -26,7 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="@string/pref_skin"
+            android:text="@string/section_layout"
             android:textColor="?attr/azTextOnPrimary"
             android:textSize="@dimen/text_title" />
     </LinearLayout>

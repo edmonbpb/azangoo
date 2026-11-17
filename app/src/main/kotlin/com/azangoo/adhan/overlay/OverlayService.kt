@@ -20,7 +20,6 @@ import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AdhanService
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.data.ScheduleRepository
-import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.ui.Skins
 import com.azangoo.adhan.util.TimeFormat
 import java.time.LocalDateTime
@@ -100,7 +99,7 @@ class OverlayService : Service() {
      * wrapping from [l10n] survives underneath it.
      */
     private fun themed(base: Context): Context = runCatching {
-        androidx.appcompat.view.ContextThemeWrapper(base, Skins.themeRes(SettingsStore.get(this).skin))
+        androidx.appcompat.view.ContextThemeWrapper(base, Skins.theme())
     }.getOrDefault(base)
 
     private fun addView() {

@@ -27,6 +27,7 @@ class SettingsStore private constructor(context: Context) {
         // Runs once per process, at the single place the store is created. Deliberately not in the
         // languageTag getter: that is read on every locale decision and must stay a plain read.
         migrateRetiredLanguageTags()
+        migrateRetiredSkins()
     }
 
     // ---- location -------------------------------------------------------------------------------
@@ -211,6 +212,20 @@ class SettingsStore private constructor(context: Context) {
         prefs.edit().putString(KEY_LANGUAGE, "").apply()
     }
 
+    /**
+     * The kashi, celestial and ink palettes were removed on 2026-11-17, leaving only glass, so a
+     * stored value naming one of them must be rewritten: the picker would show no row selected while
+     * the app quietly used glass anyway. Only [RETIRED_SKINS] are rewritten; any other value is left
+     * exactly as it was, for the same reason the language migration leaves unrecognised tags alone.
+     * Idempotent: after the first run the stored value is no longer a retired one, so this becomes a
+     * no-op that never even opens an editor.
+     */
+    private fun migrateRetiredSkins() {
+        val stored = prefs.getString(KEY_SKIN, null) ?: return
+        if (stored !in RETIRED_SKINS) return
+        prefs.edit().putString(KEY_SKIN, SKIN_GLASS).apply()
+    }
+
     var darkMode: Int
         get() = prefs.getInt(KEY_DARK_MODE, 0)
         set(value) = prefs.edit().putInt(KEY_DARK_MODE, value).apply()
@@ -284,8 +299,8 @@ class SettingsStore private constructor(context: Context) {
 
         const val SKIN_GLASS = "glass"
 
-        /** The pickable palettes, in the order the picker shows them. */
-        val SKINS = listOf("glass", "kashi", "celestial", "ink")
+        /** The pickable palettes, in the order the picker shows them. Only glass remains. */
+        val SKINS = listOf("glass")
 
         const val LAYOUT_ARC = "arc"
         const val LAYOUT_MINIMAL = "minimal"
@@ -299,6 +314,12 @@ class SettingsStore private constructor(context: Context) {
          * values in here are migrated to "" (follow the system) exactly once; nothing else is.
          */
         private val RETIRED_LANGUAGE_TAGS = setOf("ar", "ku")
+
+        /**
+         * Palettes removed on 2026-11-17. Stored values in here are migrated to [SKIN_GLASS] exactly
+         * once; nothing else is.
+         */
+        private val RETIRED_SKINS = setOf("kashi", "celestial", "ink")
 
         /**
          * The default preference file, named exactly the way the framework names it. Written out

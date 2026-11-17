@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.azangoo.adhan.App
-import com.azangoo.adhan.data.SettingsStore
 
 /**
  * The single place the manual app language reaches the screen.
@@ -21,7 +20,7 @@ open class LocalizedActivity : AppCompatActivity() {
     }
 
     /** The theme this screen inflates against. Overridden where a screen has its own palette. */
-    protected open fun themeRes(): Int = Skins.themeRes(SettingsStore.get(this).skin)
+    protected open fun themeRes(): Int = Skins.theme()
 
     /**
      * The theme has to be set before the first inflation, otherwise every view is already inflated

@@ -155,10 +155,9 @@ class SettingsActivity : LocalizedActivity() {
             settings.showSunriseAndImsak = it
         }
         valueRow(R.string.pref_language, languageLabel()) { pickLanguage() }
-        // Both appearance choices now live on one screen with a preview, so this row is a doorway
-        // rather than a dialog: picking a palette blind, from a list of four words, told the user
+        // The composition choice lives on its own screen with a preview, so this row is a doorway
+        // rather than a dialog: picking a layout blind, from a list of three words, told the user
         // nothing about what they were choosing.
-        valueRow(R.string.pref_skin, skinLabel()) { startActivity(Intents.themePicker(this)) }
         valueRow(R.string.section_layout, layoutLabel()) { startActivity(Intents.themePicker(this)) }
         textRow(R.string.skin_applied_hint)
         valueRow(R.string.pref_theme, themeLabel()) { pickTheme() }
@@ -501,15 +500,6 @@ class SettingsActivity : LocalizedActivity() {
     private fun languageLabel() = getString(
         App.languageTags().firstOrNull { it.first == settings.languageTag }?.second
             ?: R.string.language_system
-    )
-
-    private fun skinLabel() = getString(
-        when (settings.skin) {
-            "kashi" -> R.string.skin_kashi
-            "celestial" -> R.string.skin_celestial
-            "ink" -> R.string.skin_ink
-            else -> R.string.skin_glass
-        }
     )
 
     private fun layoutLabel() = getString(

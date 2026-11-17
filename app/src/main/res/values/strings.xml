@@ -154,11 +154,6 @@
     <string name="theme_system">Follow the system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="pref_skin">Skin</string>
-    <string name="skin_glass">Glass</string>
-    <string name="skin_kashi">Kashi tile</string>
-    <string name="skin_celestial">Midnight sky</string>
-    <string name="skin_ink">Ink</string>
     <string name="skin_applied_hint">Applies immediately</string>
 
     <!-- permission health -->
@@ -226,7 +221,6 @@
     <string name="hijri_without_year">%1$s %2$s</string>
 
     <!-- theme picker -->
-    <string name="section_skin">Skin</string>
     <string name="section_layout">Layout style</string>
     <string name="theme_picker_hint">Changes apply to every screen right away</string>
     <string name="layout_arc">Arc</string>
