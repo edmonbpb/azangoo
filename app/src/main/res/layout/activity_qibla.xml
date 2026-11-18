@@ -4,11 +4,14 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <!-- The band wraps its content instead of clipping: the title is 18sp and its line height at the
+         largest text step is taller than the 48dp minimum. -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height"
+        android:layout_height="wrap_content"
         android:background="?attr/colorPrimary"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/button_height"
         android:orientation="horizontal"
         android:paddingStart="@dimen/screen_margin"
         android:paddingEnd="@dimen/screen_margin">
@@ -33,67 +36,80 @@
             android:textSize="@dimen/text_title" />
     </LinearLayout>
 
-    <com.azangoo.adhan.ui.CompassDialView
-        android:id="@+id/az_compass_dial"
-        android:layout_width="240dp"
-        android:layout_height="240dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="24dp" />
-
-    <TextView
-        android:id="@+id/text_qibla_bearing"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:textColor="?android:attr/textColorPrimary"
-        android:textSize="@dimen/text_body" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/text_qibla_facing"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:text="@string/qibla_facing_you"
-        android:textColor="?attr/azOk"
-        android:textSize="@dimen/text_title"
-        android:textStyle="bold"
-        android:visibility="gone" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/text_qibla_calibrate"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:paddingStart="@dimen/screen_margin"
-        android:paddingEnd="@dimen/screen_margin"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="@dimen/text_caption"
-        android:visibility="gone" />
+            <com.azangoo.adhan.ui.CompassDialView
+                android:id="@+id/az_compass_dial"
+                android:layout_width="240dp"
+                android:layout_height="240dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp" />
 
-    <TextView
-        android:id="@+id/text_qibla_sun"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:paddingStart="@dimen/screen_margin"
-        android:paddingEnd="@dimen/screen_margin"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="@dimen/text_caption"
-        android:visibility="gone" />
+            <TextView
+                android:id="@+id/text_qibla_bearing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="@dimen/text_body" />
 
-    <TextView
-        android:id="@+id/text_qibla_hint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:paddingStart="@dimen/screen_margin"
-        android:paddingEnd="@dimen/screen_margin"
-        android:text="@string/qibla_hint"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="@dimen/text_caption" />
+            <TextView
+                android:id="@+id/text_qibla_facing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/qibla_facing_you"
+                android:textColor="?attr/azOk"
+                android:textSize="@dimen/text_title"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_qibla_calibrate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_qibla_sun"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_qibla_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                android:text="@string/qibla_hint"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

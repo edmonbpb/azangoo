@@ -6,9 +6,10 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height"
+        android:layout_height="wrap_content"
         android:background="?attr/colorPrimary"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/button_height"
         android:orientation="horizontal"
         android:paddingStart="@dimen/screen_margin"
         android:paddingEnd="@dimen/screen_margin">

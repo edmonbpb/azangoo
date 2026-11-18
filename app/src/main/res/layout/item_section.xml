@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The 18sp title needs more than 38dp at the largest text step for Vazir, Sahel, Samim and Gandom,
+     so a fixed box clips the Persian descenders. Grow with the text, keep 38dp as the minimum. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/section_title"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/section_height"
+    android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
     android:gravity="center_vertical"
+    android:minHeight="@dimen/section_height"
     android:paddingStart="@dimen/screen_margin"
     android:paddingEnd="@dimen/screen_margin"
     android:textColor="?attr/colorPrimary"
