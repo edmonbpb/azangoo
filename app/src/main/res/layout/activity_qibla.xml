@@ -9,7 +9,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
+        android:background="?attr/azToolbarBand"
         android:gravity="center_vertical"
         android:minHeight="@dimen/button_height"
         android:orientation="horizontal"
@@ -24,7 +24,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/back"
-            android:textColor="?attr/azTextOnPrimary" />
+            android:textColor="?attr/azToolbarInk" />
 
         <TextView
             android:id="@+id/toolbar_title"
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="@string/qibla_title"
-            android:textColor="?attr/azTextOnPrimary"
+            android:textColor="?attr/azToolbarInk"
             android:textSize="@dimen/text_title" />
     </LinearLayout>
 
