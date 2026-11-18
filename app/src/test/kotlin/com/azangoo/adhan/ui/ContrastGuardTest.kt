@@ -68,6 +68,136 @@ class ContrastGuardTest {
     }
 
     /**
+     * One colour name, two jobs, and the jobs pull in opposite directions: as a fill under light ink
+     * the primary must be dark, as ink on the page it must be light. Glass spent one value on both,
+     * so at night its countdown and nav labels were #0E6E63 on near-black glass - 2.68 : 1 measured
+     * on the phone, against a 4.5 floor. The night column now has its own teal and the ink on a teal
+     * fill flips dark to match, and the two halves break each other if either is reverted alone, so
+     * both are asserted here, in both columns, for every skin.
+     */
+    @Test
+    fun primaryAsInkAndPrimaryAsFillAreBothReadable() {
+        val light = parse(locate("src/main/res/values/themes.xml"))
+        val night = parse(locate("src/main/res/values-night/themes.xml"))
+        val lightColours = colorValues(parse(locate("src/main/res/values/colors.xml")))
+        val nightColours = colorValues(parse(locate("src/main/res/values-night/colors.xml")))
+
+        for ((skin, styleName) in SKIN_STYLES) {
+            for (nightColumn in listOf(false, true)) {
+                val mode = if (nightColumn) "night" else "day"
+                val attributes = columnAttributes(light, night, styleName, nightColumn)
+                // Night wins on a name both files declare, exactly as the resource system resolves it.
+                val colours = if (nightColumn) lightColours + nightColours else lightColours
+                val primary = resolveColour("colorPrimary", attributes, colours)
+                val onPrimary = resolveColour("azTextOnPrimary", attributes, colours)
+                val heroBottom = resolveColour("azHeroBottom", attributes, colours)
+
+                val inkContrast = contrast(onPrimary, primary)
+                val fillContrast = contrast(primary, heroBottom)
+                val where = "skin $skin, $mode column: colorPrimary $primary, azTextOnPrimary" +
+                    " $onPrimary, azHeroBottom $heroBottom"
+
+                assertTrue(
+                    "$where. Ink on the primary fill measures ${format(inkContrast)} : 1, below the" +
+                        " 4.5 floor: the label standing on the teal band or the filled button is not" +
+                        " readable. Darken azTextOnPrimary, or lighten colorPrimary and keep the two" +
+                        " in step.",
+                    inkContrast >= 4.5
+                )
+                assertTrue(
+                    "$where. The primary read as ink on the page measures ${format(fillContrast)}" +
+                        " : 1, below the 4.5 floor: the countdown, nav labels and section titles in" +
+                        " this colour disappear into the backdrop - the defect that measured" +
+                        " 2.68 : 1 on the glass skin at night. Give this column a colorPrimary that" +
+                        " is light enough to be ink, and flip azTextOnPrimary to a dark value for" +
+                        " the fill at the same time.",
+                    fillContrast >= 4.5
+                )
+            }
+        }
+    }
+
+    /**
+     * The attributes one skin sees in one column, with the base style underneath: a skin that omits
+     * an attribute inherits it exactly as the resource system would. Night wins over day within the
+     * column it is read for, because that is the qualified resource that applies.
+     */
+    private fun columnAttributes(
+        light: org.w3c.dom.Document,
+        night: org.w3c.dom.Document,
+        styleName: String,
+        nightColumn: Boolean
+    ): Map<String, String> {
+        val values = LinkedHashMap<String, String>()
+        for (style in listOf(BASE_STYLE, styleName)) {
+            values.putAll(itemValues(light, style))
+            if (nightColumn) values.putAll(itemValues(night, style))
+        }
+        return values
+    }
+
+    /**
+     * Follows a theme reference to the literal sRGB it ends at: `?attr/x` is looked up again in the
+     * same column, `@color/x` through the colour file of that column. Returns six hex digits.
+     */
+    private fun resolveColour(
+        attribute: String,
+        attributes: Map<String, String>,
+        colours: Map<String, String>,
+        seen: Set<String> = emptySet()
+    ): String {
+        check(attribute !in seen) { "${seen.joinToString(" -> ")} -> $attribute loops back on itself" }
+        val value = attributes[attribute]
+            ?: throw AssertionError("No $attribute in this column; cannot measure contrast without it")
+        val hex = when {
+            value.startsWith("?attr/") ->
+                resolveColour(value.removePrefix("?attr/"), attributes, colours, seen + attribute)
+            value.startsWith("?") ->
+                resolveColour(value.removePrefix("?").removePrefix("attr/"), attributes, colours, seen + attribute)
+            value.startsWith("@color/") || value.startsWith("@android:color/") -> {
+                val name = value.substringAfter("color/")
+                val literal = colours[name]
+                    ?: throw AssertionError("$attribute points at $value, which this column's colour file does not declare")
+                literal.removePrefix("#").takeLast(6).uppercase()
+            }
+            value.startsWith("#") ->
+                value.removePrefix("#").takeLast(6)
+            else -> throw AssertionError("$attribute points at $value, which is not a colour literal or reference")
+        }
+        return if (hex.length == 6) hex.uppercase() else throw AssertionError("$attribute resolves to $value, not #RRGGBB")
+    }
+
+    private fun colorValues(document: org.w3c.dom.Document): Map<String, String> {
+        val children = document.documentElement.childNodes
+        val values = LinkedHashMap<String, String>()
+        for (index in 0 until children.length) {
+            val node = children.item(index)
+            if (node.nodeType != Node.ELEMENT_NODE) continue
+            val element = node as Element
+            if (element.tagName != "color") continue
+            values[element.getAttribute("name")] = element.textContent.trim()
+        }
+        return values
+    }
+
+    /** WCAG 2.x relative luminance: linearise sRGB, then weight the channels. */
+    private fun luminance(hex: String): Double {
+        fun channel(offset: Int): Double {
+            val srgb = hex.substring(offset, offset + 2).toInt(16) / 255.0
+            return if (srgb <= 0.03928) srgb / 12.92 else Math.pow((srgb + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
+    }
+
+    private fun contrast(first: String, second: String): Double {
+        val a = luminance(first)
+        val b = luminance(second)
+        return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+    }
+
+    private fun format(value: Double): String = String.format(java.util.Locale.ROOT, "%.2f", value)
+
+    /**
      * Follows a drawable's base face: the bottom-most full-size fill, i.e. the first
      * `<solid>`/gradient stop whose `<item>` carries neither a height nor an offset nor a gravity.
      * Those four attributes are how every decorative band in this skin set is marked, so skipping
