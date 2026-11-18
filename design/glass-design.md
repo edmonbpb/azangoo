@@ -86,6 +86,15 @@ Two consequences, both binding:
 Night mode needs no change: `#E8E6DE` measures 12.24:1 and `#9DAFAA` 6.66:1 on the night glass
 composite.
 
+**2026-11-19 — what the night check above missed.** The paragraph just above is true about the two
+text colours on the glass fill, and that is all it checked. It never looked at `colorPrimary` where
+the app uses it as *text*: the big countdown, the active nav label, prayer times, section titles.
+At night those were painted `#0E6E63` on near-black glass, measured **2.68 : 1** on the phone
+(R58X30GSQJ, Android night mode on), far under the 4.5 floor. The name `primary` was serving two
+opposite jobs - a fill under light ink, and ink on a dark surface - so `values-night/colors.xml` now
+declares a light night teal (`#4FC3B2`, `#3AAE9E`) and the ink that sits on a teal fill goes dark
+(`#0A0F0E`). The palette lines above are unchanged; only the night column gained values.
+
 ## What is deliberately excluded
 
 - **Backdrop blur.** `RenderEffect` / `blurRadius` is API 31+; this app has `minSdk 26`. Faking it
