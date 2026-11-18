@@ -516,6 +516,18 @@ class SettingsActivity : LocalizedActivity() {
             SoundSpec.BUNDLED_AZAN_SURAIHI -> R.string.sound_azan_suraihi
             SoundSpec.BUNDLED_AZAN_FOUAD -> R.string.sound_azan_fouad
             SoundSpec.BUNDLED_AZAN_HARAK -> R.string.sound_azan_harak
+            SoundSpec.BUNDLED_AZAN_01 -> R.string.sound_azan_01
+            SoundSpec.BUNDLED_AZAN_02 -> R.string.sound_azan_02
+            SoundSpec.BUNDLED_AZAN_03 -> R.string.sound_azan_03
+            SoundSpec.BUNDLED_AZAN_04 -> R.string.sound_azan_04
+            SoundSpec.BUNDLED_AZAN_05 -> R.string.sound_azan_05
+            SoundSpec.BUNDLED_AZAN_06 -> R.string.sound_azan_06
+            SoundSpec.BUNDLED_AZAN_07 -> R.string.sound_azan_07
+            SoundSpec.BUNDLED_AZAN_08 -> R.string.sound_azan_08
+            SoundSpec.BUNDLED_AZAN_09 -> R.string.sound_azan_09
+            SoundSpec.BUNDLED_AZAN_10 -> R.string.sound_azan_10
+            SoundSpec.BUNDLED_AZAN_11 -> R.string.sound_azan_11
+            SoundSpec.BUNDLED_AZAN_12 -> R.string.sound_azan_12
             SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
             SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
             SoundSpec.SILENT -> R.string.sound_silent

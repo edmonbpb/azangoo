@@ -215,7 +215,52 @@ Playback on the device was verified by reading the length `MediaPlayer` was hand
 files byte for byte, and each pick was written to `sound_<PRAYER>` in the
 preferences.
 
-### 1.6 Build compatibility notes
+### 1.6 Twelve numbered adhans — `azan_01.ogg` … `azan_12.ogg`
+
+Added 2026-11-19 at the user's request, from files he placed in the repository root.
+
+**Licence: not free. Read this before publishing.**
+
+- Source: <https://sibesiah.com/دانلود-مجموعه-زیباترین-اذان-های-موذن-ه/> — a commercial Iranian
+  digital-signage vendor's download page.
+- That site's own terms page
+  (<https://sibesiah.com/قوانین-و-مقررات/>) states: «همه مطالب در دسترس … جزئی از اموال این مجموعه
+  محسوب می‌شود و حق استفاده و نشر تمامی مطالب … در انحصار سیب سیاه است و هرگونه استفاده بدون کسب
+  مجوز کتبی، حق پیگرد قانونی را برای این مجموعه محفوظ می‌دارد.» In English: all content is the
+  vendor's property, all use and distribution rights are exclusive to them, and any use without
+  written permission is subject to legal action.
+- No licence, no permission and no attribution grant was obtained.
+- The twelve files were proved byte-identical (SHA-256) to the downloads from that page; they are
+  not re-recordings and not public-domain material.
+
+**The risk lands on whoever publishes an APK containing them.** This repository is private and
+the audio is included because the owner asked for it by name; nothing here should be read as a
+claim that redistribution is allowed. Removing `app/src/main/res/raw/azan_01..12.ogg`, their
+twelve `SoundSpec` constants and their twelve `sound_azan_*` strings is the complete reversal.
+
+Processing done locally (ffmpeg 9.0.1): each source was cut at a detected pause between 80 and
+104 s, faded out over 1.6 s, converted to mono 22.05 kHz Vorbis at 24–26 kbit/s, and loudness
+normalised to -18 LUFS with a -2 dBTP ceiling. Totals: **2 509 690 B ≈ 2.39 MiB** for the twelve,
+i.e. 186–234 KiB each. The file names carry only a number because a Roman-letter slug for each
+muezzin would repeat work the string table already does; the number is what the picker shows.
+
+| # | res name | who | source file name |
+|---|---|---|---|
+| 1 | `azan_01` | قاسم رضیعی | `13920230000576.mp3` |
+| 2 | `azan_02` | حسن رضائیان | `13920305000907.mp3` |
+| 3 | `azan_03` | حسین صبحدل | `13920305000909.mp3` |
+| 4 | `azan_04` | حسین کرمی | `13920305000910.mp3` |
+| 5 | `azan_05` | حسینعلی شریف | `13920305000915.mp3` |
+| 6 | `azan_06` | راغب مصطفی غلوش | `13920305000921.mp3` |
+| 7 | `azan_07` | سعید طوسی | `13920305000922.mp3` |
+| 8 | `azan_08` | مرتضی سادات فاطمی | `13920305000927.mp3` |
+| 9 | `azan_09` | کریم منصوری | `13920305000946.mp3` |
+| 10 | `azan_10` | محمد آقاتی | `13920305000948.mp3` |
+| 11 | `azan_11` | محمد طوخی | `13920305000950.mp3` |
+| 12 | `azan_12` | محمدحسین ابوزید | `13920305000954.mp3` |
+
+### 1.7 Build compatibility notes
+
 
 
 * File names are `adhan.ogg` / `chime.ogg` / `beep.ogg`, so AAPT emits exactly

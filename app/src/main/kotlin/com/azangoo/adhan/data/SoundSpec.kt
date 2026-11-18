@@ -38,13 +38,26 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
         val BUNDLED_AZAN_SURAIHI = SoundSpec(Kind.BUNDLED, "azan_suraihi")
         val BUNDLED_AZAN_FOUAD = SoundSpec(Kind.BUNDLED, "azan_fouad")
         val BUNDLED_AZAN_HARAK = SoundSpec(Kind.BUNDLED, "azan_harak")
+        val BUNDLED_AZAN_01 = SoundSpec(Kind.BUNDLED, "azan_01")
+        val BUNDLED_AZAN_02 = SoundSpec(Kind.BUNDLED, "azan_02")
+        val BUNDLED_AZAN_03 = SoundSpec(Kind.BUNDLED, "azan_03")
+        val BUNDLED_AZAN_04 = SoundSpec(Kind.BUNDLED, "azan_04")
+        val BUNDLED_AZAN_05 = SoundSpec(Kind.BUNDLED, "azan_05")
+        val BUNDLED_AZAN_06 = SoundSpec(Kind.BUNDLED, "azan_06")
+        val BUNDLED_AZAN_07 = SoundSpec(Kind.BUNDLED, "azan_07")
+        val BUNDLED_AZAN_08 = SoundSpec(Kind.BUNDLED, "azan_08")
+        val BUNDLED_AZAN_09 = SoundSpec(Kind.BUNDLED, "azan_09")
+        val BUNDLED_AZAN_10 = SoundSpec(Kind.BUNDLED, "azan_10")
+        val BUNDLED_AZAN_11 = SoundSpec(Kind.BUNDLED, "azan_11")
+        val BUNDLED_AZAN_12 = SoundSpec(Kind.BUNDLED, "azan_12")
         val BUNDLED_CHIME = SoundSpec(Kind.BUNDLED, "chime")
         val BUNDLED_BEEP = SoundSpec(Kind.BUNDLED, "beep")
         val SILENT = SoundSpec(Kind.SILENT)
 
         /**
-         * The eight picker entries, in display order: the seven bundled sounds - the Qatami adhan and
-         * the four extra muezzin recordings first, then chime and beep - followed by SILENT last.
+         * The twenty picker entries, in display order: the nineteen bundled sounds - the Qatami adhan,
+         * the four extra muezzin recordings, the twelve numbered adhans, then chime and beep -
+         * followed by SILENT last.
          */
         val bundledOptions = listOf(
             BUNDLED_ADHAN,
@@ -52,6 +65,18 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
             BUNDLED_AZAN_SURAIHI,
             BUNDLED_AZAN_FOUAD,
             BUNDLED_AZAN_HARAK,
+            BUNDLED_AZAN_01,
+            BUNDLED_AZAN_02,
+            BUNDLED_AZAN_03,
+            BUNDLED_AZAN_04,
+            BUNDLED_AZAN_05,
+            BUNDLED_AZAN_06,
+            BUNDLED_AZAN_07,
+            BUNDLED_AZAN_08,
+            BUNDLED_AZAN_09,
+            BUNDLED_AZAN_10,
+            BUNDLED_AZAN_11,
+            BUNDLED_AZAN_12,
             BUNDLED_CHIME,
             BUNDLED_BEEP,
             SILENT
@@ -96,6 +121,18 @@ object SoundResolver {
             "azan_suraihi" to com.azangoo.adhan.R.raw.azan_suraihi,
             "azan_fouad" to com.azangoo.adhan.R.raw.azan_fouad,
             "azan_harak" to com.azangoo.adhan.R.raw.azan_harak,
+            "azan_01" to com.azangoo.adhan.R.raw.azan_01,
+            "azan_02" to com.azangoo.adhan.R.raw.azan_02,
+            "azan_03" to com.azangoo.adhan.R.raw.azan_03,
+            "azan_04" to com.azangoo.adhan.R.raw.azan_04,
+            "azan_05" to com.azangoo.adhan.R.raw.azan_05,
+            "azan_06" to com.azangoo.adhan.R.raw.azan_06,
+            "azan_07" to com.azangoo.adhan.R.raw.azan_07,
+            "azan_08" to com.azangoo.adhan.R.raw.azan_08,
+            "azan_09" to com.azangoo.adhan.R.raw.azan_09,
+            "azan_10" to com.azangoo.adhan.R.raw.azan_10,
+            "azan_11" to com.azangoo.adhan.R.raw.azan_11,
+            "azan_12" to com.azangoo.adhan.R.raw.azan_12,
             "chime" to com.azangoo.adhan.R.raw.chime,
             "beep" to com.azangoo.adhan.R.raw.beep
         )
