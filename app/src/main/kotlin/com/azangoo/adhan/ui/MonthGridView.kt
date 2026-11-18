@@ -11,6 +11,7 @@ import android.view.View
 import com.azangoo.adhan.R
 import com.azangoo.adhan.core.JalaliDate
 import com.azangoo.adhan.core.PersianCalendarText
+import com.azangoo.adhan.data.SettingsStore
 import kotlin.math.min
 
 /**
@@ -30,6 +31,9 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
     var onDayClick: ((Int) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
+    // Text sizes track scaledDensity, not density: the drawn grid must follow the app's own
+    // text-size step, which rides the configuration's fontScale, while dp geometry stays put.
+    private val scaledDensity = resources.displayMetrics.scaledDensity
     private val dayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val currentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -42,6 +46,9 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
     private var today = 0
     private var selected = 0
     private var holidays: Set<Int> = emptySet()
+
+    /** The digit colour inside today's filled circle, which is a `colorPrimary` fill. */
+    private var todayInk: Int = 0xFFFFFFFF.toInt()
     private var digits: (Int) -> String = { it.toString() }
     private var firstCell = 0
     private var monthLength = 31
@@ -57,6 +64,18 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         holidayPaint.strokeWidth = 1.5f * density
         selectedPaint.color = accent
         selectedPaint.strokeWidth = 2f * density
+        // The digit inside today's filled circle sits on colorPrimary, so it needs the style's own
+        // "text on primary" token rather than textColorPrimaryInverse: none of the eight style
+        // themes sets the inverse attribute, so that always fell back to white, which on a light
+        // accent (maximal gold, liquid cyan) measured 2.4:1. The token below is measured >= 4.5:1
+        // against colorPrimary in every style and both modes.
+        todayInk = context.resolveColor(R.attr.azTextOnPrimary, 0xFFFFFFFF.toInt())
+        // The drawn digits carry the chosen typeface the same way themed TextViews do; "default"
+        // leaves both paints on the device font.
+        Fonts.typeface(context, SettingsStore.get(context).fontFamily)?.let {
+            dayPaint.typeface = it
+            headerPaint.typeface = it
+        }
     }
 
     fun show(firstDay: JalaliDate, todayOfMonth: Int, selectedDay: Int, holidayDays: Set<Int>, format: (Int) -> String) {
@@ -90,8 +109,8 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         super.onDraw(canvas)
         val cw = width / 7f
         val ch = cellHeight(width)
-        headerPaint.textSize = 11f * density
-        dayPaint.textSize = 14f * density
+        headerPaint.textSize = 11f * scaledDensity
+        dayPaint.textSize = 14f * scaledDensity
 
         // Persian reads right to left, so Saturday is drawn in the rightmost cell and the week
         // runs leftwards. A left-to-right grid would put day 1 of a month under the wrong weekday
@@ -117,7 +136,7 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
 
             if (day == today) {
                 canvas.drawCircle(cell.centerX(), cell.centerY(), min(cell.width(), cell.height()) / 2.2f, currentPaint)
-                dayPaint.color = context.resolveColor(android.R.attr.textColorPrimaryInverse, 0xFFFFFFFF.toInt())
+                dayPaint.color = todayInk
             } else {
                 dayPaint.color = context.resolveColor(android.R.attr.textColorPrimary, 0xFF202020.toInt())
             }

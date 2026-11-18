@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Maximal card: a lapis field inside a 2dp gold frame, with the girih tile floating faintly
+     over the surface. The tile is drawn AFTER the surface shape (later items paint on top) -
+     putting it underneath would hide it behind the opaque lapis fill and the pattern would only
+     peek through the rounded corners. It keeps the vector's own faint strokes and is dimmed
+     very faint in the vector itself, so text on the card stays fully legible; it stays at its natural
+     96dp, centred, because a vector cannot be scaled inside a layer-list. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azSurface" />
+            <corners android:radius="10dp" />
+            <stroke android:width="2dp" android:color="?attr/azStrokeEdge" />
+        </shape>
+    </item>
+    <item
+        android:gravity="center"
+        android:drawable="@drawable/ornament_girih" />
+</layer-list>

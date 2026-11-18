@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.azangoo.adhan.App
+import com.azangoo.adhan.data.SettingsStore
 
 /**
  * The single place the manual app language reaches the screen.
@@ -16,18 +17,27 @@ import com.azangoo.adhan.App
 open class LocalizedActivity : AppCompatActivity() {
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext((newBase.applicationContext as? App)?.localized() ?: newBase)
+        // App.localized() already folds the text-size step into the configuration. Scaling again
+        // here would square the multiplier - 1.15 would render as 1.32 - so the scale is applied
+        // only on the fallback branch, where no App context was involved.
+        val localized = (newBase.applicationContext as? App)?.localized()
+            ?: Fonts.withTypefaceScale(newBase, SettingsStore.get(this).fontSize)
+        super.attachBaseContext(localized)
     }
 
     /** The theme this screen inflates against. Overridden where a screen has its own palette. */
-    protected open fun themeRes(): Int = Skins.theme()
+    protected open fun themeRes(): Int = Skins.theme(SettingsStore.get(this).skin)
 
     /**
      * The theme has to be set before the first inflation, otherwise every view is already inflated
-     * against the manifest theme and the skin choice would only show up on the next launch.
+     * against the manifest theme and the skin choice would only show up on the next launch. The style
+     * is read here so a switch repaints on the next create.
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(themeRes())
+        // Same rule as setTheme above: before the first inflation, or the typeface would only show
+        // up on the next create. Applied over the skin theme, which stays underneath.
+        Fonts.overrideStyle(SettingsStore.get(this).fontFamily)?.let { theme.applyStyle(it, true) }
         super.onCreate(savedInstanceState)
     }
 }

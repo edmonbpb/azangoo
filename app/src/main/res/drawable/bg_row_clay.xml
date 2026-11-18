@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer/setting row states for the clay style.
+
+     The row is lighter and warmer than the card, with a softer 18dp radius than the card's 28dp,
+     so a selected row looks like a small pressed lump of clay sitting on the slab rather than a
+     flat rectangle drawn on it. The same question and answer in both modes: the theme attribute
+     decides the tone, so one file serves light and night. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowSelected" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowPressed" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

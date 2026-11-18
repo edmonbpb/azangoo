@@ -1,169 +1,138 @@
-# Theme contract — one palette, three layouts
+# Theme contract — eight styles × three compositions
 
-As of 2026-11-17, the app has one palette (`glass`); the three compositions live in `Layouts`.
-The three non-glass palettes were removed, while the contrast-measurement rules below remain.
+As of 2026-11-18, appearance has two independent axes: eight styles and three screen compositions. A style changes the visual treatment; a composition changes the main screen arrangement. Neither choice changes the other.
 
-`design/theme-lab.html` is the historical visual source. Its token values were measured for WCAG
-contrast on 2026-11-15 across the then-existing palettes. Keep the contrast rule: every normal-text
-pair must be >= 4.5:1. Do not "improve" a colour by eye; re-measure any change before copying here.
+`design/theme-lab.html` was the historical visual source for the earlier glass palette. The current measured colour tables live only in [`SKINS-CONTRACT.md`](SKINS-CONTRACT.md) §4; that file is the source of truth. Keep the contrast rule: every normal-text pair must be >= 4.5:1. Do not "improve" a colour by eye; re-measure any change before copying it to the resource files.
 
 ---
 
 ## 1. Model
 
-Palette and layout composition are separate axes:
+Style and composition are separate axes:
 
 | Axis | Values | Storage |
 |---|---|---|
-| palette | `glass` | fixed |
-| compositions | arc / minimal / celestial | `Layouts` |
+| style | `skeuo`, `glass`, `neumo`, `clay`, `minimal`, `maximal`, `brutal`, `liquid` | `SettingsStore.skin`, key `"skin"` |
+| compositions | `arc` / `minimal` / `celestial` | `SettingsStore.layoutStyle`, key `"layout_style"` |
 | mode | follow system / light / dark | `SettingsStore.darkMode` (existing, unchanged) |
 
-Night mode stays AppCompat's job (`setDefaultNightMode` + `values/` vs `values-night/`).
-The glass palette supplies the colour each theme attribute resolves to; compositions are managed
-separately in `Layouts`.
+Night mode stays AppCompat's job (`setDefaultNightMode` + `values/` vs `values-night/`). The selected style supplies values for theme attributes; compositions are managed independently and remain available with every style.
 
 ---
 
 ## 2. Mechanism — theme attributes, not custom resource folders
 
-**Do not create `values-kashi/` or any invented qualifier folder.** AAPT parses an unknown
-`values-<word>` segment as a *language* qualifier; `app/build.gradle.kts` has
-`resourceConfigurations += listOf("en","fa")`, which would then silently strip those folders out
-of the APK. That failure is invisible in a debug build and only shows as "the colours never
-change" on a release build.
+**Never create a `values-<word>/` folder for a style.** AAPT parses an unknown `values-<word>` segment as a language qualifier; `app/build.gradle.kts` has `resourceConfigurations += listOf("en", "fa")`, which could silently strip those resources from the APK.
 
-The app instead uses the standard Android mechanism: **one theme for the glass palette, colours
-reached through theme attributes.**
+The app uses Android theme attributes instead:
 
-- `res/values/attrs.xml` declares the custom attributes (§3).
-- `res/values/themes.xml` + `res/values-night/themes.xml` define the glass styles with identical
-  style *names* and the appropriate literal colours.
-- `LocalizedActivity.onCreate` calls `setTheme(...)` before `super.onCreate(...)`, so every
-  activity inflates against the glass theme.
-- Layouts and drawables reference `?attr/...` instead of `@color/...`, so nothing inflates with a
-  hard-coded palette.
+- `res/values/attrs.xml` declares the custom attributes in §3.
+- `res/values/themes.xml` defines the eight light styles; `res/values-night/themes.xml` defines the seven non-glass night styles. Glass inherits the base `Theme.Azangoo` in each file.
+- `LocalizedActivity.onCreate` applies the selected theme before `super.onCreate(...)`.
+- Layouts and drawables use `?attr/...` so the selected style supplies their appearance.
 
-This is why the layout conversion is unavoidable and is part of the work (§4).
+The colours and drawable references are selected at inflate time; the same layouts work across all eight styles and three compositions.
 
 ---
 
-## 3. Attribute set — do not add or rename
+## 3. Attribute set — existing names are frozen
 
-### Framework attributes (already in use, keep pointing at them)
-`colorPrimary`, `colorPrimaryDark`, `colorAccent`, `android:textColorPrimary`,
-`android:textColorSecondary`, `android:statusBarColor`, `android:navigationBarColor`,
-`android:windowBackground`.
+### Framework attributes
+`colorPrimary`, `colorPrimaryDark`, `colorAccent`, `android:textColorPrimary`, `android:textColorSecondary`, `android:statusBarColor`, `android:navigationBarColor`, `android:windowBackground` remain in use.
 
-### Custom attributes (declare in `res/values/attrs.xml`, all `format="color"` unless noted)
+### Existing custom attributes — frozen
+These twenty names must not be renamed, removed, or repurposed: `azSurface`, `azSurfaceMuted`, `azStrokeEdge`, `azRowSelected`, `azRowPressed`, `azDivider`, `azTextOnPrimary`, `azTextOnDark`, `azTextOnTeal`, `azTextSecondaryGlass`, `azOk`, `azWarn`, `azAdhanBg`, `azAdhanAccent`, `azAdhanInk`, `azHeroTop`, `azHeroMid`, `azHeroBottom`, `azCard`, and `azRow`.
 
-| Attribute | Meaning | Layout usage today |
-|---|---|---|
-| `azSurface` | card / row surface fill | `bg_card`, `bg_row` |
-| `azSurfaceMuted` | the 50%-alpha surface | unused by layouts yet, keep for drawables |
-| `azStrokeEdge` | card hairline border | `bg_card` |
-| `azRowSelected` | selected row fill | `bg_row` |
-| `azRowPressed` | pressed row fill | `bg_row` |
-| `azTextOnPrimary` | text on a `colorPrimary` fill | toolbar buttons |
-| `azTextOnDark` | text on the adhan screen | `activity_adhan.xml` |
-| `azTextOnTeal` | the small header lines over the hero band | `activity_main.xml` |
-| `azTextSecondaryGlass` | secondary text on a card | 3 places in `activity_main.xml` |
-| `azOk` | success green | not in layouts, keep for code use |
-| `azWarn` | warning red | `activity_main.xml` health text |
-| `azDivider` | hairline divider | not in layouts, keep for code use |
-| `azAdhanBg` | adhan page background | `activity_adhan.xml` |
-| `azAdhanAccent` | adhan subtitle colour | `activity_adhan.xml` |
-| `azAdhanInk` | adhan body text | `activity_adhan.xml` |
-| `azCard` | **`format="reference"`** — the card background *drawable* | `activity_main.xml` |
-| `azRow` | **`format="reference"`** — the row background *drawable* | item layouts |
+### Ten added custom attributes
 
-`azCard` / `azRow` hold drawables rather than colours so the card and row surfaces can be defined
-as reusable resources.
+| Attribute | Meaning |
+|---|---|
+| `azHeroBackdrop` | Window/hero background drawable for the style |
+| `azNavBg` | Bottom navigation bar background drawable |
+| `azNavPill` | Active bottom-navigation item pill drawable |
+| `azButton` | Flat/outline button background drawable |
+| `azButtonFilled` | Filled button background drawable |
+| `azCardElevation` | Card elevation, in dp |
+| `azRowElevation` | Prayer-row elevation, in dp |
+| `azTextHeadline` | Clock text size (replaces `@dimen/text_headline` where used) |
+| `azTextCountdown` | Countdown text size (replaces `@dimen/text_countdown` where used) |
+| `azTitleTracking` | Clock-line letter spacing; zero for most styles |
 
-### Style names — pinned, because the Kotlin side names them
+All thirty attributes must resolve in each selected style. `azCard` and `azRow` carry drawable references, not colours, so the card and row surfaces remain reusable resources.
 
-Must exist with these exact names in **both** `values/themes.xml` and `values-night/themes.xml`:
+### Style names — pinned to the Kotlin resolver
+
+The eight main style names are required in both `values/themes.xml` and `values-night/themes.xml` (glass may inherit the base style's values):
 
 ```
-Theme.Azangoo                       (parent Theme.AppCompat.DayNight.NoActionBar)  — glass
-Theme.Azangoo.Skin                  (empty intermediate; AAPT needs the root to exist)
-Theme.Azangoo.Skin.Glass            (parent Theme.Azangoo)
+Theme.Azangoo.Skin.Skeuo
+Theme.Azangoo.Skin.Glass
+Theme.Azangoo.Skin.Neumo
+Theme.Azangoo.Skin.Clay
+Theme.Azangoo.Skin.Minimal
+Theme.Azangoo.Skin.Maximal
+Theme.Azangoo.Skin.Brutal
+Theme.Azangoo.Skin.Liquid
 ```
 
-These adhan styles are defined **once only** in `values/themes.xml` (the adhan palette is the
-same in light and dark, so no night variant — check `theme-lab.html` `--adhan-*`):
+The eight Adhan style names are defined once in `values/themes.xml`; the Adhan page uses its own dim palette in either mode:
 
 ```
-Theme.Azangoo.Adhan.Skin            (empty intermediate)
-Theme.Azangoo.Adhan.Skin.Glass      (parent Theme.Azangoo.Adhan)
+Theme.Azangoo.Adhan.Skin.Skeuo
+Theme.Azangoo.Adhan.Skin.Glass
+Theme.Azangoo.Adhan.Skin.Neumo
+Theme.Azangoo.Adhan.Skin.Clay
+Theme.Azangoo.Adhan.Skin.Minimal
+Theme.Azangoo.Adhan.Skin.Maximal
+Theme.Azangoo.Adhan.Skin.Brutal
+Theme.Azangoo.Adhan.Skin.Liquid
 ```
 
-`Theme.Azangoo.Adhan` itself stays as it is (it is the manifest default and must keep working).
+`Theme.Azangoo` remains the manifest default and retains the glass appearance. `Theme.Azangoo.Adhan` remains the Adhan base.
 
 ### Hero window background
-
-The glass theme sets `android:windowBackground` to `@drawable/bg_hero_glass`, so the hero band
-and its gradient come from the theme and no activity code is involved.
+Each main style's `android:windowBackground` points to its hero backdrop. This keeps the backdrop choice in the theme and out of activity code.
 
 ---
 
-## 4. File sets — three agents, disjoint
+## 4. File sets — independent resource and code work
 
-### Agent A — resources only (no Kotlin, no `res/layout`)
-1. Create `res/values/attrs.xml` with every attribute in §3.
-2. `res/values/themes.xml` and `res/values-night/themes.xml` define the glass style names in §3
-   with the literal colours from `theme-lab.html` (`body[data-theme=glass]` = dark,
-   `body[data-mode=light][data-theme=glass]` = light).
-3. Keep the glass hero drawable `bg_hero_glass.xml`; convert the existing `bg_card.xml` and
-   `bg_row.xml` to `?attr/...` references.
+Keep changes within the assigned file set; cross-set wiring or missing resources must be reported to the owner rather than patched in another set.
 
-Mapping that is not obvious — `colorPrimary` is the **accent**, `colorAccent` is the **gold**:
-`primary`→`colorPrimary`, `primary_dark`→`colorPrimaryDark`, `accent`→`colorAccent`,
-`text_primary`→`android:textColorPrimary`, `text_secondary`→`android:textColorSecondary`.
+- **Attributes and themes:** `res/values/attrs.xml`, `res/values/themes.xml`, `res/values-night/themes.xml`.
+- **Colours:** `res/values/colors.xml`, `res/values-night/colors.xml`; measured values are specified only in `SKINS-CONTRACT.md` §4.
+- **Drawables:** per-style backgrounds and the documented reused glass resources in `SKINS-CONTRACT.md` §5.
+- **Layouts:** replace hard-coded palette references with theme attributes; preserve ids, dimensions, and structure except for explicitly specified attribute-driven sizing/elevation.
+- **Kotlin and strings:** style resolver/picker, settings persistence, and translations for both supported languages.
+- **Tests and this contract:** file-level checks prove the acceptance gates without Android runtime dependencies.
 
-### Agent B — layouts only (all 15 files in `res/layout`)
-1. Replace `@color/primary` → `?attr/colorPrimary`; `@color/text_secondary` →
-   `?android:attr/textColorSecondary`.
-2. Replace `@color/text_on_primary` → `?attr/azTextOnPrimary`; `@color/text_on_dark` →
-   `?attr/azTextOnDark`; `@color/text_on_teal` → `?attr/azTextOnTeal`;
-   `@color/text_secondary_glass` → `?attr/azTextSecondaryGlass`; `@color/warn_red` →
-   `?attr/azWarn`; `@color/adhan_bg` → `?attr/azAdhanBg`; `@color/adhan_accent` →
-   `?attr/azAdhanAccent`.
-3. Replace `@drawable/bg_card` → `?attr/azCard` and `@drawable/bg_row` → `?attr/azRow`.
-   Change nothing else — no ids, no sizes, no structure, no text.
-
-### Agent C — Kotlin + strings
-1. `SettingsStore.kt`: add `var skin: String` (key `"skin"`, default `"glass"`, validated against
-   the single palette, `glass`, so a corrupt value falls back to glass).
-2. `ui/Skins.kt` maps the single palette to the glass and adhan glass theme resources.
-   `LocalizedActivity` and `AdhanActivity` use those theme resources; there is no skin picker.
+The historical mapping is still useful when reading older changes: `primary` maps to `colorPrimary`, `primary_dark` to `colorPrimaryDark`, `accent` to `colorAccent`, `text_primary` to `android:textColorPrimary`, and `text_secondary` to `android:textColorSecondary`.
 
 ---
 
 ## 5. Language and RTL rules
 
-- Every new string goes into both `values/strings.xml` and `values-fa/strings.xml`. A missing
-  `fa` entry falls back to English silently.
-- Persian written into a resource file must be byte-verified after the write: count ZWNJ
-  (U+200C) and assert zero code points from Devanagari, CJK, Kana, Hangul. `Write`/`Edit` report
-  success while corrupting RTL, so the count is the evidence.
-- Latin identifiers inside Persian prose stay as literal runs; never attach a Persian suffix
-  directly to a Latin word.
+- Every new string goes into both `values/strings.xml` and `values-fa/strings.xml`. A missing `fa` entry falls back to English silently.
+- Persian written into a resource file must be byte-verified after the write: count ZWNJ (U+200C) and assert zero code points from Devanagari, CJK, Kana, and Hangul. File-edit success alone does not prove RTL text remained intact.
+- Latin identifiers inside Persian prose stay as literal runs; never attach a Persian suffix directly to a Latin word.
 
 ---
 
 ## 6. Acceptance gates
 
-Each proven with output, not asserted:
+The eight-style requirements and the measured colour values are specified in [`SKINS-CONTRACT.md`](SKINS-CONTRACT.md). Each gate must be proven with output, not merely asserted:
 
 | # | Gate | Proof |
 |---|---|---|
-| G1 | attrs exist | `grep -c` the 17 attribute names in `attrs.xml` = 17 |
-| G2 | glass style in both modes | `aapt2 dump resources` on the built APK lists `Theme.Azangoo.Skin.Glass` and `Theme.Azangoo.Adhan.Skin.Glass` with the expected colours; the `values-night` variant is present |
-| G3 | contrast | the glass light and dark palettes re-measured on the shipped literals, every normal-text pair >= 4.5 |
-| G4 | no raw colour left in layouts | `grep -E "@color/(primary\|text_on_\|text_secondary_glass\|warn_red\|adhan_)" res/layout` returns 0 |
-| G5 | layout choice applies without cold start | device: tap a composition, screen repaints, no relaunch |
-| G6 | choice survives restart | device: force-stop, relaunch, same composition |
-| G7 | `fa` strings present | `aapt2 dump resources` shows `(fa)` for all new names |
-| G8 | Persian integrity | ZWNJ count > 0 in `values-fa/strings.xml`; zero foreign-script code points |
-| G9 | build | `:app:assembleDebug` SUCCESSFUL and `:app:testDebugUnitTest` green. `assembleRelease` is **not** a gate for this app: it fails `lintVitalAnalyzeRelease` with `ExpiredTargetSdkVersion`, which is deliberate (targetSdk 29) |
+| G1 | Every style declares all 30 custom attributes | `SkinContractTest.everyStyleDeclaresEveryAttribute` checks light themes, including glass's base-style inheritance |
+| G2 | Main style themes exist in both modes | `SkinContractTest.nightFileDeclaresTheSameSevenStyles` checks all seven non-glass night styles and an optional glass style; `everyStyleNameIsPickableAndThemesExist` checks the exact picker order and light theme names |
+| G3 | Contrast | Re-run the measured checks described by `SKINS-CONTRACT.md` §9; no required pair is below 4.5:1 |
+| G4 | No stray palette remains in layouts | `grep -E "@color/(primary\\|kashi_\\|celestial_\\|text_on_)" res/layout` returns 0 |
+| G5 | Style applies without a cold start | Device: choose a style and confirm every screen repaints |
+| G6 | Choice survives restart | Device: force-stop, relaunch, and confirm the same style remains selected |
+| G7 | Style labels and picker text exist in both languages | `SkinContractTest.everyStyleHasATranslatedLabelInBothLanguages` |
+| G8 | Persian integrity | Zero Devanagari/CJK/Kana code points in `values-fa/strings.xml` |
+| G9 | Build and unit tests | `:app:assembleDebug` succeeds and `:app:testDebugUnitTest` is green. `assembleRelease` is **not** a gate: `lintVitalAnalyzeRelease` fails with `ExpiredTargetSdkVersion` deliberately (`targetSdk 29`). |
+| G10 | Drawable resources resolve for every style | `SkinContractTest.everyStyleHasItsDrawables`; verify the packaged resources as part of the build check |
+
+`design/theme-lab.html` is retained as historical context for the earlier glass design; it is not the source for the current eight measured palettes.

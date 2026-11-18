@@ -155,12 +155,17 @@ class SettingsActivity : LocalizedActivity() {
             settings.showSunriseAndImsak = it
         }
         valueRow(R.string.pref_language, languageLabel()) { pickLanguage() }
+        valueRow(R.string.section_style, styleLabel()) { startActivity(Intents.themePicker(this)) }
         // The composition choice lives on its own screen with a preview, so this row is a doorway
         // rather than a dialog: picking a layout blind, from a list of three words, told the user
         // nothing about what they were choosing.
         valueRow(R.string.section_layout, layoutLabel()) { startActivity(Intents.themePicker(this)) }
         textRow(R.string.skin_applied_hint)
         valueRow(R.string.pref_theme, themeLabel()) { pickTheme() }
+        // The font rows come last in the section: they change every screen at once, so they read
+        // as the final word on how the app looks rather than as one more line of options.
+        valueRow(R.string.pref_font_family, fontFamilyLabel()) { pickFontFamily() }
+        valueRow(R.string.pref_font_size, fontSizeLabel()) { pickFontSize() }
 
         section(R.string.section_about)
         valueRow(R.string.pref_health, 0) { startActivity(Intents.permissionHealth(this)) }
@@ -442,6 +447,37 @@ class SettingsActivity : LocalizedActivity() {
         }
     }
 
+    /**
+     * The font keys in the order the picker shows them. The order comes from the store, so the
+     * dialog, the row label and the saved value can never drift apart.
+     */
+    private val fontFamilyKeys = SettingsStore.FONT_FAMILIES
+
+    /** The four text-size steps, smallest first, matching the store's own 0..3 range. */
+    private val fontSizeValues = listOf(0, 1, 2, 3)
+
+    private fun pickFontFamily() {
+        val current = fontFamilyKeys.indexOf(settings.fontFamily).coerceAtLeast(0)
+        singleChoice(R.string.pref_font_family,
+            fontFamilyKeys.map { getString(fontFamilyLabelRes(it)) }.toTypedArray(),
+            current) { which ->
+            settings.fontFamily = fontFamilyKeys[which]
+            // The whole app draws its text through the chosen typeface, so every open screen has to
+            // be rebuilt; recreating this activity alone would leave the rest on the old font.
+            (application as App).onFontChanged()
+        }
+    }
+
+    private fun pickFontSize() {
+        val current = fontSizeValues.indexOf(settings.fontSize).coerceAtLeast(0)
+        singleChoice(R.string.pref_font_size,
+            fontSizeValues.map { getString(fontSizeLabelRes(it)) }.toTypedArray(),
+            current) { which ->
+            settings.fontSize = fontSizeValues[which]
+            (application as App).onFontChanged()
+        }
+    }
+
     private fun singleChoice(titleRes: Int, items: Array<String>, current: Int, onPick: (Int) -> Unit): Dialog =
         AlertDialog.Builder(this)
             .setTitle(titleRes)
@@ -502,6 +538,19 @@ class SettingsActivity : LocalizedActivity() {
             ?: R.string.language_system
     )
 
+    private fun styleLabel() = getString(
+        when (settings.skin) {
+            "skeuo" -> R.string.style_skeuo
+            "neumo" -> R.string.style_neumo
+            "clay" -> R.string.style_clay
+            "minimal" -> R.string.style_minimal
+            "maximal" -> R.string.style_maximal
+            "brutal" -> R.string.style_brutal
+            "liquid" -> R.string.style_liquid
+            else -> R.string.style_glass
+        }
+    )
+
     private fun layoutLabel() = getString(
         when (settings.layoutStyle) {
             SettingsStore.LAYOUT_MINIMAL -> R.string.layout_minimal
@@ -517,6 +566,27 @@ class SettingsActivity : LocalizedActivity() {
             else -> R.string.theme_system
         }
     )
+
+    /** An unknown stored value falls back to the device font, which is what the store also does. */
+    private fun fontFamilyLabel() = getString(fontFamilyLabelRes(settings.fontFamily))
+
+    private fun fontFamilyLabelRes(key: String) = when (key) {
+        "vazir" -> R.string.font_vazir
+        "sahel" -> R.string.font_sahel
+        "shabnam" -> R.string.font_shabnam
+        "samim" -> R.string.font_samim
+        "gandom" -> R.string.font_gandom
+        else -> R.string.font_default
+    }
+
+    private fun fontSizeLabel() = getString(fontSizeLabelRes(settings.fontSize))
+
+    private fun fontSizeLabelRes(value: Int) = when (value) {
+        1 -> R.string.font_size_large
+        2 -> R.string.font_size_larger
+        3 -> R.string.font_size_largest
+        else -> R.string.font_size_normal
+    }
 
     private fun prayerLabel(prayer: Prayer) = when (prayer) {
         Prayer.FAJR -> R.string.fajr

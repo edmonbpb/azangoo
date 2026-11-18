@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filled glass button: a solid primary block with no border, so the eye reads weight rather than
+     an edge. The pressed state drops to the darker primary instead of adding a tint, because a
+     tint over an already saturated colour turns muddy; going darker looks like the key sink. The
+     10dp radius is slightly rounder than the flat button so the two never look like the same
+     control in two sizes. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimaryDark" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimary" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</selector>

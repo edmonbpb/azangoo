@@ -231,12 +231,26 @@ class SettingsStore private constructor(context: Context) {
         set(value) = prefs.edit().putInt(KEY_DARK_MODE, value).apply()
 
     /**
-     * The chosen palette. A stored value that is no longer a known skin falls back to glass, because a
-     * name the skin resolver cannot map must not leave the screen without a theme.
+     * The chosen style from the eight palettes. A stored value that is no longer known falls back to
+     * glass, because a name the style resolver cannot map must not leave the screen without a theme.
      */
     var skin: String
         get() = prefs.getString(KEY_SKIN, SKIN_GLASS)?.takeIf { it in SKINS } ?: SKIN_GLASS
         set(value) = prefs.edit().putString(KEY_SKIN, value).apply()
+
+    /**
+     * The chosen text typeface. A stored value that is no longer a known family falls back to the
+     * device default, for the same reason the skin falls back to glass: a name the renderer cannot
+     * map must not leave the text in an undefined state.
+     */
+    var fontFamily: String
+        get() = prefs.getString(KEY_FONT_FAMILY, "default")?.takeIf { it in FONT_FAMILIES } ?: "default"
+        set(value) = prefs.edit().putString(KEY_FONT_FAMILY, value).apply()
+
+    /** Four text-size steps, stored so the reader's eyes - not the ROM's font scale - decide. */
+    var fontSize: Int
+        get() = prefs.getInt(KEY_FONT_SIZE, 0).coerceIn(0, 3)
+        set(value) = prefs.edit().putInt(KEY_FONT_SIZE, value.coerceIn(0, 3)).apply()
 
     /**
      * The chosen composition of the main screen. A stored value that is no longer a known layout
@@ -299,8 +313,8 @@ class SettingsStore private constructor(context: Context) {
 
         const val SKIN_GLASS = "glass"
 
-        /** The pickable palettes, in the order the picker shows them. Only glass remains. */
-        val SKINS = listOf("glass")
+        /** The eight pickable palettes, in the order the picker shows them. */
+        val SKINS = listOf("skeuo", "glass", "neumo", "clay", "minimal", "maximal", "brutal", "liquid")
 
         const val LAYOUT_ARC = "arc"
         const val LAYOUT_MINIMAL = "minimal"
@@ -308,6 +322,9 @@ class SettingsStore private constructor(context: Context) {
 
         /** The pickable compositions, in the order the picker shows them. */
         val LAYOUTS = listOf(LAYOUT_ARC, LAYOUT_MINIMAL, LAYOUT_CELESTIAL)
+
+        /** The pickable typefaces, in the order the picker shows them. */
+        val FONT_FAMILIES = listOf("default", "vazir", "sahel", "shabnam", "samim", "gandom")
 
         /**
          * Language tags that used to be offered by the picker and have since been removed. Stored
@@ -361,6 +378,8 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_LANGUAGE = "app_language"
         private const val KEY_DARK_MODE = "dark_mode"
         private const val KEY_SKIN = "skin"
+        private const val KEY_FONT_FAMILY = "font_family"
+        private const val KEY_FONT_SIZE = "font_size"
         private const val KEY_LAYOUT_STYLE = "layout_style"
         private const val KEY_OVERLAY = "overlay_ticker"
         private const val KEY_LAUNCH_MODE = "adhan_launch_mode"

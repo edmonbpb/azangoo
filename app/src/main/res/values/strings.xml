@@ -194,7 +194,7 @@
 
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">Android 10 stopped apps from drawing over other apps in the background, so this app never depends on that permission for the Adhan itself. The call is played by a foreground service, and the screen is opened with a full-screen alarm alert, both of which the system allows. “Display over other apps” is only used for the small ticker above, and the Adhan works completely without it.</string>
-    <string name="app_license">Azangoo 2.1.0 · MIT licence · all calculation code, sounds and the city list are free and open source (see ASSETS.md)</string>
+    <string name="app_license">Azangoo 2.1.0 · MIT licence · all calculation code, sounds, the city list and the five bundled Persian fonts are free and open source (see ASSETS.md)</string>
 
     <!-- overlay ticker -->
     <string name="overlay_next">%1$s in %2$s</string>
@@ -251,6 +251,18 @@
     <string name="layout_arc">Arc</string>
     <string name="layout_minimal">Minimal</string>
     <string name="layout_celestial">Celestial</string>
+
+    <!-- appearance styles -->
+    <string name="style_skeuo">Skeuomorphic</string>
+    <string name="style_glass">Glass</string>
+    <string name="style_neumo">Neumorphic</string>
+    <string name="style_clay">Clay</string>
+    <string name="style_minimal">Minimal</string>
+    <string name="style_maximal">Persian illumination</string>
+    <string name="style_brutal">Neo-brutal</string>
+    <string name="style_liquid">Liquid glass</string>
+    <string name="section_style">Appearance style</string>
+    <string name="style_picker_hint">Changes apply to every screen right away</string>
 
     <!-- bottom navigation -->
     <string name="nav_times">Prayer times</string>
@@ -324,4 +336,19 @@
     <string name="event_decade_day">Day %1$s of %2$s</string>
     <string name="calendar_today">Today</string>
     <string name="calendar_no_events">No occasion recorded for this day</string>
+
+    <!-- Font choice and text size. Five bundled Persian families; "default" means the device font.
+         The .ttf files live in res/font and are shipped under the SIL Open Font License 1.1. -->
+    <string name="pref_font_family">Font</string>
+    <string name="pref_font_size">Text size</string>
+    <string name="font_default">Device font</string>
+    <string name="font_vazir">Vazirmatn</string>
+    <string name="font_sahel">Sahel</string>
+    <string name="font_shabnam">Shabnam</string>
+    <string name="font_samim">Samim</string>
+    <string name="font_gandom">Gandom</string>
+    <string name="font_size_normal">Normal</string>
+    <string name="font_size_large">Large</string>
+    <string name="font_size_larger">Larger</string>
+    <string name="font_size_largest">Largest</string>
 </resources>

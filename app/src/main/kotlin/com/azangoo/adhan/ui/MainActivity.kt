@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -98,7 +99,7 @@ class MainActivity : LocalizedActivity() {
         applyLayoutStyle()
         buildRows()
 
-        binding.navTimes.setBackgroundResource(R.drawable.bg_nav_pill)
+        binding.navTimes.setBackgroundResource(resolveDrawable(R.attr.azNavPill, R.drawable.bg_nav_pill))
         binding.navTimes.alpha = 1f
         binding.navQibla.alpha = 0.55f
         binding.navTheme.alpha = 0.55f
@@ -320,7 +321,11 @@ class MainActivity : LocalizedActivity() {
      */
     private fun hijriLine(date: HijriDate): String {
         val locale = App.locale()
-        val context = App.effectiveContext(this)
+        // The Application context, not `this`: this Activity's base context already carries the
+        // text-size step, so scaling it again here would square the multiplier. Only strings are
+        // read from the result, and a string lookup ignores fontScale, but a second scaling is a
+        // trap for whoever later reads a dimension through this context.
+        val context = (application as App).localized()
         return HijriText.format(
             date = date,
             monthNames = HIJRI_MONTH_RES.map { context.getString(it) },
@@ -332,7 +337,8 @@ class MainActivity : LocalizedActivity() {
 
     private fun jalaliLine(date: JalaliDate): String {
         val locale = App.locale()
-        val context = App.effectiveContext(this)
+        // See hijriLine: `this` is already scaled, so the Application is the unwrapped source.
+        val context = (application as App).localized()
         return PersianCalendarText.line(
             date = date,
             monthNames = JALALI_MONTH_RES.map { context.getString(it) },
@@ -351,6 +357,22 @@ class MainActivity : LocalizedActivity() {
     }
 
     /**
+     * The drawable a theme attribute points at, or [fallback] when the current style does not set
+     * it. Drawables like the nav pill now belong to the style rather than to one file, so they have
+     * to be resolved at runtime instead of named.
+     */
+    private fun resolveDrawable(attr: Int, fallback: Int): Int {
+        val tv = TypedValue()
+        return if (theme.resolveAttribute(attr, tv, true)) tv.resourceId else fallback
+    }
+
+    /** The colour a theme attribute resolves to, or [fallback] when the style leaves it unset. */
+    private fun resolveColor(attr: Int, fallback: Int): Int {
+        val tv = TypedValue()
+        return if (theme.resolveAttribute(attr, tv, true)) tv.data else fallback
+    }
+
+    /**
      * Applies the three layout styles. Deliberately absolute rather than diff-based: this runs in
      * onCreate and in onResume, and a user can walk settings -> picker -> back, so the style can
      * have changed underneath a screen that is already inflated. Setting every property the style
@@ -366,8 +388,21 @@ class MainActivity : LocalizedActivity() {
         binding.cardNext.setBackgroundResource(
             if (Layouts.isMinimal(style)) android.R.color.transparent else cardRes.resourceId
         )
+        // With no card fill the countdown sits straight on the backdrop instead of on glass. The
+        // accent it normally uses can match that backdrop exactly, so in the minimal composition it
+        // takes the ordinary body colour instead and the accent goes back when a card is present.
+        binding.textCountdown.setTextColor(
+            if (Layouts.isMinimal(style)) resolveColor(android.R.attr.textColorPrimary, Color.BLACK)
+            else resolveColor(androidx.appcompat.R.attr.colorPrimary, Color.BLACK)
+        )
+        // The scrim must stay in BOTH branches. A single ink colour cannot clear 4.5:1 on both
+        // ends of the hero gradient (light stop needs luminance <= 0.175, dark stop >= 0.67), so
+        // dropping the scrim in the non-celestial branch would put the header text back on the
+        // light end of the gradient (measured glass 1.9-3.0:1, clay 2.0-3.1:1, skeuo 3.4-5.2:1).
+        // The celestial branch layers the same scrim with the star field.
         binding.headerBand.setBackgroundResource(
-            if (Layouts.isCelestial(style)) R.drawable.bg_hero_sky_stars else 0
+            if (Layouts.isCelestial(style)) R.drawable.bg_header_celestial
+            else R.drawable.bg_header_scrim
         )
         binding.arcGauge.visibility = if (Layouts.isArc(style)) View.VISIBLE else View.GONE
         binding.progressNext.visibility =

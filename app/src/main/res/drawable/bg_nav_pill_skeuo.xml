@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Skeuomorphic active-nav pill: the selected-row leather inside a thin brass ring, at the same
+     14dp radius as the glass pill so the icon does not move when the style changes. The ring is
+     what keeps the pill visible on the bar's own surface, which is a very close tone in night. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/azRowSelected" />
+    <corners android:radius="14dp" />
+    <stroke android:width="1dp" android:color="?attr/azStrokeEdge" />
+</shape>

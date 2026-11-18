@@ -51,14 +51,20 @@
 
             <Button
                 android:id="@+id/button_stop"
-                style="@style/Button.Azangoo"
+                android:background="?attr/azButton"
+                android:textColor="?android:attr/textColorPrimary"
+                android:minHeight="@dimen/button_height"
+                android:textSize="@dimen/text_body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/stop" />
 
             <Button
                 android:id="@+id/button_dismiss"
-                style="@style/Button.Azangoo"
+                android:background="?attr/azButton"
+                android:textColor="?android:attr/textColorPrimary"
+                android:minHeight="@dimen/button_height"
+                android:textSize="@dimen/text_body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/cancel" />

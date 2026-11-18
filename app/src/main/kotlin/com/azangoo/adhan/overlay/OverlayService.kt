@@ -20,6 +20,8 @@ import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AdhanService
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.data.ScheduleRepository
+import com.azangoo.adhan.data.SettingsStore
+import com.azangoo.adhan.ui.Fonts
 import com.azangoo.adhan.ui.Skins
 import com.azangoo.adhan.util.TimeFormat
 import java.time.LocalDateTime
@@ -88,18 +90,29 @@ class OverlayService : Service() {
      */
     private fun l10n(): Context = runCatching {
         (applicationContext as App).localized()
-    }.getOrDefault(this)
+    }.getOrElse { Fonts.withTypefaceScale(this, SettingsStore.get(this).fontSize) }
 
     /**
-     * The same context, wearing the chosen skin.
+     * The same context, wearing the chosen skin and typeface.
      *
      * A Service never goes through LocalizedActivity, so without this the ticker would inflate
      * against the manifest theme and stay glass-coloured whichever skin the user picked. The theme
      * is applied to a fresh ContextThemeWrapper rather than the service itself so the language
      * wrapping from [l10n] survives underneath it.
+     *
+     * The text-size step is deliberately not applied here: [l10n] already returns
+     * `App.localized()`, which folds it into the configuration. Scaling again would square the
+     * multiplier and draw the ticker at 1.32x for a 1.15 step.
      */
     private fun themed(base: Context): Context = runCatching {
-        androidx.appcompat.view.ContextThemeWrapper(base, Skins.theme())
+        val store = SettingsStore.get(this)
+        androidx.appcompat.view.ContextThemeWrapper(
+            base, Skins.theme(store.skin)
+        ).apply {
+            Fonts.overrideStyle(store.fontFamily)?.let {
+                theme.applyStyle(it, true)
+            }
+        }
     }.getOrDefault(base)
 
     private fun addView() {

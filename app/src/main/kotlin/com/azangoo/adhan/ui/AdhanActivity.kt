@@ -49,7 +49,7 @@ class AdhanActivity : LocalizedActivity() {
     }
 
     /** The Adhan page paints its own palette, so it is the one screen that swaps the skin styles. */
-    override fun themeRes(): Int = Skins.adhanTheme()
+    override fun themeRes(): Int = Skins.adhanTheme(SettingsStore.get(this).skin)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         supportRequestWindowFeature(android.view.Window.FEATURE_NO_TITLE)

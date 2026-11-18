@@ -11,6 +11,7 @@ import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.notif.Notifier
 import com.azangoo.adhan.overlay.OverlaySettings
+import com.azangoo.adhan.ui.Fonts
 import java.util.Locale
 
 /**
@@ -65,6 +66,18 @@ class App : Application() {
         for (activity in ArrayList(liveActivities)) runCatching { activity.recreate() }
     }
 
+    /**
+     * Re-inflates every screen that is currently alive after the user changes the text size or the
+     * typeface.
+     *
+     * Both reach a screen the same way the skin does - through attachBaseContext and the onCreate
+     * style, which run only at create. Recreating only the settings screen would leave the main
+     * screen behind it carrying the old size until it was next opened.
+     */
+    fun onFontChanged() {
+        for (activity in ArrayList(liveActivities)) runCatching { activity.recreate() }
+    }
+
     private val activityTracker = object : ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, saved: Bundle?) {
             (activity as? ComponentActivity)?.let { liveActivities.add(it) }
@@ -116,14 +129,16 @@ class App : Application() {
     fun effectiveLanguage(): String = effectiveLocale().language.lowercase(Locale.ROOT)
 
     /**
-     * [context] carrying [effectiveLocale].
+     * [context] carrying [effectiveLocale] and the chosen text-size step.
      *
-     * A blank tag deliberately returns [context] untouched rather than wrapping it: that context
-     * already carries the system locale, which is exactly what [effectiveLocale] resolves to for
-     * "follow system", so wrapping would only cost a new Context per call.
+     * A blank tag and the default step deliberately return [context] untouched rather than wrapping
+     * it: that context already carries the system locale and font scale, which is exactly what the
+     * effective values resolve to, so wrapping would only cost a new Context per call.
      */
-    fun effectiveContext(context: Context = this): Context =
-        wrapLocale(context, SettingsStore.get(context).languageTag)
+    fun effectiveContext(context: Context = this): Context {
+        val localized = wrapLocale(context, SettingsStore.get(context).languageTag)
+        return Fonts.withTypefaceScale(localized, SettingsStore.get(context).fontSize)
+    }
 
     /** Wraps a context so a manual app language wins over the system one without a restart. */
     fun localized(): Context = effectiveContext(this)

@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/azRow"
+    android:elevation="?attr/azRowElevation"
     android:gravity="center_vertical"
     android:minHeight="56dp"
     android:orientation="horizontal"
@@ -43,6 +44,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_weight="1"
+        android:textColor="?android:attr/textColorPrimary"
         android:textSize="@dimen/text_body" />
 
     <ImageView

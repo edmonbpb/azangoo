@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neumorphic filled button: the primary action sits on the accent instead of the plastic, so it
+     reads as the one surface that is raised above the rest. Pressed drops to colorPrimaryDark,
+     the same tone step darker, which keeps the soft look without any border. 999dp radius always
+     renders as a full pill. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimaryDark" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimary" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+</selector>

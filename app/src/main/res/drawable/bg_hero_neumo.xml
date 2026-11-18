@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neumorphic page backdrop: a flat field at the bottom stop with a 260dp band pinned to the top,
+     shaped exactly like bg_hero_glass.xml.
+
+     The band is deliberately short. Neumorphism keeps the surface and the background within one
+     tone step of each other, so the band's gradient is only a slight lift (azHeroTop through
+     azHeroMid down to azHeroBottom) - read as a soft light falling from above, not as a coloured
+     header. Because the band's last stop is the same colour the full-height layer fills with,
+     the fade ends with no seam.
+
+     android:gravity and android:height on <item> are API 23+; minSdk here is 26. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azHeroBottom" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top"
+        android:height="260dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="?attr/azHeroTop"
+                android:centerColor="?attr/azHeroMid"
+                android:endColor="?attr/azHeroBottom" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,6 +1,8 @@
 package com.azangoo.adhan.ui
 
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
@@ -12,9 +14,7 @@ import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityThemePickerBinding
 
 /**
- * The appearance screen: pick a composition.
- *
- * The app has a single colour palette now, so a layout is the only choice left here.
+ * The appearance screen: pick a style and a composition.
  *
  * The rows are built by hand rather than by a RecyclerView: there are a handful of them, and a
  * 1 GB device pays for every adapter, view holder and recycler pool that a list brings along.
@@ -30,13 +30,24 @@ class ThemePickerActivity : LocalizedActivity() {
         binding = ActivityThemePickerBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.buttonBack.setOnClickListener { finish() }
-        binding.toolbarTitle.setText(R.string.section_layout)
+        binding.toolbarTitle.setText(R.string.section_style)
         build()
     }
 
     private fun build() {
         val container: LinearLayout = binding.pickerContainer
         container.removeAllViews()
+
+        section(R.string.section_style)
+        for (skin in SettingsStore.SKINS) {
+            val row = cardRow(container)
+            row.findViewById<TextView>(R.id.theme_name).setText(styleLabelRes(skin))
+            row.findViewById<ImageView>(R.id.theme_check).visibility =
+                if (skin == settings.skin) View.VISIBLE else View.INVISIBLE
+            paintSwatches(row, skin)
+            row.setOnClickListener { chooseStyle(skin) }
+            container.addView(row)
+        }
 
         section(R.string.section_layout)
         for (layout in SettingsStore.LAYOUTS) {
@@ -55,8 +66,32 @@ class ThemePickerActivity : LocalizedActivity() {
 
         val hint = LayoutInflater.from(this)
             .inflate(R.layout.item_setting_text, container, false)
-        hint.findViewById<TextView>(R.id.setting_text).setText(R.string.theme_picker_hint)
+        hint.findViewById<TextView>(R.id.setting_text).setText(R.string.style_picker_hint)
         container.addView(hint)
+    }
+
+    private fun paintSwatches(row: View, skin: String) {
+        val styleTheme = resources.newTheme()
+        styleTheme.applyStyle(Skins.theme(skin), true)
+        val primary = resolveColor(styleTheme, androidx.appcompat.R.attr.colorPrimary)
+        val heroTop = resolveColor(styleTheme, R.attr.azHeroTop)
+        val heroBottom = resolveColor(styleTheme, R.attr.azHeroBottom)
+        listOf(
+            R.id.theme_swatch_a to primary,
+            R.id.theme_swatch_b to heroTop,
+            R.id.theme_swatch_c to heroBottom
+        ).forEach { (id, color) ->
+            row.findViewById<View>(id).background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+            }
+        }
+    }
+
+    private fun resolveColor(theme: android.content.res.Resources.Theme, attr: Int): Int {
+        val value = TypedValue()
+        theme.resolveAttribute(attr, value, true)
+        return value.data
     }
 
     private fun section(titleRes: Int) {
@@ -67,6 +102,13 @@ class ThemePickerActivity : LocalizedActivity() {
 
     private fun cardRow(container: LinearLayout): View =
         LayoutInflater.from(this).inflate(R.layout.item_theme_card, container, false)
+
+    private fun chooseStyle(skin: String) {
+        if (skin == settings.skin) return
+        settings.skin = skin
+        (application as App).onSkinChanged()
+        rebuild()
+    }
 
     private fun chooseLayout(layout: String) {
         if (layout == settings.layoutStyle) return
@@ -89,6 +131,17 @@ class ThemePickerActivity : LocalizedActivity() {
         binding.pickerContainer.post {
             if (!isFinishing && !isDestroyed) build()
         }
+    }
+
+    private fun styleLabelRes(skin: String): Int = when (skin) {
+        "skeuo" -> R.string.style_skeuo
+        "neumo" -> R.string.style_neumo
+        "clay" -> R.string.style_clay
+        "minimal" -> R.string.style_minimal
+        "maximal" -> R.string.style_maximal
+        "brutal" -> R.string.style_brutal
+        "liquid" -> R.string.style_liquid
+        else -> R.string.style_glass
     }
 
     private fun layoutLabelRes(layout: String): Int = when (layout) {

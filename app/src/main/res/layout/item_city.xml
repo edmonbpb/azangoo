@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/azRow"
+    android:elevation="?attr/azRowElevation"
     android:gravity="center_vertical"
     android:minHeight="@dimen/row_height"
     android:orientation="horizontal"
@@ -18,6 +19,7 @@
             android:id="@+id/city_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="?android:attr/textColorPrimary"
             android:textSize="@dimen/text_body"
             android:textStyle="bold" />
 

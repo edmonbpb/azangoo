@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Celestial header backdrop: the flat scrim plus its star field, composed so the celestial
+     layout keeps both. The stars alone (bg_hero_sky_stars) are transparent, so without the
+     scrim under them the header text would fall back on the hero gradient's light end and
+     become unreadable again; layering them keeps the readable flat field and the sky both. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_header_scrim" />
+    <item android:drawable="@drawable/bg_hero_sky_stars" />
+</layer-list>

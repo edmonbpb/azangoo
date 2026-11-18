@@ -38,8 +38,78 @@
         <item name="azHeroBottom">@color/bg_glass_bottom</item>
         <item name="azCard">@drawable/bg_card</item>
         <item name="azRow">@drawable/bg_row</item>
+        <item name="azHeroBackdrop">@drawable/bg_hero_glass</item>
+        <item name="azNavBg">@drawable/bg_nav_bar</item>
+        <item name="azNavPill">@drawable/bg_nav_pill</item>
+        <item name="azButton">@drawable/bg_button_glass</item>
+        <item name="azButtonFilled">@drawable/bg_button_filled_glass</item>
+        <item name="azCardElevation">2dp</item>
+        <item name="azRowElevation">0dp</item>
+        <item name="azTextHeadline">26sp</item>
+        <item name="azTextCountdown">44sp</item>
+        <item name="azTitleTracking">0</item>
     </style>
 
-    <style name="Theme.Azangoo.Skin.Glass" parent="Theme.Azangoo" />
+    <!-- Night styles keep the same shape choices while swapping only the measured palette. -->
+    <style name="Theme.Azangoo.Skin.Glass" parent="Theme.Azangoo">
+        <item name="azHeroBackdrop">@drawable/bg_hero_glass</item><item name="azNavBg">@drawable/bg_nav_bar</item><item name="azNavPill">@drawable/bg_nav_pill</item><item name="azButton">@drawable/bg_button_glass</item><item name="azButtonFilled">@drawable/bg_button_filled_glass</item>
+        <item name="azCardElevation">2dp</item><item name="azRowElevation">0dp</item><item name="azTextHeadline">26sp</item><item name="azTextCountdown">44sp</item><item name="azTitleTracking">0</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Skeuo" parent="Theme.Azangoo">
+        <item name="colorPrimary">#D9B45C</item><item name="colorPrimaryDark">#B08F3E</item><item name="colorAccent">#D9B45C</item><item name="android:windowBackground">@drawable/bg_hero_skeuo</item><item name="android:textColorPrimary">#F3E4C6</item><item name="android:textColorSecondary">#C5B08C</item>
+        <item name="android:statusBarColor" tools:targetApi="21">#1A120A</item><item name="android:navigationBarColor" tools:targetApi="21">#120C07</item>
+        <item name="azSurface">#241A11</item><item name="azSurfaceMuted">#33261A</item><item name="azStrokeEdge">#8A6A2C</item><item name="azRowSelected">#3E2E1C</item><item name="azRowPressed">#2E2115</item><item name="azDivider">#3A2A14</item><item name="azTextOnPrimary">#1A120A</item><item name="azTextOnDark">#F3E4C6</item><item name="azTextOnTeal">#F3E4C6</item><item name="azTextSecondaryGlass">#C5B08C</item><item name="azOk">#5CC98E</item><item name="azWarn">#F2A29B</item>
+        <item name="azAdhanBg">#0B0805</item><item name="azAdhanAccent">#D9B45C</item><item name="azAdhanInk">#F3E8D2</item><item name="azHeroTop">#1A120A</item><item name="azHeroMid">#2A1D11</item><item name="azHeroBottom">#120C07</item><item name="azCard">@drawable/bg_card_skeuo</item><item name="azRow">@drawable/bg_row_skeuo</item><item name="azHeroBackdrop">@drawable/bg_hero_skeuo</item><item name="azNavBg">@drawable/bg_nav_bar_skeuo</item><item name="azNavPill">@drawable/bg_nav_pill_skeuo</item><item name="azButton">@drawable/bg_button_skeuo</item><item name="azButtonFilled">@drawable/bg_button_filled_skeuo</item>
+        <item name="azCardElevation">4dp</item><item name="azRowElevation">1dp</item><item name="azTextHeadline">26sp</item><item name="azTextCountdown">44sp</item><item name="azTitleTracking">0</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Neumo" parent="Theme.Azangoo">
+        <item name="colorPrimary">#8FA6C4</item><item name="colorPrimaryDark">#6B82A0</item><item name="colorAccent">#8FA6C4</item><item name="android:windowBackground">@drawable/bg_hero_neumo</item><item name="android:textColorPrimary">#E3E8EF</item><item name="android:textColorSecondary">#A6B1BF</item>
+        <item name="android:statusBarColor" tools:targetApi="21">#171C23</item><item name="android:navigationBarColor" tools:targetApi="21">#232A33</item>
+        <item name="azSurface">#232A33</item><item name="azSurfaceMuted">#2B333D</item><item name="azStrokeEdge">#3A444F</item><item name="azRowSelected">#28323E</item><item name="azRowPressed">#2E3742</item><item name="azDivider">#3A444F</item><item name="azTextOnPrimary">#0F151C</item><item name="azTextOnDark">#E3E8EF</item><item name="azTextOnTeal">#E3E8EF</item><item name="azTextSecondaryGlass">#A6B1BF</item><item name="azOk">#5CC98E</item><item name="azWarn">#F2A29B</item>
+        <item name="azAdhanBg">#0D1116</item><item name="azAdhanAccent">#8FA6C4</item><item name="azAdhanInk">#E8ECF1</item><item name="azHeroTop">#171C23</item><item name="azHeroMid">#1D232B</item><item name="azHeroBottom">#232A33</item><item name="azCard">@drawable/bg_card_neumo</item><item name="azRow">@drawable/bg_row_neumo</item><item name="azHeroBackdrop">@drawable/bg_hero_neumo</item><item name="azNavBg">@drawable/bg_nav_bar_neumo</item><item name="azNavPill">@drawable/bg_nav_pill_neumo</item><item name="azButton">@drawable/bg_button_neumo</item><item name="azButtonFilled">@drawable/bg_button_filled_neumo</item>
+        <item name="azCardElevation">2dp</item><item name="azRowElevation">1dp</item><item name="azTextHeadline">26sp</item><item name="azTextCountdown">44sp</item><item name="azTitleTracking">0</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Clay" parent="Theme.Azangoo">
+        <item name="colorPrimary">#F0A778</item><item name="colorPrimaryDark">#C87F55</item><item name="colorAccent">#F0A778</item><item name="android:windowBackground">@drawable/bg_hero_clay</item><item name="android:textColorPrimary">#F6E3D8</item><item name="android:textColorSecondary">#C9A996</item>
+        <item name="android:statusBarColor" tools:targetApi="21">#241610</item><item name="android:navigationBarColor" tools:targetApi="21">#33211A</item>
+        <item name="azSurface">#33211A</item><item name="azSurfaceMuted">#3E2A21</item><item name="azStrokeEdge">#4E352A</item><item name="azRowSelected">#4A3125</item><item name="azRowPressed">#3A261D</item><item name="azDivider">#4E352A</item><item name="azTextOnPrimary">#241610</item><item name="azTextOnDark">#F6E3D8</item><item name="azTextOnTeal">#F6E3D8</item><item name="azTextSecondaryGlass">#C9A996</item><item name="azOk">#5CC98E</item><item name="azWarn">#F2A29B</item>
+        <item name="azAdhanBg">#160D09</item><item name="azAdhanAccent">#F0A778</item><item name="azAdhanInk">#FFF0E4</item><item name="azHeroTop">#241610</item><item name="azHeroMid">#2E1C14</item><item name="azHeroBottom">#33211A</item><item name="azCard">@drawable/bg_card_clay</item><item name="azRow">@drawable/bg_row_clay</item><item name="azHeroBackdrop">@drawable/bg_hero_clay</item><item name="azNavBg">@drawable/bg_nav_bar_clay</item><item name="azNavPill">@drawable/bg_nav_pill_clay</item><item name="azButton">@drawable/bg_button_clay</item><item name="azButtonFilled">@drawable/bg_button_filled_clay</item>
+        <item name="azCardElevation">3dp</item><item name="azRowElevation">1dp</item><item name="azTextHeadline">27sp</item><item name="azTextCountdown">46sp</item><item name="azTitleTracking">0</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Minimal" parent="Theme.Azangoo">
+        <item name="colorPrimary">#F2F3F4</item><item name="colorPrimaryDark">#FFFFFF</item><item name="colorAccent">#6D7278</item><item name="android:windowBackground">@drawable/bg_hero_minimal</item><item name="android:textColorPrimary">#F2F3F4</item><item name="android:textColorSecondary">#9DA1A7</item>
+        <item name="android:statusBarColor" tools:targetApi="21">#0F1113</item><item name="android:navigationBarColor" tools:targetApi="21">#15171A</item>
+        <item name="azSurface">#15171A</item><item name="azSurfaceMuted">#1D2024</item><item name="azStrokeEdge">#2C3036</item><item name="azRowSelected">#25282D</item><item name="azRowPressed">#202329</item><item name="azDivider">#2C3036</item><item name="azTextOnPrimary">#121417</item><item name="azTextOnDark">#F2F3F4</item><item name="azTextOnTeal">#F2F3F4</item><item name="azTextSecondaryGlass">#9DA1A7</item><item name="azOk">#5CC98E</item><item name="azWarn">#F2A29B</item>
+        <item name="azAdhanBg">#0C0D0F</item><item name="azAdhanAccent">#C9CBCF</item><item name="azAdhanInk">#F4F4F5</item><item name="azHeroTop">#0F1113</item><item name="azHeroMid">#121417</item><item name="azHeroBottom">#15171A</item><item name="azCard">@drawable/bg_card_minimal</item><item name="azRow">@drawable/bg_row_minimal</item><item name="azHeroBackdrop">@drawable/bg_hero_minimal</item><item name="azNavBg">@drawable/bg_nav_bar_minimal</item><item name="azNavPill">@drawable/bg_nav_pill_minimal</item><item name="azButton">@drawable/bg_button_minimal</item><item name="azButtonFilled">@drawable/bg_button_filled_minimal</item>
+        <item name="azCardElevation">0dp</item><item name="azRowElevation">0dp</item><item name="azTextHeadline">30sp</item><item name="azTextCountdown">52sp</item><item name="azTitleTracking">0.04</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Maximal" parent="Theme.Azangoo">
+        <item name="colorPrimary">#E3C45C</item><item name="colorPrimaryDark">#B08F2A</item><item name="colorAccent">#E3C45C</item><item name="android:windowBackground">@drawable/bg_hero_maximal</item><item name="android:textColorPrimary">#F7EBC8</item><item name="android:textColorSecondary">#D8C79A</item>
+        <item name="android:statusBarColor" tools:targetApi="21">#050F1B</item><item name="android:navigationBarColor" tools:targetApi="21">#0E2740</item>
+        <item name="azSurface">#0E2740</item><item name="azSurfaceMuted">#143050</item><item name="azStrokeEdge">#C9A227</item><item name="azRowSelected">#17395C</item><item name="azRowPressed">#1A3D62</item><item name="azDivider">#C9A227</item><item name="azTextOnPrimary">#14100A</item><item name="azTextOnDark">#F7EBC8</item><item name="azTextOnTeal">#F7EBC8</item><item name="azTextSecondaryGlass">#D8C79A</item><item name="azOk">#8FD6A8</item><item name="azWarn">#F2A29B</item>
+        <item name="azAdhanBg">#08182A</item><item name="azAdhanAccent">#E3C45C</item><item name="azAdhanInk">#F7EBC8</item><item name="azHeroTop">#050F1B</item><item name="azHeroMid">#0A1B2C</item><item name="azHeroBottom">#0E2740</item><item name="azCard">@drawable/bg_card_maximal</item><item name="azRow">@drawable/bg_row_maximal</item><item name="azHeroBackdrop">@drawable/bg_hero_maximal</item><item name="azNavBg">@drawable/bg_nav_bar_maximal</item><item name="azNavPill">@drawable/bg_nav_pill_maximal</item><item name="azButton">@drawable/bg_button_maximal</item><item name="azButtonFilled">@drawable/bg_button_filled_maximal</item>
+        <item name="azCardElevation">3dp</item><item name="azRowElevation">1dp</item><item name="azTextHeadline">27sp</item><item name="azTextCountdown">46sp</item><item name="azTitleTracking">0.02</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Brutal" parent="Theme.Azangoo">
+        <item name="colorPrimary">#FFD400</item><item name="colorPrimaryDark">#D9B400</item><item name="colorAccent">#FFD400</item><item name="android:windowBackground">@drawable/bg_hero_brutal</item><item name="android:textColorPrimary">#FAFAFA</item><item name="android:textColorSecondary">#B0B0B0</item>
+        <item name="android:statusBarColor" tools:targetApi="21">#FFD400</item><item name="android:navigationBarColor" tools:targetApi="21">#1A1A1A</item>
+        <item name="azSurface">#1A1A1A</item><item name="azSurfaceMuted">#232323</item><item name="azStrokeEdge">#FAFAFA</item><item name="azRowSelected">#2E2E2E</item><item name="azRowPressed">#2E2E2E</item><item name="azDivider">#FAFAFA</item><item name="azTextOnPrimary">#111111</item><item name="azTextOnDark">#FAFAFA</item><item name="azTextOnTeal">#111111</item><item name="azTextSecondaryGlass">#B0B0B0</item><item name="azOk">#5CC98E</item><item name="azWarn">#F2A29B</item>
+        <item name="azAdhanBg">#000000</item><item name="azAdhanAccent">#FFD400</item><item name="azAdhanInk">#FFFFFF</item><item name="azHeroTop">#FFD400</item><item name="azHeroMid">#E6BF00</item><item name="azHeroBottom">#1A1A1A</item><item name="azCard">@drawable/bg_card_brutal</item><item name="azRow">@drawable/bg_row_brutal</item><item name="azHeroBackdrop">@drawable/bg_hero_brutal</item><item name="azNavBg">@drawable/bg_nav_bar_brutal</item><item name="azNavPill">@drawable/bg_nav_pill_brutal</item><item name="azButton">@drawable/bg_button_brutal</item><item name="azButtonFilled">@drawable/bg_button_filled_brutal</item>
+        <item name="azCardElevation">0dp</item><item name="azRowElevation">0dp</item><item name="azTextHeadline">28sp</item><item name="azTextCountdown">46sp</item><item name="azTitleTracking">0</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Liquid" parent="Theme.Azangoo">
+        <item name="colorPrimary">#7FE7F0</item><item name="colorPrimaryDark">#4FD8E8</item><item name="colorAccent">#B98CFF</item><item name="android:windowBackground">@drawable/bg_hero_liquid</item><item name="android:textColorPrimary">#F2ECFF</item><item name="android:textColorSecondary">#C2B4E0</item>
+        <item name="android:statusBarColor" tools:targetApi="21">#120A26</item><item name="android:navigationBarColor" tools:targetApi="21">#241A42</item>
+        <item name="azSurface">#241A42</item><item name="azSurfaceMuted">#2C2050</item><item name="azStrokeEdge">#7FE7F0</item><item name="azRowSelected">#332457</item><item name="azRowPressed">#3A2A63</item><item name="azDivider">#5B4A8C</item><item name="azTextOnPrimary">#06121A</item><item name="azTextOnDark">#F2ECFF</item><item name="azTextOnTeal">#F2ECFF</item><item name="azTextSecondaryGlass">#C2B4E0</item><item name="azOk">#8FD6A8</item><item name="azWarn">#F2A29B</item>
+        <item name="azAdhanBg">#0A0618</item><item name="azAdhanAccent">#7FE7F0</item><item name="azAdhanInk">#F2ECFF</item><item name="azHeroTop">#120A26</item><item name="azHeroMid">#1C1140</item><item name="azHeroBottom">#241A42</item><item name="azCard">@drawable/bg_card_liquid</item><item name="azRow">@drawable/bg_row_liquid</item><item name="azHeroBackdrop">@drawable/bg_hero_liquid</item><item name="azNavBg">@drawable/bg_nav_bar_liquid</item><item name="azNavPill">@drawable/bg_nav_pill_liquid</item><item name="azButton">@drawable/bg_button_liquid</item><item name="azButtonFilled">@drawable/bg_button_filled_liquid</item>
+        <item name="azCardElevation">6dp</item><item name="azRowElevation">2dp</item><item name="azTextHeadline">28sp</item><item name="azTextCountdown">46sp</item><item name="azTitleTracking">0.03</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+    </style>
 
 </resources>

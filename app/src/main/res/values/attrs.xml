@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Custom colour attributes, so a layout can ask for "whatever the skin calls a card surface"
-     instead of naming a concrete colour. One set of layouts then serves all four skins; the theme
-     in force at inflate time decides what each name resolves to.
+<!-- Custom attributes, so a layout can ask for "whatever the style calls a card surface" instead of
+     naming a concrete colour. One set of layouts then serves all eight styles; the theme in force at
+     inflate time decides what each name resolves to.
 
-     Declared here rather than in a library because the app has no theme module: these seventeen
-     names are the whole public surface of the skin system. See docs/THEME-CONTRACT.md. -->
+     Declared here rather than in a library because the app has no theme module: these thirty names
+     are the whole public surface of the style system. Twenty carry colours or drawables, ten carry
+     presentation values (elevation, type size, tracking). See docs/THEME-CONTRACT.md. -->
 <resources>
 
     <!-- Surfaces and strokes -->
@@ -42,4 +43,16 @@
          fill, one top rule), so a layout cannot express it as a colour swap. -->
     <attr name="azCard" format="reference" />
     <attr name="azRow" format="reference" />
+
+    <!-- Presentation details vary by style so layouts can stay shared. -->
+    <attr name="azHeroBackdrop" format="reference" />
+    <attr name="azNavBg" format="reference" />
+    <attr name="azNavPill" format="reference" />
+    <attr name="azButton" format="reference" />
+    <attr name="azButtonFilled" format="reference" />
+    <attr name="azCardElevation" format="dimension" />
+    <attr name="azRowElevation" format="dimension" />
+    <attr name="azTextHeadline" format="dimension" />
+    <attr name="azTextCountdown" format="dimension" />
+    <attr name="azTitleTracking" format="float" />
 </resources>

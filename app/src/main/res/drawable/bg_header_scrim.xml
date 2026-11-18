@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat plinth under the header text block. Measured from real screenshots, the hero gradient
+     behind the header runs dark (azHeroTop) to light (azHeroBottom) within the same text block,
+     so a single ink colour cannot clear 4.5:1 on both stops: the light stop needs luminance
+     <= 0.175 while the dark stop needs >= 0.67 - impossible at once. The header lines measured
+     glass 1.9-3.0:1, clay 2.0-3.1:1, skeuo 3.4-5.2:1 against the light end. Giving the header a
+     flat azHeroTop field puts every line on a colour that is >= 5.33:1 against azTextOnTeal in
+     all eight styles and both modes, while the hero gradient still fades below the header
+     (the hero band is 280-300dp tall against a ~250dp header).
+
+     The bottom 20dp fade exists so the plinth does not end in a visible seam - it dissolves
+     into whatever the window background shows beneath it. Its height is tied to the header's own
+     paddingBottom (also 20dp): a taller strip would put the last text line on the transparent
+     half of the fade, which measured 1.17:1 before the heights were matched. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azHeroTop" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="20dp">
+        <shape android:shape="rectangle">
+            <!-- Exactly the header's 20dp bottom padding: the strip must stay entirely inside
+                 that padding, or the last header line sits on the semi-transparent part of the
+                 fade. Measured before this: the method line landed in the old 56dp fade at
+                 1.17:1 in glass, clay and skeuo.
+                 angle 270 runs start -> end from top to bottom, so the strip is opaque where it
+                 meets the flat plinth and transparent where it meets the hero gradient below.
+                 The mirrored direction (angle 90) would put the solid edge at the bottom of the
+                 header and draw exactly the hard seam this strip exists to prevent. -->
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="?attr/azHeroTop"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

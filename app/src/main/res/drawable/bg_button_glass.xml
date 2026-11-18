@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat glass button: the default state is an empty outline, because a translucent fill over the
+     card would read as a second surface smeared on the first. Only the 1dp hairline and the label
+     carry the shape. Pressing swaps in the selected-row tint, so the tap answers the finger even
+     though nothing is ever drawn under the label. Both states keep the same 8dp radius so the
+     button does not jump when it is touched. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowPressed" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="8dp" />
+            <stroke android:width="1dp" android:color="?attr/azStrokeEdge" />
+        </shape>
+    </item>
+</selector>

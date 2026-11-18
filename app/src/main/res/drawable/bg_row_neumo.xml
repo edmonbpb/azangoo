@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neumorphic row: the same selector contract as bg_row.xml, with the softer 14dp radius the
+     style uses indoors. Selected and pressed are both a flat solid rather than an inset shadow,
+     because in neumorphism a raised row is read from the tone step alone; a pressed row sinks to
+     azRowPressed, one notch below the selected azRowSelected. The default arm stays transparent so
+     the card underneath shows through unchanged. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowSelected" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowPressed" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

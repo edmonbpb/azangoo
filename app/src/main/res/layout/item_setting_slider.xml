@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/azRow"
+    android:elevation="?attr/azRowElevation"
     android:minHeight="@dimen/row_height"
     android:orientation="vertical"
     android:padding="@dimen/screen_margin">
@@ -18,6 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:textColor="?android:attr/textColorPrimary"
             android:textSize="@dimen/text_body" />
 
         <TextView
@@ -44,7 +46,9 @@
 
         <Button
             android:id="@+id/slider_preview"
-            style="@style/Button.Azangoo"
+            android:background="?attr/azButton"
+            android:textColor="?android:attr/textColorPrimary"
+            android:minHeight="@dimen/button_height"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/preview_sound"

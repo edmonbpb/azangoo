@@ -15,7 +15,9 @@
 
         <Button
             android:id="@+id/button_back"
-            style="@style/Button.Azangoo"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/back"
@@ -46,6 +48,7 @@
                 android:id="@+id/text_summary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textColor="?android:attr/textColorPrimary"
                 android:textSize="@dimen/text_body" />
 
             <LinearLayout
@@ -57,7 +60,10 @@
 
             <Button
                 android:id="@+id/button_retry"
-                style="@style/Button.Azangoo"
+                android:background="?attr/azButton"
+                android:textColor="?android:attr/textColorPrimary"
+                android:minHeight="@dimen/button_height"
+                android:textSize="@dimen/text_body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"

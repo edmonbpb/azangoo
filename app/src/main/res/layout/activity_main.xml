@@ -20,19 +20,22 @@
             <FrameLayout
                 android:id="@+id/header_band"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_header_scrim">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingBottom="20dp">
 
                     <TextView
                         android:id="@+id/text_clock"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:letterSpacing="?attr/azTitleTracking"
                         android:textColor="?attr/azTextOnTeal"
-                        android:textSize="@dimen/text_headline" />
+                        android:textSize="?attr/azTextHeadline" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -43,6 +46,7 @@
                             android:id="@+id/text_city"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:textColor="?attr/azTextOnTeal"
                             android:textSize="@dimen/text_title" />
 
                         <TextView
@@ -91,6 +95,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/screen_margin"
                 android:background="?attr/azCard"
+                android:elevation="?attr/azCardElevation"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding">
@@ -99,6 +104,7 @@
                     android:id="@+id/text_next_prayer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textColor="?android:attr/textColorPrimary"
                     android:textSize="@dimen/text_title" />
 
                 <TextView
@@ -115,7 +121,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="?attr/colorPrimary"
-                    android:textSize="@dimen/text_countdown"
+                    android:textSize="?attr/azTextCountdown"
                     android:textStyle="bold" />
 
                 <TextView
@@ -147,6 +153,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="?attr/azCard"
+                android:elevation="?attr/azCardElevation"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding">
 
@@ -158,7 +165,10 @@
 
                     <Button
                         android:id="@+id/button_prev_month"
-                        style="@style/Button.Azangoo"
+                        android:background="?attr/azButton"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:minHeight="@dimen/button_height"
+                        android:textSize="@dimen/text_body"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="@string/calendar_prev_month"
@@ -171,12 +181,16 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="center"
+                        android:textColor="?android:attr/textColorPrimary"
                         android:textSize="@dimen/text_title"
                         android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/button_next_month"
-                        style="@style/Button.Azangoo"
+                        android:background="?attr/azButton"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:minHeight="@dimen/button_height"
+                        android:textSize="@dimen/text_body"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:contentDescription="@string/calendar_next_month"
@@ -204,6 +218,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="?attr/azCard"
+                android:elevation="?attr/azCardElevation"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding"
                 android:visibility="gone">
@@ -222,6 +237,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="?attr/azCard"
+                android:elevation="?attr/azCardElevation"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding"
                 android:visibility="gone">
@@ -230,6 +246,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/pref_position"
+                    android:textColor="?android:attr/textColorPrimary"
                     android:textSize="@dimen/text_title" />
 
                 <TextView
@@ -237,11 +254,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="@string/pref_use_gps"
+                    android:textColor="?android:attr/textColorPrimary"
                     android:textSize="@dimen/text_body" />
 
                 <Button
                     android:id="@+id/button_use_location"
-                    style="@style/Button.Azangoo.Filled"
+                    android:background="?attr/azButtonFilled"
+                    android:textColor="?attr/azTextOnPrimary"
+                    android:minHeight="@dimen/button_height"
+                    android:textSize="@dimen/text_body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -249,7 +270,10 @@
 
                 <Button
                     android:id="@+id/button_choose_city"
-                    style="@style/Button.Azangoo"
+                    android:background="?attr/azButton"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:minHeight="@dimen/button_height"
+                    android:textSize="@dimen/text_body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/choose_city" />
@@ -268,6 +292,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="?attr/azCard"
+                android:elevation="?attr/azCardElevation"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding"
                 android:visibility="gone">
@@ -281,7 +306,10 @@
 
                 <Button
                     android:id="@+id/button_health"
-                    style="@style/Button.Azangoo"
+                    android:background="?attr/azButton"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:minHeight="@dimen/button_height"
+                    android:textSize="@dimen/text_body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/pref_health" />
@@ -295,7 +323,10 @@
 
                 <Button
                     android:id="@+id/button_location"
-                    style="@style/Button.Azangoo"
+                    android:background="?attr/azButton"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:minHeight="@dimen/button_height"
+                    android:textSize="@dimen/text_body"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -309,7 +340,7 @@
         android:id="@+id/nav_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_nav_bar"
+        android:background="?attr/azNavBg"
         android:minHeight="56dp"
         android:orientation="horizontal">
 

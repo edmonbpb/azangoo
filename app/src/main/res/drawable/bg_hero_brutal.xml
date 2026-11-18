@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat, hard-edged colour blocks keep the brutal backdrop free of gradient shading.
+
+     The band is 190dp, not the 260-320dp the gradient styles use, because a gradient fades into
+     the page and nobody sees where it ends, while this block has a crisp black rule along its
+     bottom edge. At 260dp that rule landed in the middle of the countdown digits in the minimal
+     composition, where the card has no fill of its own; at 190dp it clears the tallest header
+     (the six date lines reach about 172dp) and still ends well above that countdown. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azHeroBottom" />
+        </shape>
+    </item>
+    <item android:gravity="top" android:height="190dp">
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/azHeroTop" />
+                </shape>
+            </item>
+            <item android:gravity="bottom" android:height="4dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="?attr/azStrokeEdge" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</layer-list>

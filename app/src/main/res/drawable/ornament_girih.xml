@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Girih tile, 96dp square: two squares, one upright and one rotated 45 degrees, overlaid to
+     make the classic eight-point star, with the long diagonals and corner ties that let the eye
+     read it as interlaced strapwork. The strokes touch the tile's corners and edge midpoints so
+     adjacent tiles, when the host scales or repeats it, meet without a visible seam. Thin white
+     at 13% alpha - the pattern is meant to sit behind content, faintly, like gold dust on lapis. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Upright square. -->
+    <path
+        android:strokeColor="#0DFFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M20,20 L76,20 L76,76 L20,76 Z" />
+
+    <!-- Rotated square, corners on the edge midpoints. -->
+    <path
+        android:strokeColor="#0DFFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M48,4 L92,48 L48,92 L4,48 Z" />
+
+    <!-- Long diagonals through the centre. -->
+    <path
+        android:strokeColor="#0DFFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M4,4 L92,92 M92,4 L4,92" />
+
+    <!-- Corner ties that carry the star's arms to the tile edges. -->
+    <path
+        android:strokeColor="#0DFFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M20,20 L4,4 M76,20 L92,4 M20,76 L4,92 M76,76 L92,92" />
+</vector>

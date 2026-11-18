@@ -15,7 +15,9 @@
 
         <Button
             android:id="@+id/button_back"
-            style="@style/Button.Azangoo"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/back"

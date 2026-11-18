@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Persian toranj medallion, drawn at its natural 200dp. The body is a pointed almond (shamseh
+     outline) built as a gold band: outer and inner pointed ovals filled together with even-odd,
+     so the centre stays empty and the shape reads as line-art illumination, not a blob. Two
+     flanking leaves rise along the sides and a two-petal lotus bud sits inside on the vertical
+     axis. Six <path> elements in total, all gold, no theming - the ornament belongs to the
+     lapis-and-gold style itself and is carries its own watermark alpha here, because a <layer-list> item has no alpha attribute
+     and the dimming would be silently dropped. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Toranj band: outer pointed oval minus inner pointed oval (even-odd). -->
+    <path
+        android:fillColor="#1AC9A227"
+        android:fillType="evenOdd"
+        android:pathData="M100,20 C160,52 160,148 100,180 C40,148 40,52 100,20 Z M100,40 C146,66 146,134 100,160 C54,134 54,66 100,40 Z" />
+
+    <!-- Left flanking leaf, rising beside the band. -->
+    <path
+        android:fillColor="#1AC9A227"
+        android:pathData="M46,104 C26,92 20,68 28,48 C44,60 50,84 46,104 Z" />
+
+    <!-- Right flanking leaf, mirror of the left. -->
+    <path
+        android:fillColor="#1AC9A227"
+        android:pathData="M154,104 C174,92 180,68 172,48 C156,60 150,84 154,104 Z" />
+
+    <!-- Inner lotus: upper petal. -->
+    <path
+        android:fillColor="#1AC9A227"
+        android:pathData="M100,72 Q114,92 100,110 Q86,92 100,72 Z" />
+
+    <!-- Inner lotus: lower petal. -->
+    <path
+        android:fillColor="#1AC9A227"
+        android:pathData="M100,110 Q111,126 100,144 Q89,126 100,110 Z" />
+
+    <!-- Seed dot at the lotus base. -->
+    <path
+        android:fillColor="#1AC9A227"
+        android:pathData="M100,152 a4,4 0 1,0 0.1,0 Z" />
+</vector>

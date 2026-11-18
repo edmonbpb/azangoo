@@ -45,7 +45,9 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
     private val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val cardinalPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = 14f * density
+        // scaledDensity, not density: the letters must follow the app's text-size step, which rides
+        // the configuration's fontScale, while the rose's dp geometry stays put.
+        textSize = 14f * resources.displayMetrics.scaledDensity
     }
     private val bounds = RectF()
     private var bearing = 0f

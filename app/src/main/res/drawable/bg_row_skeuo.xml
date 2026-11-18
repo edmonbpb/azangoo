@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Skeuomorphic prayer row: same three states as bg_row.xml, but the selected row gains a brass
+     outline. With a leather page behind it, a tinted row alone is almost invisible at 6dp radius;
+     the 1dp frame is what tells the eye "this one is chosen" without changing the row's size.
+     Idle rows stay fully transparent so the page texture shows through between them. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowSelected" />
+            <corners android:radius="6dp" />
+            <stroke android:width="1dp" android:color="?attr/azStrokeEdge" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowPressed" />
+            <corners android:radius="6dp" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

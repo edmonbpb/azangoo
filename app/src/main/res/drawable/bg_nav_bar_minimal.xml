@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minimal nav bar: the flat surface and one hairline along the top, nothing else. The bar is
+     meant to disappear - the line is there only so the tabs do not look like they are floating. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azSurface" />
+        </shape>
+    </item>
+    <item android:gravity="top" android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azStrokeEdge" />
+        </shape>
+    </item>
+</layer-list>

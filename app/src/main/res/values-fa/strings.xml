@@ -165,7 +165,7 @@
     <string name="autostart_hint_optimisation">⁨غیرفعال کردن بهینهسازی باتری برای این برنامه⁩</string>
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد. صدای اذان از یک سرویس فعال پخش می‌شود و صفحه هم با هشدار تمام‌صفحه‌ی زنگ باز می‌شود؛ هر دو را خود سیستم اجازه می‌دهد. اجازه «نمایش روی سایر برنامه‌ها» فقط برای همان نوار کوچک بالا به کار می‌رود و اذان بدون آن هم کامل کار می‌کند.</string>
-    <string name="app_license">Azangoo 2.1.0 · پروانه MIT · همه کدهای محاسبه، صداها و فهرست شهرها رایگان و متن‌باز هستند (به ASSETS.md نگاه کنید)</string>
+    <string name="app_license">Azangoo 2.1.0 · پروانه MIT · کدهای محاسبه، صداها، فهرست شهرها و پنج فونت فارسی همراهِ برنامه رایگان و متن‌باز هستند (به ASSETS.md نگاه کنید)</string>
 
     <!-- overlay ticker -->
     <string name="overlay_next">تا %1$s %2$s مانده است</string>
@@ -214,6 +214,18 @@
     <string name="layout_arc">کمان</string>
     <string name="layout_minimal">ساده</string>
     <string name="layout_celestial">شبانه</string>
+
+    <!-- appearance styles -->
+    <string name="style_skeuo">کلاسیک برنجی</string>
+    <string name="style_glass">شیشهٔ مات</string>
+    <string name="style_neumo">برجستگی نرم</string>
+    <string name="style_clay">خمیری</string>
+    <string name="style_minimal">خلوت</string>
+    <string name="style_maximal">تذهیب ایرانی</string>
+    <string name="style_brutal">خط ضخیم</string>
+    <string name="style_liquid">شیشهٔ سیال</string>
+    <string name="section_style">سبک ظاهری</string>
+    <string name="style_picker_hint">تغییرها بی‌درنگ روی همهٔ صفحه‌ها اعمال می‌شوند</string>
 
     <!-- bottom navigation -->
     <string name="nav_times">اوقات نماز</string>
@@ -287,4 +299,19 @@
     <string name="event_decade_day">روز %1$s از %2$s</string>
     <string name="calendar_today">امروز</string>
     <string name="calendar_no_events">مناسبتی برای این روز ثبت نشده</string>
+
+    <!-- انتخاب فونت و اندازهٔ متن. پنج خانوادهٔ فارسی همراهِ برنامه؛ «فونت دستگاه» یعنی همان فونتِ
+         پیش‌فرضِ گوشی. فایل‌های فونت زیر مجوز SIL Open Font License 1.1 همراهِ برنامه‌اند. -->
+    <string name="pref_font_family">فونت</string>
+    <string name="pref_font_size">اندازهٔ متن</string>
+    <string name="font_default">فونت دستگاه</string>
+    <string name="font_vazir">وزیرمتن</string>
+    <string name="font_sahel">ساحل</string>
+    <string name="font_shabnam">شبنم</string>
+    <string name="font_samim">صمیم</string>
+    <string name="font_gandom">گندم</string>
+    <string name="font_size_normal">معمولی</string>
+    <string name="font_size_large">بزرگ</string>
+    <string name="font_size_larger">بزرگ‌تر</string>
+    <string name="font_size_largest">بزرگ‌ترین</string>
 </resources>

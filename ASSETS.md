@@ -392,4 +392,35 @@ Nasser Al-Qatami, uploaded to the Internet Archive by `abd.al.rahman@hushmail.co
 into the `folksoundomy` collection. `chime.ogg` and `beep.ogg` are original
 syntheses of this project with no third-party input.
 
+---
+
+## 3b. Bundled Persian fonts (SIL Open Font License 1.1)
+
+`app/src/main/res/font/` ships five Persian families so the user can change the app typeface
+without Android's own Persian set (which on API 29 often falls back to a Latin-first font with
+poor Persian shaping):
+
+| file | family | upstream |
+| --- | --- | --- |
+| `vazir.ttf` | Vazirmatn Regular | https://github.com/rastikerdar/vazirmatn |
+| `sahel.ttf` | Sahel | https://github.com/rastikerdar/sahel-font |
+| `shabnam.ttf` | Shabnam | https://github.com/rastikerdar/shabnam-font |
+| `samim.ttf` | Samim | https://github.com/rastikerdar/samim-font |
+| `gandom.ttf` | Gandom | https://github.com/rastikerdar/gandom-font |
+
+All five are by Saber Rastikerdar and released under the SIL Open Font License, Version 1.1.
+The unmodified files live only in `app/src/main/res/font/` — copying them a second time under
+`docs/` would double the repository size for no gain. Their licence texts are kept in
+`docs/fonts-src/OFL-*.txt`.
+Each file was checked before bundling: the Persian/Arabic letter set, the Persian digits ۰–۹,
+U+200C and U+0654 all have glyphs, and the font carries GSUB and GPOS tables so Persian joining
+and mark positioning work.
+
+Required notice for the OFL families (keep verbatim in any distribution):
+
+> Copyright (c) 2015–2016, Saber Rastikerdar (saber.rastikerdar@gmail.com).
+> Copyright 2015 The Vazirmatn Project Authors.
+> This Font Software is licensed under the SIL Open Font License, Version 1.1.
+> This license is available with a FAQ at: https://scripts.sil.org/OFL
+
 *Record generated during the asset build for Android 10 (Go edition).*
