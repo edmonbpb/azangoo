@@ -13,11 +13,13 @@
     android:paddingEnd="@dimen/overlay_padding_h"
     android:paddingBottom="@dimen/overlay_padding_v">
 
+    <!-- The ticker draws on a near-black overlay in every skin, so the icon needs each skin's ink
+         token for a dark surface, not the ink that goes on a primary fill. -->
     <ImageView
         android:layout_width="16dp"
         android:layout_height="16dp"
         android:src="@drawable/ic_notification"
-        android:tint="?attr/azTextOnPrimary" />
+        android:tint="?attr/azAdhanInk" />
 
     <TextView
         android:id="@+id/overlay_text"
