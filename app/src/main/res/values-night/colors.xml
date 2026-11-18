@@ -21,6 +21,11 @@
     <color name="primary_dark">#3AAE9E</color>
     <color name="text_on_primary">#0A0F0E</color>
 
+    <!-- The band is a fill under light ink, so at night it keeps a dark teal instead of borrowing
+         the light teal that the countdown and labels need as ink. #15574E measures 7.29:1 under the
+         cream ink and sits at luminance 0.075, darker than the day band's 0.121, so it cannot glare. -->
+    <color name="primary_band">#15574E</color>
+
     <!-- Soft glass, night column of design/glass-design.md, under the same token names as the light
          file so no layout has to know which mode it is in. The fill is 80% rather than 70%: raising
          glass opacity raises text contrast, and the fill floor is a minimum. -->
