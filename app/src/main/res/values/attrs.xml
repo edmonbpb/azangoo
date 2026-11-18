@@ -24,6 +24,12 @@
     <attr name="azTextOnTeal" format="color" />
     <attr name="azTextSecondaryGlass" format="color" />
 
+    <!-- The toolbar band is a fill under light ink, which is a different job from the accent used as
+         ink on the page. One colour cannot do both at night: the ink needs a light teal, the band
+         needs a dark one, so the two roles move in opposite directions and need separate names. -->
+    <attr name="azToolbarBand" format="color" />
+    <attr name="azToolbarInk" format="color" />
+
     <!-- Status -->
     <attr name="azOk" format="color" />
     <attr name="azWarn" format="color" />
