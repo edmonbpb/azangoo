@@ -118,6 +118,86 @@ class ContrastGuardTest {
     }
 
     /**
+     * The toolbar band is a fill under light ink, which is the opposite job from the accent used as
+     * ink on the page. Night needs the two to move in opposite directions, so the band has its own
+     * pair of attributes. The first attempt put one value on the base style and every skin inherited
+     * it: measured on the phone, the skeuo band that used to be brass #D9B45C became a dark green
+     * #15574E, and seven skins lost their accent in both modes.
+     *
+     * So the gate is: each skin's band resolves to that skin's own primary, except glass at night,
+     * where it must be the darker teal and must clear the luminance ceiling that keeps it from
+     * glaring. The layouts are checked too, because a correct colour nobody reads changes nothing.
+     */
+    @Test
+    fun everySkinGivesTheBandItsOwnAccent() {
+        val light = parse(locate("src/main/res/values/themes.xml"))
+        val night = parse(locate("src/main/res/values-night/themes.xml"))
+        val lightColours = colorValues(parse(locate("src/main/res/values/colors.xml")))
+        val nightColours = colorValues(parse(locate("src/main/res/values-night/colors.xml")))
+        val problems = ArrayList<String>()
+
+        for ((skin, styleName) in SKIN_STYLES) {
+            // Glass owns a real theme style even though its drawables carry the un-suffixed names,
+            // so the band is read from the style itself with the base underneath it. Reading the
+            // base for glass would hide the very override this test exists to protect.
+            val themeStyle = if (skin == "glass") GLASS_STYLE else styleName
+            for (nightColumn in listOf(false, true)) {
+                val mode = if (nightColumn) "night" else "day"
+                val attributes = columnAttributes(light, night, themeStyle, nightColumn)
+                val colours = if (nightColumn) lightColours + nightColours else lightColours
+                val band = resolveColour("azToolbarBand", attributes, colours)
+                val ink = resolveColour("azToolbarInk", attributes, colours)
+                val primary = resolveColour("colorPrimary", attributes, colours)
+                val where = "skin $skin, $mode column: azToolbarBand $band, azToolbarInk $ink," +
+                    " colorPrimary $primary"
+
+                val readable = contrast(ink, band)
+                if (readable < 4.5) {
+                    problems += "$where. The band's own ink measures ${format(readable)} : 1, below" +
+                        " the 4.5 floor, so the toolbar title and the back label cannot be read."
+                }
+                if (skin == "glass" && nightColumn) {
+                    if (band == primary) {
+                        problems += "$where. The night glass band is the light accent itself, which" +
+                            " measured a 3.6x brighter strip than the day band and glares against the" +
+                            " near-black page. Give it the darker night teal."
+                    }
+                    val lum = luminance(band)
+                    if (lum > BAND_LUMINANCE_CEILING) {
+                        problems += "$where. The night glass band has relative luminance" +
+                            " ${format(lum)}, above the ${format(BAND_LUMINANCE_CEILING)} ceiling." +
+                            " Cream ink needs the band that dark to reach 4.5 : 1, and a lighter band" +
+                            " reads as a glowing strip on the dark page."
+                    }
+                } else if (band != primary) {
+                    problems += "$where. The band does not use this skin's own accent, so the toolbar" +
+                        " shows a colour the rest of the skin never uses - the regression that turned" +
+                        " the brass skeleton's band into a dark green one."
+                }
+            }
+        }
+
+        for (layout in BAND_LAYOUTS) {
+            val file = locate("src/main/res/layout/$layout")
+            val text = file.readText()
+            if ("?attr/azToolbarBand" !in text) {
+                problems += "layout/$layout does not paint its toolbar band with ?attr/azToolbarBand," +
+                    " so the attribute above changes nothing on that screen"
+            }
+            if ("?attr/azTextOnPrimary" in text) {
+                problems += "layout/$layout still inks its toolbars with ?attr/azTextOnPrimary;" +
+                    " the band's ink is a separate role and must come from ?attr/azToolbarInk"
+            }
+        }
+
+        assertTrue(
+            "Toolbar bands do not carry their skin's own accent:\n" +
+                problems.joinToString("\n") { "  $it" },
+            problems.isEmpty()
+        )
+    }
+
+    /**
      * The attributes one skin sees in one column, with the base style underneath: a skin that omits
      * an attribute inherits it exactly as the resource system would. Night wins over day within the
      * column it is read for, because that is the qualified resource that applies.
@@ -337,6 +417,7 @@ class ContrastGuardTest {
 
     companion object {
         private const val BASE_STYLE = "Theme.Azangoo"
+        private const val GLASS_STYLE = "Theme.Azangoo.Skin.Glass"
         private val SKIN_STYLES = linkedMapOf(
             "skeuo" to "Theme.Azangoo.Skin.Skeuo",
             // Glass takes its names from the base style, so it uses the un-suffixed files.
@@ -350,6 +431,18 @@ class ContrastGuardTest {
         )
         private val GUARDED_ATTRIBUTES = listOf(
             "azCard", "azButton", "azButtonFilled", "azRow", "azNavBg", "azNavPill", "azHeroBackdrop"
+        )
+        /**
+         * The relative luminance above which a band reads as a glowing strip on the near-black page,
+         * and above which cream ink can no longer reach 4.5 : 1 on it: (0.863 + 0.05) / 4.5 - 0.05.
+         */
+        private const val BAND_LUMINANCE_CEILING = 0.153
+        private val BAND_LAYOUTS = listOf(
+            "activity_city_picker.xml",
+            "activity_permission_health.xml",
+            "activity_qibla.xml",
+            "activity_settings.xml",
+            "activity_theme_picker.xml"
         )
         private val GRADIENT_STOPS = listOf("android:startColor", "android:centerColor", "android:endColor")
         private val DECORATIVE_ATTRIBUTES =
