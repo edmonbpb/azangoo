@@ -512,6 +512,10 @@ class SettingsActivity : LocalizedActivity() {
     private fun soundName(spec: SoundSpec) = getString(
         when (spec) {
             SoundSpec.BUNDLED_ADHAN -> R.string.sound_adhan
+            SoundSpec.BUNDLED_AZAN_QATAR -> R.string.sound_azan_qatar
+            SoundSpec.BUNDLED_AZAN_SURAIHI -> R.string.sound_azan_suraihi
+            SoundSpec.BUNDLED_AZAN_FOUAD -> R.string.sound_azan_fouad
+            SoundSpec.BUNDLED_AZAN_HARAK -> R.string.sound_azan_harak
             SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
             SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
             SoundSpec.SILENT -> R.string.sound_silent

@@ -34,12 +34,28 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
 
     companion object {
         val BUNDLED_ADHAN = SoundSpec(Kind.BUNDLED, "adhan")
+        val BUNDLED_AZAN_QATAR = SoundSpec(Kind.BUNDLED, "azan_qatar")
+        val BUNDLED_AZAN_SURAIHI = SoundSpec(Kind.BUNDLED, "azan_suraihi")
+        val BUNDLED_AZAN_FOUAD = SoundSpec(Kind.BUNDLED, "azan_fouad")
+        val BUNDLED_AZAN_HARAK = SoundSpec(Kind.BUNDLED, "azan_harak")
         val BUNDLED_CHIME = SoundSpec(Kind.BUNDLED, "chime")
         val BUNDLED_BEEP = SoundSpec(Kind.BUNDLED, "beep")
         val SILENT = SoundSpec(Kind.SILENT)
 
-        /** The five bundled sounds offered in the picker, in display order. */
-        val bundledOptions = listOf(BUNDLED_ADHAN, BUNDLED_CHIME, BUNDLED_BEEP, SILENT)
+        /**
+         * The eight picker entries, in display order: the seven bundled sounds - the Qatami adhan and
+         * the four extra muezzin recordings first, then chime and beep - followed by SILENT last.
+         */
+        val bundledOptions = listOf(
+            BUNDLED_ADHAN,
+            BUNDLED_AZAN_QATAR,
+            BUNDLED_AZAN_SURAIHI,
+            BUNDLED_AZAN_FOUAD,
+            BUNDLED_AZAN_HARAK,
+            BUNDLED_CHIME,
+            BUNDLED_BEEP,
+            SILENT
+        )
 
         fun decode(raw: String): SoundSpec = when {
             raw == "silent" -> SILENT
@@ -76,6 +92,10 @@ object SoundResolver {
         if (spec.kind != SoundSpec.Kind.BUNDLED) return 0
         val table = mapOf(
             "adhan" to com.azangoo.adhan.R.raw.adhan,
+            "azan_qatar" to com.azangoo.adhan.R.raw.azan_qatar,
+            "azan_suraihi" to com.azangoo.adhan.R.raw.azan_suraihi,
+            "azan_fouad" to com.azangoo.adhan.R.raw.azan_fouad,
+            "azan_harak" to com.azangoo.adhan.R.raw.azan_harak,
             "chime" to com.azangoo.adhan.R.raw.chime,
             "beep" to com.azangoo.adhan.R.raw.beep
         )

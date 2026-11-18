@@ -157,7 +157,66 @@ sha256    adbac67e0c6a1fa1d5e8493a603eab6abd162c2fa98cfce2daee25944c518fcc
 perceived loudness (-17.5 / -17.9 / -17.9 LUFS) so a chime → Adhan sequence does
 not jump in level, and none clips on playback.
 
-### 1.5 Build compatibility notes
+### 1.5 Four more muezzins — `azan_*.ogg`
+
+Added 2026-11-18 at the user's request for a choice of reciters. Every source was
+checked for a licence that allows commercial redistribution; the search log and the
+rejected candidates are in `docs/SOUNDS-CONTRACT.md` §1–§2.
+
+| file | recording | source item | licence field (verified) |
+|---|---|---|---|
+| `azan_qatar.ogg` | Fajr adhan, Doha, Qatar | `archive.org/details/adhan.recordings.from.doha.qatar` | `http://creativecommons.org/publicdomain/mark/1.0/` |
+| `azan_fouad.ogg` | Fouad Adan | `archive.org/details/AdanAlfajrFouadAdan` | `http://creativecommons.org/publicdomain/mark/1.0/` |
+| `azan_suraihi.ogg` | Abdulmajid al-Suraihi, Quba Mosque | `archive.org/details/abdulmajid-al-suraihi-hayya-ala-salah-adhan-clip` | `https://creativecommons.org/publicdomain/mark/1.0/` |
+| `azan_harak.ogg` | Abdulnasser Harak, Egypt | `archive.org/details/adhan-from-egypt-abdulnasser-harak` | `https://creativecommons.org/publicdomain/mark/1.0/` |
+
+The Public Domain Mark places no attribution or share-alike obligation on the
+derived files; the credits above are courtesy, not a licence condition.
+
+Excluded on purpose: Commons `Azan.ogg` (CC BY-SA 4.0) and `Adhan wiki.oga`
+(CC BY-SA 3.0) would impose share-alike on the whole APK, and
+`Call to prayer by Sabah Fakhry.mp3` carries a Public-domain tag with no
+provenance line to verify it against.
+
+Transcodes actually run (ffmpeg 9.0.1), each cut on a detected pause and then
+loudness-normalised so no clip is louder than its neighbour:
+
+```bash
+# cut + trim, mono 22.05 kHz Vorbis
+ffmpeg -i <source> -t <end> -af "highpass=f=70,volume=<gain>dB,afade=t=in:st=0:d=0.6,afade=t=out:st=<end-1.6>:d=1.6,aresample=22050,aformat=channel_layouts=mono" -c:a libvorbis -b:a 24k <tmp>.ogg
+# then a second pass over the result
+ffmpeg -i <tmp>.ogg -af "loudnorm=I=-18:TP=-2:LRA=11" -ar 22050 -ac 1 -c:a libvorbis -b:a 26k <final>.ogg
+```
+
+Cut points came from `silencedetect=noise=-35dB:d=0.5` (`-27dB` for the Qatar
+recording, whose pauses are shallower), so a phrase is never chopped mid-word.
+
+```
+file              duration    size      mean volume   sha256
+azan_qatar.ogg    70.0 s      205289 B  -18.9 dB      8135348ac95c5ea63a90fac6a209fb0f69835cda29bcc861cb59822f6f2b6fb1
+azan_fouad.ogg    64.3 s      152217 B  -19.2 dB      16ca2dd0a9f1eaad86a41c48f13f93747c65234ac6eb7a7376835c454e6b4da4
+azan_suraihi.ogg  94.0 s      298298 B  -19.4 dB      3db1a333b27c63f20c446bbe0cbc2e894b85845a2b9989fa35193fd7206ecaf9
+azan_harak.ogg    66.5 s      174878 B  -18.3 dB      e32d8b896a344d653fcef4530555bc1da2bc2674bd3081a0accfb6de862201f5
+```
+
+`205289 + 152217 + 298298 + 174878 = 830682 bytes` = **811 KiB** of new audio, so
+the whole audio payload goes from 829 KiB to 1.60 MiB.
+
+The APK was measured at **5 592 411 B** before these files were added and
+**6 358 999 B** after: a growth of 766 588 B (749 KiB). That is 64 KiB *less* than
+the payload, so something else in the archive got smaller in the same build; the
+difference is not explained and is stated here rather than smoothed over. What is
+certain and checked: all seven `.ogg` entries are stored uncompressed
+(`compress_type=0`) in the APK, which `AdhanPlayer`'s `openRawResourceFd` path
+requires.
+
+Playback on the device was verified by reading the length `MediaPlayer` was handed:
+`setDataSource(fd, offset, 205289 / 152217 / 298298 / 174878)` matched the four
+files byte for byte, and each pick was written to `sound_<PRAYER>` in the
+preferences.
+
+### 1.6 Build compatibility notes
+
 
 * File names are `adhan.ogg` / `chime.ogg` / `beep.ogg`, so AAPT emits exactly
   `R.raw.adhan`, `R.raw.chime`, `R.raw.beep` as used by

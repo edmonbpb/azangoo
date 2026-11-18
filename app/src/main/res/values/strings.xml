@@ -143,6 +143,10 @@
 
     <!-- sounds -->
     <string name="sound_adhan">Bundled Adhan (Nasser al-Qatami)</string>
+    <string name="sound_azan_qatar">Adhan from Doha, Qatar (Fajr)</string>
+    <string name="sound_azan_suraihi">Adhan — Abdulmajid al-Suraihi</string>
+    <string name="sound_azan_fouad">Adhan — Fouad Adan</string>
+    <string name="sound_azan_harak">Adhan — Abdulnasser Harak (Egypt)</string>
     <string name="sound_chime">Chime</string>
     <string name="sound_beep">Beep</string>
     <string name="sound_silent">Silent</string>

@@ -117,6 +117,10 @@
     <string name="percent_value">%1$d%%</string>
     <!-- sounds -->
     <string name="sound_adhan">اذان همراه برنامه (ناصر القطامی)</string>
+    <string name="sound_azan_qatar">اذان فجر دوحه (قطر)</string>
+    <string name="sound_azan_suraihi">اذان عبدالمجید السریحی</string>
+    <string name="sound_azan_fouad">اذان فؤاد ادان</string>
+    <string name="sound_azan_harak">اذان عبدالناصر حرک (مصر)</string>
     <string name="sound_chime">زنگ ملایم</string>
     <string name="sound_beep">بوق کوتاه</string>
     <string name="sound_silent">بی‌صدا</string>
