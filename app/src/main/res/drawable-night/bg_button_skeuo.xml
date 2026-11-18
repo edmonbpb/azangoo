@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This night copy exists because drawable/bg_button_skeuo.xml writes its brass face as literal
+     cream hex values (#FFE9C9 -> #E8CFA0 -> #D4B57E). A literal cannot follow the night column, so
+     at night the face stayed bright while the label ink turned cream (#F3E4C6) - measured at 1.06:1,
+     all but invisible. Same structure, radii and layer order as the day file; only the ramp is a
+     dark brass one, and the rim and band come from ?attr/colorAccent (#D9B45C at night), which is
+     the one themed value bright enough to still read as a rim against the darker stops. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:type="linear"
+                        android:angle="270"
+                        android:startColor="#5A4820"
+                        android:centerColor="#4A3A18"
+                        android:endColor="#3D2F13" />
+                    <corners android:radius="8dp" />
+                    <stroke android:width="2dp" android:color="?attr/colorAccent" />
+                </shape>
+            </item>
+            <!-- 3dp tall, inset 2dp from its bottom, so a 1dp band lands just inside the rim
+                 rather than underneath it, and 8dp at the sides so it cannot poke out of the
+                 rounded corners. -->
+            <item
+                android:gravity="bottom"
+                android:height="3dp">
+                <inset
+                    android:insetLeft="8dp"
+                    android:insetRight="8dp"
+                    android:insetBottom="2dp">
+                    <shape android:shape="rectangle">
+                        <solid android:color="?attr/colorAccent" />
+                    </shape>
+                </inset>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:type="linear"
+                        android:angle="270"
+                        android:startColor="#6E5725"
+                        android:centerColor="#5D491E"
+                        android:endColor="#4D3B18" />
+                    <corners android:radius="8dp" />
+                    <stroke android:width="2dp" android:color="?attr/colorAccent" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>
