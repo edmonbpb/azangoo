@@ -12,6 +12,15 @@
     <color name="ok_green">#5CC98E</color>
     <color name="warn_red">#F2A29B</color>
 
+    <!-- The night teal. In daylight #0E6E63 is a fill under light ink; at night the same colour is
+         also painted as ink on near-black glass, where it measured 2.68:1, so the night value has to
+         be light instead. The ink that stands on a teal fill consequently has to go dark, or it
+         would vanish on the brighter band: 0A0F0E on #4FC3B2 is 8.99:1. Only the glass skin reads
+         these names - every other skin writes colorPrimary as a literal. -->
+    <color name="primary">#4FC3B2</color>
+    <color name="primary_dark">#3AAE9E</color>
+    <color name="text_on_primary">#0A0F0E</color>
+
     <!-- Soft glass, night column of design/glass-design.md, under the same token names as the light
          file so no layout has to know which mode it is in. The fill is 80% rather than 70%: raising
          glass opacity raises text contrast, and the fill floor is a minimum. -->
