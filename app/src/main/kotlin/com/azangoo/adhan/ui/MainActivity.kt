@@ -329,9 +329,9 @@ class MainActivity : LocalizedActivity() {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                )
+                ).apply { marginEnd = (6f * density).toInt() }
                 text = TimeFormat.number(event.day, locale) + " " +
-                    getString(JALALI_MONTH_RES[month.month - 1])
+                    getString(JALALI_MONTH_RES[month.month - 1]) + " —"
                 setTextColor(gold)
                 typeface = Typeface.DEFAULT_BOLD
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
