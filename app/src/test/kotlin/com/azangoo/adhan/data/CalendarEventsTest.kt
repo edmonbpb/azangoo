@@ -34,9 +34,18 @@ class CalendarEventsTest {
         HijriCalendar.fromCsv(calibrationCsv.readText())
     }
 
+    // The table grew past its original 26 rows, so the row count is read from events.csv here
+    // instead of being pinned: if CalendarEvents.parse ever skips a well-formed row, the counts
+    // disagree and this test goes red rather than the screen silently losing an occasion.
     @Test
-    fun parsesAllTwentySixRowsWithValidFields() {
-        assertEquals(26, occasions.size)
+    fun parsesEveryCsvRowWithValidFields() {
+        // Line 1 is the header; every remaining non-blank line must parse into an occasion.
+        val dataRows = eventsCsv.readLines().drop(1).count { it.isNotBlank() }
+        assertEquals(
+            "rows in events.csv and parsed occasions disagree, so a row was silently dropped: ",
+            dataRows,
+            occasions.size
+        )
         occasions.forEach { occasion ->
             assertTrue("kind ${occasion.kind}", occasion.kind == "jalali" || occasion.kind == "hijri")
             assertTrue("month ${occasion.month} of ${occasion.key}", occasion.month in 1..12)
