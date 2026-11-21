@@ -215,6 +215,26 @@ body[data-mode="light"][data-theme="ink"]{--page:#F4F4F1;--page-ink:#101012;--pa
 .dot{width:7px;height:7px;border-radius:50%;flex:none}
 .note{font-size:10.5px;line-height:1.95;color:var(--muted);padding:11px 13px}
 
+/* ---------- month calendar card (static, the real grid is a canvas) ---------- */
+.cal-nav{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cal-nav button{flex:none;font:inherit;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;
+  padding:6px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.cal-title{flex:1;text-align:center;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);padding:9px 10px 0}
+.cal-week span{text-align:center;font-size:10px;font-weight:700;color:var(--muted)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:7px 10px 13px}
+.cal-d{width:30px;height:30px;margin:0 auto;border-radius:50%;display:grid;place-items:center;position:relative;
+  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.cal-d.today{background:var(--accent);color:var(--on-accent);font-weight:800}
+.cal-d.hol{color:var(--bad);box-shadow:0 0 0 1px var(--bad) inset}
+.cal-ev::after{content:"";position:absolute;bottom:1px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.cal-erow{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);
+  font-size:12px;line-height:1.7}
+.cal-erow:last-child{border-bottom:0}
+.cal-erow b{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.cal-erow .txt{color:var(--ink)}
+
 /* ============================================================
    THEME 1 — celestial / شبانه
    ============================================================ */
@@ -553,6 +573,40 @@ body[data-theme="ink"] .grp{letter-spacing:2px;text-transform:uppercase}
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></div></div>
           </div>
           <div class="card note">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد.</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ============ MONTH CALENDAR ============ -->
+    <div class="unit">
+      <div class="label"><b>تقویم ماه</b><span>کارتِ تقویم صفحهٔ اصلی</span></div>
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="sbar"><span>۰۴:۱۲</span><span class="ic">
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2" width="3" height="10" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+          <svg width="19" height="11" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="19" height="10" rx="3"/><rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor" stroke="none"/><path d="M22 4v4" stroke-linecap="round"/></svg>
+        </span></div>
+        <div class="body">
+          <div class="card">
+            <div class="cal-nav">
+              <button>ماه قبل</button>
+              <div class="cal-title">آبان ۱۴۰۵</div>
+              <button>ماه بعد</button>
+            </div>
+            <div class="cal-week"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+            <div class="cal-grid">
+              <i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d cal-ev">۱</i>
+              <i class="cal-d">۲</i><i class="cal-d">۳</i><i class="cal-d">۴</i><i class="cal-d">۵</i><i class="cal-d">۶</i><i class="cal-d">۷</i><i class="cal-d cal-ev">۸</i>
+              <i class="cal-d">۹</i><i class="cal-d">۱۰</i><i class="cal-d">۱۱</i><i class="cal-d">۱۲</i><i class="cal-d cal-ev">۱۳</i><i class="cal-d">۱۴</i><i class="cal-d">۱۵</i>
+              <i class="cal-d">۱۶</i><i class="cal-d">۱۷</i><i class="cal-d">۱۸</i><i class="cal-d">۱۹</i><i class="cal-d">۲۰</i><i class="cal-d">۲۱</i><i class="cal-d">۲۲</i>
+              <i class="cal-d cal-ev hol">۲۳</i><i class="cal-d cal-ev">۲۴</i><i class="cal-d">۲۵</i><i class="cal-d">۲۶</i><i class="cal-d">۲۷</i><i class="cal-d">۲۸</i><i class="cal-d">۲۹</i>
+              <i class="cal-d today">۳۰</i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i><i class="cal-d"></i>
+            </div>
+            <div class="cal-erow"><span class="dot" style="background:var(--gold)"></span><b>۱ آبان</b><span class="txt">— روز آمار و برنامه‌ریزی</span></div>
+            <div class="cal-erow"><span class="dot" style="background:var(--gold)"></span><b>۸ آبان</b><span class="txt">— روز کوروش بزرگ</span></div>
+            <div class="cal-erow"><span class="dot" style="background:var(--gold)"></span><b>۱۳ آبان</b><span class="txt">— روز دانش‌آموز</span></div>
+            <div class="cal-erow"><span class="dot" style="background:var(--bad)"></span><b>۲۳ آبان</b><span class="txt">— شهادت حضرت فاطمه زهرا (س)</span></div>
+            <div class="cal-erow"><span class="dot" style="background:var(--gold)"></span><b>۲۴ آبان</b><span class="txt">— روز کتاب، کتابخوانی و کتابدار</span></div>
+          </div>
         </div>
       </div></div>
     </div>
