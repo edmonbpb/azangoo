@@ -29,5 +29,11 @@ __pycache__/
 # The converted .ogg files in app/src/main/res/raw are what the app ships.
 /*.mp3
 
+# The Sibseiah Adhan collection (34 recordings, ~87 MB) is not kept in git.
+# Only the first one is tracked, because SoundSpec references it by name so the
+# app still compiles; the rest are restored locally from the project backup.
+/app/src/main/res/raw/azan_sib_*.mp3
+!/app/src/main/res/raw/azan_sib_01.mp3
+
 # Test screenshots
 /test_*.png
