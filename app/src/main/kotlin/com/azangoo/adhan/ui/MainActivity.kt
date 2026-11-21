@@ -6,16 +6,20 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.R as AppCompatR
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
@@ -258,27 +262,90 @@ class MainActivity : LocalizedActivity() {
         renderEvents(hijri, occasions)
     }
 
+    /**
+     * Lists every occasion of the shown month, not just the selected day's, one row per occasion:
+     * a dot in the theme's gold accent (or the theme-independent constant red for official
+     * holidays), the day number bold in the same gold, then the occasion name - mirroring the
+     * approved theme-lab mock. Jalali rows come from their own month/day, Hijri rows are resolved
+     * through the measured table exactly like [CalendarEvents.daysIn]. Tapping a day keeps its
+     * selection ring and no longer changes this list; the list only moves when the month does.
+     */
     private fun renderEvents(hijri: HijriCalendar?, occasions: List<Occasion>) {
         val month = shownMonth ?: return
-        val date = JalaliDate.toLocalDate(JalaliDate(month.year, month.month, selectedDay))
-        // Keep Jalali occasions visible even when the measured Hijri table is unavailable.
-        val eventCalendar = hijri ?: HijriCalendar.fromCsv("")
-        val events = CalendarEvents.on(date, eventCalendar, occasions)
+        val monthLength = JalaliDate.lengthOfMonth(month.year, month.month)
+        val locale = resources.configuration.locales[0]
+        val gold = resolveColor(AppCompatR.attr.colorAccent, 0xFFC8A24A.toInt())
+        val entries = ArrayList<MonthOccasion>()
+        occasions.forEach { occasion ->
+            when (occasion.kind) {
+                // Keep Jalali occasions visible even when the measured Hijri table is unavailable.
+                "jalali" -> if (occasion.month == month.month && occasion.day <= monthLength) {
+                    entries.add(MonthOccasion(occasion.day, occasion.key, occasion.holiday))
+                }
+                "hijri" -> if (hijri != null) {
+                    for (year in hijri.firstYear..hijri.lastYear) {
+                        val gregorian = hijri.gregorianOf(HijriDate(year, occasion.month, occasion.day))
+                            ?: continue
+                        val converted = JalaliDate.of(gregorian)
+                        if (converted.year == month.year && converted.month == month.month) {
+                            entries.add(MonthOccasion(converted.day, occasion.key, occasion.holiday))
+                        }
+                    }
+                }
+            }
+        }
+        // The same occasion can theoretically resolve twice through different calibration years.
+        val monthOccasions = entries.distinctBy { it.day to it.key }
+            .sortedWith(compareBy<MonthOccasion>({ it.day }, { it.key }))
         val container = binding.calendarEvents
         container.removeAllViews()
+        val density = resources.displayMetrics.density
         val holidayColor = 0xFFE53935.toInt()
         var added = 0
-        events.forEach { event ->
+        monthOccasions.forEach { event ->
             val titleRes = CalendarText.titleRes(event.key).takeIf { it != 0 } ?: return@forEach
-            container.addView(TextView(this).apply {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(
+                    (13f * density).toInt(), (11f * density).toInt(),
+                    (13f * density).toInt(), (11f * density).toInt()
+                )
+            }
+            row.addView(View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    (8f * density).toInt(), (8f * density).toInt()
+                ).apply { marginEnd = (8f * density).toInt() }
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(if (event.holiday) holidayColor else gold)
+                }
+            })
+            row.addView(TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                text = TimeFormat.number(event.day, locale) + " " +
+                    getString(JALALI_MONTH_RES[month.month - 1])
+                setTextColor(gold)
+                typeface = Typeface.DEFAULT_BOLD
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
+            })
+            row.addView(TextView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
                 setText(titleRes)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
-                if (event.holiday) setTextColor(holidayColor)
+                setTextColor(resolveColor(android.R.attr.textColorPrimary, 0xFF202020.toInt()))
             })
+            container.addView(row)
             added++
         }
         if (added == 0) {
@@ -292,6 +359,9 @@ class MainActivity : LocalizedActivity() {
             })
         }
     }
+
+    /** One occasion of the shown month, kept from [Occasion] with its resolved Jalali day. */
+    private data class MonthOccasion(val day: Int, val key: String, val holiday: Boolean)
 
     private fun shiftShownMonth(delta: Int) {
         val current = shownMonth ?: JalaliDate.of(LocalDate.now(schedule.zone()))
