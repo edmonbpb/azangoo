@@ -515,6 +515,7 @@ class SettingsActivity : LocalizedActivity() {
             SoundSpec.BUNDLED_AZAN_QATAR -> R.string.sound_azan_qatar
             SoundSpec.BUNDLED_AZAN_SURAIHI -> R.string.sound_azan_suraihi
             SoundSpec.BUNDLED_AZAN_FOUAD -> R.string.sound_azan_fouad
+            SoundSpec.BUNDLED_AZAN_SIB -> R.string.sound_azan_sib
             SoundSpec.BUNDLED_AZAN_HARAK -> R.string.sound_azan_harak
             SoundSpec.BUNDLED_AZAN_01 -> R.string.sound_azan_01
             SoundSpec.BUNDLED_AZAN_02 -> R.string.sound_azan_02

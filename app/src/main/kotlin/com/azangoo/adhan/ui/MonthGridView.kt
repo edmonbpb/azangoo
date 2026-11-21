@@ -1,4 +1,4 @@
-package com.azangoo.adhan.ui
+﻿package com.azangoo.adhan.ui
 
 import android.content.Context
 import android.graphics.Canvas
@@ -8,10 +8,10 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import androidx.appcompat.R as AppCompatR
 import com.azangoo.adhan.R
 import com.azangoo.adhan.core.JalaliDate
 import com.azangoo.adhan.core.PersianCalendarText
-import com.azangoo.adhan.data.SettingsStore
 import kotlin.math.min
 
 /**
@@ -24,79 +24,72 @@ import kotlin.math.min
  *
  * Nothing here reads a locale or a resource for the digits: [digits] is handed in, so the grid
  * cannot drift from the digits the rest of the screen uses.
+ *
+ * The grid is drawn in the effective locale's script, not translated as a text block: [digits]
+ * reshapes the numbers and the weekday header follows the locale the user picked, so a Persian
+ * locale renders a fully Persian calendar instead of a Latin one with translated captions.
  */
 class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
-    /** Day of the month (1-based) that was tapped. */
+    /** Reports the day of the month (1-based) that was touched. */
     var onDayClick: ((Int) -> Unit)? = null
 
+    private var monthLength = 31
+    private var firstCell = 0
+    private var today = 0
+    private var selected = 0
+    private var holidays = emptySet<Int>()
+    private var eventDays = emptySet<Int>()
+    private var digits: (Int) -> String = { it.toString() }
+
     private val density = resources.displayMetrics.density
-    // Text sizes track scaledDensity, not density: the drawn grid must follow the app's own
-    // text-size step, which rides the configuration's fontScale, while dp geometry stays put.
-    private val scaledDensity = resources.displayMetrics.scaledDensity
     private val dayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val currentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val holidayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val selectedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val holidayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val eventPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val cell = RectF()
-
-    private var year = 1405
-    private var month = 1
-    private var today = 0
-    private var selected = 0
-    private var holidays: Set<Int> = emptySet()
-
-    /** The digit colour inside today's filled circle, which is a `colorPrimary` fill. */
-    private var todayInk: Int = 0xFFFFFFFF.toInt()
-    private var digits: (Int) -> String = { it.toString() }
-    private var firstCell = 0
-    private var monthLength = 31
+    private var todayInk = 0xFFFFFFFF.toInt()
 
     init {
-        val typed = TypedValue()
-        val resolved = context.theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, typed, true)
-        val accent = if (resolved) typed.data else 0xFF2E7D6F.toInt()
+        val accent = context.resolveColor(AppCompatR.attr.colorPrimary, 0xFF0E6E63.toInt())
         dayPaint.color = context.resolveColor(android.R.attr.textColorPrimary, 0xFF202020.toInt())
         headerPaint.color = context.resolveColor(android.R.attr.textColorSecondary, 0xFF606060.toInt())
         currentPaint.color = accent
-        holidayPaint.color = accent
+        // Holidays must always render red, regardless of the selected theme/skin, so their meaning
+        // is unmistakable even when the app accent would otherwise blend in or conflict.
+        holidayPaint.color = 0xFFE53935.toInt()
         holidayPaint.strokeWidth = 1.5f * density
         selectedPaint.color = accent
         selectedPaint.strokeWidth = 2f * density
-        // The digit inside today's filled circle sits on colorPrimary, so it needs the style's own
-        // "text on primary" token rather than textColorPrimaryInverse: none of the eight style
-        // themes sets the inverse attribute, so that always fell back to white, which on a light
-        // accent (maximal gold, liquid cyan) measured 2.4:1. The token below is measured >= 4.5:1
-        // against colorPrimary in every style and both modes.
-        todayInk = context.resolveColor(R.attr.azTextOnPrimary, 0xFFFFFFFF.toInt())
-        // The drawn digits carry the chosen typeface the same way themed TextViews do; "default"
-        // leaves both paints on the device font.
-        Fonts.typeface(context, SettingsStore.get(context).fontFamily)?.let {
-            dayPaint.typeface = it
-            headerPaint.typeface = it
-        }
+        eventPaint.color = accent
+        // The digit inside today's/selected's circle sits on colorPrimary; use azTextOnTeal,
+        // the style's measured "text on teal/accent" token, which stays readable across skins.
+        todayInk = context.resolveColor(R.attr.azTextOnTeal, 0xFFF2EFE6.toInt())
     }
 
-    fun show(firstDay: JalaliDate, todayOfMonth: Int, selectedDay: Int, holidayDays: Set<Int>, format: (Int) -> String) {
-        year = firstDay.year
-        month = firstDay.month
+    /** Populates the grid for [month]; [selectedDay] and [todayOfMonth] are 1-based or 0 for none. */
+    fun show(
+        month: JalaliDate,
+        todayOfMonth: Int,
+        selectedDay: Int,
+        holidayDays: Set<Int>,
+        eventDays: Set<Int> = emptySet(),
+        format: (Int) -> String
+    ) {
+        firstCell = PersianCalendarText.firstColumn(month.year, month.month)
+        monthLength = JalaliDate.lengthOfMonth(month.year, month.month)
         today = todayOfMonth
         selected = selectedDay
         holidays = holidayDays
+        this.eventDays = eventDays
         digits = format
-        monthLength = JalaliDate.lengthOfMonth(year, month)
-        // Saturday-first column for day 1.
-        firstCell = PersianCalendarText.firstColumn(year, month)
-        // The row count changes between months (a 31-day month starting on Friday needs six rows),
-        // so the height has to be measured again, not just redrawn.
         requestLayout()
         invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // Measured width comes from the spec: `width` is still 0 during the first pass, which would
-        // collapse the whole grid to zero height.
         val measuredWidth = MeasureSpec.getSize(widthMeasureSpec)
         val rows = PersianCalendarText.rowsNeeded(firstCell, monthLength)
         setMeasuredDimension(measuredWidth, (rows * cellHeight(measuredWidth)).toInt())
@@ -126,7 +119,6 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         for (day in 1..monthLength) {
             val index = firstCell + day - 1
             val row = index / 7
-            // Mirrored, to match the header above.
             val column = 6 - (index % 7)
             val left = column * cw + padding
             val top = ch * (row + 1) + padding
@@ -134,22 +126,40 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
             val bottom = ch * (row + 2) - padding
             cell.set(left, top, right, bottom)
 
-            if (day == today) {
-                canvas.drawCircle(cell.centerX(), cell.centerY(), min(cell.width(), cell.height()) / 2.2f, currentPaint)
-                dayPaint.color = todayInk
+            val isToday = day == today
+            val isSelected = day == selected
+            val radius = min(cell.width(), cell.height()) / 2.2f
+
+            if (isToday || isSelected) {
+                val bg = if (isSelected) selectedPaint else currentPaint
+                canvas.drawCircle(cell.centerX(), cell.centerY(), radius, bg)
+                val tp = Paint(dayPaint).apply {
+                    color = todayInk
+                    isFakeBoldText = isSelected
+                }
+                val baseline = cell.centerY() - (tp.descent() + tp.ascent()) / 2f
+                canvas.drawText(digits(day), cell.centerX(), baseline, tp)
+            } else if (holidays.contains(day)) {
+                // Official day off: an always-red ring and red digits (theme-independent), so the day
+                // reads as a holiday without fighting the today/selected fills.
+                canvas.drawCircle(cell.centerX(), cell.centerY(), radius, holidayPaint)
+                val tp = Paint(dayPaint).apply { color = 0xFFE53935.toInt() }
+                val baseline = cell.centerY() - (tp.descent() + tp.ascent()) / 2f
+                canvas.drawText(digits(day), cell.centerX(), baseline, tp)
             } else {
-                dayPaint.color = context.resolveColor(android.R.attr.textColorPrimary, 0xFF202020.toInt())
+                val baseline = cell.centerY() - (dayPaint.descent() + dayPaint.ascent()) / 2f
+                canvas.drawText(digits(day), cell.centerX(), baseline, dayPaint)
             }
-            if (day != today && holidays.contains(day)) {
-                canvas.drawCircle(cell.centerX(), cell.centerY(), min(cell.width(), cell.height()) / 2.2f, holidayPaint)
+
+            if (eventDays.contains(day) && !isToday && !isSelected) {
+                val dotY = cell.bottom - 4.5f * density
+                canvas.drawCircle(cell.centerX(), dotY, 1.8f * density, eventPaint)
             }
-            if (day == selected && day != today) {
-                canvas.drawCircle(cell.centerX(), cell.centerY(), min(cell.width(), cell.height()) / 2.2f, selectedPaint)
-            }
-            val baseline = cell.centerY() - (dayPaint.descent() + dayPaint.ascent()) / 2f
-            canvas.drawText(digits(day), cell.centerX(), baseline, dayPaint)
         }
     }
+
+    private val scaledDensity: Float
+        get() = resources.configuration.fontScale * density
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action != MotionEvent.ACTION_UP) return true

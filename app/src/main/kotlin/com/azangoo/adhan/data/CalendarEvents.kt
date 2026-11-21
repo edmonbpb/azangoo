@@ -6,8 +6,8 @@ import com.azangoo.adhan.core.JalaliDate
 import java.time.LocalDate
 
 /**
- * One row of `assets/events.csv`: an occasion in either calendar, named by an existing
- * `R.string` key so the screen never hardcodes Persian text.
+ * One row of `assets/events.csv`: an occasion in either calendar. [holiday] is the official
+ * day-off flag that the calendar grid renders in red.
  */
 data class Occasion(
     val kind: String, // "jalali" | "hijri"
@@ -18,12 +18,12 @@ data class Occasion(
 )
 
 /**
- * The single source of truth for religious and national occasions across both calendars.
+ * Query helpers over a parsed occasion table. `occasions` is the bundled table plus whatever the
+ * user has added on-device, merged once at load time.
  *
- * No `Context`, no `R`, no state: the caller reads the CSV once and passes the parsed list
- * into every call, so the table can never drift from what the screen shows. Every Jalali date
- * goes through [JalaliDate] and every lunar date through the measured [HijriCalendar] table,
- * because the arithmetic Hijri is one day behind the official calendar.
+ * Hijri rows are resolved through the measured [HijriCalendar]: a Hijri occasion is "on" a Gregorian
+ * date when the calendar assigns that exact Hijri month/day to it. This is why the occasion card and
+ * the grid stay in step with the prayer header instead of each one doing its own arithmetic.
  */
 object CalendarEvents {
 
@@ -43,7 +43,6 @@ object CalendarEvents {
             val month = parts[1].trim().toIntOrNull() ?: return@forEach
             val day = parts[2].trim().toIntOrNull() ?: return@forEach
             val key = parts[3].trim()
-            if (key.isEmpty()) return@forEach
             val holiday = when (parts[4].trim()) {
                 "true" -> true
                 "false" -> false
@@ -55,7 +54,7 @@ object CalendarEvents {
         return result
     }
 
-    /** Occasions falling on that Gregorian date in either calendar. */
+    /** Occasions falling on that exact Gregorian date. */
     fun on(
         date: LocalDate,
         calendar: HijriCalendar,
@@ -85,27 +84,37 @@ object CalendarEvents {
      */
     fun holidaysIn(
         jalali: JalaliDate,
-        calendar: HijriCalendar,
+        calendar: HijriCalendar?,
         occasions: List<Occasion>
+    ): Set<Int> = daysIn(jalali, calendar, occasions, holidaysOnly = true)
+
+    /** Day-of-month numbers 1..31 inside the given Jalali month that have any occasion. */
+    fun daysWithEventsIn(
+        jalali: JalaliDate,
+        calendar: HijriCalendar?,
+        occasions: List<Occasion>
+    ): Set<Int> = daysIn(jalali, calendar, occasions, holidaysOnly = false)
+
+    private fun daysIn(
+        jalali: JalaliDate,
+        calendar: HijriCalendar?,
+        occasions: List<Occasion>,
+        holidaysOnly: Boolean
     ): Set<Int> {
         val days = HashSet<Int>()
         val monthLength = JalaliDate.lengthOfMonth(jalali.year, jalali.month)
         occasions.forEach { occasion ->
+            if (holidaysOnly && !occasion.holiday) return@forEach
             when (occasion.kind) {
                 KIND_JALALI -> {
-                    if (occasion.holiday &&
-                        occasion.month == jalali.month &&
-                        occasion.day <= monthLength
-                    ) {
+                    if (occasion.month == jalali.month && occasion.day <= monthLength) {
                         days.add(occasion.day)
                     }
                 }
                 KIND_HIJRI -> {
-                    if (!occasion.holiday) return@forEach
-                    for (year in calendar.firstYear..calendar.lastYear) {
-                        val gregorian = calendar.gregorianOf(
-                            HijriDate(year, occasion.month, occasion.day)
-                        ) ?: continue
+                    val cal = calendar ?: return@forEach
+                    for (year in cal.firstYear..cal.lastYear) {
+                        val gregorian = cal.gregorianOf(HijriDate(year, occasion.month, occasion.day)) ?: continue
                         val converted = JalaliDate.of(gregorian)
                         if (converted.year == jalali.year && converted.month == jalali.month) {
                             days.add(converted.day)
@@ -143,11 +152,10 @@ object CalendarEvents {
                 }
                 else -> emptyList()
             }
-            candidates.forEach { date ->
-                val distance = date.toEpochDay() - today.toEpochDay()
-                if (distance in 1..MAX_LOOKAHEAD_DAYS) {
-                    val current = best?.second ?: Int.MAX_VALUE
-                    if (distance < current) best = occasion to distance.toInt()
+            candidates.forEach { candidate ->
+                val days = java.time.temporal.ChronoUnit.DAYS.between(today, candidate)
+                if (days in 1..MAX_LOOKAHEAD_DAYS) {
+                    if (best == null || days < best!!.second) best = occasion to days.toInt()
                 }
             }
         }

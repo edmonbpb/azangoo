@@ -37,6 +37,7 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
         val BUNDLED_AZAN_QATAR = SoundSpec(Kind.BUNDLED, "azan_qatar")
         val BUNDLED_AZAN_SURAIHI = SoundSpec(Kind.BUNDLED, "azan_suraihi")
         val BUNDLED_AZAN_FOUAD = SoundSpec(Kind.BUNDLED, "azan_fouad")
+        val BUNDLED_AZAN_SIB = SoundSpec(Kind.BUNDLED, "azan_sib")
         val BUNDLED_AZAN_HARAK = SoundSpec(Kind.BUNDLED, "azan_harak")
         val BUNDLED_AZAN_01 = SoundSpec(Kind.BUNDLED, "azan_01")
         val BUNDLED_AZAN_02 = SoundSpec(Kind.BUNDLED, "azan_02")
@@ -64,6 +65,7 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
             BUNDLED_AZAN_QATAR,
             BUNDLED_AZAN_SURAIHI,
             BUNDLED_AZAN_FOUAD,
+            BUNDLED_AZAN_SIB,
             BUNDLED_AZAN_HARAK,
             BUNDLED_AZAN_01,
             BUNDLED_AZAN_02,
@@ -115,6 +117,12 @@ object SoundResolver {
     /** @return the raw resource id, or 0 when the spec is not a bundled asset. */
     fun bundledResId(context: Context, spec: SoundSpec): Int {
         if (spec.kind != SoundSpec.Kind.BUNDLED) return 0
+        if (spec.value == "azan_sib") {
+            val index = (1..35).random()
+            val name = "azan_sib_%02d".format(index)
+            return context.resources.getIdentifier(name, "raw", context.packageName)
+                .takeIf { it != 0 } ?: com.azangoo.adhan.R.raw.azan_sib_01
+        }
         val table = mapOf(
             "adhan" to com.azangoo.adhan.R.raw.adhan,
             "azan_qatar" to com.azangoo.adhan.R.raw.azan_qatar,

@@ -102,16 +102,11 @@ class MainActivity : LocalizedActivity() {
         binding.navTimes.setBackgroundResource(resolveDrawable(R.attr.azNavPill, R.drawable.bg_nav_pill))
         binding.navTimes.alpha = 1f
         binding.navQibla.alpha = 0.55f
-        binding.navTheme.alpha = 0.55f
         binding.navSettings.alpha = 0.55f
         binding.navQibla.setOnClickListener { startActivity(Intents.qibla(this)) }
-        binding.navTheme.setOnClickListener { startActivity(Intents.themePicker(this)) }
         binding.navSettings.setOnClickListener { startActivity(Intents.settings(this)) }
         binding.navTimes.setOnClickListener { }
-        binding.buttonLocation.setOnClickListener { startActivity(Intents.cityPicker(this)) }
         binding.buttonHealth.setOnClickListener { startActivity(Intents.permissionHealth(this)) }
-        binding.buttonUseLocation.setOnClickListener { askLocation.launch(LOCATION_PERMISSIONS) }
-        binding.buttonChooseCity.setOnClickListener { startActivity(Intents.cityPicker(this)) }
         binding.buttonPrevMonth.setOnClickListener { shiftShownMonth(-1) }
         binding.buttonNextMonth.setOnClickListener { shiftShownMonth(1) }
     }
@@ -174,7 +169,6 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun renderHeader(today: LocalDate) {
-        binding.textCity.text = schedule.positionLabel(this)
         // ofLocalizedDate emits ASCII digits even for an Arabic-script locale, so the header date
         // needs the same rewrite the clock times get. Idempotent: an already-mapped digit is left alone.
         binding.textGregorian.text = TimeFormat.toArabicIndicDigits(
@@ -226,7 +220,6 @@ class MainActivity : LocalizedActivity() {
             R.string.calculation_method_label,
             getString(CalculationMethod.labelRes(settings.methodId))
         )
-        binding.groupWelcome.visibility = if (settings.onboardingDone) View.GONE else View.VISIBLE
     }
 
     private fun renderCalendar(today: LocalDate) {
@@ -245,12 +238,17 @@ class MainActivity : LocalizedActivity() {
             TimeFormat.number(month.year, locale)
         )
         // The measured table is authoritative: arithmetic Hijri dates are one day behind the official dates.
-        val holidays = if (hijri == null) emptySet() else CalendarEvents.holidaysIn(month, hijri, occasions)
+        val monthLength = JalaliDate.lengthOfMonth(month.year, month.month)
+        val firstCol = PersianCalendarText.firstColumn(month.year, month.month)
+        val fridays = (1..monthLength).filterTo(HashSet()) { (firstCol + it - 1) % 7 == 6 }
+        val holidays = HashSet(fridays).apply { addAll(CalendarEvents.holidaysIn(month, hijri, occasions)) }
+        val eventDays = CalendarEvents.daysWithEventsIn(month, hijri, occasions)
         binding.monthGrid.show(
             month,
             todayOfMonth = if (month.year == todayJalali.year && month.month == todayJalali.month) todayJalali.day else 0,
             selectedDay = selectedDay,
             holidayDays = holidays,
+            eventDays = eventDays,
             format = { TimeFormat.number(it, locale) }
         )
         binding.monthGrid.onDayClick = { day ->
@@ -268,17 +266,28 @@ class MainActivity : LocalizedActivity() {
         val events = CalendarEvents.on(date, eventCalendar, occasions)
         val container = binding.calendarEvents
         container.removeAllViews()
-        val titleResources = events.mapNotNull { event ->
-            CalendarText.titleRes(event.key).takeIf { it != 0 }
-        }
-        val lines = titleResources.ifEmpty { listOf(R.string.calendar_no_events) }
-        lines.forEach { titleRes ->
+        val holidayColor = 0xFFE53935.toInt()
+        var added = 0
+        events.forEach { event ->
+            val titleRes = CalendarText.titleRes(event.key).takeIf { it != 0 } ?: return@forEach
             container.addView(TextView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
                 setText(titleRes)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
+                if (event.holiday) setTextColor(holidayColor)
+            })
+            added++
+        }
+        if (added == 0) {
+            container.addView(TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                setText(R.string.calendar_no_events)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
             })
         }
@@ -481,13 +490,11 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun refreshLocation() {
-        binding.textCity.setText(R.string.locating)
         LocationController.updatePosition(this, force = false) { position ->
             runOnUiThread {
                 AlarmScheduler.rescheduleAll(this, "location")
                 renderAll(force = true)
                 renderHealth()
-                if (position == null) binding.textCity.text = schedule.positionLabel(this)
             }
         }
     }

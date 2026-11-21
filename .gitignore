@@ -28,3 +28,6 @@ __pycache__/
 # Raw adhan mp3s the user drops in the repository root for conversion.
 # The converted .ogg files in app/src/main/res/raw are what the app ships.
 /*.mp3
+
+# Test screenshots
+/test_*.png
