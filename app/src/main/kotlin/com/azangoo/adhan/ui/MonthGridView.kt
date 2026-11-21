@@ -63,7 +63,8 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         holidayPaint.strokeWidth = 1.5f * density
         selectedPaint.color = accent
         selectedPaint.strokeWidth = 2f * density
-        eventPaint.color = accent
+        // The dot marks an occasion, so it uses the same gold accent the occasion rows below the grid use.
+        eventPaint.color = context.resolveColor(AppCompatR.attr.colorAccent, 0xFFC8A24A.toInt())
         // The digit inside today's/selected's circle sits on colorPrimary; use azTextOnTeal,
         // the style's measured "text on teal/accent" token, which stays readable across skins.
         todayInk = context.resolveColor(R.attr.azTextOnTeal, 0xFFF2EFE6.toInt())
