@@ -14,6 +14,9 @@ import javax.xml.parsers.DocumentBuilderFactory
  * `SoundResolver.bundledResId`, and a `<name>.ogg` in `res/raw`. Miss the row and the picker shows a
  * name whose preview plays nothing; miss the picker entry and the file rides in the APK invisible.
  * Neither is a compile error, and neither shows up until someone taps the row on a phone.
+ * The one exception is the Sib set ("azan_sib"): it resolves through its own random-selection
+ * branch in `SoundResolver.bundledResId` and its tracked fallback `azan_sib_01`, so it is checked
+ * by branch presence plus fallback file rather than by a table row.
  *
  * The source tree is read as text and XML on the JVM - no Android classes, no resource ids - so the
  * check runs on the same machine that edits the files.
@@ -35,6 +38,21 @@ class BundledSoundTest {
         )
 
         for (asset in offered) {
+            if (asset == "azan_sib") {
+                // The Sib collection is resolved through its own branch in SoundResolver.bundledResId:
+                // a random azan_sib_NN picked with getIdentifier, falling back to R.raw.azan_sib_01.
+                // Its files are .mp3 and only azan_sib_01 is tracked in git, so the tracked fallback
+                // file is what this check pins.
+                if (!Regex("value\\s*==\\s*\"azan_sib\"").containsMatchIn(catalog.source)) {
+                    offenders.add("'azan_sib' is offered in bundledOptions but SoundResolver.bundledResId " +
+                        "lost its random-selection branch, so selecting it would play nothing")
+                }
+                if (!File(rawDir, "azan_sib_01.mp3").isFile && !File(rawDir, "azan_sib_01.ogg").isFile) {
+                    offenders.add("'azan_sib' resolves through the tracked fallback azan_sib_01 but " +
+                        "res/raw/azan_sib_01.(mp3|ogg) does not exist, so selecting it would play nothing")
+                }
+                continue
+            }
             val target = catalog.rows[asset]
             if (target == null) {
                 offenders.add("'$asset' is offered in bundledOptions but SoundResolver.bundledResId " +
@@ -115,7 +133,9 @@ class BundledSoundTest {
         /** Constant name -> the `bundled:<asset>` value it carries. */
         val assets: Map<String, String>,
         /** Asset key -> the `R.raw.<name>` target of its row in `bundledResId`. */
-        val rows: Map<String, String>
+        val rows: Map<String, String>,
+        /** The already-read text of SoundSpec.kt, so branch checks need no second file read. */
+        val source: String
     )
 
     private fun catalog(): Catalog {
@@ -149,7 +169,7 @@ class BundledSoundTest {
             .findAll(table)
             .associate { it.groupValues[1] to it.groupValues[2] }
 
-        return Catalog(options, assets, rows)
+        return Catalog(options, assets, rows, source)
     }
 
     private fun declaredStrings(file: File): Set<String> {
