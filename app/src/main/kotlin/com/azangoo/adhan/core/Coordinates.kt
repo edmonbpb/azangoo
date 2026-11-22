@@ -31,8 +31,8 @@ data class Coordinates(
 
 /** Qibla bearing from [origin] towards the Kaaba, degrees clockwise from true north. */
 object Qibla {
-    const val KAABA_LATITUDE = 21.4224779
-    const val KAABA_LONGITUDE = 39.7691502
+    const val KAABA_LATITUDE = 21.422487
+    const val KAABA_LONGITUDE = 39.826206
 
     fun bearing(origin: Coordinates): Double {
         val phiK = Math.toRadians(KAABA_LATITUDE)
