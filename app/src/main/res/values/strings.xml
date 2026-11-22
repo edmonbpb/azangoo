@@ -312,6 +312,9 @@
     <string name="sun_dir_west">west</string>
     <string name="sun_dir_northwest">northwest</string>
     <string name="qibla_hint">The gold needle points at the Qibla. The letters turn with the phone, so N always marks real north.</string>
+    <string name="qibla_turn_left">Turn a little to the left.</string>
+    <string name="qibla_turn_right">Turn a little to the right.</string>
+    <string name="qibla_near_slow">Almost there — turn very slowly.</string>
     <string name="qibla_needs_location">Set your city in Settings and the Qibla direction will show here.</string>
 
     <!-- Calendar card and Shia occasions -->

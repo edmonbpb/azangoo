@@ -275,6 +275,9 @@
     <string name="sun_dir_west">غرب</string>
     <string name="sun_dir_northwest">شمال‌غرب</string>
     <string name="qibla_hint">سوزن طلایی به سمت قبله است؛ حروف با گوشی می‌گردند، پس «ش» همیشه شمال را نشان می‌دهد.</string>
+    <string name="qibla_turn_left">کمی به سمت چپ بچرخ.</string>
+    <string name="qibla_turn_right">کمی به سمت راست بچرخ.</string>
+    <string name="qibla_near_slow">نزدیک شدی! خیلی آرام بچرخ.</string>
     <string name="qibla_needs_location">شهرتان را در تنظیمات انتخاب کنید تا جهت قبله اینجا نمایش داده شود.</string>
 
     <!-- کارت تقویم و مناسبت‌های مذهبی -->
