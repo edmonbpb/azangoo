@@ -234,13 +234,16 @@
 
     <!-- appearance styles -->
     <string name="style_skeuo">کلاسیک برنجی</string>
-    <string name="style_glass">شیشهٔ مات</string>
+    <string name="style_glass">شیشهٔ نو</string>
     <string name="style_neumo">برجستگی نرم</string>
     <string name="style_clay">خمیری</string>
     <string name="style_minimal">خلوت</string>
     <string name="style_maximal">تذهیب ایرانی</string>
     <string name="style_brutal">خط ضخیم</string>
     <string name="style_liquid">شیشهٔ سیال</string>
+    <string name="style_nightsky">شبانه</string>
+    <string name="style_kashi">کاشی</string>
+    <string name="style_ink">مرکب</string>
     <string name="section_style">سبک ظاهری</string>
     <string name="style_picker_hint">تغییرها بی‌درنگ روی همهٔ صفحه‌ها اعمال می‌شوند</string>
 

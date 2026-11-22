@@ -3,9 +3,10 @@
      naming a concrete colour. One set of layouts then serves all eight styles; the theme in force at
      inflate time decides what each name resolves to.
 
-     Declared here rather than in a library because the app has no theme module: these thirty names
-     are the whole public surface of the style system. Twenty carry colours or drawables, ten carry
-     presentation values (elevation, type size, tracking). See docs/THEME-CONTRACT.md. -->
+     Declared here rather than in a library because the app has no theme module: these thirty-four
+     names are the whole public surface of the style system. Twenty-four carry colours or drawables,
+     ten carry presentation values (elevation, type size, tracking). See docs/THEME-CONTRACT.md
+     and docs/FOUR-THEMES-CONTRACT.md. -->
 <resources>
 
     <!-- Surfaces and strokes -->
@@ -44,6 +45,13 @@
     <attr name="azHeroTop" format="color" />
     <attr name="azHeroMid" format="color" />
     <attr name="azHeroBottom" format="color" />
+
+    <!-- Qibla dial. CompassDialView paints its plate, ring/rose and needle from the theme, so every
+         skin can restyle the instrument; the rose's tail reuses azQiblaDial. -->
+    <attr name="azQiblaPlate" format="color|reference" />
+    <attr name="azQiblaDial" format="color|reference" />
+    <attr name="azQiblaNeedle" format="color|reference" />
+    <attr name="azQiblaAligned" format="color|reference" />
 
     <!-- Drawables rather than colours: the ink skin changes the shape of a card (no radius, no
          fill, one top rule), so a layout cannot express it as a colour swap. -->

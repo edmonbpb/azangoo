@@ -271,13 +271,16 @@
 
     <!-- appearance styles -->
     <string name="style_skeuo">Skeuomorphic</string>
-    <string name="style_glass">Glass</string>
+    <string name="style_glass">Soft Glass</string>
     <string name="style_neumo">Neumorphic</string>
     <string name="style_clay">Clay</string>
     <string name="style_minimal">Minimal</string>
     <string name="style_maximal">Persian illumination</string>
     <string name="style_brutal">Neo-brutal</string>
     <string name="style_liquid">Liquid glass</string>
+    <string name="style_nightsky">Night Sky</string>
+    <string name="style_kashi">Kashi</string>
+    <string name="style_ink">Ink</string>
     <string name="section_style">Appearance style</string>
     <string name="style_picker_hint">Changes apply to every screen right away</string>
 
