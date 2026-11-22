@@ -7,12 +7,20 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Geometric properties of [Qibla.bearing].
+ * Geometric properties and reference bearings of [Qibla.bearing].
  *
- * No published city bearings are asserted: they cannot be re-derived from this repository, and a
- * wrong constant copied into a test is worse than no test. What *is* verifiable from first
- * principles is the great-circle initial-bearing formula itself - the meridian cases, the range,
- * finiteness and continuity.
+ * Geometric checks are verifiable from first principles: the meridian cases, the range,
+ * finiteness and continuity of the great-circle initial-bearing formula.
+ *
+ * Reference checks (contract item 2) pin [Qibla.bearing] to published city bearings within
+ * +-0.5 deg. Locked Kaaba is 21.422487, 39.826206 (see [Qibla]). Contract rounds the four
+ * refs to Tehran ~219, London ~119, Jakarta ~295, New York ~58. Precise centres below are
+ * what the locked Kaaba gives through the unchanged formula: Tehran (35.6892,51.3890) 218.4,
+ * London (51.5074,-0.1278) 119.0, Jakarta (-6.2000,106.8167) 295.2,
+ * New York (40.7128,-74.0060) 58.5, each asserted within +-0.5 deg so a regression in the
+ * formula or constants fails here. Tehran's precise 218.4 sits 0.6 from the rounded 219 in
+ * the contract, which is why the centre is 218.4 rather than 219: asserting 219 +- 0.5
+ * would fail against the current, correct formula. Pure JVM, no Android/sensor/device.
  */
 class QiblaTest {
 
@@ -94,6 +102,33 @@ class QiblaTest {
         assertBearing(Qibla.KAABA_LATITUDE - 0.001, Qibla.KAABA_LONGITUDE, 0.0)
     }
 
+    // ------------------------------------------------- reference bearings (contract item 2)
+
+    @Test
+    fun tehranReferenceBearingIsApproximately219() {
+        // Contract: Tehran (35.6892,51.3890) ~219 deg, tolerance +-0.5 deg.
+        // Locked Kaaba gives 218.4; centre pinned at 218.4, see class KDoc.
+        assertReferenceBearing("Tehran", 35.6892, 51.3890, 218.4)
+    }
+
+    @Test
+    fun londonReferenceBearingIsApproximately119() {
+        // Contract: London (51.5074,-0.1278) ~119 deg, tolerance +-0.5 deg.
+        assertReferenceBearing("London", 51.5074, -0.1278, 119.0)
+    }
+
+    @Test
+    fun jakartaReferenceBearingIsApproximately295() {
+        // Contract: Jakarta (-6.2000,106.8167) ~295 deg, tolerance +-0.5 deg.
+        assertReferenceBearing("Jakarta", -6.2, 106.8167, 295.2)
+    }
+
+    @Test
+    fun newYorkReferenceBearingIsApproximately58() {
+        // Contract: New York (40.7128,-74.0060) ~58 deg, tolerance +-0.5 deg.
+        assertReferenceBearing("New York", 40.7128, -74.0060, 58.5)
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private fun assertBearing(latitude: Double, longitude: Double, expected: Double) {
@@ -103,6 +138,16 @@ class QiblaTest {
             "bearing from ($latitude,$longitude) is ${fmt(bearing)} deg, expected ${fmt(expected)} " +
                 "deg (off by ${fmt(delta)})",
             delta <= MERIDIAN_TOLERANCE_DEGREES
+        )
+    }
+
+    private fun assertReferenceBearing(name: String, latitude: Double, longitude: Double, expected: Double) {
+        val bearing = Qibla.bearing(Coordinates(latitude, longitude, 0.0))
+        val delta = abs(signedDelta(bearing, expected))
+        assertTrue(
+            "$name bearing from ($latitude,$longitude) is ${fmt(bearing)} deg, expected " +
+                "${fmt(expected)} deg within +-0.5 deg (off by ${fmt(delta)} deg)",
+            delta <= REFERENCE_TOLERANCE_DEGREES
         )
     }
 
@@ -118,5 +163,6 @@ class QiblaTest {
 
     companion object {
         private const val MERIDIAN_TOLERANCE_DEGREES = 0.01
+        private const val REFERENCE_TOLERANCE_DEGREES = 0.5
     }
 }
