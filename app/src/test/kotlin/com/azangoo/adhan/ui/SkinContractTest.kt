@@ -36,9 +36,9 @@ class SkinContractTest {
         assertTrue("values/themes.xml styles are missing attributes: $missingByStyle", missingByStyle.isEmpty())
     }
 
-    // G2: the night resource file declares the same seven non-glass styles and complete attributes.
+    // G2: the night resource file declares the same three non-glass styles and complete attributes.
     @Test
-    fun nightFileDeclaresTheSameSevenStyles() {
+    fun nightFileDeclaresTheSameNonGlassStyles() {
         val document = parse(locate("src/main/res/values-night/themes.xml"))
         val baseItems = styleItems(document, "Theme.Azangoo")
         val missingByStyle = LinkedHashMap<String, List<String>>()
@@ -63,7 +63,7 @@ class SkinContractTest {
             if (missing.isNotEmpty()) missingByStyle[themeName("Glass")] = missing
         }
         assertTrue("values-night/themes.xml is missing styles: $missingStyles; styles missing attributes: $missingByStyle",
-            missingStyles.isEmpty() && missingByStyle.isEmpty() && requiredNightStyles.size == 7)
+            missingStyles.isEmpty() && missingByStyle.isEmpty() && requiredNightStyles.size == 3)
     }
 
     // G10: every selected style points to drawable resources that exist, including glass's legacy names.
@@ -100,9 +100,11 @@ class SkinContractTest {
     }
 
     // G7: every style label and picker heading is present in English and Persian resources.
+    // The labels are listed in STYLE_KEYS order; the celestial skin's resource name is
+    // style_nightsky rather than a plain style_celestial prefix.
     @Test
     fun everyStyleHasATranslatedLabelInBothLanguages() {
-        val expected = STYLE_KEYS.map { "style_$it" } + listOf("section_style", "style_picker_hint")
+        val expected = STYLE_LABELS + listOf("section_style", "style_picker_hint")
         val files = listOf(
             "values/strings.xml" to locate("src/main/res/values/strings.xml"),
             "values-fa/strings.xml" to locate("src/main/res/values-fa/strings.xml")
@@ -177,8 +179,9 @@ class SkinContractTest {
     private fun resRoot(): File = locate("src/main/res/values/strings.xml").parentFile.parentFile
 
     companion object {
-        private val STYLE_KEYS = listOf("skeuo", "glass", "neumo", "clay", "minimal", "maximal", "brutal", "liquid")
-        private val STYLES = listOf("Skeuo", "Glass", "Neumo", "Clay", "Minimal", "Maximal", "Brutal", "Liquid")
+        private val STYLE_KEYS = listOf("celestial", "kashi", "glass", "ink")
+        private val STYLES = listOf("Celestial", "Kashi", "Glass", "Ink")
+        private val STYLE_LABELS = listOf("style_nightsky", "style_kashi", "style_glass", "style_ink")
         private val REQUIRED_ATTRIBUTES = listOf(
             "azSurface", "azSurfaceMuted", "azStrokeEdge", "azRowSelected", "azRowPressed", "azDivider",
             "azTextOnPrimary", "azTextOnDark", "azTextOnTeal", "azTextSecondaryGlass", "azOk", "azWarn",

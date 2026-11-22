@@ -16,9 +16,9 @@ import javax.xml.parsers.DocumentBuilderFactory
  * it was in daylight. Nothing fails to compile and nothing crashes - the screen just becomes
  * unreadable.
  *
- * Two shipped defects were exactly this: the minimal calendar card stayed near-white under the
- * light night ink (measured 1.10 : 1) and the skeuo button face stayed cream under the cream night
- * label (1.06 : 1). So every drawable the two theme columns hand to a layout is checked here. Its
+ * Two shipped defects were exactly this: one skin's calendar card stayed near-white under the
+ * light night ink (measured 1.10 : 1) and another skin's button face stayed cream under the cream
+ * night label (1.06 : 1). So every drawable the two theme columns hand to a layout is checked here. Its
  * base face - the bottom-most full-size fill - must either be a theme reference or have a
  * night-qualified twin, because only then can it follow the column the way the text does.
  */
@@ -58,8 +58,8 @@ class ContrastGuardTest {
                         " ${face.value} (from <${face.from}>) and there is no drawable-night/$name.xml." +
                         " A literal fill cannot follow values-night, so at night it stays as bright as" +
                         " daylight while the text on it turns light, and the text becomes unreadable -" +
-                        " the defect that measured 1.10 : 1 on the minimal card and 1.06 : 1 on the" +
-                        " skeuo button. Use a ?attr/ reference or add drawable-night/$name.xml."
+                        " the defect that once measured 1.10 : 1 on a card and 1.06 : 1 on a button." +
+                        " Use a ?attr/ reference or add drawable-night/$name.xml."
             }
         }
 
@@ -121,8 +121,8 @@ class ContrastGuardTest {
      * The toolbar band is a fill under light ink, which is the opposite job from the accent used as
      * ink on the page. Night needs the two to move in opposite directions, so the band has its own
      * pair of attributes. The first attempt put one value on the base style and every skin inherited
-     * it: measured on the phone, the skeuo band that used to be brass #D9B45C became a dark green
-     * #15574E, and seven skins lost their accent in both modes.
+     * it: measured on the phone, an earlier skin's band that used to be brass #D9B45C became a
+     * dark green #15574E, and every skin lost its accent in both modes.
      *
      * So the gate is: each skin's band resolves to that skin's own primary, except glass at night,
      * where it must be the darker teal and must clear the luminance ceiling that keeps it from
@@ -172,7 +172,7 @@ class ContrastGuardTest {
                 } else if (band != primary) {
                     problems += "$where. The band does not use this skin's own accent, so the toolbar" +
                         " shows a colour the rest of the skin never uses - the regression that turned" +
-                        " the brass skeleton's band into a dark green one."
+                        " a brass band into a dark green one."
                 }
             }
         }
@@ -281,8 +281,8 @@ class ContrastGuardTest {
      * Follows a drawable's base face: the bottom-most full-size fill, i.e. the first
      * `<solid>`/gradient stop whose `<item>` carries neither a height nor an offset nor a gravity.
      * Those four attributes are how every decorative band in this skin set is marked, so skipping
-     * them skips the bands. A drawable built only from offset plates (neumo's card lays every layer
-     * on insets) has no full-size layer at all; its first fill is the one the text lands on, so that
+     * them skips the bands. A drawable built only from offset plates (a card that lays every
+     * layer on insets) has no full-size layer at all; its first fill is the one the text lands on, so that
      * is used instead of treating the shape as unchecked.
      */
     private fun baseFace(file: File): Face? {
@@ -419,15 +419,12 @@ class ContrastGuardTest {
         private const val BASE_STYLE = "Theme.Azangoo"
         private const val GLASS_STYLE = "Theme.Azangoo.Skin.Glass"
         private val SKIN_STYLES = linkedMapOf(
-            "skeuo" to "Theme.Azangoo.Skin.Skeuo",
-            // Glass takes its names from the base style, so it uses the un-suffixed files.
+            "celestial" to "Theme.Azangoo.Skin.Celestial",
+            "kashi" to "Theme.Azangoo.Skin.Kashi",
+            // Glass's card, row and nav drawables are the un-suffixed base files, so it maps to the
+            // base style; its button and hero drawables keep the _glass names.
             "glass" to BASE_STYLE,
-            "neumo" to "Theme.Azangoo.Skin.Neumo",
-            "clay" to "Theme.Azangoo.Skin.Clay",
-            "minimal" to "Theme.Azangoo.Skin.Minimal",
-            "maximal" to "Theme.Azangoo.Skin.Maximal",
-            "brutal" to "Theme.Azangoo.Skin.Brutal",
-            "liquid" to "Theme.Azangoo.Skin.Liquid"
+            "ink" to "Theme.Azangoo.Skin.Ink"
         )
         private val GUARDED_ATTRIBUTES = listOf(
             "azCard", "azButton", "azButtonFilled", "azRow", "azNavBg", "azNavPill", "azHeroBackdrop"
