@@ -47,6 +47,13 @@ class QiblaActivity : LocalizedActivity() {
         setContentView(binding.root)
         binding.buttonBack.setOnClickListener { finish() }
         binding.toolbarTitle.setText(R.string.qibla_title)
+        binding.buttonQiblaManual.setOnClickListener { startActivity(android.content.Intent(this, ManualCoordsActivity::class.java)) }
+        binding.buttonQiblaAdvanced.setOnClickListener {
+            settings.qiblaAdvanced = !settings.qiblaAdvanced
+            refreshAdvanced()
+        }
+        binding.azCompassDial.contentDescription = getString(R.string.qibla_title)
+        binding.textQiblaHint.contentDescription = getString(R.string.qibla_title)
 
         // A fresh install has no coordinates, and coordinates() answers (0,0) rather than throwing.
         // At Null Island the bearing is a perfectly well-formed number that means nothing to the
@@ -58,6 +65,8 @@ class QiblaActivity : LocalizedActivity() {
         render()
         refreshFixIfStale()
     }
+
+    private var lastHeading: Float? = null
 
     private fun loadBearing() {
         if (!settings.hasCoordinates) return
@@ -106,28 +115,34 @@ class QiblaActivity : LocalizedActivity() {
         val controller = CompassController(
             this,
             onHeading = { heading ->
+                lastHeading = heading
                 val target = bearing
                 if (target != null) {
-                    // The dial turns its own rose by -heading and draws the needle at the Qibla
-                    // bearing inside it, which lands the needle on `bearing - heading` while keeping
-                    // the letters pointing at the real north.
-                    binding.azCompassDial.setOrientation(target.toFloat(), heading)
-                    val facing = CompassMath.isAligned(target, heading.toDouble())
-                    binding.azCompassDial.setAligned(facing)
-                    binding.textQiblaFacing.visibility = if (facing) View.VISIBLE else View.GONE
-                    val delta = CompassMath.shortestDelta(heading.toDouble(), target)
-                    val guidance = CompassGuidance.guidanceFor(delta)
-                    if (guidance != lastGuidance) {
-                        lastGuidance = guidance
-                        binding.textQiblaHint.setText(
-                            when (guidance) {
-                                CompassGuidance.Guidance.TURN_LEFT -> R.string.qibla_turn_left
-                                CompassGuidance.Guidance.TURN_RIGHT -> R.string.qibla_turn_right
-                                CompassGuidance.Guidance.NEAR_SLOW -> R.string.qibla_near_slow
-                                CompassGuidance.Guidance.ALIGNED -> R.string.qibla_hint
-                            }
-                        )
+                    val pos = coordinates
+                    val distKm = pos?.let { Coordinates.distanceKm(it, Coordinates(Qibla.KAABA_LATITUDE, Qibla.KAABA_LONGITUDE)) } ?: Double.MAX_VALUE
+                    if (CompassGuidance.isNearKaaba(distKm)) {
+                        binding.textQiblaHint.setText(R.string.qibla_near_kaaba)
+                        binding.textQiblaFacing.visibility = View.GONE
+                    } else {
+                        val facing = CompassMath.isAligned(target, heading.toDouble())
+                        binding.azCompassDial.setAligned(facing)
+                        binding.textQiblaFacing.visibility = if (facing) View.VISIBLE else View.GONE
+                        val delta = CompassMath.shortestDelta(heading.toDouble(), target)
+                        val guidance = CompassGuidance.guidanceFor(delta)
+                        if (guidance != lastGuidance) {
+                            lastGuidance = guidance
+                            binding.textQiblaHint.setText(
+                                when (guidance) {
+                                    CompassGuidance.Guidance.TURN_LEFT -> R.string.qibla_turn_left
+                                    CompassGuidance.Guidance.TURN_RIGHT -> R.string.qibla_turn_right
+                                    CompassGuidance.Guidance.NEAR_SLOW -> R.string.qibla_near_slow
+                                    CompassGuidance.Guidance.ALIGNED -> R.string.qibla_hint
+                                }
+                            )
+                        }
                     }
+                    binding.azCompassDial.setOrientation(target.toFloat(), heading)
+                    refreshAdvanced()
                 }
             },
             onAccuracy = { good ->
@@ -147,37 +162,67 @@ class QiblaActivity : LocalizedActivity() {
             lastGuidance = null
             binding.azCompassDial.setOrientation(0f)
             binding.textQiblaBearing.text = "—"
-            // The hint slot explains the missing number rather than repeating how the dial works,
-            // which would be the answer to a question this user has not been able to ask yet.
             binding.textQiblaHint.setText(R.string.qibla_needs_location)
             binding.textQiblaSun.visibility = View.GONE
             binding.textQiblaCalibrate.visibility = View.GONE
             binding.textQiblaFacing.visibility = View.GONE
+            refreshAdvanced()
             return
         }
-
-        // Before the first sensor reading the dial shows the bearing against an upright rose, which
-        // is the same picture as the fixed fallback: pointing the top of the phone north would put
-        // the needle in the right place.
         binding.azCompassDial.setOrientation(target.toFloat())
-        // The format string is %1$.1f, so this must stay a Double: handing it an Int throws
-        // IllegalFormatConversionException and takes the screen down.
         binding.textQiblaBearing.text = TimeFormat.toArabicIndicDigits(
             getString(R.string.qibla_bearing, target),
             locale
         )
-        binding.textQiblaHint.setText(R.string.qibla_hint)
+        val pos2 = coordinates
+        val dist2 = pos2?.let { Coordinates.distanceKm(it, Coordinates(Qibla.KAABA_LATITUDE, Qibla.KAABA_LONGITUDE)) } ?: Double.MAX_VALUE
+        if (CompassGuidance.isNearKaaba(dist2)) {
+            binding.textQiblaHint.setText(R.string.qibla_near_kaaba)
+        } else {
+            binding.textQiblaHint.setText(R.string.qibla_hint)
+        }
         binding.textQiblaFacing.visibility = View.GONE
+        val ageMin = if (settings.locationFixTime == 0L) 0L else ((System.currentTimeMillis() - settings.locationFixTime) / 60_000L).coerceAtLeast(0)
+        if (ageMin > STALE_FIX_MINUTES && settings.locationMode == SettingsStore.MODE_GPS) {
+            binding.textQiblaSun.setText(R.string.qibla_stale_location)
+            binding.textQiblaSun.visibility = View.VISIBLE
+        }
 
         if (compass?.available == true) {
             binding.textQiblaCalibrate.setText(R.string.qibla_calibrate)
-            binding.textQiblaSun.visibility = View.GONE
+            if (ageMin <= STALE_FIX_MINUTES || settings.locationMode != SettingsStore.MODE_GPS) {
+                binding.textQiblaSun.visibility = View.GONE
+            }
         } else {
-            // No magnetometer: the number is still true, and the sun is the only free reference.
             binding.textQiblaCalibrate.setText(R.string.qibla_no_compass)
             binding.textQiblaSun.visibility = View.VISIBLE
             binding.textQiblaSun.text = sunHint(target, locale)
         }
+        refreshAdvanced()
+    }
+
+    private fun refreshAdvanced() {
+        val advanced = settings.qiblaAdvanced
+        binding.textQiblaAdvanced.visibility = if (advanced) View.VISIBLE else View.GONE
+        binding.buttonQiblaAdvanced.setText(if (advanced) R.string.qibla_hide_advanced else R.string.qibla_show_advanced)
+        if (!advanced) return
+        val target = bearing ?: return
+        val heading = lastHeading?.toDouble() ?: 0.0
+        val decl = compass?.declinationDegrees ?: 0.0
+        val sensor = when (compass?.sensorSource) {
+            "Rotation Vector" -> getString(R.string.qibla_sensor_rotation)
+            "Accel + Magnetometer" -> getString(R.string.qibla_sensor_accel_mag)
+            else -> getString(R.string.qibla_sensor_none)
+        }
+        val acc = if (compass?.lastAccuracyGood == true) getString(R.string.qibla_accuracy_good) else getString(R.string.qibla_accuracy_low)
+        val src = when (settings.locationMode) {
+            SettingsStore.MODE_MANUAL -> getString(R.string.qibla_source_manual)
+            SettingsStore.MODE_CITY -> getString(R.string.qibla_source_city)
+            SettingsStore.MODE_GPS -> getString(R.string.qibla_source_gps)
+            else -> getString(R.string.qibla_source_unknown)
+        }
+        val ageMin = if (settings.locationFixTime == 0L) 0L else ((System.currentTimeMillis() - settings.locationFixTime) / 60_000L).coerceAtLeast(0)
+        binding.textQiblaAdvanced.text = getString(R.string.qibla_advanced, heading, target, decl, sensor, acc, src, ageMin)
     }
 
     /**

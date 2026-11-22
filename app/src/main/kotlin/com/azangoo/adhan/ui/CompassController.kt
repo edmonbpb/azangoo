@@ -40,6 +40,15 @@ class CompassController(
     val available: Boolean = rotationSensor != null ||
         (accelerometer != null && magnetometer != null)
 
+    val declinationDegrees: Double? get() = declination?.toDouble()
+    val sensorSource: String get() = when {
+        rotationSensor != null -> "Rotation Vector"
+        accelerometer != null && magnetometer != null -> "Accel + Magnetometer"
+        else -> "None"
+    }
+    var lastAccuracyGood: Boolean = true
+        private set
+
     private val rotationMatrix = FloatArray(9)
     private val orientation = FloatArray(3)
     private val gravity = FloatArray(3)
@@ -143,10 +152,12 @@ class CompassController(
         if (accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE ||
             accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW
         ) {
+            lastAccuracyGood = false
             onAccuracy(false)
         } else if (accuracy == SensorManager.SENSOR_STATUS_ACCURACY_HIGH ||
             accuracy == SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM
         ) {
+            lastAccuracyGood = true
             onAccuracy(true)
         }
     }

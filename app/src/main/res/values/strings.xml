@@ -315,6 +315,27 @@
     <string name="qibla_turn_left">Turn a little to the left.</string>
     <string name="qibla_turn_right">Turn a little to the right.</string>
     <string name="qibla_near_slow">Almost there — turn very slowly.</string>
+    <string name="qibla_near_kaaba">You are within 1 km of the Kaaba — direction guidance is paused.</string>
+    <string name="qibla_show_advanced">Show advanced info</string>
+    <string name="qibla_hide_advanced">Hide advanced info</string>
+    <string name="qibla_advanced">Heading %1$.1f° · Bearing %2$.1f° · Declination %3$.1f°\nSensor: %4$s · Accuracy: %5$s\nSource: %6$s · Fix: %7$s min ago</string>
+    <string name="qibla_accuracy_good">good</string>
+    <string name="qibla_accuracy_low">low</string>
+    <string name="qibla_sensor_rotation">Rotation Vector</string>
+    <string name="qibla_sensor_accel_mag">Accel + Magnetometer</string>
+    <string name="qibla_sensor_none">None</string>
+    <string name="qibla_source_gps">GPS</string>
+    <string name="qibla_source_city">City</string>
+    <string name="qibla_source_manual">Manual</string>
+    <string name="qibla_source_unknown">Unknown</string>
+    <string name="qibla_manual_coords">Enter coordinates</string>
+    <string name="qibla_manual_title">Manual coordinates</string>
+    <string name="qibla_latitude">Latitude (e.g. 35.6892)</string>
+    <string name="qibla_longitude">Longitude (e.g. 51.3890)</string>
+    <string name="qibla_save_coords">Save</string>
+    <string name="qibla_invalid_coords">Invalid coordinates. Latitude must be -90…90 and longitude -180…180.</string>
+    <string name="qibla_approx_location">Approximate location — bearing may be off.</string>
+    <string name="qibla_stale_location">Location may be outdated.</string>
     <string name="qibla_needs_location">Set your city in Settings and the Qibla direction will show here.</string>
 
     <!-- Calendar card and Shia occasions -->

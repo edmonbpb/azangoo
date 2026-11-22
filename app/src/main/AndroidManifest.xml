@@ -126,6 +126,13 @@
             android:label="@string/qibla_title"
             android:parentActivityName=".ui.MainActivity" />
 
+        <activity
+            android:name=".ui.ManualCoordsActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/qibla_manual_title"
+            android:parentActivityName=".ui.MainActivity" />
+
         <receiver
             android:name=".alarm.AlarmReceiver"
             android:directBootAware="false"

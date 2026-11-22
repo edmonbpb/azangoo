@@ -292,6 +292,10 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_ONBOARDED, false)
         set(value) = prefs.edit().putBoolean(KEY_ONBOARDED, value).apply()
 
+    var qiblaAdvanced: Boolean
+        get() = prefs.getBoolean(KEY_QIBLA_ADVANCED, false)
+        set(value) = prefs.edit().putBoolean(KEY_QIBLA_ADVANCED, value).apply()
+
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
     }
@@ -388,6 +392,7 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_LAST_SCHEDULED = "last_scheduled_day"
         private const val KEY_ONBOARDED = "onboarding_done"
+        private const val KEY_QIBLA_ADVANCED = "qibla_advanced"
 
         @Volatile
         private var instance: SettingsStore? = null

@@ -278,6 +278,27 @@
     <string name="qibla_turn_left">کمی به سمت چپ بچرخ.</string>
     <string name="qibla_turn_right">کمی به سمت راست بچرخ.</string>
     <string name="qibla_near_slow">نزدیک شدی! خیلی آرام بچرخ.</string>
+    <string name="qibla_near_kaaba">در کمتر از ۱ کیلومتری کعبه هستی — راهنمای جهت متوقف است.</string>
+    <string name="qibla_show_advanced">نمایش اطلاعات پیشرفته</string>
+    <string name="qibla_hide_advanced">پنهان‌کردن اطلاعات پیشرفته</string>
+    <string name="qibla_advanced">جهت %1$.1f° · قبله %2$.1f° · انحراف %3$.1f°\nسنسور: %4$s · دقت: %5$s\nمنبع: %6$s · آخرین موقعیت: %7$s دقیقه پیش</string>
+    <string name="qibla_accuracy_good">خوب</string>
+    <string name="qibla_accuracy_low">کم</string>
+    <string name="qibla_sensor_rotation">بردار چرخش</string>
+    <string name="qibla_sensor_accel_mag">شتاب‌سنج + مغناطیس‌سنج</string>
+    <string name="qibla_sensor_none">هیچ</string>
+    <string name="qibla_source_gps">GPS</string>
+    <string name="qibla_source_city">شهر</string>
+    <string name="qibla_source_manual">دستی</string>
+    <string name="qibla_source_unknown">نامشخص</string>
+    <string name="qibla_manual_coords">وارد کردن مختصات</string>
+    <string name="qibla_manual_title">مختصات دستی</string>
+    <string name="qibla_latitude">عرض جغرافیایی (مثلاً 35.6892)</string>
+    <string name="qibla_longitude">طول جغرافیایی (مثلاً 51.3890)</string>
+    <string name="qibla_save_coords">ذخیره</string>
+    <string name="qibla_invalid_coords">مختصات نامعتبر است. عرض باید -۹۰ تا ۹۰ و طول -۱۸۰ تا ۱۸۰ باشد.</string>
+    <string name="qibla_approx_location">موقعیت تقریبی است — جهت قبله ممکن است کمی خطا داشته باشد.</string>
+    <string name="qibla_stale_location">موقعیت ممکن است قدیمی باشد.</string>
     <string name="qibla_needs_location">شهرتان را در تنظیمات انتخاب کنید تا جهت قبله اینجا نمایش داده شود.</string>
 
     <!-- کارت تقویم و مناسبت‌های مذهبی -->

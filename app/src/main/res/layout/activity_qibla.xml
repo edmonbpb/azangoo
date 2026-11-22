@@ -107,9 +107,38 @@
                 android:gravity="center"
                 android:paddingStart="@dimen/screen_margin"
                 android:paddingEnd="@dimen/screen_margin"
+                android:importantForAccessibility="yes"
                 android:text="@string/qibla_hint"
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="@dimen/text_caption" />
+
+            <TextView
+                android:id="@+id/text_qibla_advanced"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/button_qibla_advanced"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/qibla_show_advanced" />
+
+            <Button
+                android:id="@+id/button_qibla_manual"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/qibla_manual_coords" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

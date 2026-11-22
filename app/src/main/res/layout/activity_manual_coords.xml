@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_margin">
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/qibla_manual_title"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="@dimen/text_title" />
+    <EditText
+        android:id="@+id/edit_lat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="@string/qibla_latitude"
+        android:inputType="numberDecimal|numberSigned" />
+    <EditText
+        android:id="@+id/edit_lon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/qibla_longitude"
+        android:inputType="numberDecimal|numberSigned" />
+    <TextView
+        android:id="@+id/text_invalid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/qibla_invalid_coords"
+        android:textColor="?attr/azWarn"
+        android:visibility="gone" />
+    <Button
+        android:id="@+id/button_save"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/qibla_save_coords" />
+</LinearLayout>
