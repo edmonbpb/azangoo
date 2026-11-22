@@ -9,9 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.azangoo.adhan"
-        // Android Go devices ship Oreo Go (8.1) and newer; 26 lets us use java.time
-        // natively and skip core-library desugaring (saves ~1 MB of dex on 1-2 GB RAM phones).
-        minSdk = 26
+        // Android 10 Go (API 29+)
+        minSdk = 29
         // Targeting API 29 keeps the Android 10 behaviour this app is designed around.
         targetSdk = 29
         versionCode = 1
