@@ -74,6 +74,10 @@ class ContrastGuardTest {
      * on the phone, against a 4.5 floor. The night column now has its own teal and the ink on a teal
      * fill flips dark to match, and the two halves break each other if either is reverted alone, so
      * both are asserted here, in both columns, for every skin.
+     *
+     * The page the ink half is measured on is the hero gradient's bottom for glass and the skin's
+     * own <skin>_bg for the three lab skins, whose azHeroBottom is the dark bottom of the top hero
+     * band, not the page.
      */
     @Test
     fun primaryAsInkAndPrimaryAsFillAreBothReadable() {
@@ -90,12 +94,16 @@ class ContrastGuardTest {
                 val colours = if (nightColumn) lightColours + nightColours else lightColours
                 val primary = resolveColour("colorPrimary", attributes, colours)
                 val onPrimary = resolveColour("azTextOnPrimary", attributes, colours)
-                val heroBottom = resolveColour("azHeroBottom", attributes, colours)
+                // The page the primary is read on: glass keeps the hero gradient's bottom, because
+                // its hero bottom is the cream page; the three lab skins paint the page with their
+                // own <skin>_bg, since their azHeroBottom is the dark bottom of the top hero band.
+                val page = if (skin == "glass") resolveColour("azHeroBottom", attributes, colours)
+                    else columnColour("${skin}_bg", colours)
 
                 val inkContrast = contrast(onPrimary, primary)
-                val fillContrast = contrast(primary, heroBottom)
+                val pageContrast = contrast(primary, page)
                 val where = "skin $skin, $mode column: colorPrimary $primary, azTextOnPrimary" +
-                    " $onPrimary, azHeroBottom $heroBottom"
+                    " $onPrimary, page background $page"
 
                 assertTrue(
                     "$where. Ink on the primary fill measures ${format(inkContrast)} : 1, below the" +
@@ -105,13 +113,13 @@ class ContrastGuardTest {
                     inkContrast >= 4.5
                 )
                 assertTrue(
-                    "$where. The primary read as ink on the page measures ${format(fillContrast)}" +
+                    "$where. The primary read as ink on the page measures ${format(pageContrast)}" +
                         " : 1, below the 4.5 floor: the countdown, nav labels and section titles in" +
                         " this colour disappear into the backdrop - the defect that measured" +
                         " 2.68 : 1 on the glass skin at night. Give this column a colorPrimary that" +
                         " is light enough to be ink, and flip azTextOnPrimary to a dark value for" +
                         " the fill at the same time.",
-                    fillContrast >= 4.5
+                    pageContrast >= 4.5
                 )
             }
         }
@@ -120,16 +128,21 @@ class ContrastGuardTest {
     /**
      * The toolbar band is a fill under light ink, which is the opposite job from the accent used as
      * ink on the page. Night needs the two to move in opposite directions, so the band has its own
-     * pair of attributes. The first attempt put one value on the base style and every skin inherited
-     * it: measured on the phone, an earlier skin's band that used to be brass #D9B45C became a
-     * dark green #15574E, and every skin lost its accent in both modes.
+     * pair of attributes.
      *
-     * So the gate is: each skin's band resolves to that skin's own primary, except glass at night,
-     * where it must be the darker teal and must clear the luminance ceiling that keeps it from
-     * glaring. The layouts are checked too, because a correct colour nobody reads changes nothing.
+     * The approved four-skin design no longer takes the band from colorPrimary: the band is the
+     * hero gradient's top stop (ink paints it with its own surface), so the old gate "the band must
+     * be the skin's own accent" described a palette that no longer exists. Two things still have
+     * to hold, in both columns: the ink standing on the band must clear 4.5 : 1, and for the
+     * skins that declare a band distinct from the page, the band must not dissolve into the
+     * page behind it (the ink skin is deliberately flat: its band equals the page by design).
+     * The page behind the band is the hero
+     * gradient's bottom for glass and the skin's own <skin>_bg for the three lab skins, whose
+     * azHeroBottom is the dark bottom of the top hero band, not the page. The layouts are checked
+     * too, because a correct colour nobody reads changes nothing.
      */
     @Test
-    fun everySkinGivesTheBandItsOwnAccent() {
+    fun everySkinGivesTheBandAReadableInk() {
         val light = parse(locate("src/main/res/values/themes.xml"))
         val night = parse(locate("src/main/res/values-night/themes.xml"))
         val lightColours = colorValues(parse(locate("src/main/res/values/colors.xml")))
@@ -144,24 +157,32 @@ class ContrastGuardTest {
             for (nightColumn in listOf(false, true)) {
                 val mode = if (nightColumn) "night" else "day"
                 val attributes = columnAttributes(light, night, themeStyle, nightColumn)
+                // Night wins on a name both files declare, exactly as the resource system resolves it.
                 val colours = if (nightColumn) lightColours + nightColours else lightColours
                 val band = resolveColour("azToolbarBand", attributes, colours)
                 val ink = resolveColour("azToolbarInk", attributes, colours)
-                val primary = resolveColour("colorPrimary", attributes, colours)
+                // The page field the band is drawn above: glass keeps the hero gradient's bottom,
+                // the three lab skins paint the page with their own <skin>_bg.
+                val page = if (skin == "glass") resolveColour("azHeroBottom", attributes, colours)
+                    else columnColour("${skin}_bg", colours)
                 val where = "skin $skin, $mode column: azToolbarBand $band, azToolbarInk $ink," +
-                    " colorPrimary $primary"
+                    " page background $page"
 
+                // The ink design is flat editorial by intent: its band equals the page on purpose,
+                // and its structure comes from rules and typography, not bands. So the distinctness
+                // check applies only to the three skins that declare a band; for ink we keep only
+                // the readability gate below.
+                if (skin != "ink" && band == page) {
+                    problems += "$where. The toolbar band is the page background itself, so it" +
+                        " draws no strip at all and the toolbar merges into the page. Give the" +
+                        " band a colour of its own."
+                }
                 val readable = contrast(ink, band)
                 if (readable < 4.5) {
                     problems += "$where. The band's own ink measures ${format(readable)} : 1, below" +
                         " the 4.5 floor, so the toolbar title and the back label cannot be read."
                 }
                 if (skin == "glass" && nightColumn) {
-                    if (band == primary) {
-                        problems += "$where. The night glass band is the light accent itself, which" +
-                            " measured a 3.6x brighter strip than the day band and glares against the" +
-                            " near-black page. Give it the darker night teal."
-                    }
                     val lum = luminance(band)
                     if (lum > BAND_LUMINANCE_CEILING) {
                         problems += "$where. The night glass band has relative luminance" +
@@ -169,10 +190,6 @@ class ContrastGuardTest {
                             " Cream ink needs the band that dark to reach 4.5 : 1, and a lighter band" +
                             " reads as a glowing strip on the dark page."
                     }
-                } else if (band != primary) {
-                    problems += "$where. The band does not use this skin's own accent, so the toolbar" +
-                        " shows a colour the rest of the skin never uses - the regression that turned" +
-                        " a brass band into a dark green one."
                 }
             }
         }
@@ -191,7 +208,7 @@ class ContrastGuardTest {
         }
 
         assertTrue(
-            "Toolbar bands do not carry their skin's own accent:\n" +
+            "Toolbar bands do not hold a readable ink of their own:\n" +
                 problems.joinToString("\n") { "  $it" },
             problems.isEmpty()
         )
@@ -245,6 +262,17 @@ class ContrastGuardTest {
             else -> throw AssertionError("$attribute points at $value, which is not a colour literal or reference")
         }
         return if (hex.length == 6) hex.uppercase() else throw AssertionError("$attribute resolves to $value, not #RRGGBB")
+    }
+
+    /**
+     * Looks a bare colour name up in the column's merged colour-file values: day reads
+     * values/colors.xml, night reads values-night/colors.xml over it, exactly as the resource
+     * system resolves a @color/ reference for that column. Returns six hex digits.
+     */
+    private fun columnColour(name: String, colours: Map<String, String>): String {
+        val value = colours[name]
+            ?: throw AssertionError("$name is not declared in this column's colour files; cannot measure contrast without it")
+        return value.removePrefix("#").takeLast(6).uppercase()
     }
 
     private fun colorValues(document: org.w3c.dom.Document): Map<String, String> {
