@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kashi backdrop: a flat field at the hero's bottom stop, plus a 300dp band pinned to the top
+     that carries the three-stop hero gradient. Same clipping trick as the glass hero - a
+     full-height gradient would leave deep teal behind mid-screen secondary text - so the band
+     fades into the field with no visible seam. All three stops come from the theme, so night
+     needs no drawable twin. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azHeroBottom" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top"
+        android:height="300dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="?attr/azHeroTop"
+                android:centerColor="?attr/azHeroMid"
+                android:endColor="?attr/azHeroBottom" />
+        </shape>
+    </item>
+</layer-list>

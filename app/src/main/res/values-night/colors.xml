@@ -214,4 +214,64 @@
     <color name="liquid_abg_night">#0A0618</color>
     <color name="liquid_aacc_night">#7FE7F0</color>
     <color name="liquid_aink_night">#F2ECFF</color>
+
+    <!-- celestial (Night Sky), night column of the theme lab, under the same token names as the
+         light file. The adhan tokens and hero ink are mode-independent and live only in the light
+         file, so the night column here carries the 17 values that actually change. -->
+    <color name="celestial_bg">#070B0A</color>
+    <color name="celestial_surface">#101615</color>
+    <color name="celestial_surface_muted">#1A201E</color>
+    <color name="celestial_ink">#EDEFF2</color>
+    <color name="celestial_muted">#93A0A6</color>
+    <color name="celestial_line">#FFFFFF12</color>
+    <color name="celestial_primary">#8B7CFF</color>
+    <color name="celestial_gold">#F2B544</color>
+    <color name="celestial_on_accent">#0B0716</color>
+    <!-- Alpha-first hexes from the lab rewritten as colour-first, the convention this file uses. -->
+    <color name="celestial_sel">#8B7CFF1F</color>
+    <color name="celestial_hover">#FFFFFF0A</color>
+    <color name="celestial_ok">#4ADE80</color>
+    <color name="celestial_bad">#F87171</color>
+    <color name="celestial_hero_top">#22307A</color>
+    <color name="celestial_hero_mid">#3A2C86</color>
+    <color name="celestial_hero_bottom">#141A3E</color>
+
+    <!-- kashi, night column of the theme lab. Mode-independent adhan and hero-ink tokens stay in
+         the light file. -->
+    <color name="kashi_bg">#0C1514</color>
+    <color name="kashi_surface">#14201E</color>
+    <color name="kashi_surface_muted">#1B2725</color>
+    <color name="kashi_ink">#EDE7DA</color>
+    <color name="kashi_muted">#9DB3AC</color>
+    <color name="kashi_line">#FFFFFF12</color>
+    <color name="kashi_primary">#4F86F7</color>
+    <color name="kashi_gold">#E8A33D</color>
+    <color name="kashi_on_accent">#04101F</color>
+    <color name="kashi_sel">#4F86F71F</color>
+    <color name="kashi_hover">#FFFFFF0A</color>
+    <color name="kashi_ok">#5CC98E</color>
+    <color name="kashi_bad">#F2A29B</color>
+    <color name="kashi_hero_top">#0B5D5A</color>
+    <color name="kashi_hero_mid">#124E6B</color>
+    <color name="kashi_hero_bottom">#0A2E3F</color>
+
+    <!-- ink (Ink), night column of the theme lab. The hero collapses onto the paper: all three
+         gradient stops and the toolbar ink reuse the bg / ink tokens. -->
+    <color name="ink_bg">#0B0B0C</color>
+    <color name="ink_surface">#0B0B0C</color>
+    <color name="ink_surface_muted">#141416</color>
+    <color name="ink_ink">#F2F2EF</color>
+    <color name="ink_muted">#8E8E88</color>
+    <color name="ink_line">#FFFFFF1A</color>
+    <color name="ink_primary">#60A5FA</color>
+    <color name="ink_gold">#E8B54A</color>
+    <color name="ink_on_accent">#04101F</color>
+    <color name="ink_sel">#60A5FA14</color>
+    <color name="ink_hover">#FFFFFF08</color>
+    <color name="ink_ok">#4ADE80</color>
+    <color name="ink_bad">#F87171</color>
+    <color name="ink_hero_top">#0B0B0C</color>
+    <color name="ink_hero_mid">#0B0B0C</color>
+    <color name="ink_hero_bottom">#0B0B0C</color>
+    <color name="ink_hero_ink">#F2F2EF</color>
 </resources>

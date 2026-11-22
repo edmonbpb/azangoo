@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Active bottom-nav item for the clay style: a fully round pill in the selected-row tone.
-
-     A pill is the softest shape clay can take, so the active tab looks like a small warm pebble
-     resting on the bar. No stroke: clay never gets an outline. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="?attr/azRowSelected" />
-    <corners android:radius="999dp" />
-</shape>

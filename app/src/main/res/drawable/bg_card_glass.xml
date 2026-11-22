@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass card, suffixed twin of the base bg_card.xml: the same translucent themed surface and
+     1dp hairline at the glass 20dp radius. Every face colour is a theme attribute, so the night
+     column re-skins it without a drawable-night twin. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/azSurface" />
+    <corners android:radius="20dp" />
+    <stroke android:width="1dp" android:color="?attr/azStrokeEdge" />
+</shape>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Neumorphic nav pill: a plain rounded rectangle in azRowSelected. The pill does not draw its
-     own rim - in this style the selected state is a tone step on the soft plastic, not a raised
-     chip, so a single solid with the larger 16dp radius is enough to read as the active tab. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="?attr/azRowSelected" />
-    <corners android:radius="16dp" />
-</shape>

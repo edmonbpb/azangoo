@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kashi active-nav pill: the themed selected-row colour in a 14dp rounded rectangle, the same
+     pill the base skin paints so the icon never moves between skins. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/azRowSelected" />
+    <corners android:radius="14dp" />
+</shape>

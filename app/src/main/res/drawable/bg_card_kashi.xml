@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kashi card: the same themed fill and hairline as the base glass card, tightened to an 18dp
+     radius - the tilework skin keeps its panels crisper against the turquoise hero band. Colours
+     stay on theme attributes, so night re-skins it without a drawable-night twin. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/azSurface" />
+    <corners android:radius="18dp" />
+    <stroke android:width="1dp" android:color="?attr/azStrokeEdge" />
+</shape>

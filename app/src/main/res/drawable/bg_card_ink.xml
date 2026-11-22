@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ink card: the design drops card surfaces entirely - the paper is the card. The fill is the
+     same azSurface the page already wears, so the panel is invisible on its own paper; only a
+     1dp band of azStrokeEdge along the top edge marks where a card would begin. Square corners:
+     the ink aesthetic is ruled by hairlines, not by radius. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azSurface" />
+        </shape>
+    </item>
+    <item android:gravity="top" android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azStrokeEdge" />
+        </shape>
+    </item>
+</layer-list>

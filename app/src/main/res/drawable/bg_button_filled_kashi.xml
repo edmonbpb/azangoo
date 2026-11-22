@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kashi filled button: a solid primary block; pressing sinks it to the darker primary instead
+     of adding a tint, exactly like the glass filled button. 10dp radius, one step rounder than
+     the flat button so the two never read as the same control. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimaryDark" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorPrimary" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</selector>

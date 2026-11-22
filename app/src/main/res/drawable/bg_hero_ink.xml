@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ink backdrop: no band, no gradient - the backdrop is the paper itself. The layer-list keeps
+     the same shape as the other skins' heroes, but all three gradient stops carry ink_bg, so the
+     300dp band and the flat field below it are one uninterrupted sheet. The ink theme resolves
+     azHeroTop/Mid/Bottom to the same bg token as this drawable, so the two stay in lockstep. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ink_bg" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top"
+        android:height="300dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="linear"
+                android:angle="270"
+                android:startColor="@color/ink_bg"
+                android:centerColor="@color/ink_bg"
+                android:endColor="@color/ink_bg" />
+        </shape>
+    </item>
+</layer-list>

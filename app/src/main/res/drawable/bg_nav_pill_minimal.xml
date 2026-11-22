@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Minimal nav pill: nearly square, because a full pill would be a softness this style refuses.
-     The 4dp radius only takes the slicing corner off; the selected fill does the rest. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="?attr/azRowSelected" />
-    <corners android:radius="4dp" />
-</shape>
