@@ -44,6 +44,15 @@ object CompassGuidance {
             else -> Guidance.TURN_RIGHT
         }
     }
+
+    /**
+     * True when within 1 km of the Kaaba, where the bearing to it is
+     * meaningless and compass guidance should not be shown.
+     *
+     * @param distanceKm distance to the Kaaba in kilometers.
+     * @return true if [distanceKm] < 1.0, false otherwise.
+     */
+    fun isNearKaaba(distanceKm: Double): Boolean = distanceKm < 1.0
 }
 
 /**
