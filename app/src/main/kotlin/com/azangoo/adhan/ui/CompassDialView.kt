@@ -18,6 +18,9 @@ import kotlin.math.min
  * serves the live compass, the fixed-bearing fallback and any future preview. The cardinal letters
  * are read from string resources rather than written as N/E/S/W in code, because a Persian reader
  * should not have to translate a compass to use it.
+ *
+ * The dial is themed per skin through the azQibla* attributes, with the legacy ring/gold colours
+ * as fallbacks.
  */
 class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
@@ -43,6 +46,12 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         strokeCap = Paint.Cap.ROUND
     }
     private val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val alignedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 5f * density
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val cardinalPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         // scaledDensity, not density: the letters must follow the app's text-size step, which rides
@@ -111,12 +120,22 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         // colorAccent is an AppCompat attribute, not a module one; nonTransitiveRClass means the
         // framework's own R must be named explicitly.
         val gold = themedColor(androidx.appcompat.R.attr.colorAccent, ring)
-        ringPaint.color = ring
-        tickPaint.color = ring
-        cardinalPaint.color = ring
-        needlePaint.color = gold
-        tailPaint.color = ring
-        centerPaint.color = gold
+        val qibla = context.obtainStyledAttributes(
+            intArrayOf(R.attr.azQiblaPlate, R.attr.azQiblaDial, R.attr.azQiblaNeedle, R.attr.azQiblaAligned)
+        )
+        val plate = qibla.getColor(0, 0)
+        val dial = qibla.getColor(1, ring)
+        val needle = qibla.getColor(2, gold)
+        val alignedColor = qibla.getColor(3, needle)
+        qibla.recycle()
+        ringPaint.color = dial
+        tickPaint.color = dial
+        cardinalPaint.color = dial
+        needlePaint.color = needle
+        tailPaint.color = dial
+        centerPaint.color = needle
+        alignedPaint.color = alignedColor
+        platePaint.color = plate
         paintsReady = true
     }
 
@@ -128,6 +147,10 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         val cx = width / 2f
         val cy = height / 2f
         bounds.set(cx - radius, cy - radius, cx + radius, cy + radius)
+        // The inner plate sits behind the rose; a transparent (alpha 0) resolution leaves it out.
+        if (platePaint.alpha > 0) {
+            canvas.drawCircle(cx, cy, radius - 6f * density, platePaint)
+        }
         canvas.drawCircle(cx, cy, radius, ringPaint)
 
         canvas.save()
@@ -158,7 +181,7 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         canvas.restore()
         canvas.drawCircle(cx, cy, 6f * density, centerPaint)
         if (aligned) {
-            canvas.drawCircle(cx, cy, radius * 0.9f, needlePaint)
+            canvas.drawCircle(cx, cy, radius * 0.9f, alignedPaint)
         }
     }
 }
