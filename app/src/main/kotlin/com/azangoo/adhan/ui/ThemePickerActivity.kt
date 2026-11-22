@@ -134,13 +134,9 @@ class ThemePickerActivity : LocalizedActivity() {
     }
 
     private fun styleLabelRes(skin: String): Int = when (skin) {
-        "skeuo" -> R.string.style_skeuo
-        "neumo" -> R.string.style_neumo
-        "clay" -> R.string.style_clay
-        "minimal" -> R.string.style_minimal
-        "maximal" -> R.string.style_maximal
-        "brutal" -> R.string.style_brutal
-        "liquid" -> R.string.style_liquid
+        "celestial" -> R.string.style_nightsky
+        "kashi" -> R.string.style_kashi
+        "ink" -> R.string.style_ink
         else -> R.string.style_glass
     }
 

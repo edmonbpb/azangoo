@@ -213,9 +213,10 @@ class SettingsStore private constructor(context: Context) {
     }
 
     /**
-     * The kashi, celestial and ink palettes were removed on 2026-11-17, leaving only glass, so a
-     * stored value naming one of them must be rewritten: the picker would show no row selected while
-     * the app quietly used glass anyway. Only [RETIRED_SKINS] are rewritten; any other value is left
+     * The skeuo, neumo, clay, minimal, maximal, brutal and liquid palettes were removed, leaving
+     * only the four lab palettes, so a stored value naming one of them must be rewritten: the picker
+     * would show no row selected while the app quietly used glass anyway. Only [RETIRED_SKINS] are
+     * rewritten; any other value is left
      * exactly as it was, for the same reason the language migration leaves unrecognised tags alone.
      * Idempotent: after the first run the stored value is no longer a retired one, so this becomes a
      * no-op that never even opens an editor.
@@ -231,7 +232,7 @@ class SettingsStore private constructor(context: Context) {
         set(value) = prefs.edit().putInt(KEY_DARK_MODE, value).apply()
 
     /**
-     * The chosen style from the eight palettes. A stored value that is no longer known falls back to
+     * The chosen style from the four palettes. A stored value that is no longer known falls back to
      * glass, because a name the style resolver cannot map must not leave the screen without a theme.
      */
     var skin: String
@@ -313,8 +314,8 @@ class SettingsStore private constructor(context: Context) {
 
         const val SKIN_GLASS = "glass"
 
-        /** The eight pickable palettes, in the order the picker shows them. */
-        val SKINS = listOf("skeuo", "glass", "neumo", "clay", "minimal", "maximal", "brutal", "liquid")
+        /** The four pickable palettes, in the order the picker shows them. */
+        val SKINS = listOf("celestial", "kashi", "glass", "ink")
 
         const val LAYOUT_ARC = "arc"
         const val LAYOUT_MINIMAL = "minimal"
@@ -333,10 +334,10 @@ class SettingsStore private constructor(context: Context) {
         private val RETIRED_LANGUAGE_TAGS = setOf("ar", "ku")
 
         /**
-         * Palettes removed on 2026-11-17. Stored values in here are migrated to [SKIN_GLASS] exactly
-         * once; nothing else is.
+         * Palettes removed in the four-lab-skins rework. Stored values in here are migrated to
+         * [SKIN_GLASS] exactly once; nothing else is.
          */
-        private val RETIRED_SKINS = setOf("kashi", "celestial", "ink")
+        private val RETIRED_SKINS = setOf("skeuo", "neumo", "clay", "minimal", "maximal", "brutal", "liquid")
 
         /**
          * The default preference file, named exactly the way the framework names it. Written out
