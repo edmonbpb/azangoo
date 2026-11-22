@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import com.azangoo.adhan.R
 import com.azangoo.adhan.core.Astronomy
+import com.azangoo.adhan.core.CompassGuidance
 import com.azangoo.adhan.core.CompassMath
 import com.azangoo.adhan.core.Coordinates
 import com.azangoo.adhan.core.Qibla
@@ -36,6 +37,7 @@ class QiblaActivity : LocalizedActivity() {
     private var compass: CompassController? = null
     private var bearing: Double? = null
     private var coordinates: Coordinates? = null
+    private var lastGuidance: CompassGuidance.Guidance? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,6 +115,19 @@ class QiblaActivity : LocalizedActivity() {
                     val facing = CompassMath.isAligned(target, heading.toDouble())
                     binding.azCompassDial.setAligned(facing)
                     binding.textQiblaFacing.visibility = if (facing) View.VISIBLE else View.GONE
+                    val delta = CompassMath.shortestDelta(heading.toDouble(), target)
+                    val guidance = CompassGuidance.guidanceFor(delta)
+                    if (guidance != lastGuidance) {
+                        lastGuidance = guidance
+                        binding.textQiblaHint.setText(
+                            when (guidance) {
+                                CompassGuidance.Guidance.TURN_LEFT -> R.string.qibla_turn_left
+                                CompassGuidance.Guidance.TURN_RIGHT -> R.string.qibla_turn_right
+                                CompassGuidance.Guidance.NEAR_SLOW -> R.string.qibla_near_slow
+                                CompassGuidance.Guidance.ALIGNED -> R.string.qibla_hint
+                            }
+                        )
+                    }
                 }
             },
             onAccuracy = { good ->
@@ -129,6 +144,7 @@ class QiblaActivity : LocalizedActivity() {
         val target = bearing
         val locale = resources.configuration.locales[0]
         if (target == null) {
+            lastGuidance = null
             binding.azCompassDial.setOrientation(0f)
             binding.textQiblaBearing.text = "—"
             // The hint slot explains the missing number rather than repeating how the dial works,
