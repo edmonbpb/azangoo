@@ -263,7 +263,7 @@
     <string name="qibla_live">قبله‌نمای زنده</string>
     <string name="qibla_calibrate">اگر عقره می‌پرد، گوشی را به شکل ۸ بچرخانید.</string>
     <string name="qibla_low_accuracy">دقت قبله‌نما کم است؛ گوشی را به شکل ۸ بچرخانید تا درست شود.</string>
-    <string name="qibla_no_compass">این گوشی قبله‌نما ندارد؛ عدد بالا نسبت به شمال واقعی است.</string>
+    <string name="qibla_no_compass">این گوشی قطب‌نما ندارد؛ عدد بالا نسبت به شمال واقعی است.</string>
     <string name="qibla_sun_hint">خورشید الان در سمت %1$s است؛ قبله %2$s درجه در جهت عقربه‌های ساعت از خورشید است.</string>
     <string name="qibla_facing_you">به سمت قبله هستید.</string>
     <string name="sun_dir_north">شمال</string>
