@@ -1,7 +1,6 @@
 package com.azangoo.adhan.audio
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
@@ -98,46 +97,65 @@ class AdhanPlayer(context: Context) {
 
     private fun buildPlayer(spec: SoundSpec): MediaPlayer {
         val media = MediaPlayer()
-        media.setAudioAttributes(SoundResolver.playbackAttributes())
-        when (spec.kind) {
-            SoundSpec.Kind.BUNDLED -> {
-                val resId = SoundResolver.bundledResId(appContext, spec)
-                if (resId == 0) throw IllegalStateException("unknown bundled sound ${spec.value}")
-                val resources = appContext.resources
-                resources.openRawResourceFd(resId).use { fd ->
-                    media.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+        try {
+            media.setAudioAttributes(SoundResolver.playbackAttributes())
+            when (spec.kind) {
+                SoundSpec.Kind.BUNDLED -> {
+                    val resId = SoundResolver.bundledResId(appContext, spec)
+                    if (resId == 0) throw IllegalStateException("unknown bundled sound ${spec.value}")
+                    val resources = appContext.resources
+                    resources.openRawResourceFd(resId).use { fd ->
+                        media.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                    }
                 }
+                SoundSpec.Kind.RINGTONE, SoundSpec.Kind.FILE -> {
+                    val uri = SoundResolver.uriOf(spec) ?: throw IllegalStateException("no uri")
+                    media.setDataSource(appContext, uri)
+                }
+                SoundSpec.Kind.SILENT -> throw IllegalStateException("silent")
             }
-            SoundSpec.Kind.RINGTONE, SoundSpec.Kind.FILE -> {
-                val uri = SoundResolver.uriOf(spec) ?: throw IllegalStateException("no uri")
-                media.setDataSource(appContext, uri)
-            }
-            SoundSpec.Kind.SILENT -> throw IllegalStateException("silent")
+            return media
+        } catch (error: Exception) {
+            runCatching { media.release() }
+            throw error
         }
-        return media
     }
 
-    /** A short, focus-free preview for the settings screen. */
-    fun preview(spec: SoundSpec, seconds: Int = 8) {
+    /**
+     * A short, focus-free preview for the settings screen.
+     * @param volumeOverride 0..1, or a negative value to follow the current stream volume.
+     * @param onError called when playback fails asynchronously after this method returns.
+     * @return true only when the preview was built, prepared and started successfully.
+     */
+    fun preview(
+        spec: SoundSpec,
+        seconds: Int = 8,
+        volumeOverride: Float = -1f,
+        onError: (() -> Unit)? = null
+    ): Boolean {
         stopPreview()
-        val media = runCatching { buildPlayer(spec) }.getOrNull() ?: return
-        media.setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-        )
+        val media = runCatching { buildPlayer(spec) }.getOrNull() ?: return false
         previewPlayer = media
-        media.setOnCompletionListener { releasePreview() }
-        media.setOnErrorListener { _, _, _ -> releasePreview(); true }
-        if (runCatching { media.prepare() }.isFailure) {
+        return try {
+            if (volumeOverride in 0f..1f) {
+                media.setVolume(volumeOverride, volumeOverride)
+            }
+            media.setOnCompletionListener { releasePreview() }
+            media.setOnErrorListener { _, _, _ ->
+                releasePreview()
+                onError?.invoke()
+                true
+            }
+            media.prepare()
+            media.start()
+            startedAt = SystemClock.elapsedRealtime()
+            maxSeconds = seconds
+            mainHandler.postDelayed(previewStopTask, seconds * 1000L)
+            true
+        } catch (error: Exception) {
             releasePreview()
-            return
+            false
         }
-        media.start()
-        startedAt = SystemClock.elapsedRealtime()
-        maxSeconds = seconds
-        mainHandler.postDelayed(previewStopTask, seconds * 1000L)
     }
 
     /** Stops the current preview, if any, leaving the real Adhan untouched. */

@@ -173,6 +173,10 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun renderHeader(today: LocalDate) {
+        binding.textLocation.text = getString(
+            R.string.prayer_horizon,
+            schedule.positionLabel(this)
+        )
         // ofLocalizedDate emits ASCII digits even for an Arabic-script locale, so the header date
         // needs the same rewrite the clock times get. Idempotent: an already-mapped digit is left alone.
         binding.textGregorian.text = TimeFormat.toArabicIndicDigits(

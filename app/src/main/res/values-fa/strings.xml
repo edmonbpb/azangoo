@@ -15,6 +15,10 @@
     <!-- location -->
     <string name="current_location">موقعیت فعلی</string>
     <string name="not_set">تنظیم نشده</string>
+    <string name="prayer_horizon">افق شرعی: %1$s</string>
+    <string name="location_finding">در حال تشخیص موقعیت…</string>
+    <string name="location_permission_needed">برای تشخیص نام مکان، مجوز موقعیت لازم است.</string>
+    <string name="location_fix_failed">موقعیت تشخیص داده نشد؛ نام قبلی همچنان نمایش داده می‌شود.</string>
     <string name="locating">در حال یافتن موقعیت شما…</string>
     <string name="cities_available">%1$d شهر بدون اینترنت در دسترس است</string>
     <string name="cities_search_online">جست‌وجو در اینترنت</string>
@@ -120,7 +124,8 @@
     <string name="sound_azan_qatar">اذان فجر دوحه (قطر)</string>
     <string name="sound_azan_suraihi">اذان عبدالمجید السریحی</string>
     <string name="sound_azan_fouad">اذان فؤاد ادان</string>
-    <string name="sound_azan_sib">اذان سیب‌سیاه (پخش تصادفی از مجموعه)</string>
+    <string name="sound_azan_sib_number">اذان سیب‌سیاه %1$s</string>
+    <string name="sound_play_failed">این صدا پخش نشد.</string>
     <string name="sound_azan_harak">اذان عبدالناصر حرک (مصر)</string>
     <string name="sound_azan_01">۱. اذان قاسم رضیعی</string>
     <string name="sound_azan_02">۲. اذان حسن رضائیان</string>

@@ -13,6 +13,7 @@ import android.widget.CompoundButton
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -25,6 +26,10 @@ import com.azangoo.adhan.audio.AdhanPlayer
 import com.azangoo.adhan.core.CalculationMethod
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.core.ShadowFactor
+import com.azangoo.adhan.data.LocationController
+import com.azangoo.adhan.data.LocationPermissionRequestState
+import com.azangoo.adhan.data.LocationPermissionResult
+import com.azangoo.adhan.data.LocationRequestGate
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.data.SoundResolver
@@ -53,6 +58,39 @@ class SettingsActivity : LocalizedActivity() {
     private lateinit var settings: SettingsStore
     private lateinit var player: AdhanPlayer
 
+    /** Finding and failure messages stay beside the GPS switch until the next successful fix. */
+    private var locationStatus: String? = null
+    private var findingLocation = false
+
+    /** A reply from an older fix or permission prompt must not overwrite a newer choice. */
+    private val locationRequestGate = LocationRequestGate()
+    private var activeLocationFixRequestId = 0L
+    private val locationPermissionRequests = LocationPermissionRequestState()
+    private var locationPermissionRequestId = 0L
+
+    private val askLocation = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val granted = grants.values.any { it } && LocationController.hasPermission(this)
+        when (locationPermissionRequests.result(locationPermissionRequestId, granted)) {
+            LocationPermissionResult.CURRENT_GRANTED -> {
+                locationPermissionRequestId = 0L
+                requestLocationFix()
+            }
+            LocationPermissionResult.CURRENT_DENIED -> {
+                locationPermissionRequestId = 0L
+                findingLocation = false
+                activeLocationFixRequestId = 0L
+                locationRequestGate.next()
+                settings.locationMode = SettingsStore.MODE_MANUAL
+                locationStatus = getString(R.string.location_permission_needed)
+                rearm()
+                rebuildSoon()
+            }
+            LocationPermissionResult.STALE -> Unit
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = SettingsStore.get(this)
@@ -60,7 +98,44 @@ class SettingsActivity : LocalizedActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.buttonBack.setOnClickListener { finish() }
+        restoreLocationState(savedInstanceState)
         build()
+        resumeLocationFixIfNeeded()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_FINDING_LOCATION, findingLocation)
+        outState.putLong(STATE_LOCATION_PERMISSION_REQUEST_ID, locationPermissionRequestId)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun restoreLocationState(savedInstanceState: Bundle?) {
+        findingLocation = savedInstanceState?.getBoolean(STATE_FINDING_LOCATION, false) ?: false
+        locationPermissionRequestId = savedInstanceState?.getLong(
+            STATE_LOCATION_PERMISSION_REQUEST_ID, 0L
+        ) ?: 0L
+        if (locationPermissionRequestId != 0L) {
+            locationPermissionRequests.begin(locationPermissionRequestId)
+            locationRequestGate.advanceTo(locationPermissionRequestId)
+        }
+        if (findingLocation) {
+            locationStatus = getString(R.string.location_finding)
+        }
+    }
+
+    private fun resumeLocationFixIfNeeded() {
+        if (!findingLocation || locationPermissionRequestId != 0L) return
+        if (settings.locationMode != SettingsStore.MODE_GPS) {
+            findingLocation = false
+            locationStatus = null
+            rebuildSoon()
+        } else if (!LocationController.hasPermission(this)) {
+            findingLocation = false
+            locationStatus = getString(R.string.location_permission_needed)
+            rebuildSoon()
+        } else {
+            requestLocationFix()
+        }
     }
 
     override fun onPause() {
@@ -69,6 +144,8 @@ class SettingsActivity : LocalizedActivity() {
     }
 
     override fun onDestroy() {
+        locationRequestGate.next()
+        activeLocationFixRequestId = 0L
         player.stop()
         super.onDestroy()
     }
@@ -82,9 +159,38 @@ class SettingsActivity : LocalizedActivity() {
             R.string.pref_position, ScheduleRepository.get(this).positionLabel(this),
             onClick = { startActivity(Intents.cityPicker(this)) }
         )
-        switchRow(R.string.pref_use_gps, settings.locationMode == SettingsStore.MODE_GPS) { on ->
-            settings.locationMode = if (on) SettingsStore.MODE_GPS else SettingsStore.MODE_MANUAL
-            rearm()
+        switchRow(
+            R.string.pref_use_gps,
+            settings.locationMode == SettingsStore.MODE_GPS,
+            value = locationStatus ?: ScheduleRepository.get(this).positionLabel(this)
+        ) { on ->
+            if (on) {
+                settings.locationMode = SettingsStore.MODE_GPS
+                settings.onboardingDone = true
+                rearm()
+                if (LocationController.hasPermission(this)) {
+                    requestLocationFix()
+                } else {
+                    activeLocationFixRequestId = 0L
+                    val requestId = locationRequestGate.next()
+                    locationPermissionRequestId = requestId
+                    locationPermissionRequests.begin(requestId)
+                    findingLocation = true
+                    locationStatus = getString(R.string.location_finding)
+                    rebuildSoon()
+                    askLocation.launch(LOCATION_PERMISSIONS)
+                }
+            } else {
+                locationRequestGate.next()
+                activeLocationFixRequestId = 0L
+                findingLocation = false
+                locationPermissionRequestId = 0L
+                locationPermissionRequests.cancel()
+                settings.locationMode = SettingsStore.MODE_MANUAL
+                locationStatus = null
+                rearm()
+                rebuildSoon()
+            }
         }
 
         section(R.string.section_calculation)
@@ -172,6 +278,34 @@ class SettingsActivity : LocalizedActivity() {
         textRow(R.string.app_license)
     }
 
+    /** Requests one fix and repaints the location rows without leaving the settings screen. */
+    private fun requestLocationFix() {
+        if (settings.locationMode != SettingsStore.MODE_GPS ||
+            !LocationController.hasPermission(this) || isDestroyed
+        ) {
+            return
+        }
+        val callbackRequestId = locationRequestGate.next()
+        activeLocationFixRequestId = callbackRequestId
+        findingLocation = true
+        locationStatus = getString(R.string.location_finding)
+        rebuildSoon()
+        LocationController.updatePosition(
+            this, force = false, requestGate = locationRequestGate
+        ) { position ->
+            if (callbackRequestId != activeLocationFixRequestId ||
+                settings.locationMode != SettingsStore.MODE_GPS || isFinishing || isDestroyed
+            ) {
+                return@updatePosition
+            }
+            activeLocationFixRequestId = 0L
+            findingLocation = false
+            locationStatus = if (position == null) getString(R.string.location_fix_failed) else null
+            if (position != null) rearm()
+            rebuildSoon()
+        }
+    }
+
     // ---- row builders ---------------------------------------------------------------------------
 
     private fun section(titleRes: Int) {
@@ -205,10 +339,21 @@ class SettingsActivity : LocalizedActivity() {
         binding.settingsContainer.addView(view)
     }
 
-    private fun switchRow(titleRes: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+    private fun switchRow(
+        titleRes: Int,
+        checked: Boolean,
+        value: String? = null,
+        onChange: (Boolean) -> Unit
+    ) {
         val view = LayoutInflater.from(this)
             .inflate(R.layout.item_setting_switch, binding.settingsContainer, false)
         view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+        if (value != null) {
+            view.findViewById<TextView>(R.id.setting_value).apply {
+                text = value
+                visibility = View.VISIBLE
+            }
+        }
         val toggle = view.findViewById<SwitchCompat>(R.id.setting_switch)
         toggle.isChecked = checked
         toggle.setOnCheckedChangeListener { _: CompoundButton, on -> onChange(on) }
@@ -270,11 +415,27 @@ class SettingsActivity : LocalizedActivity() {
 
             override fun onStartTrackingTouch(seek: SeekBar?) = Unit
             override fun onStopTrackingTouch(seek: SeekBar?) {
-                player.preview(settings.defaultSound, 3)
+                if (!player.preview(
+                        settings.defaultSound,
+                        3,
+                        settings.volume,
+                        onError = ::showSoundPlayFailed
+                    )
+                ) {
+                    showSoundPlayFailed()
+                }
             }
         })
         view.findViewById<View>(R.id.slider_preview).setOnClickListener {
-            player.preview(settings.defaultSound, 5)
+            if (!player.preview(
+                    settings.defaultSound,
+                    5,
+                    settings.volume,
+                    onError = ::showSoundPlayFailed
+                )
+            ) {
+                showSoundPlayFailed()
+            }
         }
         binding.settingsContainer.addView(view)
     }
@@ -358,7 +519,15 @@ class SettingsActivity : LocalizedActivity() {
             when {
                 chosen != null -> {
                     settings.setSoundFor(prayer, chosen)
-                    player.preview(chosen, 5)
+                    if (!player.preview(
+                            chosen,
+                            5,
+                            settings.volume,
+                            onError = ::showSoundPlayFailed
+                        )
+                    ) {
+                        showSoundPlayFailed()
+                    }
                     rebuildSoon()
                 }
                 soundUsesDocument -> launchSafely(documentPickerIntent())
@@ -497,6 +666,10 @@ class SettingsActivity : LocalizedActivity() {
 
     // ---- labels ---------------------------------------------------------------------------------
 
+    private fun showSoundPlayFailed() {
+        Toast.makeText(this, R.string.sound_play_failed, Toast.LENGTH_SHORT).show()
+    }
+
     private fun asrLabel() = getString(
         if (settings.shadowFactor == ShadowFactor.HANAFI) R.string.asr_hanafi else R.string.asr_standard
     )
@@ -509,32 +682,40 @@ class SettingsActivity : LocalizedActivity() {
 
     private fun soundLabel(prayer: Prayer) = soundName(settings.soundFor(prayer))
 
-    private fun soundName(spec: SoundSpec) = getString(
-        when (spec) {
-            SoundSpec.BUNDLED_ADHAN -> R.string.sound_adhan
-            SoundSpec.BUNDLED_AZAN_QATAR -> R.string.sound_azan_qatar
-            SoundSpec.BUNDLED_AZAN_SURAIHI -> R.string.sound_azan_suraihi
-            SoundSpec.BUNDLED_AZAN_FOUAD -> R.string.sound_azan_fouad
-            SoundSpec.BUNDLED_AZAN_SIB -> R.string.sound_azan_sib
-            SoundSpec.BUNDLED_AZAN_HARAK -> R.string.sound_azan_harak
-            SoundSpec.BUNDLED_AZAN_01 -> R.string.sound_azan_01
-            SoundSpec.BUNDLED_AZAN_02 -> R.string.sound_azan_02
-            SoundSpec.BUNDLED_AZAN_03 -> R.string.sound_azan_03
-            SoundSpec.BUNDLED_AZAN_04 -> R.string.sound_azan_04
-            SoundSpec.BUNDLED_AZAN_05 -> R.string.sound_azan_05
-            SoundSpec.BUNDLED_AZAN_06 -> R.string.sound_azan_06
-            SoundSpec.BUNDLED_AZAN_07 -> R.string.sound_azan_07
-            SoundSpec.BUNDLED_AZAN_08 -> R.string.sound_azan_08
-            SoundSpec.BUNDLED_AZAN_09 -> R.string.sound_azan_09
-            SoundSpec.BUNDLED_AZAN_10 -> R.string.sound_azan_10
-            SoundSpec.BUNDLED_AZAN_11 -> R.string.sound_azan_11
-            SoundSpec.BUNDLED_AZAN_12 -> R.string.sound_azan_12
-            SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
-            SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
-            SoundSpec.SILENT -> R.string.sound_silent
-            else -> R.string.sound_custom
+    private fun soundName(spec: SoundSpec): String {
+        if (spec.value.startsWith("azan_sib_")) {
+            val index = SoundSpec.sibIndex(spec.value) ?: return getString(R.string.sound_custom)
+            return getString(
+                R.string.sound_azan_sib_number,
+                TimeFormat.number(index, App.locale())
+            )
         }
-    )
+        return getString(
+            when (spec) {
+                SoundSpec.BUNDLED_ADHAN -> R.string.sound_adhan
+                SoundSpec.BUNDLED_AZAN_QATAR -> R.string.sound_azan_qatar
+                SoundSpec.BUNDLED_AZAN_SURAIHI -> R.string.sound_azan_suraihi
+                SoundSpec.BUNDLED_AZAN_FOUAD -> R.string.sound_azan_fouad
+                SoundSpec.BUNDLED_AZAN_HARAK -> R.string.sound_azan_harak
+                SoundSpec.BUNDLED_AZAN_01 -> R.string.sound_azan_01
+                SoundSpec.BUNDLED_AZAN_02 -> R.string.sound_azan_02
+                SoundSpec.BUNDLED_AZAN_03 -> R.string.sound_azan_03
+                SoundSpec.BUNDLED_AZAN_04 -> R.string.sound_azan_04
+                SoundSpec.BUNDLED_AZAN_05 -> R.string.sound_azan_05
+                SoundSpec.BUNDLED_AZAN_06 -> R.string.sound_azan_06
+                SoundSpec.BUNDLED_AZAN_07 -> R.string.sound_azan_07
+                SoundSpec.BUNDLED_AZAN_08 -> R.string.sound_azan_08
+                SoundSpec.BUNDLED_AZAN_09 -> R.string.sound_azan_09
+                SoundSpec.BUNDLED_AZAN_10 -> R.string.sound_azan_10
+                SoundSpec.BUNDLED_AZAN_11 -> R.string.sound_azan_11
+                SoundSpec.BUNDLED_AZAN_12 -> R.string.sound_azan_12
+                SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
+                SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
+                SoundSpec.SILENT -> R.string.sound_silent
+                else -> R.string.sound_custom
+            }
+        )
+    }
 
     private fun launchModeLabel() = launchModeName(modeFromPreference())
 
@@ -624,5 +805,14 @@ class SettingsActivity : LocalizedActivity() {
 
     private fun rearm() {
         AlarmScheduler.rescheduleAll(this, "settings")
+    }
+
+    private companion object {
+        const val STATE_FINDING_LOCATION = "findingLocation"
+        const val STATE_LOCATION_PERMISSION_REQUEST_ID = "locationPermissionRequestId"
+        val LOCATION_PERMISSIONS = arrayOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        )
     }
 }

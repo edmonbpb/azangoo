@@ -120,15 +120,26 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         val pendingResult = goAsync()
-        LocationController.updatePosition(context) {
-            runCatching { AlarmScheduler.rescheduleAll(context, "position-refresh") }
-            pendingResult.finish()
-        }
+        val completion = BroadcastCompletion { pendingResult.finish() }
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
         // Never leave the broadcast hanging if the fix callback is dropped.
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            runCatching { AlarmScheduler.rescheduleAll(context, "position-timeout") }
-            runCatching { pendingResult.finish() }
-        }, 20_000)
+        val timeout = Runnable {
+            completion.finishOnce {
+                runCatching { AlarmScheduler.rescheduleAll(context, "position-timeout") }
+            }
+        }
+        handler.postDelayed(timeout, 35_000)
+        LocationController.updatePosition(context) {
+            handler.removeCallbacks(timeout)
+            val won = completion.finishOnce {
+                runCatching { AlarmScheduler.rescheduleAll(context, "position-refresh") }
+            }
+            // Timeout may have finished the broadcast first, but a fresh position could still
+            // have been persisted; reschedule tardily without finishing the PendingResult again.
+            if (!won) {
+                runCatching { AlarmScheduler.rescheduleAll(context, "position-refresh-late") }
+            }
+        }
     }
 
     private fun prayerKey(context: Context, prayer: Prayer): String =

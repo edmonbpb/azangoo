@@ -17,6 +17,10 @@ import androidx.core.content.ContextCompat
 import com.azangoo.adhan.App
 import com.azangoo.adhan.core.Coordinates
 import java.time.Duration
+import java.util.TimeZone
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * Position resolution without Google Play Services.
@@ -38,6 +42,15 @@ object LocationController {
 
     enum class Source { GPS, CACHED, CITY, NONE }
 
+    private val persistenceExecutor = Executors.newFixedThreadPool(2) { runnable ->
+        Thread(runnable, "location-write").apply { isDaemon = true }
+    }
+    private val geocodeExecutor = Executors.newFixedThreadPool(2) { runnable ->
+        Thread(runnable, "location-geocode").apply { isDaemon = true }
+    }
+    private val writeOrder = LocationWriteOrder()
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     fun hasPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED ||
@@ -53,23 +66,28 @@ object LocationController {
     /**
      * Requests one fix on the main thread and stores it. [onResult] receives null when nothing
      * better than the stored position was available - the caller should then just reschedule.
+     * [requestGate] controls only this caller's callback; shared writes are ordered process-wide.
      */
     @SuppressLint("MissingPermission") // guarded by hasPermission() below
     fun updatePosition(
         context: Context,
         force: Boolean = false,
+        requestGate: LocationRequestGate = LocationRequestGate(),
         onResult: (Position?) -> Unit = {}
     ) {
-        val settings = SettingsStore.get(context)
+        val appContext = context.applicationContext
+        val writeId = writeOrder.begin()
+        val requestId = requestGate.next()
+        val settings = SettingsStore.get(appContext)
         if (settings.locationMode != SettingsStore.MODE_GPS) {
             onResult(null)
             return
         }
-        if (!hasPermission(context)) {
+        if (!hasPermission(appContext)) {
             onResult(null)
             return
         }
-        val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+        val manager = appContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         if (manager == null) {
             onResult(null)
             return
@@ -77,7 +95,7 @@ object LocationController {
 
         val cached = bestCachedFix(manager, force)
         if (cached != null && !force && isFresh(settings.locationFixTime)) {
-            persist(context, cached, Source.CACHED) { onResult(it) }
+            persist(appContext, cached, Source.CACHED, writeId, requestId, requestGate, onResult)
             return
         }
 
@@ -89,7 +107,7 @@ object LocationController {
                 finished = true
                 stop(manager, this)
                 handler.removeCallbacksAndMessages(null)
-                persist(context, location, Source.GPS) { onResult(it) }
+                persist(appContext, location, Source.GPS, writeId, requestId, requestGate, onResult)
             }
 
             @Deprecated("Deprecated in the platform API")
@@ -105,7 +123,11 @@ object LocationController {
         ).filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
 
         if (providers.isEmpty()) {
-            if (cached != null) persist(context, cached, Source.CACHED, onResult) else onResult(null)
+            if (cached != null) {
+                persist(appContext, cached, Source.CACHED, writeId, requestId, requestGate, onResult)
+            } else {
+                onResult(null)
+            }
             return
         }
 
@@ -116,7 +138,11 @@ object LocationController {
             if (finished) return@postDelayed
             finished = true
             stop(manager, listener)
-            if (cached != null) persist(context, cached, Source.CACHED, onResult) else onResult(null)
+            if (cached != null) {
+                persist(appContext, cached, Source.CACHED, writeId, requestId, requestGate, onResult)
+            } else {
+                onResult(null)
+            }
         }, FIX_TIMEOUT_MS)
     }
 
@@ -139,9 +165,12 @@ object LocationController {
 
     @SuppressLint("MissingPermission")
     private fun persist(
-        context: Context,
+        appContext: Context,
         location: Location,
         source: Source,
+        writeId: Long,
+        requestId: Long,
+        requestGate: LocationRequestGate,
         onResult: (Position?) -> Unit
     ) {
         val coordinates = Coordinates(
@@ -149,52 +178,86 @@ object LocationController {
             longitude = location.longitude,
             elevation = if (location.hasAltitude()) location.altitude else 0.0
         )
-        val zoneId = java.util.TimeZone.getDefault().id
-        val names = reverseGeocode(context, coordinates)
-        val settings = SettingsStore.get(context)
-        settings.latitude = coordinates.latitude
-        settings.longitude = coordinates.longitude
-        settings.elevationMeters = coordinates.elevation
-        settings.timezoneId = zoneId
-        settings.locationFixTime = System.currentTimeMillis()
-        if (names.first.isNotEmpty()) {
-            settings.cityName = names.first
-            settings.countryName = names.second
-        } else if (source == Source.GPS) {
-            val nearest = CityRepository.get(context).nearest(coordinates).firstOrNull()
-            if (nearest != null) {
-                settings.cityName = nearest.name
-                settings.countryName = nearest.country
+        persistenceExecutor.execute {
+            val zoneId = TimeZone.getDefault().id
+            val names = reverseGeocode(appContext, coordinates)
+            val nearest = if (
+                names.first.isBlank() && (source == Source.GPS || source == Source.CACHED)
+            ) {
+                runCatching { CityRepository.get(appContext).nearest(coordinates).firstOrNull() }
+                    .getOrNull()
+                    ?.takeIf { it.name.isNotBlank() }
+            } else {
+                null
+            }
+            val cityName = names.first.ifBlank { nearest?.name.orEmpty() }
+            val countryName = if (names.first.isNotBlank()) names.second else nearest?.country.orEmpty()
+
+            mainHandler.post {
+                val settings = SettingsStore.get(appContext)
+                val callbackIsCurrent = requestGate.isCurrent(requestId)
+                val gpsMode = settings.locationMode == SettingsStore.MODE_GPS
+                if (gpsMode && writeOrder.shouldApply(writeId)) {
+                    settings.latitude = coordinates.latitude
+                    settings.longitude = coordinates.longitude
+                    settings.elevationMeters = coordinates.elevation
+                    settings.timezoneId = zoneId
+                    settings.locationFixTime = System.currentTimeMillis()
+                    if (cityName.isNotBlank()) {
+                        settings.cityName = cityName
+                        settings.countryName = countryName
+                    }
+                    writeOrder.markApplied(writeId)
+                }
+                if (!callbackIsCurrent || !gpsMode) {
+                    onResult(null)
+                    return@post
+                }
+                onResult(
+                    Position(
+                        coordinates = coordinates,
+                        timezoneId = zoneId,
+                        cityName = cityName.ifBlank { settings.cityName },
+                        countryName = if (cityName.isNotBlank()) countryName else settings.countryName,
+                        source = source
+                    )
+                )
             }
         }
-        onResult(
-            Position(
-                coordinates = coordinates,
-                timezoneId = zoneId,
-                cityName = settings.cityName,
-                countryName = settings.countryName,
-                source = source
-            )
-        )
     }
 
     /**
      * Geocoding is best-effort: AOSP without Play Services often has no geocoder backend, and that
      * must not throw on the alarm path.
      */
-    private fun reverseGeocode(context: Context, coordinates: Coordinates): Pair<String, String> {
+    private fun reverseGeocode(appContext: Context, coordinates: Coordinates): Pair<String, String> {
         if (!Geocoder.isPresent()) return "" to ""
-        return runCatching {
-            val list: List<Address>? = Geocoder(App.effectiveContext(context), App.locale())
-                .getFromLocation(coordinates.latitude, coordinates.longitude, 1)
-            val address = list?.firstOrNull() ?: return "" to ""
-            val city = listOfNotNull(
-                address.locality, address.subLocality, address.adminArea, address.featureName
-            ).firstOrNull { !it.isNullOrBlank() } ?: ""
-            city to (address.countryName ?: "")
-        }.getOrDefault("" to "")
+        val lookup = geocodeExecutor.submit<Pair<String, String>> {
+            runCatching {
+                val list: List<Address>? = Geocoder(App.effectiveContext(appContext), App.locale())
+                    .getFromLocation(coordinates.latitude, coordinates.longitude, 1)
+                val address = list?.firstOrNull()
+                if (address == null) {
+                    "" to ""
+                } else {
+                    val city = LocationNamePolicy.cityName(
+                        address.locality, address.subLocality, address.adminArea, address.featureName
+                    )
+                    city to (address.countryName ?: "")
+                }
+            }.getOrDefault("" to "")
+        }
+        return try {
+            lookup.get(GEOCODE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        } catch (_: TimeoutException) {
+            lookup.cancel(true)
+            "" to ""
+        } catch (_: Exception) {
+            "" to ""
+        }
     }
 
     private const val FIX_TIMEOUT_MS = 25_000L
+    private const val GEOCODE_TIMEOUT_SECONDS = 5L
     private val MAX_CACHE_AGE: Duration = Duration.ofHours(12)
 }

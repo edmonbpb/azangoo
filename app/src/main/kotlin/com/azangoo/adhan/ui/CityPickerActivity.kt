@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
@@ -17,7 +18,12 @@ import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.data.City
 import com.azangoo.adhan.data.CityRepository
 import com.azangoo.adhan.data.CitySearchOnline
+import com.azangoo.adhan.data.LocationController
+import com.azangoo.adhan.data.LocationPermissionRequestState
+import com.azangoo.adhan.data.LocationPermissionResult
+import com.azangoo.adhan.data.LocationRequestGate
 import com.azangoo.adhan.data.PersianText
+import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityCityPickerBinding
 
@@ -40,6 +46,38 @@ class CityPickerActivity : LocalizedActivity() {
     private lateinit var settings: SettingsStore
     private val handler = Handler(Looper.getMainLooper())
     private val online = CitySearchOnline()
+
+    /** The device button stays disabled while permission or a one-shot fix is pending. */
+    private var findingLocation = false
+
+    /** Manual selection and newer requests make replies from older fixes or prompts irrelevant. */
+    private val locationRequestGate = LocationRequestGate()
+    private var activeLocationFixRequestId = 0L
+    private val locationPermissionRequests = LocationPermissionRequestState()
+    private var locationPermissionRequestId = 0L
+
+    private val askLocation = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val granted = grants.values.any { it } && LocationController.hasPermission(this)
+        when (locationPermissionRequests.result(locationPermissionRequestId, granted)) {
+            LocationPermissionResult.CURRENT_GRANTED -> {
+                locationPermissionRequestId = 0L
+                requestLocationFix()
+            }
+            LocationPermissionResult.CURRENT_DENIED -> {
+                locationPermissionRequestId = 0L
+                findingLocation = false
+                activeLocationFixRequestId = 0L
+                locationRequestGate.next()
+                binding.buttonUseDevice.isEnabled = true
+                settings.locationMode = SettingsStore.MODE_MANUAL
+                AlarmScheduler.rescheduleAll(this, "gps-mode")
+                binding.textDeviceLocation.text = getString(R.string.location_permission_needed)
+            }
+            LocationPermissionResult.STALE -> Unit
+        }
+    }
 
     /** Rows from the bundled CSV, shown first. */
     private var offlineResults: List<City> = emptyList()
@@ -65,6 +103,7 @@ class CityPickerActivity : LocalizedActivity() {
         setContentView(binding.root)
         cities = CityRepository.get(this)
         settings = SettingsStore.get(this)
+        restoreLocationState(savedInstanceState)
 
         binding.buttonBack.setOnClickListener { finish() }
         binding.editSearch.addTextChangedListener(debounceWatcher())
@@ -72,6 +111,45 @@ class CityPickerActivity : LocalizedActivity() {
         offlineResults = cities.popular
         render()
         binding.textCount.text = getString(R.string.cities_available, cities.size)
+        resumeLocationFixIfNeeded()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_FINDING_LOCATION, findingLocation)
+        outState.putLong(STATE_LOCATION_PERMISSION_REQUEST_ID, locationPermissionRequestId)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun restoreLocationState(savedInstanceState: Bundle?) {
+        findingLocation = savedInstanceState?.getBoolean(STATE_FINDING_LOCATION, false) ?: false
+        locationPermissionRequestId = savedInstanceState?.getLong(
+            STATE_LOCATION_PERMISSION_REQUEST_ID, 0L
+        ) ?: 0L
+        if (locationPermissionRequestId != 0L) {
+            locationPermissionRequests.begin(locationPermissionRequestId)
+            locationRequestGate.advanceTo(locationPermissionRequestId)
+        }
+        binding.buttonUseDevice.isEnabled = !findingLocation
+        if (findingLocation) {
+            binding.textDeviceLocation.text = getString(R.string.location_finding)
+        } else {
+            binding.textDeviceLocation.text = ScheduleRepository.get(this).positionLabel(this)
+        }
+    }
+
+    private fun resumeLocationFixIfNeeded() {
+        if (!findingLocation || locationPermissionRequestId != 0L) return
+        if (settings.locationMode != SettingsStore.MODE_GPS) {
+            findingLocation = false
+            binding.buttonUseDevice.isEnabled = true
+            binding.textDeviceLocation.text = ScheduleRepository.get(this).positionLabel(this)
+        } else if (!LocationController.hasPermission(this)) {
+            findingLocation = false
+            binding.buttonUseDevice.isEnabled = true
+            binding.textDeviceLocation.text = getString(R.string.location_permission_needed)
+        } else {
+            requestLocationFix()
+        }
     }
 
     /**
@@ -211,6 +289,11 @@ class CityPickerActivity : LocalizedActivity() {
     }
 
     private fun choose(city: City) {
+        locationRequestGate.next()
+        activeLocationFixRequestId = 0L
+        locationPermissionRequestId = 0L
+        locationPermissionRequests.cancel()
+        findingLocation = false
         settings.locationMode = SettingsStore.MODE_MANUAL
         settings.latitude = city.latitude
         settings.longitude = city.longitude
@@ -224,24 +307,79 @@ class CityPickerActivity : LocalizedActivity() {
         finish()
     }
 
-    /** Falls back to GPS; the permission prompt belongs to the main screen, not here. */
+    /** Selects GPS and keeps the picker open while the detected place name is resolved. */
     private fun useDeviceLocation() {
+        if (findingLocation) return
         settings.locationMode = SettingsStore.MODE_GPS
         settings.onboardingDone = true
         AlarmScheduler.rescheduleAll(this, "gps-mode")
-        finish()
+        if (LocationController.hasPermission(this)) {
+            requestLocationFix()
+        } else {
+            activeLocationFixRequestId = 0L
+            findingLocation = true
+            val requestId = locationRequestGate.next()
+            locationPermissionRequestId = requestId
+            locationPermissionRequests.begin(requestId)
+            binding.buttonUseDevice.isEnabled = false
+            binding.textDeviceLocation.text = getString(R.string.location_finding)
+            askLocation.launch(LOCATION_PERMISSIONS)
+        }
+    }
+
+    private fun requestLocationFix() {
+        if (settings.locationMode != SettingsStore.MODE_GPS ||
+            !LocationController.hasPermission(this) || isDestroyed
+        ) {
+            return
+        }
+        findingLocation = true
+        binding.buttonUseDevice.isEnabled = false
+        binding.textDeviceLocation.text = getString(R.string.location_finding)
+        val callbackRequestId = locationRequestGate.next()
+        activeLocationFixRequestId = callbackRequestId
+        LocationController.updatePosition(
+            this, force = false, requestGate = locationRequestGate
+        ) { position ->
+            if (callbackRequestId != activeLocationFixRequestId ||
+                settings.locationMode != SettingsStore.MODE_GPS || isFinishing || isDestroyed
+            ) {
+                return@updatePosition
+            }
+            activeLocationFixRequestId = 0L
+            findingLocation = false
+            binding.buttonUseDevice.isEnabled = true
+            binding.textDeviceLocation.text = if (position == null) {
+                getString(R.string.location_fix_failed)
+            } else {
+                ScheduleRepository.get(this).positionLabel(this)
+            }
+            if (position != null) {
+                AlarmScheduler.rescheduleAll(this, "gps-fix")
+                setResult(RESULT_OK, Intents.main(this))
+            }
+        }
     }
 
     override fun onDestroy() {
+        locationRequestGate.next()
+        activeLocationFixRequestId = 0L
         online.cancel()
         super.onDestroy()
     }
 
     private companion object {
+        const val STATE_FINDING_LOCATION = "findingLocation"
+        const val STATE_LOCATION_PERMISSION_REQUEST_ID = "locationPermissionRequestId"
         const val VISIBLE_RESULTS = 120
         const val SEARCH_DELAY_MS = 220L
 
         /** Two characters: "ته" is already a useful Persian prefix, one is not. */
         const val MIN_ONLINE_QUERY = 2
+
+        val LOCATION_PERMISSIONS = arrayOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        )
     }
 }

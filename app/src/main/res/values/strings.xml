@@ -17,6 +17,10 @@
     <!-- location -->
     <string name="current_location">Current location</string>
     <string name="not_set">Not set</string>
+    <string name="prayer_horizon">Prayer horizon: %1$s</string>
+    <string name="location_finding">Finding location…</string>
+    <string name="location_permission_needed">Location permission is needed to detect the place name.</string>
+    <string name="location_fix_failed">Location could not be detected. The previous name is still shown.</string>
     <string name="locating">Finding your location…</string>
     <string name="cities_available">%1$d cities available offline</string>
     <string name="cities_search_online">Search online</string>
@@ -146,7 +150,8 @@
     <string name="sound_azan_qatar">Adhan from Doha, Qatar (Fajr)</string>
     <string name="sound_azan_suraihi">Adhan — Abdulmajid al-Suraihi</string>
     <string name="sound_azan_fouad">Adhan — Fouad Adan</string>
-    <string name="sound_azan_sib">Sibseiah Adhan (random from collection)</string>
+    <string name="sound_azan_sib_number">Sibseiah Adhan %1$s</string>
+    <string name="sound_play_failed">This sound could not be played.</string>
     <string name="sound_azan_harak">Adhan — Abdulnasser Harak (Egypt)</string>
     <string name="sound_azan_01">Adhan 1 — Ghasem Razi’i</string>
     <string name="sound_azan_02">Adhan 2 — Hasan Rezaian</string>
