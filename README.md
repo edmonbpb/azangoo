@@ -97,8 +97,9 @@ Without `-I` the build talks to `google()` and `mavenCentral()` as normal.
 Verified on an Android 10 (API 29) emulator with the app's process stopped and the screen asleep: an
 `AlarmReceiver` broadcast brought up `AdhanService`, requested exclusive audio focus, posted the
 `CATEGORY_ALARM` notification and ran `AdhanActivity` over the keyguard through its full-screen
-intent. Release APK: 2.3 MB, of which 810 KB is the bundled Adhan recording and 714 KB the city
-gazetteer.
+intent. Release APK: 30.42 MB, of which 28.25 MB is the bundled Adhan audio (53 Ogg/Vorbis tracks,
+stored uncompressed) and 714 KB the city gazetteer. The per-track licence and encoding notes are in
+`ASSETS.md` §1.
 
 `:app:testDebugUnitTest` is 44 tests, including a comparison against 47 rows of published timetables.
 `lintVitalRelease` reports one error, `ExpiredTargetSdkVersion`, which is the point of `## Why

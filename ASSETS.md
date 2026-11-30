@@ -157,6 +157,10 @@ sha256    adbac67e0c6a1fa1d5e8493a603eab6abd162c2fa98cfce2daee25944c518fcc
 perceived loudness (-17.5 / -17.9 / -17.9 LUFS) so a chime → Adhan sequence does
 not jump in level, and none clips on playback.
 
+That budget held until the named-reciter sets were added. `res/raw` is now 53 files and
+29 629 608 B (28.25 MiB) — see §1.5 to §1.7 for what each group contributes — so the 3 MB figure
+no longer describes the app; the Sibseiah collection (§1.7) alone is 24.26 MiB of it.
+
 ### 1.5 Four more muezzins — `azan_*.ogg`
 
 Added 2026-11-18 at the user's request for a choice of reciters. Every source was
@@ -259,7 +263,60 @@ muezzin would repeat work the string table already does; the number is what the 
 | 11 | `azan_11` | محمد طوخی | `13920305000950.mp3` |
 | 12 | `azan_12` | محمدحسین ابوزید | `13920305000954.mp3` |
 
-### 1.7 Build compatibility notes
+### 1.7 Thirty-four Sibseiah recitations — `azan_sib_01.ogg` … `azan_sib_34.ogg`
+
+Added 2026-11-25 from the collection the owner supplied as `azan_sib_01.mp3` … `azan_sib_35.mp3`,
+which now live in `audio-sources/sibseiah/` (gitignored, 90.51 MB, stereo 8–128 kbit/s). Re-encoded
+2026-11-30 to the same house standard as §1.5–§1.6, which cut the shipped payload by 43 %.
+
+**Licence: not free — the same terms as §1.6.** The files come from the same commercial vendor
+(<https://sibesiah.com/>), whose terms claim exclusive distribution rights. They are in this
+repository because the owner asked for them by name; the repo stays private and no APK containing
+them should be published. See §1.6 for the quoted terms.
+
+**35 source files, 34 recordings.** `azan_sib_05.mp3` is byte-identical to `azan_sib_04.mp3`
+(both SHA-256 `EAEEC64D037F742AD17BD0627D58095CCD86CA8FEEAA2077946A1EC08292374D`), so it would have
+put one recitation in the picker twice under two labels. The duplicate is dropped and the rest shift
+down, which keeps `sibResources[index - 1]` positional and the numbering contiguous:
+
+| resource | source file |
+|---|---|
+| `azan_sib_01` … `azan_sib_04` | `azan_sib_01.mp3` … `azan_sib_04.mp3` |
+| `azan_sib_05` … `azan_sib_34` | `azan_sib_06.mp3` … `azan_sib_35.mp3` |
+
+`BundledSoundTest.noTwoSibTracksAreTheSameRecording` hashes every shipped track and fails if two
+are the same recording, so a future duplicate cannot slip back in.
+
+**Encoding** (ffmpeg 9.0.1), two passes per file, always from the original MP3 so no generation loss
+is stacked on top of the previous encode:
+
+```bash
+# pass 1 — measure only, nothing written
+ffmpeg -hide_banner -nostats -i INPUT.mp3 -map 0:a:0 -vn \
+  -af "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=11:print_format=json" -f null -
+# pass 2 — encode once, gain applied linearly using the measured values
+ffmpeg -y -v error -i INPUT.mp3 -map 0:a:0 -vn \
+  -af "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=11:measured_I=<input_i>:measured_TP=<input_tp>:measured_LRA=<input_lra>:measured_thresh=<input_thresh>:offset=<target_offset>:linear=true" \
+  -ar 22050 -ac 1 -c:a libvorbis -b:a 24k OUTPUT.ogg
+```
+
+**Size.** 34 files, **25 440 157 B = 24.26 MiB** (9 673.8 s ≈ 161.2 min of audio, ≈ 21 kbit/s
+average). The previous `-q:a 4` encode of 35 files was 44 978 050 B = 42.89 MiB, so the set is
+**19 537 893 B (43.4 %) smaller** and `res/raw` goes from 46.89 MiB to **28.25 MiB** (53 files,
+29 629 608 B). Measured APK after a `clean` build: debug 38 510 481 B (36.73 MiB), release
+31 900 057 B (30.42 MiB); in both all 53 `.ogg` entries are stored uncompressed
+(`compressed == stored`), which `AdhanPlayer`'s `openRawResourceFd` path requires.
+
+**Loudness.** Every shipped track was re-measured with `ebur128` rather than trusting loudnorm's own
+report. 33 of the 34 landed between −17.8 and −19.0 LUFS. One did not: `azan_sib_03` measured
+−27.3 LUFS, 9 dB below the rest, because its stereo channels partially cancel when folded to mono
+(left −12.3 LUFS, right −12.4 LUFS, stereo sum −9.4 LUFS, mono fold −18.9 LUFS). Loudnorm measured
+the stereo sum, decided the file was already loud, and attenuated it by 8.6 dB — a level a phone's
+single speaker would reveal. It was re-encoded with the mono fold placed **before** loudnorm
+(`aformat=sample_rates=22050:channel_layouts=mono` ahead of the filter) and now measures −17.9 LUFS.
+Final range −17.8 … −19.0 LUFS, mean −18.0, sample peaks −0.3 … −14.0 dBFS.
+
+### 1.8 Build compatibility notes
 
 
 
