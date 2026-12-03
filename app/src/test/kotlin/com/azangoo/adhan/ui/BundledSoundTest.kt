@@ -1,27 +1,26 @@
 package com.azangoo.adhan.ui
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
 import java.io.File
 import java.security.MessageDigest
-import java.util.Locale
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Why this is a test and not a checklist
  *
- * A bundled sound needs three things to reach the user: an entry in `bundledOptions`, a mapping or
- * direct resource reference in `SoundResolver.bundledResId`, and a `<name>.ogg` in `res/raw`. Miss the
- * resolver entry and the picker shows a name whose preview plays nothing; miss the picker entry and
- * the file rides in the APK invisible.
+ * A bundled sound needs three things to reach the user: an entry in `bundledOptions`, a row in
+ * `SoundResolver.bundledResId`, and a `<name>.ogg` in `res/raw`. Miss the resolver row and the
+ * picker shows a name whose preview plays nothing; miss the picker entry and the file rides in the
+ * APK invisible.
  * Neither is a compile error, and neither shows up until someone taps the row on a phone.
- * The picker, the resolver, and res/raw must agree: a missing mapping or file can leave a selectable
- * name silent. The Sib collection is checked as thirty-four OGG tracks in `sibResources`, with
- * `bundledResId` using stable indexed access instead of a random-selection branch.
+ *
+ * The shipped set is four recitations plus `chime` and `beep`. The wider collections that used to
+ * ship (twelve numbered adhans and thirty-four Sibseiah recitations) were removed on 2026-12-03, so
+ * the same three-part rule is now checked against six files instead of fifty-three.
  *
  * The source tree is read as text and XML on the JVM - no Android classes, no resource ids - so the
  * check runs on the same machine that edits the files.
@@ -59,26 +58,29 @@ class BundledSoundTest {
         assertTrue("Bundled sounds that cannot be played as offered: $offenders", offenders.isEmpty())
     }
 
-    // SoundSpecTest owns Sib membership; this guard keeps every fixed azan file visible in the picker.
+    // Nothing may ride in the APK without a picker row: a file no option names is dead weight, and
+    // on a 1-2 GB device those megabytes are what the reduction exists to give back.
     @Test
-    fun everyAzanFileIsOfferedInThePicker() {
+    fun everyShippedOggIsOfferedInThePicker() {
         val catalog = catalog()
         val rawDir = locate("src/main/res/raw")
         val shipped = (rawDir.listFiles() ?: emptyArray())
-            .filter {
-                it.isFile && it.name.startsWith("azan_") && it.name.endsWith(".ogg") &&
-                    !it.name.startsWith("azan_sib_")
-            }
+            .filter { it.isFile && it.name.endsWith(".ogg") }
             .map { it.name.removeSuffix(".ogg") }
             .sorted()
-        assertTrue("No fixed azan_*.ogg file found in res/raw; the resource directory parse is broken", shipped.isNotEmpty())
+        assertTrue("No .ogg file found in res/raw; the resource directory parse is broken", shipped.isNotEmpty())
 
         val offered = catalog.offeredAssets
         val orphans = shipped.filter { it !in offered }
         assertTrue(
-            "These fixed res/raw files start with azan_ but are not offered in SoundSpec.bundledOptions, " +
-                "so the user can never choose them: $orphans",
+            "These res/raw files are not offered in SoundSpec.bundledOptions, so the user can never " +
+                "choose them: $orphans",
             orphans.isEmpty()
+        )
+        assertEquals(
+            "The shipped set is four recitations plus chime and beep; res/raw holds: $shipped",
+            listOf("adhan", "azan_fouad", "azan_qatar", "azan_suraihi", "beep", "chime"),
+            shipped
         )
     }
 
@@ -94,7 +96,7 @@ class BundledSoundTest {
             .sorted()
             .toList()
         assertTrue(
-            "SettingsActivity.soundName references no sound_azan_* string, so the four new muezzins " +
+            "SettingsActivity.soundName references no sound_azan_* string, so the four recitations " +
                 "would all fall through to the 'chosen by you' label",
             used.isNotEmpty()
         )
@@ -118,40 +120,6 @@ class BundledSoundTest {
         assertTrue("Sound labels without a translation: $offenders", offenders.isEmpty())
     }
 
-    // SoundSpecTest pins exact Sib membership; this guard pins each OGG, the ordered resource list,
-    // and the resolver's indexed access to that list.
-    @Test
-    fun everySibTrackHasAnOggFileAndADirectResolverReference() {
-        val catalog = catalog()
-        val rawDir = locate("src/main/res/raw")
-        val expected = (1..34).map { String.format(Locale.ROOT, "azan_sib_%02d", it) }
-        val offenders = ArrayList<String>()
-
-        assertEquals(
-            "SoundResolver.sibResources must list R.raw.azan_sib_01 through R.raw.azan_sib_34 " +
-                "in exact order, with no missing, duplicate, or extra entries",
-            expected,
-            catalog.sibResources
-        )
-        for (asset in expected) {
-            if (!File(rawDir, "$asset.ogg").isFile) {
-                offenders.add("res/raw/$asset.ogg does not exist")
-            }
-        }
-
-        val resolverCode = codeWithoutCommentsOrLiterals(catalog.resolverBody)
-        assertTrue(
-            "SoundResolver.bundledResId does not use sibResources[index - 1], so a chosen Sib track is not stable",
-            Regex("""\bsibResources\s*\[\s*[A-Za-z_][A-Za-z0-9_]*\s*-\s*1\s*\]""")
-                .containsMatchIn(resolverCode)
-        )
-        assertFalse(
-            "SoundResolver.bundledResId still contains a random-selection branch, so a chosen Sib track is not stable",
-            Regex("""\.\s*random\s*\(\s*\)""").containsMatchIn(resolverCode)
-        )
-        assertTrue("Bundled Sib tracks that cannot be chosen and played: $offenders", offenders.isEmpty())
-    }
-
     @Test
     fun noAzanMp3Remains() {
         val rawDir = locate("src/main/res/raw")
@@ -165,16 +133,15 @@ class BundledSoundTest {
         )
     }
 
-    // The downloaded Sibseiah collection contained a byte-identical pair (its fourth and fifth
-    // files), which would have offered one recitation twice under two picker labels. The fifth was
-    // dropped and the rest renumbered; this guard makes any future batch that repeats a recording
-    // fail the build instead of quietly shipping a duplicate to the phone.
+    // The removed collections included a byte-identical pair, which would have offered one recitation
+    // twice under two picker labels. The same guard now covers the reduced six so a future batch that
+    // repeats a recording fails the build instead of quietly shipping a duplicate to the phone.
     @Test
-    fun noTwoSibTracksAreTheSameRecording() {
+    fun noTwoShippedSoundsAreTheSameRecording() {
         val rawDir = locate("src/main/res/raw")
         val byDigest = LinkedHashMap<String, MutableList<String>>()
         (rawDir.listFiles() ?: emptyArray())
-            .filter { it.isFile && it.name.startsWith("azan_sib_") && it.name.endsWith(".ogg") }
+            .filter { it.isFile && it.name.endsWith(".ogg") }
             .sortedBy { it.name }
             .forEach { file ->
                 val digest = MessageDigest.getInstance("SHA-256")
@@ -185,13 +152,13 @@ class BundledSoundTest {
 
         val duplicates = byDigest.values.filter { it.size > 1 }
         assertTrue(
-            "These Sib tracks are byte-identical, so the picker offers one recitation twice: " +
+            "These bundled sounds are byte-identical, so the picker offers one recording twice: " +
                 duplicates,
             duplicates.isEmpty()
         )
         assertEquals(
-            "The 34 shipped Sib tracks must all be distinct recordings",
-            34,
+            "The six shipped sounds must all be distinct recordings",
+            6,
             byDigest.size
         )
     }
@@ -206,11 +173,7 @@ class BundledSoundTest {
         /** Asset key -> the `R.raw.<name>` target of its row in `bundledResId`. */
         val rows: Map<String, String>,
         /** Resource names that appear as direct `R.raw.<name>` references in `bundledResId`. */
-        val directResources: Set<String>,
-        /** Resource names that appear as direct `R.raw.<name>` references in `sibResources`, in order. */
-        val sibResources: List<String>,
-        /** The already-extracted body of `SoundResolver.bundledResId`. */
-        val resolverBody: String
+        val directResources: Set<String>
     ) {
         val offeredAssets: Set<String>
             get() = options.mapNotNull { assets[it] }.toSet()
@@ -248,71 +211,22 @@ class BundledSoundTest {
             options.isNotEmpty()
         )
 
-        val resolverBody = bundledResIdBody(source)
-        val directResources = rawResourceNames(resolverBody).toSet()
-        val sibResources = rawResourceNames(sibResourcesInitializer(source))
         val table = Regex("""val\s+table\s*=\s*mapOf\(([^)]*)\)""")
-            .find(resolverBody)?.groupValues?.get(1)
+            .find(source)?.groupValues?.get(1)
             .orEmpty()
+        assertTrue(
+            "Could not read `val table = mapOf(...)` from SoundResolver in SoundSpec.kt; " +
+                "the source parse is broken",
+            table.isNotEmpty()
+        )
+        val directResources = rawResourceNames(table).toSet()
         val rows = Regex(
             """"([^"]+)"\s+to\s+(?:com\.azangoo\.adhan\.)?R\.raw\.([A-Za-z0-9_]+)"""
         )
             .findAll(table)
             .associate { it.groupValues[1] to it.groupValues[2] }
 
-        return Catalog(options, assets, rows, directResources, sibResources, resolverBody)
-    }
-
-    private fun sibResourcesInitializer(source: String): String {
-        val declaration = Regex(
-            """(?m)^[ \t]*private\s+val\s+sibResources\s*=\s*listOf\s*\("""
-        ).find(source) ?: throw AssertionError(
-            "Could not find SoundResolver.sibResources = listOf(...) in SoundSpec.kt"
-        )
-        val initializerStart = declaration.range.last + 1
-        var depth = 1
-        var index = initializerStart
-        while (index < source.length) {
-            val skippedTo = skipCommentOrLiteral(source, index)
-            if (skippedTo != null) {
-                index = skippedTo
-                continue
-            }
-            when (source[index]) {
-                '(' -> depth++
-                ')' -> {
-                    depth--
-                    if (depth == 0) return source.substring(initializerStart, index)
-                }
-            }
-            index++
-        }
-        throw AssertionError("Could not find the closing parenthesis of SoundResolver.sibResources")
-    }
-
-    private fun bundledResIdBody(source: String): String {
-        val signature = Regex(
-            """(?m)^[ \t]*fun\s+bundledResId\s*\([^)]*\)[^{]*\{"""
-        ).find(source) ?: throw AssertionError("Could not find SoundResolver.bundledResId in SoundSpec.kt")
-        val bodyStart = signature.range.last + 1
-        var depth = 1
-        var index = bodyStart
-        while (index < source.length) {
-            val skippedTo = skipCommentOrLiteral(source, index)
-            if (skippedTo != null) {
-                index = skippedTo
-                continue
-            }
-            when (source[index]) {
-                '{' -> depth++
-                '}' -> {
-                    depth--
-                    if (depth == 0) return source.substring(bodyStart, index)
-                }
-            }
-            index++
-        }
-        throw AssertionError("Could not find the closing brace of SoundResolver.bundledResId")
+        return Catalog(options, assets, rows, directResources)
     }
 
     private fun rawResourceNames(source: String): List<String> =

@@ -1,7 +1,10 @@
 # Azangoo — آذان for Android 10 Go Edition
 
-An offline call-to-prayer app for the lowest-spec devices: 1–2 GB RAM, Android 10 (Go),
-no Google Play Services, no network, no accounts.
+An offline-first call-to-prayer app for the lowest-spec devices: 1–2 GB RAM, Android 10 (Go),
+no Google Play Services, no accounts. Prayer times, location and alarms never leave the phone;
+the only network call is the optional city lookup in `CitySearchOnline`, which sends just the text
+typed into the search box. See [docs/PRIVACY-POLICY.md](docs/PRIVACY-POLICY.md) and
+[docs/DATA-SAFETY.md](docs/DATA-SAFETY.md).
 
 `minSdk 26 · targetSdk 29 · compileSdk 34 · Kotlin · Views (no Compose) · no Play Services`
 
@@ -79,7 +82,7 @@ buildable on the same class of machine that runs the app.
 ## Building and verifying
 
 ```
-./gradlew :app:testDebugUnitTest     # 44 tests, incl. the 47-row published-times fixture
+./gradlew :app:testDebugUnitTest     # 197 tests, incl. the 47-row published-times fixture
 ./gradlew :app:assembleDebug
 ```
 
@@ -97,11 +100,11 @@ Without `-I` the build talks to `google()` and `mavenCentral()` as normal.
 Verified on an Android 10 (API 29) emulator with the app's process stopped and the screen asleep: an
 `AlarmReceiver` broadcast brought up `AdhanService`, requested exclusive audio focus, posted the
 `CATEGORY_ALARM` notification and ran `AdhanActivity` over the keyguard through its full-screen
-intent. Release APK: 30.42 MB, of which 28.25 MB is the bundled Adhan audio (53 Ogg/Vorbis tracks,
-stored uncompressed) and 714 KB the city gazetteer. The per-track licence and encoding notes are in
-`ASSETS.md` §1.
+intent. Release APK: 3.59 MB, of which 1.44 MB is the bundled Adhan audio (six Ogg/Vorbis tracks,
+stored uncompressed) and 714 KB the city gazetteer. The per-track ownership and encoding notes are in
+`ASSETS.md` §1.6.
 
-`:app:testDebugUnitTest` is 44 tests, including a comparison against 47 rows of published timetables.
+`:app:testDebugUnitTest` is 197 tests, including a comparison against 47 rows of published timetables.
 `lintVitalRelease` reports one error, `ExpiredTargetSdkVersion`, which is the point of `## Why
 targetSdk 29` above rather than something to fix; the app is built for sideloading onto Android 10 Go
 handsets, not for Play.
@@ -130,7 +133,8 @@ See [`ASSETS.md`](ASSETS.md) for provenance, licence and the exact commands used
 - `assets/cities.csv` — 34 148 cities from GeoNames `cities15000` (CC-BY 4.0), with IANA zones and
   SRTM elevation where GeoNames had none
 
-The code is MIT (see [`LICENSE`](LICENSE)); asset licences are listed per file in `ASSETS.md`.
+The code is MIT (see [`LICENSE`](LICENSE)); asset ownership is recorded per file in `ASSETS.md`
+§1.6.
 
 ## Layout of the source
 

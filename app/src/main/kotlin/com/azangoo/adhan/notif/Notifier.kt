@@ -1,5 +1,6 @@
 package com.azangoo.adhan.notif
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -135,7 +136,14 @@ object Notifier {
 
     fun notificationIdFor(eventId: Int): Int = 2000 + (eventId % 400)
 
-    /** Posts through [NotificationManagerCompat] so the SDK-level checks stay in one place. */
+    /**
+     * Posts through [NotificationManagerCompat] so the SDK-level checks stay in one place.
+     *
+     * Lint cannot see through [canPostNotifications]: it reads areNotificationsEnabled(), which is
+     * false exactly when POST_NOTIFICATIONS is denied on API 33+, so notify() below is already
+     * guarded and the check is deliberately not repeated here.
+     */
+    @SuppressLint("MissingPermission")
     fun post(context: Context, id: Int, notification: Notification) {
         if (!canPostNotifications(context)) {
             android.util.Log.w(TAG, "notifications are disabled on this device; alert $id skipped")

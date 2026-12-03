@@ -39,7 +39,6 @@ import com.azangoo.adhan.notif.AdhanDisplayMode
 import com.azangoo.adhan.notif.AdhanLaunchPlanner
 import com.azangoo.adhan.overlay.OverlayAccess
 import com.azangoo.adhan.overlay.OverlayService
-import com.azangoo.adhan.util.TimeFormat
 
 /**
  * Every preference the app has, in one scrolling list built from two row layouts.
@@ -103,6 +102,19 @@ class SettingsActivity : LocalizedActivity() {
         resumeLocationFixIfNeeded()
     }
 
+    /**
+     * The city picker writes the stored city while this activity is stopped, so the location row would
+     * keep naming the previous city until the screen is recreated.
+     */
+    override fun onResume() {
+        super.onResume()
+        val label = ScheduleRepository.get(this).positionLabel(this)
+        if (label != shownPositionLabel) {
+            shownPositionLabel = label
+            rebuildSoon()
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(STATE_FINDING_LOCATION, findingLocation)
         outState.putLong(STATE_LOCATION_PERMISSION_REQUEST_ID, locationPermissionRequestId)
@@ -150,13 +162,18 @@ class SettingsActivity : LocalizedActivity() {
         super.onDestroy()
     }
 
+    /** The location row's text as last painted; the picker can change it behind this screen. */
+    private var shownPositionLabel: String? = null
+
     private fun build() {
         val root: LinearLayout = binding.settingsContainer
         root.removeAllViews()
 
         section(R.string.section_location)
+        val positionLabel = ScheduleRepository.get(this).positionLabel(this)
+        shownPositionLabel = positionLabel
         valueRow(
-            R.string.pref_position, ScheduleRepository.get(this).positionLabel(this),
+            R.string.pref_position, positionLabel,
             onClick = { startActivity(Intents.cityPicker(this)) }
         )
         switchRow(
@@ -683,32 +700,12 @@ class SettingsActivity : LocalizedActivity() {
     private fun soundLabel(prayer: Prayer) = soundName(settings.soundFor(prayer))
 
     private fun soundName(spec: SoundSpec): String {
-        if (spec.value.startsWith("azan_sib_")) {
-            val index = SoundSpec.sibIndex(spec.value) ?: return getString(R.string.sound_custom)
-            return getString(
-                R.string.sound_azan_sib_number,
-                TimeFormat.number(index, App.locale())
-            )
-        }
         return getString(
             when (spec) {
                 SoundSpec.BUNDLED_ADHAN -> R.string.sound_adhan
                 SoundSpec.BUNDLED_AZAN_QATAR -> R.string.sound_azan_qatar
                 SoundSpec.BUNDLED_AZAN_SURAIHI -> R.string.sound_azan_suraihi
                 SoundSpec.BUNDLED_AZAN_FOUAD -> R.string.sound_azan_fouad
-                SoundSpec.BUNDLED_AZAN_HARAK -> R.string.sound_azan_harak
-                SoundSpec.BUNDLED_AZAN_01 -> R.string.sound_azan_01
-                SoundSpec.BUNDLED_AZAN_02 -> R.string.sound_azan_02
-                SoundSpec.BUNDLED_AZAN_03 -> R.string.sound_azan_03
-                SoundSpec.BUNDLED_AZAN_04 -> R.string.sound_azan_04
-                SoundSpec.BUNDLED_AZAN_05 -> R.string.sound_azan_05
-                SoundSpec.BUNDLED_AZAN_06 -> R.string.sound_azan_06
-                SoundSpec.BUNDLED_AZAN_07 -> R.string.sound_azan_07
-                SoundSpec.BUNDLED_AZAN_08 -> R.string.sound_azan_08
-                SoundSpec.BUNDLED_AZAN_09 -> R.string.sound_azan_09
-                SoundSpec.BUNDLED_AZAN_10 -> R.string.sound_azan_10
-                SoundSpec.BUNDLED_AZAN_11 -> R.string.sound_azan_11
-                SoundSpec.BUNDLED_AZAN_12 -> R.string.sound_azan_12
                 SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
                 SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
                 SoundSpec.SILENT -> R.string.sound_silent

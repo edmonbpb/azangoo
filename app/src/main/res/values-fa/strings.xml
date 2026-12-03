@@ -124,21 +124,7 @@
     <string name="sound_azan_qatar">اذان فجر دوحه (قطر)</string>
     <string name="sound_azan_suraihi">اذان عبدالمجید السریحی</string>
     <string name="sound_azan_fouad">اذان فؤاد ادان</string>
-    <string name="sound_azan_sib_number">اذان سیب‌سیاه %1$s</string>
     <string name="sound_play_failed">این صدا پخش نشد.</string>
-    <string name="sound_azan_harak">اذان عبدالناصر حرک (مصر)</string>
-    <string name="sound_azan_01">۱. اذان قاسم رضیعی</string>
-    <string name="sound_azan_02">۲. اذان حسن رضائیان</string>
-    <string name="sound_azan_03">۳. اذان حسین صبحدل</string>
-    <string name="sound_azan_04">۴. اذان حسین کرمی</string>
-    <string name="sound_azan_05">۵. اذان حسینعلی شریف</string>
-    <string name="sound_azan_06">۶. اذان راغب مصطفی غلوش</string>
-    <string name="sound_azan_07">۷. اذان سعید طوسی</string>
-    <string name="sound_azan_08">۸. اذان مرتضی سادات فاطمی</string>
-    <string name="sound_azan_09">۹. اذان کریم منصوری</string>
-    <string name="sound_azan_10">۱۰. اذان محمد آقاتی</string>
-    <string name="sound_azan_11">۱۱. اذان محمد طوخی</string>
-    <string name="sound_azan_12">۱۲. اذان محمدحسین ابوزید</string>
     <string name="sound_chime">زنگ ملایم</string>
     <string name="sound_beep">بوق کوتاه</string>
     <string name="sound_silent">بی‌صدا</string>
@@ -262,6 +248,7 @@
     <string name="qibla_title">جهت قبله</string>
     <!-- قبله‌نمای زنده و حالت بدونِ قبله‌نما -->
     <string name="compass_north">ش</string>
+    <string name="qibla_marker">قبله</string>
     <string name="compass_east">شر</string>
     <string name="compass_south">ج</string>
     <string name="compass_west">غ</string>
@@ -286,7 +273,7 @@
     <string name="qibla_near_kaaba">در کمتر از ۱ کیلومتری کعبه هستی — راهنمای جهت متوقف است.</string>
     <string name="qibla_show_advanced">نمایش اطلاعات پیشرفته</string>
     <string name="qibla_hide_advanced">پنهان‌کردن اطلاعات پیشرفته</string>
-    <string name="qibla_advanced">جهت %1$.1f° · قبله %2$.1f° · انحراف %3$.1f°\nسنسور: %4$s · دقت: %5$s\nمنبع: %6$s · آخرین موقعیت: %7$s دقیقه پیش</string>
+    <string name="qibla_advanced">جهت %1$.1f° · قبله %2$.1f° · انحراف %3$.1f°\nسنسور: %4$s · دقت: %5$s\nمنبع: %6$s · آخرین موقعیت: %7$d دقیقه پیش</string>
     <string name="qibla_accuracy_good">خوب</string>
     <string name="qibla_accuracy_low">کم</string>
     <string name="qibla_sensor_rotation">بردار چرخش</string>
@@ -462,4 +449,16 @@
     <string name="event_mabath">مبعث پیامبر اکرم (ص)</string>
     <string name="event_mahdi_birth">ولادت امام مهدی (عج)</string>
     <string name="event_ali_martyrdom">شهادت امام علی (ع)</string>
+
+    <!-- ساعت گوشی در برابر ساعت رسمی کشور انتخابی. نام‌های داخل گیومه از ClockLabels می‌آید و به
+         زبان منوی خود گوشی است، نه زبان برنامه: کاربر باید همان ردیف را در تنظیمات پیدا کند. -->
+    <string name="clock_notice_title_zone">ساعت گوشی با ساعت رسمی %1$s هم‌خوانی ندارد</string>
+    <string name="clock_notice_body_zone">اختلاف %1$s دقیقه است، پس زمان اذان‌های این صفحه هم %1$s دقیقه جابه‌جاست.</string>
+    <string name="clock_notice_title_manual">ساعت گوشی دستی تنظیم شده است</string>
+    <string name="clock_notice_body_manual">«%1$s» خاموش است؛ ساعت گوشی می‌تواند بی‌صدا جلو یا عقب برود و اذان‌ها هم با آن جابه‌جا شوند.</string>
+    <string name="clock_notice_step_screen">۱. در تنظیمات، «%1$s» را باز کن.</string>
+    <string name="clock_notice_step_auto_time">۲. «%1$s» را روشن کن.</string>
+    <string name="clock_notice_step_auto_zone">۳. «%1$s» را هم روشن کن.</string>
+    <string name="clock_notice_open">باز کردن «%1$s»</string>
+    <string name="clock_notice_fallback">اگر اسمش در گوشی شما فرق دارد، همان اولین گزینهٔ تاریخ در تنظیمات است.</string>
 </resources>

@@ -32,7 +32,7 @@
         <item name="azTextOnDark">@color/text_on_dark</item>
         <item name="azTextOnTeal">@color/text_on_teal</item>
         <item name="azTextSecondaryGlass">@color/text_secondary_glass</item>
-        <item name="azToolbarBand">@color/primary</item>
+        <item name="azToolbarBand">@color/primary_band</item>
         <item name="azToolbarInk">@color/text_on_primary</item>
         <item name="azOk">@color/ok_green</item>
         <item name="azWarn">@color/warn_red</item>

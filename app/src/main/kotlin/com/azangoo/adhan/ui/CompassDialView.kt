@@ -58,6 +58,19 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         // the configuration's fontScale, while the rose's dp geometry stays put.
         textSize = 14f * resources.displayMetrics.scaledDensity
     }
+    private val markerLabelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = 11f * resources.displayMetrics.scaledDensity
+        isFakeBoldText = true
+    }
+    private val markerDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val markerRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2f * density
+    }
+
+    /** Short label drawn next to the Qibla marker on the dial. */
+    private val qiblaLabel: String by lazy { context.getString(R.string.qibla_marker) }
     private val bounds = RectF()
     private var bearing = 0f
     private var roseRotation = 0f
@@ -114,20 +127,16 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
             val value = TypedValue()
             return if (context.theme.resolveAttribute(attribute, value, true)) value.data else fallback
         }
-        val edge = context.obtainStyledAttributes(intArrayOf(R.attr.azStrokeEdge))
-        val ring = edge.getColor(0, 0)
-        edge.recycle()
+        // resolveAttribute through the helper, not obtainStyledAttributes(intArrayOf(...)): that
+        // overload takes a styleable, and lint's ResourceType flags a bare R.attr array here.
+        val ring = themedColor(R.attr.azStrokeEdge, 0)
         // colorAccent is an AppCompat attribute, not a module one; nonTransitiveRClass means the
         // framework's own R must be named explicitly.
         val gold = themedColor(androidx.appcompat.R.attr.colorAccent, ring)
-        val qibla = context.obtainStyledAttributes(
-            intArrayOf(R.attr.azQiblaPlate, R.attr.azQiblaDial, R.attr.azQiblaNeedle, R.attr.azQiblaAligned)
-        )
-        val plate = qibla.getColor(0, 0)
-        val dial = qibla.getColor(1, ring)
-        val needle = qibla.getColor(2, gold)
-        val alignedColor = qibla.getColor(3, needle)
-        qibla.recycle()
+        val plate = themedColor(R.attr.azQiblaPlate, 0)
+        val dial = themedColor(R.attr.azQiblaDial, ring)
+        val needle = themedColor(R.attr.azQiblaNeedle, gold)
+        val alignedColor = themedColor(R.attr.azQiblaAligned, needle)
         ringPaint.color = dial
         tickPaint.color = dial
         cardinalPaint.color = dial
@@ -136,6 +145,9 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         centerPaint.color = needle
         alignedPaint.color = alignedColor
         platePaint.color = plate
+        markerDotPaint.color = needle
+        markerRingPaint.color = dial
+        markerLabelPaint.color = needle
         paintsReady = true
     }
 
@@ -155,20 +167,23 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
 
         canvas.save()
         canvas.rotate(roseRotation, cx, cy)
-        for (index in 0..3) {
-            val angle = Math.toRadians(index * 90.0 - 90.0)
-            val inner = radius - 10f * density
+        for (index in 0..7) {
+            val angle = Math.toRadians(index * 45.0 - 90.0)
+            val major = (index % 2 == 0)
+            val inner = if (major) radius - 12f * density else radius - 7f * density
             val outer = radius - 2f * density
             val x1 = cx + kotlin.math.cos(angle).toFloat() * inner
             val y1 = cy + kotlin.math.sin(angle).toFloat() * inner
             val x2 = cx + kotlin.math.cos(angle).toFloat() * outer
             val y2 = cy + kotlin.math.sin(angle).toFloat() * outer
             canvas.drawLine(x1, y1, x2, y2, tickPaint)
-            val labelRadius = radius - 24f * density
-            val labelX = cx + kotlin.math.cos(angle).toFloat() * labelRadius
-            val labelY = cy + kotlin.math.sin(angle).toFloat() * labelRadius -
-                (cardinalPaint.ascent() + cardinalPaint.descent()) / 2f
-            canvas.drawText(cardinals[index], labelX, labelY, cardinalPaint)
+            if (major) {
+                val labelRadius = radius - 24f * density
+                val labelX = cx + kotlin.math.cos(angle).toFloat() * labelRadius
+                val labelY = cy + kotlin.math.sin(angle).toFloat() * labelRadius -
+                    (cardinalPaint.ascent() + cardinalPaint.descent()) / 2f
+                canvas.drawText(cardinals[index / 2], labelX, labelY, cardinalPaint)
+            }
         }
         canvas.restore()
 
@@ -179,6 +194,20 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         canvas.drawLine(cx, cy, cx, cy - radius * 0.66f, needlePaint)
         canvas.drawLine(cx, cy, cx, cy + radius * 0.22f, tailPaint)
         canvas.restore()
+
+        // A distinct "Qibla point" on the dial: a filled marker on the ring at the Qibla bearing,
+        // so the user sees exactly where the Kaaba sits on the rose and which way to turn. Drawn
+        // in the same rotated frame as the needle so it stays glued to the Qibla as the phone turns.
+        markerDotPaint.color = if (aligned) alignedPaint.color else needlePaint.color
+        canvas.save()
+        canvas.rotate(roseRotation + bearing, cx, cy)
+        val markerY = cy - (radius - 4f * density)
+        canvas.drawCircle(cx, markerY, 8f * density, markerDotPaint)
+        canvas.drawCircle(cx, markerY, 8f * density, markerRingPaint)
+        val labelY = cy - (radius - 20f * density) - (markerLabelPaint.ascent() + markerLabelPaint.descent()) / 2f
+        canvas.drawText(qiblaLabel, cx, labelY, markerLabelPaint)
+        canvas.restore()
+
         canvas.drawCircle(cx, cy, 6f * density, centerPaint)
         if (aligned) {
             canvas.drawCircle(cx, cy, radius * 0.9f, alignedPaint)

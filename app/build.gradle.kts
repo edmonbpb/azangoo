@@ -1,11 +1,30 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
+// The release key lives outside the repository; keystore.properties is gitignored and never committed.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.isFile) keystorePropertiesFile.reader().use { load(it) }
+}
+
 android {
     namespace = "com.azangoo.adhan"
     compileSdk = 34
+
+    signingConfigs {
+        if (keystorePropertiesFile.isFile) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.azangoo.adhan"
@@ -13,7 +32,7 @@ android {
         minSdk = 29
         // Targeting API 29 keeps the Android 10 behaviour this app is designed around.
         targetSdk = 29
-        versionCode = 1
+        versionCode = 2
         versionName = "2.1.0"
         resourceConfigurations += listOf("en", "fa")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -27,7 +46,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystorePropertiesFile.isFile) "release" else "debug")
         }
     }
 
@@ -59,7 +78,10 @@ android {
     }
 
     lint {
-        abortOnError = false
+        // Errors fail the build. Before this, abortOnError = false hid 155 orphaned palette
+        // resources and six real mistakes; they are fixed, not silenced, and app/lint.xml carries
+        // the single deliberate exception (targetSdk 29, documented there).
+        abortOnError = true
         disable += setOf("GradleDependency", "ObsoleteLintCustomCheck")
     }
 }

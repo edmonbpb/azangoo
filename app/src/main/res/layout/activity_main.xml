@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -206,6 +207,64 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
+            <!-- The clock warning. Nothing here is dismissible: a warning the user can close leaves a
+                 prayer time silently an hour out, which is the defect this card exists to prevent.
+                 Every quoted name in it is injected at runtime in the phone's own menu language. -->
+            <LinearLayout
+                android:id="@+id/group_clock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="?attr/azCard"
+                android:elevation="?attr/azCardElevation"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/text_clock_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="?attr/azWarn"
+                    android:textSize="@dimen/text_title"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/text_clock_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/text_clock_steps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="?attr/azTextSecondaryGlass"
+                    android:textSize="@dimen/text_caption" />
+
+                <Button
+                    android:id="@+id/button_clock_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="?attr/azButton"
+                    android:minHeight="@dimen/button_height"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/text_clock_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/clock_notice_fallback"
+                    android:textColor="?attr/azTextSecondaryGlass"
+                    android:textSize="@dimen/text_caption" />
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/group_playing"
                 android:layout_width="match_parent"
@@ -290,7 +349,7 @@
                 android:layout_height="24dp"
                 android:contentDescription="@string/nav_times"
                 android:src="@drawable/ic_nav_times"
-                android:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorPrimary" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -317,7 +376,7 @@
                 android:layout_height="24dp"
                 android:contentDescription="@string/nav_qibla"
                 android:src="@drawable/ic_nav_qibla"
-                android:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorPrimary" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -345,7 +404,7 @@
                 android:layout_height="24dp"
                 android:contentDescription="@string/nav_settings"
                 android:src="@drawable/ic_nav_settings"
-                android:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorPrimary" />
 
             <TextView
                 android:layout_width="wrap_content"

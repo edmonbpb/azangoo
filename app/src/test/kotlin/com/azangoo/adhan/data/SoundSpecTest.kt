@@ -6,40 +6,20 @@ import org.junit.Test
 import java.util.Locale
 
 /**
- * A saved random-Sib choice must keep resolving after the picker starts offering individual tracks.
- * These checks pin the stable collection and the migration without starting Android playback.
+ * The shipped set is four recitations plus two alert tones. These checks pin that contract: the
+ * picker order is stable, a choice saved by an older build whose track is no longer shipped still
+ * resolves to something audible, and no asset key depends on the default locale.
  */
 class SoundSpecTest {
-    private val expectedSibValues = (1..34).map { String.format(Locale.ROOT, "azan_sib_%02d", it) }
-
-    @Test fun sibCollectionHasThirtyFourStableChoices() {
-        assertEquals(expectedSibValues, SoundSpec.sibOptions.map { it.value })
-        assertTrue(
-            "Every Sib choice must use SoundSpec.Kind.BUNDLED",
-            SoundSpec.sibOptions.all { it.kind == SoundSpec.Kind.BUNDLED }
-        )
-    }
+    private val recitations = listOf(
+        SoundSpec.BUNDLED_ADHAN,
+        SoundSpec.BUNDLED_AZAN_QATAR,
+        SoundSpec.BUNDLED_AZAN_SURAIHI,
+        SoundSpec.BUNDLED_AZAN_FOUAD
+    )
 
     @Test fun bundledOptionsHaveCompleteStableOrder() {
-        val expected = listOf(
-            SoundSpec.BUNDLED_ADHAN,
-            SoundSpec.BUNDLED_AZAN_QATAR,
-            SoundSpec.BUNDLED_AZAN_SURAIHI,
-            SoundSpec.BUNDLED_AZAN_FOUAD
-        ) + SoundSpec.sibOptions + listOf(
-            SoundSpec.BUNDLED_AZAN_HARAK,
-            SoundSpec.BUNDLED_AZAN_01,
-            SoundSpec.BUNDLED_AZAN_02,
-            SoundSpec.BUNDLED_AZAN_03,
-            SoundSpec.BUNDLED_AZAN_04,
-            SoundSpec.BUNDLED_AZAN_05,
-            SoundSpec.BUNDLED_AZAN_06,
-            SoundSpec.BUNDLED_AZAN_07,
-            SoundSpec.BUNDLED_AZAN_08,
-            SoundSpec.BUNDLED_AZAN_09,
-            SoundSpec.BUNDLED_AZAN_10,
-            SoundSpec.BUNDLED_AZAN_11,
-            SoundSpec.BUNDLED_AZAN_12,
+        val expected = recitations + listOf(
             SoundSpec.BUNDLED_CHIME,
             SoundSpec.BUNDLED_BEEP,
             SoundSpec.SILENT
@@ -47,17 +27,48 @@ class SoundSpecTest {
         assertEquals(expected, SoundSpec.bundledOptions)
     }
 
-    @Test fun sibCollectionStaysAsciiUnderPersianDefaultLocale() {
-        val previousLocale = Locale.getDefault()
-        try {
-            Locale.setDefault(Locale("fa"))
-            assertEquals(expectedSibValues, SoundSpec.sibOptions.map { it.value })
-        } finally {
-            Locale.setDefault(previousLocale)
+    @Test fun exactlyFourRecitationsAreShipped() {
+        assertEquals(
+            "The picker must offer exactly the four shipped recitations",
+            recitations,
+            SoundSpec.bundledOptions.filter {
+                it.kind == SoundSpec.Kind.BUNDLED && it.value !in setOf("chime", "beep")
+            }
+        )
+    }
+
+    @Test fun everyShippedChoiceDecodesBackToItself() {
+        for (spec in SoundSpec.bundledOptions) {
+            assertEquals(spec, SoundSpec.decode(spec.encode()))
         }
     }
 
-    @Test fun legacyRandomChoiceMigratesToFirstTrack() {
-        assertEquals(SoundSpec(SoundSpec.Kind.BUNDLED, "azan_sib_01"), SoundSpec.decode("bundled:azan_sib"))
+    @Test fun aChoiceWhoseTrackWasRemovedFallsBackToTheDefaultCall() {
+        for (legacy in listOf(
+            "bundled:azan_sib_07",
+            "bundled:azan_sib",
+            "bundled:azan_04",
+            "bundled:azan_12",
+            "bundled:azan_harak"
+        )) {
+            assertEquals(
+                "A saved choice for a removed track must migrate to the default call, not silence",
+                SoundSpec.BUNDLED_ADHAN,
+                SoundSpec.decode(legacy)
+            )
+        }
+    }
+
+    @Test fun assetKeysStayAsciiUnderPersianDefaultLocale() {
+        val previousLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale("fa"))
+            assertEquals(
+                listOf("adhan", "azan_qatar", "azan_suraihi", "azan_fouad"),
+                recitations.map { it.value }
+            )
+        } finally {
+            Locale.setDefault(previousLocale)
+        }
     }
 }

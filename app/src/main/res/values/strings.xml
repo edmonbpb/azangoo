@@ -150,21 +150,7 @@
     <string name="sound_azan_qatar">Adhan from Doha, Qatar (Fajr)</string>
     <string name="sound_azan_suraihi">Adhan — Abdulmajid al-Suraihi</string>
     <string name="sound_azan_fouad">Adhan — Fouad Adan</string>
-    <string name="sound_azan_sib_number">Sibseiah Adhan %1$s</string>
     <string name="sound_play_failed">This sound could not be played.</string>
-    <string name="sound_azan_harak">Adhan — Abdulnasser Harak (Egypt)</string>
-    <string name="sound_azan_01">Adhan 1 — Ghasem Razi’i</string>
-    <string name="sound_azan_02">Adhan 2 — Hasan Rezaian</string>
-    <string name="sound_azan_03">Adhan 3 — Hossein Sobhdel</string>
-    <string name="sound_azan_04">Adhan 4 — Hossein Karami</string>
-    <string name="sound_azan_05">Adhan 5 — Hossein-Ali Sharif</string>
-    <string name="sound_azan_06">Adhan 6 — Ragheb Mostafa Gholush</string>
-    <string name="sound_azan_07">Adhan 7 — Saeed Tousi</string>
-    <string name="sound_azan_08">Adhan 8 — Morteza Sadat Fatemi</string>
-    <string name="sound_azan_09">Adhan 9 — Karim Mansouri</string>
-    <string name="sound_azan_10">Adhan 10 — Mohammad Aghati</string>
-    <string name="sound_azan_11">Adhan 11 — Mohammad Toukhi</string>
-    <string name="sound_azan_12">Adhan 12 — Mohammad Hossein Abu-Zeid</string>
     <string name="sound_chime">Chime</string>
     <string name="sound_beep">Beep</string>
     <string name="sound_silent">Silent</string>
@@ -299,6 +285,7 @@
     <string name="qibla_title">Qibla direction</string>
     <!-- Live Qibla compass and the no-compass fallback -->
     <string name="compass_north">N</string>
+    <string name="qibla_marker">Qibla</string>
     <string name="compass_east">E</string>
     <string name="compass_south">S</string>
     <string name="compass_west">W</string>
@@ -323,7 +310,7 @@
     <string name="qibla_near_kaaba">You are within 1 km of the Kaaba — direction guidance is paused.</string>
     <string name="qibla_show_advanced">Show advanced info</string>
     <string name="qibla_hide_advanced">Hide advanced info</string>
-    <string name="qibla_advanced">Heading %1$.1f° · Bearing %2$.1f° · Declination %3$.1f°\nSensor: %4$s · Accuracy: %5$s\nSource: %6$s · Fix: %7$s min ago</string>
+    <string name="qibla_advanced">Heading %1$.1f° · Bearing %2$.1f° · Declination %3$.1f°\nSensor: %4$s · Accuracy: %5$s\nSource: %6$s · Fix: %7$d min ago</string>
     <string name="qibla_accuracy_good">good</string>
     <string name="qibla_accuracy_low">low</string>
     <string name="qibla_sensor_rotation">Rotation Vector</string>
@@ -499,4 +486,17 @@
     <string name="event_mabath">Mab\'ath (Prophet\'s mission)</string>
     <string name="event_mahdi_birth">Birth of Imam Mahdi (AJ)</string>
     <string name="event_ali_martyrdom">Martyrdom of Imam Ali (AS)</string>
+
+    <!-- The phone clock against the official clock of the chosen country. The quoted names these
+         lines carry are injected from ClockLabels, which answers in the phone's own menu language,
+         not the app's: the user has to find that exact row in the Settings app. -->
+    <string name="clock_notice_title_zone">Phone clock does not match %1$s official time</string>
+    <string name="clock_notice_body_zone">It is %1$s minutes off, so the prayer times on this screen are %1$s minutes off too.</string>
+    <string name="clock_notice_title_manual">Phone clock is set by hand</string>
+    <string name="clock_notice_body_manual">“%1$s” is off, so the clock can drift and the prayer times drift with it.</string>
+    <string name="clock_notice_step_screen">1. Open “%1$s” in Settings.</string>
+    <string name="clock_notice_step_auto_time">2. Turn on “%1$s”.</string>
+    <string name="clock_notice_step_auto_zone">3. Turn on “%1$s” too.</string>
+    <string name="clock_notice_open">Open “%1$s”</string>
+    <string name="clock_notice_fallback">If your phone names it differently, it is the first date row in Settings.</string>
 </resources>

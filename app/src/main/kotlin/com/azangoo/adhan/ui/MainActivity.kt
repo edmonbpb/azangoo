@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -26,6 +27,9 @@ import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.core.CalculationMethod
+import com.azangoo.adhan.core.ClockCheck
+import com.azangoo.adhan.core.ClockLabels
+import com.azangoo.adhan.core.ClockNotice
 import com.azangoo.adhan.core.HijriCalendar
 import com.azangoo.adhan.core.HijriDate
 import com.azangoo.adhan.core.HijriText
@@ -45,10 +49,12 @@ import com.azangoo.adhan.notif.Notifier
 import com.azangoo.adhan.overlay.OverlayAccess
 import com.azangoo.adhan.util.TimeFormat
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.ZoneId
 
 /**
  * The whole app on one screen: where you are, what time it is, what comes next.
@@ -111,6 +117,7 @@ class MainActivity : LocalizedActivity() {
         binding.navSettings.setOnClickListener { startActivity(Intents.settings(this)) }
         binding.navTimes.setOnClickListener { }
         binding.buttonHealth.setOnClickListener { startActivity(Intents.permissionHealth(this)) }
+        binding.buttonClockSettings.setOnClickListener { ClockSettings.open(this) }
         binding.buttonPrevMonth.setOnClickListener { shiftShownMonth(-1) }
         binding.buttonNextMonth.setOnClickListener { shiftShownMonth(1) }
     }
@@ -124,6 +131,7 @@ class MainActivity : LocalizedActivity() {
         applyLayoutStyle()
         handler.post(tick)
         renderHealth()
+        renderClockNotice()
         if (settings.locationMode == SettingsStore.MODE_GPS &&
             LocationController.hasPermission(this) && !settings.hasCoordinates
         ) {
@@ -561,6 +569,61 @@ class MainActivity : LocalizedActivity() {
             binding.groupHealth.visibility = View.VISIBLE
             binding.textHealth.setText(reason)
         }
+    }
+
+    /**
+     * Warns when the phone's clock cannot agree with the country's official clock, and shows exactly
+     * which row and which switches to touch in the phone's own Settings app.
+     *
+     * Re-run on every resume: the user comes back from that screen and the card has to disappear on
+     * its own once the clock is right, which is also the only proof that the fix worked. Nothing is
+     * dismissed by hand, because a dismissed warning leaves a silently wrong prayer time.
+     *
+     * The quoted names come from [ClockLabels], which answers in the phone's menu language rather than
+     * the app's, and the button opens that screen directly instead of making the user hunt for it.
+     */
+    private fun renderClockNotice() {
+        val officialZone = runCatching { schedule.zone() }.getOrNull()
+        val autoTime = runCatching {
+            Settings.Global.getInt(contentResolver, Settings.Global.AUTO_TIME, 1) != 0
+        }.getOrDefault(true)
+        val autoZone = runCatching {
+            Settings.Global.getInt(contentResolver, Settings.Global.AUTO_TIME_ZONE, 1) != 0
+        }.getOrDefault(true)
+        val notice = officialZone?.let {
+            ClockCheck.at(Instant.now(), ZoneId.systemDefault(), it, autoTime, autoZone)
+        }
+        if (notice == null || !notice.isWarning) {
+            binding.groupClock.visibility = View.GONE
+            return
+        }
+
+        val labels = ClockLabels.forSystem()
+        // The phone's own label wins over the documented one: the measured phone spells the screen
+        // "Date and time" where AOSP spells it "Date & time", and a name the user cannot find on
+        // their own screen is the one thing this card must never print.
+        val dateTime = ClockSettings.screenLabel(this) ?: labels.dateAndTime
+        val minutes = TimeFormat.number(
+            notice.minutesAway.toInt(), resources.configuration.locales[0]
+        )
+        val place = if (settings.cityName.isBlank()) schedule.positionLabel(this) else settings.cityName
+        binding.groupClock.visibility = View.VISIBLE
+        binding.textClockTitle.text = when (notice.kind) {
+            ClockNotice.Kind.ZONE_MISMATCH -> getString(R.string.clock_notice_title_zone, place)
+            else -> getString(R.string.clock_notice_title_manual)
+        }
+        binding.textClockBody.text = when (notice.kind) {
+            ClockNotice.Kind.ZONE_MISMATCH -> getString(R.string.clock_notice_body_zone, minutes)
+            else -> getString(R.string.clock_notice_body_manual, labels.automaticDateAndTime)
+        }
+        val steps = ArrayList<String>(3)
+        steps += getString(R.string.clock_notice_step_screen, dateTime)
+        steps += getString(R.string.clock_notice_step_auto_time, labels.automaticDateAndTime)
+        if (notice.kind == ClockNotice.Kind.ZONE_MISMATCH || !autoZone) {
+            steps += getString(R.string.clock_notice_step_auto_zone, labels.automaticTimeZone)
+        }
+        binding.textClockSteps.text = steps.joinToString("\n")
+        binding.buttonClockSettings.text = getString(R.string.clock_notice_open, dateTime)
     }
 
     private fun refreshLocation() {

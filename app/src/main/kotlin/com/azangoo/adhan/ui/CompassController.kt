@@ -16,7 +16,8 @@ import com.azangoo.adhan.core.CompassMath
  * Three sources, tried in this order, because a phone may have any of them and a dial that shows
  * nothing is worse than one that shows an approximate answer:
  *
- * 1. `TYPE_ROTATION_VECTOR` - already fused by the platform, no declination maths needed.
+ * 1. `TYPE_ROTATION_VECTOR` - fused by the platform, but relative to magnetic north, so the
+ *    declination is applied here as well.
  * 2. `TYPE_ACCELEROMETER` + `TYPE_MAGNETIC_FIELD` - the classic pair, through `getRotationMatrix`.
  * 3. neither: [available] stays false and the caller shows the sun-based fallback.
  *

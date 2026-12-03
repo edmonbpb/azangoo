@@ -160,7 +160,7 @@ class CalendarEventsTest {
     private fun calibrationMonthStart(year: Int, month: Int): String {
         calibrationCsv.readLines().drop(1).forEach { line ->
             val parts = line.split(',')
-            if (parts.size == 3 && parts[0] == year.toString() && parts[1] == month.toString()) {
+            if (parts.size >= 3 && parts[0] == year.toString() && parts[1] == month.toString()) {
                 return parts[2]
             }
         }

@@ -1,3 +1,8 @@
+**Superseded 2026-12-03.** The recordings this document discusses were supplied by the app
+owner, who states that he holds the rights to them and intends commercial distribution. The
+licensing concerns raised below therefore do not apply, and the numbered/Sibseiah sets are no
+longer shipped. See `ASSETS.md` §1.6.
+
 # Numbered adhan list — contract
 
 Task: the twelve adhan files the user dropped in the repository root are to become numbered

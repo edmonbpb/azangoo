@@ -6,6 +6,12 @@ import java.time.format.DateTimeParseException
 /**
  * Uses measured month starts because the arithmetic Hijri calendar is one day behind the official
  * calendar at the verified 2026-11-17 anchor; replacing this table with arithmetic reintroduces that offset.
+ *
+ * The rows in `hijri_calibration.csv` come from the published Umm al-Qura month table
+ * (ummalquracalendar.org, scraped from the official KACST service, CC BY 4.0) and cover 1447-01 to
+ * 1457-01, each row carrying the day 1 and the length of that month. The length of a month is
+ * normally measured from the next row's start; the fourth column only decides the final row, which
+ * has no following start, so the table can end on any month instead of losing its last one.
  */
 class HijriCalendar private constructor(
     private val starts: Map<Long, LocalDate>,
@@ -46,9 +52,10 @@ class HijriCalendar private constructor(
 
         fun fromCsv(text: String): HijriCalendar {
             val parsed = HashMap<Long, LocalDate>()
+            val declared = HashMap<Long, Int>()
             text.lineSequence().drop(1).forEach { line ->
                 val parts = line.split(',')
-                if (parts.size != 3) return@forEach
+                if (parts.size < 3) return@forEach
                 val year = parts[0].trim().toIntOrNull() ?: return@forEach
                 val month = parts[1].trim().toIntOrNull() ?: return@forEach
                 if (month !in 1..12) return@forEach
@@ -59,7 +66,10 @@ class HijriCalendar private constructor(
                 } catch (_: RuntimeException) {
                     return@forEach
                 }
-                parsed[keyOf(year, month)] = start
+                val key = keyOf(year, month)
+                parsed[key] = start
+                val days = parts.getOrNull(3)?.trim()?.toIntOrNull()
+                if (days != null && days in 29..30) declared[key] = days
             }
 
             val ordered = parsed.entries.sortedBy { it.key }
@@ -69,6 +79,11 @@ class HijriCalendar private constructor(
                     val days = next.value.toEpochDay() - current.value.toEpochDay()
                     if (days == 29L || days == 30L) lengths[current.key] = days.toInt()
                 }
+            }
+            // Two consecutive starts are the authority on a month's length; the declared column only
+            // fills the final row, which has no next start to measure against.
+            declared.forEach { (key, days) ->
+                if (lengths[key] == null) lengths[key] = days
             }
             return HijriCalendar(parsed, lengths)
         }

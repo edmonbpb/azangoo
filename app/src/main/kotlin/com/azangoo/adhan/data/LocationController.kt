@@ -153,6 +153,10 @@ object LocationController {
     private fun isFresh(stamp: Long): Boolean =
         stamp > 0 && Duration.ofMillis(System.currentTimeMillis() - stamp) < MAX_CACHE_AGE
 
+    // Lint cannot follow the call chain: getLastKnownLocation needs ACCESS_FINE/COARSE_LOCATION,
+    // and updatePosition() returns before this runs unless hasPermission() passed, so the read below
+    // is guarded - just not on this line.
+    @SuppressLint("MissingPermission")
     private fun bestCachedFix(manager: LocationManager, force: Boolean): Location? {
         if (force) return null
         val candidates = listOf(

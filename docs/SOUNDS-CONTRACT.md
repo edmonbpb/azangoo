@@ -1,3 +1,8 @@
+**Superseded 2026-12-03.** The recordings this document discusses were supplied by the app
+owner, who states that he holds the rights to them and intends commercial distribution. The
+licensing concerns raised below therefore do not apply, and the numbered/Sibseiah sets are no
+longer shipped. See `ASSETS.md` §1.6.
+
 # More muezzins — contract
 
 Task: let the user pick from several real adhan recordings instead of a single bundled one.

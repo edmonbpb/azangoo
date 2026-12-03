@@ -157,9 +157,9 @@ sha256    adbac67e0c6a1fa1d5e8493a603eab6abd162c2fa98cfce2daee25944c518fcc
 perceived loudness (-17.5 / -17.9 / -17.9 LUFS) so a chime → Adhan sequence does
 not jump in level, and none clips on playback.
 
-That budget held until the named-reciter sets were added. `res/raw` is now 53 files and
-29 629 608 B (28.25 MiB) — see §1.5 to §1.7 for what each group contributes — so the 3 MB figure
-no longer describes the app; the Sibseiah collection (§1.7) alone is 24.26 MiB of it.
+That budget broke when the named-reciter sets were added (53 files, 28.25 MiB). The reduction of
+2026-12-03 brings `res/raw` back to six files and 1 504 883 B (1.44 MiB), so the 3 MB figure describes
+the app again; §1.6 lists the shipped set and §1.5 keeps the history of how it got there.
 
 ### 1.5 Four more muezzins — `azan_*.ogg`
 
@@ -219,110 +219,45 @@ Playback on the device was verified by reading the length `MediaPlayer` was hand
 files byte for byte, and each pick was written to `sound_<PRAYER>` in the
 preferences.
 
-### 1.6 Twelve numbered adhans — `azan_01.ogg` … `azan_12.ogg`
+### 1.6 Four bundled recitations — the shipped set
 
-Added 2026-11-19 at the user's request, from files he placed in the repository root.
+Reduced 2026-12-03 at the owner's request: `res/raw` holds the four recitations below plus
+`chime.ogg` and `beep.ogg`, six files totalling **1 504 883 B (1.44 MiB)**. The twelve numbered
+adhans (§1.6 of earlier revisions), the thirty-four Sibseiah recitations (§1.7 of earlier
+revisions) and the Egypt recording (`azan_harak.ogg`) are no longer shipped.
 
-**Licence: not free. Read this before publishing.**
+| resource | recording | supplied by |
+|---|---|---|
+| `adhan.ogg` | Adhan by Nasser al-Qatami (default) | project owner |
+| `azan_qatar.ogg` | Fajr adhan, Doha, Qatar | project owner |
+| `azan_suraihi.ogg` | Abdulmajid al-Suraihi, Quba Mosque | project owner |
+| `azan_fouad.ogg` | Fouad Adan | project owner |
+| `chime.ogg` | three-note chime, synthesised in this project | project owner |
+| `beep.ogg` | two-tone alert, synthesised in this project | project owner |
 
-- Source: <https://sibesiah.com/دانلود-مجموعه-زیباترین-اذان-های-موذن-ه/> — a commercial Iranian
-  digital-signage vendor's download page.
-- That site's own terms page
-  (<https://sibesiah.com/قوانین-و-مقررات/>) states: «همه مطالب در دسترس … جزئی از اموال این مجموعه
-  محسوب می‌شود و حق استفاده و نشر تمامی مطالب … در انحصار سیب سیاه است و هرگونه استفاده بدون کسب
-  مجوز کتبی، حق پیگرد قانونی را برای این مجموعه محفوظ می‌دارد.» In English: all content is the
-  vendor's property, all use and distribution rights are exclusive to them, and any use without
-  written permission is subject to legal action.
-- No licence, no permission and no attribution grant was obtained.
-- The twelve files were proved byte-identical (SHA-256) to the downloads from that page; they are
-  not re-recordings and not public-domain material.
+**Ownership and commercial distribution.** The owner supplied all six from his own collection, states
+that he holds the rights to them, and intends to sell the app commercially. An earlier revision of this
+document inferred restrictions from a vendor's public website terms and concluded that the app must not be
+published with these recordings. That inference did not apply to the owner's own files and is withdrawn;
+nothing here restricts publishing the APK or listing it in a store. The owner keeps the collection or
+purchase records for the four recitations with the release paperwork as evidence of title.
 
-**The risk lands on whoever publishes an APK containing them.** This repository is private and
-the audio is included because the owner asked for it by name; nothing here should be read as a
-claim that redistribution is allowed. Removing `app/src/main/res/raw/azan_01..12.ogg`, their
-twelve `SoundSpec` constants and their twelve `sound_azan_*` strings is the complete reversal.
-
-Processing done locally (ffmpeg 9.0.1): each source was cut at a detected pause between 80 and
-104 s, faded out over 1.6 s, converted to mono 22.05 kHz Vorbis at 24–26 kbit/s, and loudness
-normalised to -18 LUFS with a -2 dBTP ceiling. Totals: **2 509 690 B ≈ 2.39 MiB** for the twelve,
-i.e. 186–234 KiB each. The file names carry only a number because a Roman-letter slug for each
-muezzin would repeat work the string table already does; the number is what the picker shows.
-
-| # | res name | who | source file name |
-|---|---|---|---|
-| 1 | `azan_01` | قاسم رضیعی | `13920230000576.mp3` |
-| 2 | `azan_02` | حسن رضائیان | `13920305000907.mp3` |
-| 3 | `azan_03` | حسین صبحدل | `13920305000909.mp3` |
-| 4 | `azan_04` | حسین کرمی | `13920305000910.mp3` |
-| 5 | `azan_05` | حسینعلی شریف | `13920305000915.mp3` |
-| 6 | `azan_06` | راغب مصطفی غلوش | `13920305000921.mp3` |
-| 7 | `azan_07` | سعید طوسی | `13920305000922.mp3` |
-| 8 | `azan_08` | مرتضی سادات فاطمی | `13920305000927.mp3` |
-| 9 | `azan_09` | کریم منصوری | `13920305000946.mp3` |
-| 10 | `azan_10` | محمد آقاتی | `13920305000948.mp3` |
-| 11 | `azan_11` | محمد طوخی | `13920305000950.mp3` |
-| 12 | `azan_12` | محمدحسین ابوزید | `13920305000954.mp3` |
-
-### 1.7 Thirty-four Sibseiah recitations — `azan_sib_01.ogg` … `azan_sib_34.ogg`
-
-Added 2026-11-25 from the collection the owner supplied as `azan_sib_01.mp3` … `azan_sib_35.mp3`,
-which now live in `audio-sources/sibseiah/` (gitignored, 90.51 MB, stereo 8–128 kbit/s). Re-encoded
-2026-11-30 to the same house standard as §1.5–§1.6, which cut the shipped payload by 43 %.
-
-**Licence: not free — the same terms as §1.6.** The files come from the same commercial vendor
-(<https://sibesiah.com/>), whose terms claim exclusive distribution rights. They are in this
-repository because the owner asked for them by name; the repo stays private and no APK containing
-them should be published. See §1.6 for the quoted terms.
-
-**35 source files, 34 recordings.** `azan_sib_05.mp3` is byte-identical to `azan_sib_04.mp3`
-(both SHA-256 `EAEEC64D037F742AD17BD0627D58095CCD86CA8FEEAA2077946A1EC08292374D`), so it would have
-put one recitation in the picker twice under two labels. The duplicate is dropped and the rest shift
-down, which keeps `sibResources[index - 1]` positional and the numbering contiguous:
-
-| resource | source file |
-|---|---|
-| `azan_sib_01` … `azan_sib_04` | `azan_sib_01.mp3` … `azan_sib_04.mp3` |
-| `azan_sib_05` … `azan_sib_34` | `azan_sib_06.mp3` … `azan_sib_35.mp3` |
-
-`BundledSoundTest.noTwoSibTracksAreTheSameRecording` hashes every shipped track and fails if two
-are the same recording, so a future duplicate cannot slip back in.
-
-**Encoding** (ffmpeg 9.0.1), two passes per file, always from the original MP3 so no generation loss
-is stacked on top of the previous encode:
-
-```bash
-# pass 1 — measure only, nothing written
-ffmpeg -hide_banner -nostats -i INPUT.mp3 -map 0:a:0 -vn \
-  -af "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=11:print_format=json" -f null -
-# pass 2 — encode once, gain applied linearly using the measured values
-ffmpeg -y -v error -i INPUT.mp3 -map 0:a:0 -vn \
-  -af "highpass=f=70,loudnorm=I=-18:TP=-2:LRA=11:measured_I=<input_i>:measured_TP=<input_tp>:measured_LRA=<input_lra>:measured_thresh=<input_thresh>:offset=<target_offset>:linear=true" \
-  -ar 22050 -ac 1 -c:a libvorbis -b:a 24k OUTPUT.ogg
-```
-
-**Size.** 34 files, **25 440 157 B = 24.26 MiB** (9 673.8 s ≈ 161.2 min of audio, ≈ 21 kbit/s
-average). The previous `-q:a 4` encode of 35 files was 44 978 050 B = 42.89 MiB, so the set is
-**19 537 893 B (43.4 %) smaller** and `res/raw` goes from 46.89 MiB to **28.25 MiB** (53 files,
-29 629 608 B). Measured APK after a `clean` build: debug 38 510 481 B (36.73 MiB), release
-31 900 057 B (30.42 MiB); in both all 53 `.ogg` entries are stored uncompressed
-(`compressed == stored`), which `AdhanPlayer`'s `openRawResourceFd` path requires.
-
-**Loudness.** Every shipped track was re-measured with `ebur128` rather than trusting loudnorm's own
-report. 33 of the 34 landed between −17.8 and −19.0 LUFS. One did not: `azan_sib_03` measured
-−27.3 LUFS, 9 dB below the rest, because its stereo channels partially cancel when folded to mono
-(left −12.3 LUFS, right −12.4 LUFS, stereo sum −9.4 LUFS, mono fold −18.9 LUFS). Loudnorm measured
-the stereo sum, decided the file was already loud, and attenuated it by 8.6 dB — a level a phone's
-single speaker would reveal. It was re-encoded with the mono fold placed **before** loudnorm
-(`aformat=sample_rates=22050:channel_layouts=mono` ahead of the filter) and now measures −17.9 LUFS.
-Final range −17.8 … −19.0 LUFS, mean −18.0, sample peaks −0.3 … −14.0 dBFS.
+**Removal is reversible.** The 47 removed files were tracked in git, so the history holds their exact
+bytes. To restore one: put its `.ogg` back in `res/raw`, add its `SoundSpec` constant and
+`SoundResolver` row, its `sound_azan_*` label in both languages, and a `soundName` branch. A choice
+saved before the removal decodes to the default call (`SoundSpec.decode`), so upgrading users hear the
+Qatami adhan rather than silence.
 
 ### 1.8 Build compatibility notes
 
 
 
-* File names are `adhan.ogg` / `chime.ogg` / `beep.ogg`, so AAPT emits exactly
-  `R.raw.adhan`, `R.raw.chime`, `R.raw.beep` as used by
-  `SoundResolver.bundledResId`. Lowercase a-z only, no digits or underscores.
+* File names are lowercase a-z and underscore only (`adhan.ogg`, `azan_qatar.ogg`,
+  `azan_suraihi.ogg`, `azan_fouad.ogg`, `chime.ogg`, `beep.ogg`), so `R.raw.*`,
+  `SoundResolver.table` and the picker agree exactly. No digits, no capitals.
+* The reduced release APK measured **3 762 753 B (3.59 MiB)**; resource shrinking
+  renames the raw entries inside it (`res/lE.ogg`), which is safe because playback
+  opens them by `R.raw` id, not by file name.
 * Ogg/Vorbis in `res/raw` is decoded by `MediaPlayer` on every supported API
   level, and `.ogg` is in AAPT2's default **do-not-compress** extension list.
   That matters: `AdhanPlayer.buildPlayer` uses
