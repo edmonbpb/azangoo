@@ -58,7 +58,10 @@ hijri,1,9,event_tasua,true
 hijri,1,10,event_ashura,true
 hijri,1,12,event_arbain_shahadat,false
 hijri,1,25,event_sajjad_martyrdom,false
+hijri,2,5,event_ruqayyah_martyrdom,false
+hijri,2,7,event_kadhim_birth,false
 hijri,2,20,event_arbaeen,false
+hijri,2,28,event_hasan_martyrdom,false
 hijri,2,28,event_prophet_demise,true
 hijri,2,30,event_reza_martyrdom,true
 hijri,3,1,event_hasan_askari_martyrdom,false
@@ -67,6 +70,9 @@ hijri,3,12,event_prophet_arrival_medina,false
 hijri,3,17,event_prophet_birth,true
 hijri,3,17,event_sadiq_birth,true
 hijri,4,8,event_hasan_askari_birth,false
+hijri,5,13,event_fatima_martyrdom_40,false
+hijri,5,15,event_zaynab_martyrdom,false
+hijri,6,13,event_ammal_baneen_martyrdom,false
 hijri,4,10,event_masumeh_birth,false
 hijri,5,5,event_zaynab_birth,false
 hijri,6,3,event_fatima_martyrdom,true
@@ -76,6 +82,8 @@ hijri,7,3,event_hadi_martyrdom,false
 hijri,7,10,event_jawad_birth,false
 hijri,7,13,event_ali_birth,true
 hijri,7,25,event_sadiq_martyrdom,false
+hijri,7,25,event_kadhim_martyrdom,false
+hijri,7,26,event_abutalib_demise,false
 hijri,7,27,event_mabath,true
 hijri,8,3,event_husayn_birth,false
 hijri,8,4,event_abbas_birth,false
@@ -96,7 +104,9 @@ hijri,10,25,event_sadiq_martyrdom2,false
 hijri,11,1,event_masumeh_martyrdom,false
 hijri,11,11,event_reza_birth,false
 hijri,11,25,event_dahwul_arz,false
+hijri,11,29,event_jawad_martyrdom,false
 hijri,12,1,event_ali_fatima_marriage,false
+hijri,12,8,event_muslim_martyrdom,false
 hijri,12,7,event_baqir_martyrdom,false
 hijri,12,9,event_arafa_day,false
 hijri,12,10,event_eid_adha,true

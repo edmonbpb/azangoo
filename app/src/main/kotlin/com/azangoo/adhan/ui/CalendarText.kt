@@ -74,6 +74,9 @@ object CalendarText {
         "event_oil_national" -> R.string.event_oil_national
         "event_hijri_new_year" -> R.string.event_hijri_new_year
         "event_tasua" -> R.string.event_tasua
+        "event_ruqayyah_martyrdom" -> R.string.event_ruqayyah_martyrdom
+        "event_kadhim_birth" -> R.string.event_kadhim_birth
+        "event_hasan_martyrdom" -> R.string.event_hasan_martyrdom
         "event_ashura" -> R.string.event_ashura
         "event_arbain_shahadat" -> R.string.event_arbain_shahadat
         "event_sajjad_martyrdom" -> R.string.event_sajjad_martyrdom
@@ -89,11 +92,16 @@ object CalendarText {
         "event_masumeh_birth" -> R.string.event_masumeh_birth
         "event_zaynab_birth" -> R.string.event_zaynab_birth
         "event_fatima_martyrdom" -> R.string.event_fatima_martyrdom
+        "event_fatima_martyrdom_40" -> R.string.event_fatima_martyrdom_40
+        "event_zaynab_martyrdom" -> R.string.event_zaynab_martyrdom
+        "event_ammal_baneen_martyrdom" -> R.string.event_ammal_baneen_martyrdom
         "event_fatima_birth" -> R.string.event_fatima_birth
         "event_baqir_birth" -> R.string.event_baqir_birth
         "event_hadi_martyrdom" -> R.string.event_hadi_martyrdom
         "event_jawad_birth" -> R.string.event_jawad_birth
+        "event_jawad_martyrdom" -> R.string.event_jawad_martyrdom
         "event_ali_birth" -> R.string.event_ali_birth
+        "event_kadhim_martyrdom" -> R.string.event_kadhim_martyrdom
         "event_sadiq_martyrdom" -> R.string.event_sadiq_martyrdom
         "event_mabath" -> R.string.event_mabath
         "event_husayn_birth" -> R.string.event_husayn_birth
@@ -103,6 +111,7 @@ object CalendarText {
         "event_mahdi_birth" -> R.string.event_mahdi_birth
         "event_qaim_half" -> R.string.event_qaim_half
         "event_khadijah_demise" -> R.string.event_khadijah_demise
+        "event_abutalib_demise" -> R.string.event_abutalib_demise
         "event_hasan_birth" -> R.string.event_hasan_birth
         "event_qadr_night_1" -> R.string.event_qadr_night_1
         "event_ali_wounded" -> R.string.event_ali_wounded
@@ -119,6 +128,7 @@ object CalendarText {
         "event_ali_fatima_marriage" -> R.string.event_ali_fatima_marriage
         "event_baqir_martyrdom" -> R.string.event_baqir_martyrdom
         "event_arafa_day" -> R.string.event_arafa_day
+        "event_muslim_martyrdom" -> R.string.event_muslim_martyrdom
         "event_eid_adha" -> R.string.event_eid_adha
         "event_hadi_birth" -> R.string.event_hadi_birth
         "event_ghadir" -> R.string.event_ghadir

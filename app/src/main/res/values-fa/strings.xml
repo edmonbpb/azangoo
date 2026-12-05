@@ -434,6 +434,17 @@
     <string name="event_mubahala_day">روز مباهله</string>
     <string name="event_mubahala">واقعه مباهله</string>
     <string name="event_ghadir_celebration">جشن غدیر</string>
+    <!-- مناسبت‌های قمری/شیعی (موج جدید) -->
+    <string name="event_ruqayyah_martyrdom">شهادت حضرت رقیه (س)</string>
+    <string name="event_kadhim_birth">ولادت امام موسی کاظم (ع)</string>
+    <string name="event_hasan_martyrdom">شهادت امام حسن مجتبی (ع)</string>
+    <string name="event_zaynab_martyrdom">شهادت حضرت زینب (س)</string>
+    <string name="event_fatima_martyrdom_40">شهادت حضرت فاطمه زهرا (س) (روایت چهل روز)</string>
+    <string name="event_ammal_baneen_martyrdom">وفات حضرت امالبنین (س)</string>
+    <string name="event_kadhim_martyrdom">شهادت امام موسی کاظم (ع)</string>
+    <string name="event_abutalib_demise">وفات حضرت ابوطالب (ع)</string>
+    <string name="event_jawad_martyrdom">شهادت امام محمد تقی (ع)</string>
+    <string name="event_muslim_martyrdom">شهادت حضرت مسلم بن عقیل (ع)</string>
     <string name="calendar_today">امروز</string>
     <string name="calendar_no_events">مناسبتی برای این روز ثبت نشده</string>
 

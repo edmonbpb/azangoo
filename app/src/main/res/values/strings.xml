@@ -471,6 +471,17 @@
     <string name="event_mubahala_day">Eid al-Mubahala</string>
     <string name="event_mubahala">Event of Mubahala</string>
     <string name="event_ghadir_celebration">Ghadir celebration</string>
+    <!-- Hijri/Shia occasions, added wave -->
+    <string name="event_ruqayyah_martyrdom">Martyrdom of Hazrat Ruqayyah (SA)</string>
+    <string name="event_kadhim_birth">Birth of Imam Musa al-Kadhim (AS)</string>
+    <string name="event_hasan_martyrdom">Martyrdom of Imam Hasan Mujtaba (AS)</string>
+    <string name="event_zaynab_martyrdom">Martyrdom of Hazrat Zaynab (SA)</string>
+    <string name="event_fatima_martyrdom_40">Martyrdom of Hazrat Fatimah (40 days narration)</string>
+    <string name="event_ammal_baneen_martyrdom">Demise of Hazrat Umm al-Banin (SA)</string>
+    <string name="event_kadhim_martyrdom">Martyrdom of Imam Musa al-Kadhim (AS)</string>
+    <string name="event_abutalib_demise">Demise of Hazrat Abu Talib (AS)</string>
+    <string name="event_jawad_martyrdom">Martyrdom of Imam Muhammad al-Jawad (AS)</string>
+    <string name="event_muslim_martyrdom">Martyrdom of Hazrat Muslim ibn Aqil (AS)</string>
     <string name="calendar_today">Today</string>
     <string name="calendar_no_events">No occasion recorded for this day</string>
 
