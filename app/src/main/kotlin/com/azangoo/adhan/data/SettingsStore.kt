@@ -262,6 +262,16 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getString(KEY_LAYOUT_STYLE, LAYOUT_ARC)?.takeIf { it in LAYOUTS } ?: LAYOUT_ARC
         set(value) = prefs.edit().putString(KEY_LAYOUT_STYLE, value).apply()
 
+    /**
+     * The chosen arrangement of the top date/time header box. Independent of [layoutStyle]:
+     * the layout styles the countdown card, the header style arranges the box above it. A stored
+     * value no longer in [HEADER_STYLES] falls back to [HERO_CENTER], the same way the skin and
+     * layout style fall back when a stored name no longer maps.
+     */
+    var headerStyle: String
+        get() = prefs.getString(KEY_HEADER_STYLE, HERO_CENTER)?.takeIf { it in HEADER_STYLES } ?: HERO_CENTER
+        set(value) = prefs.edit().putString(KEY_HEADER_STYLE, value).apply()
+
     // ---- Android 10 overlay workaround --------------------------------------------------------
 
     /** The ticker is opt-in: with no SYSTEM_ALERT_WINDOW grant the app degrades silently. */
@@ -328,6 +338,14 @@ class SettingsStore private constructor(context: Context) {
         /** The pickable compositions, in the order the picker shows them. */
         val LAYOUTS = listOf(LAYOUT_ARC, LAYOUT_MINIMAL, LAYOUT_CELESTIAL)
 
+        const val HERO_CENTER = "center"
+        const val HERO_SPREAD = "spread"
+        const val HERO_CHIPS = "chips"
+        const val HERO_COLUMNS = "columns"
+        const val HERO_TRIO = "trio"
+        const val HERO_GLASS = "glass"
+        val HEADER_STYLES = listOf("center", "spread", "chips", "columns", "trio", "glass")
+
         /** The pickable typefaces, in the order the picker shows them. */
         val FONT_FAMILIES = listOf("default", "vazir", "sahel", "shabnam", "samim", "gandom")
 
@@ -386,6 +404,7 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_FONT_FAMILY = "font_family"
         private const val KEY_FONT_SIZE = "font_size"
         private const val KEY_LAYOUT_STYLE = "layout_style"
+        private const val KEY_HEADER_STYLE = "header_style"
         private const val KEY_OVERLAY = "overlay_ticker"
         private const val KEY_LAUNCH_MODE = "adhan_launch_mode"
         private const val KEY_AUTO_DISMISS = "auto_dismiss_adhan"
