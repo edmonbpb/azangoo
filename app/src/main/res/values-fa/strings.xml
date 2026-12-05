@@ -222,6 +222,13 @@
     <string name="layout_desc_arc">کمان — نمایش قوس پیشرفت زیر شمارش معکوس</string>
     <string name="layout_desc_minimal">ساده — نمایش شمارش معکوس بدون کادر</string>
     <string name="layout_desc_celestial">شبانه — زمینه پرستاره در هدر و نوار خطی</string>
+    <string name="header_section_hint">کادر بالای صفحه: تاریخ و ساعت روز چطور چیده شود</string>
+    <string name="header_center">ساعت وسط — زمان بزرگ در میانه</string>
+    <string name="header_spread">راست‌به‌چپ — ساعت در یک سو و تاریخ‌ها روبرو</string>
+    <string name="header_chips">نشانِ تقویم — هر تقویم با برچسب خودش</string>
+    <string name="header_columns">دو ستون — ساعت و روز از یک سو، تقویم‌ها از دیگر سو</string>
+    <string name="header_trio">سه ستون — ساعت سپس ردیفی از سه ستونِ داده</string>
+    <string name="header_glass">کادر شیشه‌ای — داده‌ها درون یک کادر نیمه‌شفاف</string>
     <string name="theme_picker_hint">هر تغییر بی‌درنگ روی همهٔ صفحه‌ها اعمال می‌شود</string>
     <string name="layout_arc">کمان</string>
     <string name="layout_minimal">ساده</string>

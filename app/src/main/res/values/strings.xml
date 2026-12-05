@@ -259,6 +259,13 @@
     <string name="layout_desc_arc">Arc — curved progress gauge under the countdown</string>
     <string name="layout_desc_minimal">Minimal — borderless countdown without a card</string>
     <string name="layout_desc_celestial">Celestial — starry header backdrop and progress bar</string>
+    <string name="header_section_hint">Top header box: how the date and time are arranged</string>
+    <string name="header_center">Center clock — big time in the middle</string>
+    <string name="header_spread">Right-to-left — clock on one side, dates opposite</string>
+    <string name="header_chips">Calendar chips — one per calendar with a label</string>
+    <string name="header_columns">Two columns — clock and day left, calendars right</string>
+    <string name="header_trio">Three columns — clock then a row of three data columns</string>
+    <string name="header_glass">Glass card — data grouped inside a translucent card</string>
     <string name="theme_picker_hint">Changes apply to every screen right away</string>
     <string name="layout_arc">Arc</string>
     <string name="layout_minimal">Minimal</string>

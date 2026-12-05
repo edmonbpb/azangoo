@@ -55,6 +55,28 @@ class StringParityTest {
         }
     }
 
+    /**
+     * The six selectable header-box layouts (Task 1 of the header-band-layouts feature) must ship a
+     * description string in both locales. Task 2 wires the picker to these names, so a missing key
+     * here would compile fine in one language and silently fall back to English in the other. This
+     * is a lightweight name-presence check; the format-specifier and full key-parity checks above
+     * keep covering the rest.
+     */
+    @Test
+    fun headerStyleDescriptionsExistInBothLocales() {
+        val baseText = locate("src/main/res/values/strings.xml").readText()
+        val faText = locate("src/main/res/values-fa/strings.xml").readText()
+        val keys = listOf(
+            "header_section_hint", "header_center", "header_spread", "header_chips",
+            "header_columns", "header_trio", "header_glass"
+        )
+        for (key in keys) {
+            val pattern = Regex("<string name=\"$key\">")
+            assertTrue("values/strings.xml lacks <string name=\"$key\">", baseText.contains(pattern))
+            assertTrue("values-fa/strings.xml lacks <string name=\"$key\">", faText.contains(pattern))
+        }
+    }
+
     // ---- b. no duplicate names ---------------------------------------------------------------------
 
     @Test
