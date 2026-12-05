@@ -113,10 +113,24 @@
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
+            android:name=".ui.PrayerLogActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/prayer_log_title"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
             android:name=".ui.ThemePickerActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
             android:exported="false"
             android:label="@string/nav_theme"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.AboutActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/section_about"
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
@@ -132,6 +146,14 @@
             android:exported="false"
             android:label="@string/qibla_manual_title"
             android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.ReportActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/report_title"
+            android:parentActivityName=".ui.MainActivity"
+            android:windowSoftInputMode="adjustResize" />
 
         <receiver
             android:name=".alarm.AlarmReceiver"

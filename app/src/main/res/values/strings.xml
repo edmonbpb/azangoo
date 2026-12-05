@@ -131,6 +131,20 @@
     <string name="pref_language">Language</string>
     <string name="pref_theme">Theme</string>
     <string name="pref_health">Check what could block the Adhan</string>
+    <!-- Prayer log: the 48-hour record of what happened at each prayer time. -->
+    <string name="prayer_log_title">Prayer log</string>
+    <string name="prayer_log_row">Which prayers played, and why they did not</string>
+    <string name="prayer_log_played">Played</string>
+    <string name="prayer_log_silent">Sound was set to silent for this prayer</string>
+    <string name="prayer_log_no_audio">The phone had no playable sound</string>
+    <string name="prayer_log_shown_only">Only a notification appeared; the adhan did not sound</string>
+    <string name="prayer_log_dismissed">You silenced it</string>
+    <string name="prayer_log_disabled">This prayer is switched off</string>
+    <string name="prayer_log_no_record">The app never woke up for this prayer</string>
+    <string name="prayer_log_footer">This log stays on your phone for 48 hours. It leaves the device only when you send a report.</string>
+    <string name="prayer_log_today">Today</string>
+    <string name="prayer_log_yesterday">Yesterday</string>
+    <string name="prayer_log_time">at %1$s</string>
     <string name="minutes_value">%1$d min</string>
     <string name="seconds_value">%1$d s</string>
     <string name="volume_percent">%1$d steps</string>
@@ -203,6 +217,15 @@
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">Android 10 stopped apps from drawing over other apps in the background, so this app never depends on that permission for the Adhan itself. The call is played by a foreground service, and the screen is opened with a full-screen alarm alert, both of which the system allows. “Display over other apps” is only used for the small ticker above, and the Adhan works completely without it.</string>
     <string name="app_license">Azangoo · Version 2.1.0\nFree &amp; open-source software (MIT License)</string>
+
+    <!-- About screen. app_license above keeps a literal version for the settings row, so the About
+         screen cannot reuse it: its version line comes from BuildConfig and would contradict it. -->
+    <string name="about_row_title">About Azangoo</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_license">Free &amp; open-source software, released under the MIT License. Prayer times are calculated on your own phone, with no account and no ads.</string>
+    <string name="about_report_row">Send a report or suggestion</string>
+    <string name="about_github_row">Source code on GitHub</string>
+    <string name="about_made_with">Made for anyone who wants to hear the Adhan on time.</string>
 
     <!-- overlay ticker -->
     <string name="overlay_next">%1$s in %2$s</string>
@@ -534,4 +557,25 @@
     <string name="clock_notice_step_auto_zone">3. Turn on “%1$s” too.</string>
     <string name="clock_notice_open">Open “%1$s”</string>
     <string name="clock_notice_fallback">If your phone names it differently, it is the first date row in Settings.</string>
+
+    <!-- report form -->
+    <string name="report_title">Send a report</string>
+    <string name="report_type_bug">Something is broken</string>
+    <string name="report_type_suggestion">A suggestion</string>
+    <string name="report_hint">What happened, and what you expected</string>
+    <string name="report_counter">%1$s / %2$s</string>
+    <string name="report_send">Send</string>
+    <string name="report_sending">Sending…</string>
+    <string name="report_sent">Thank you. Your report was received.</string>
+    <string name="report_too_long">This report is too long. Please shorten it and send again.</string>
+    <string name="report_rate_limited">Too many reports in a short time. Wait a few minutes and try again.</string>
+    <string name="report_rejected">The server did not accept this report. Please check the text and try again.</string>
+    <string name="report_offline">No connection. You can try again, or send it as an email.</string>
+    <string name="report_server_error">The server could not take the report right now. Please try again later.</string>
+    <string name="report_send_email">Send as email</string>
+    <string name="report_no_mail_app">No email app is set up on this device.</string>
+    <string name="report_interrupted">The screen restarted during the send. Your text is still here, so send it again.</string>
+    <string name="report_mail_subject">Azangoo report: %1$s</string>
+    <string name="report_privacy">Your report carries the app version, your phone model, and this app\'s prayer log for the last 48 hours. Nothing else is collected.</string>
+    <string name="support_email">sbedmon1@gmail.com</string>
 </resources>

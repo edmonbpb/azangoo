@@ -311,9 +311,10 @@ class SettingsPanelController(
         valueRow(R.string.pref_font_size, fontSizeLabel()) { pickFontSize() }
 
         valueRow(R.string.pref_health, "") { activity.startActivity(Intents.permissionHealth(activity)) }
+        valueRow(R.string.prayer_log_row, "") { activity.startActivity(Intents.prayerLog(activity)) }
 
         section(R.string.section_about)
-        textRow(R.string.app_license)
+        valueRow(R.string.about_row_title, "") { activity.startActivity(Intents.about(activity)) }
     }
 
     /** Requests one fix and repaints the location rows without leaving the settings screen. */

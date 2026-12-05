@@ -110,6 +110,20 @@
     <string name="pref_language">زبان</string>
     <string name="pref_theme">پوسته</string>
     <string name="pref_health">بررسی مواردی که ممکن است مانع پخش اذان شوند</string>
+    <!-- سابقهٔ اذان‌ها: ثبت ۴۸ ساعتهٔ این‌که هر اذان چه شد -->
+    <string name="prayer_log_title">سابقهٔ اذان‌ها</string>
+    <string name="prayer_log_row">کدام اذان‌ها پخش شد و کدام نشد</string>
+    <string name="prayer_log_played">پخش شد</string>
+    <string name="prayer_log_silent">صدای این اذان روی بی‌صدا گذاشته شده</string>
+    <string name="prayer_log_no_audio">گوشی صدای قابل‌پخشی نداشت</string>
+    <string name="prayer_log_shown_only">فقط اعلان آمد؛ اذان پخش نشد</string>
+    <string name="prayer_log_dismissed">خودتان ساکتش کردید</string>
+    <string name="prayer_log_disabled">این نماز خاموش است</string>
+    <string name="prayer_log_no_record">برنامه برای این اذان بیدار نشد</string>
+    <string name="prayer_log_footer">این سابقه ۴۸ ساعت روی گوشی می‌ماند و فقط وقتی گزارش بفرستید از گوشی خارج می‌شود.</string>
+    <string name="prayer_log_today">امروز</string>
+    <string name="prayer_log_yesterday">دیروز</string>
+    <string name="prayer_log_time">ساعت %1$s</string>
     <string name="minutes_value">%1$d دقیقه</string>
     <string name="seconds_value">%1$d ثانیه</string>
     <string name="volume_percent">%1$d پله</string>
@@ -174,6 +188,14 @@
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد. صدای اذان از یک سرویس فعال پخش می‌شود و صفحه هم با هشدار تمام‌صفحه‌ی زنگ باز می‌شود؛ هر دو را خود سیستم اجازه می‌دهد. اجازه «نمایش روی سایر برنامه‌ها» فقط برای همان نوار کوچک بالا به کار می‌رود و اذان بدون آن هم کامل کار می‌کند.</string>
     <string name="app_license">آذان‌گو · نسخه ۲.۱.۰\nکد و داده‌ها آزاد و متن‌باز (پروانه MIT)</string>
+
+    <!-- صفحهٔ درباره؛ عددِ نسخه از BuildConfig می‌آید و ارقامش در کد به فارسی تبدیل می‌شود. -->
+    <string name="about_row_title">دربارهٔ آذان‌گو</string>
+    <string name="about_version">نسخه %1$s</string>
+    <string name="about_license">نرم‌افزار آزاد و متن‌باز، با پروانهٔ MIT. وقت‌های نماز روی خودِ گوشی حساب می‌شود؛ نه حساب کاربری می‌خواهد و نه تبلیغی دارد.</string>
+    <string name="about_report_row">گزارش یا پیشنهاد بفرست</string>
+    <string name="about_github_row">کد برنامه در گیت‌هاب</string>
+    <string name="about_made_with">برای کسی ساخته شده که می‌خواهد اذان را سرِ وقتش بشنود.</string>
 
     <!-- overlay ticker -->
     <string name="overlay_next">تا %1$s %2$s مانده است</string>
@@ -496,4 +518,25 @@
     <string name="clock_notice_step_auto_zone">۳. «%1$s» را هم روشن کن.</string>
     <string name="clock_notice_open">باز کردن «%1$s»</string>
     <string name="clock_notice_fallback">اگر اسمش در گوشی شما فرق دارد، همان اولین گزینهٔ تاریخ در تنظیمات است.</string>
+
+    <!-- فرم گزارش -->
+    <string name="report_title">فرستادن گزارش</string>
+    <string name="report_type_bug">چیزی درست کار نمی‌کند</string>
+    <string name="report_type_suggestion">یک پیشنهاد</string>
+    <string name="report_hint">چه اتفاقی افتاد و چه انتظاری داشتید</string>
+    <string name="report_counter">%1$s از %2$s</string>
+    <string name="report_send">فرستادن</string>
+    <string name="report_sending">در حال فرستادن…</string>
+    <string name="report_sent">ممنون. گزارش شما دریافت شد.</string>
+    <string name="report_too_long">این گزارش بیش از اندازه بلند است. کوتاهش کنید و دوباره بفرستید.</string>
+    <string name="report_rate_limited">در فاصلهٔ کوتاه گزارش زیادی فرستاده شده. چند دقیقه صبر کنید و دوباره امتحان کنید.</string>
+    <string name="report_rejected">سرور این گزارش را نپذیرفت. متن را بررسی کنید و دوباره بفرستید.</string>
+    <string name="report_offline">اتصال نیست. می‌توانید دوباره امتحان کنید یا همان گزارش را با ایمیل بفرستید.</string>
+    <string name="report_server_error">سرور الان نمی‌تواند گزارش را بگیرد. کمی بعد دوباره امتحان کنید.</string>
+    <string name="report_send_email">فرستادن با ایمیل</string>
+    <string name="report_no_mail_app">هیچ برنامهٔ ایمیلی روی این گوشی تنظیم نشده است.</string>
+    <string name="report_interrupted">صفحه هنگام فرستادن دوباره بارگذاری شد. متن شما همین‌جاست؛ یک بار دیگر بفرستید.</string>
+    <string name="report_mail_subject">گزارش آذان‌گو: %1$s</string>
+    <string name="report_privacy">همراه گزارش، نسخهٔ برنامه، مدل گوشی و سابقهٔ ۴۸ ساعتهٔ اذان‌های همین برنامه می‌رود. چیز دیگری جمع نمی‌شود.</string>
+    <string name="support_email">sbedmon1@gmail.com</string>
 </resources>

@@ -463,9 +463,12 @@ class ContrastGuardTest {
          */
         private const val BAND_LUMINANCE_CEILING = 0.153
         private val BAND_LAYOUTS = listOf(
+            "activity_about.xml",
             "activity_city_picker.xml",
             "activity_permission_health.xml",
+            "activity_prayer_log.xml",
             "activity_qibla.xml",
+            "activity_report.xml",
             "activity_settings.xml",
             "activity_theme_picker.xml"
         )

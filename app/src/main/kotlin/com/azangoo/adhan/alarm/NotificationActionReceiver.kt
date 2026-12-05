@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.core.Prayer
+import com.azangoo.adhan.data.PrayerLog
+import com.azangoo.adhan.data.PrayerOutcome
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.notif.Notifier
 import java.time.LocalDate
@@ -41,6 +43,18 @@ class NotificationActionReceiver : BroadcastReceiver() {
     }
 
     private fun silence(context: Context, prayer: Prayer, eventId: Int) {
+        // A NOTIFICATION_ONLY alert never sounded; stopping it is not "the user silenced the adhan",
+        // and rewriting the record would turn a correct "shown only" into a false accusation.
+        val today = java.time.Instant.ofEpochMilli(System.currentTimeMillis())
+            .atZone(ScheduleRepository.get(context).zone())
+            .toLocalDate()
+            .toString()
+        val alreadyShownOnly = runCatching {
+            PrayerLog.forDay(context, today)[prayer]?.outcome == PrayerOutcome.SHOWN_ONLY
+        }.getOrDefault(false)
+        if (!alreadyShownOnly) {
+            runCatching { PrayerLog.record(context, prayer, PrayerOutcome.DISMISSED, "stop") }
+        }
         AdhanService.stop(context)
         Notifier.cancel(context, Notifier.notificationIdFor(eventId))
         AlarmReceiver.markDismissed(context, prayer)

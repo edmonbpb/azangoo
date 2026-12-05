@@ -1,0 +1,12 @@
+name = "azangoo-reports"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+# Public and safe: where the issue lands. Not secrets.
+[vars]
+GH_OWNER = "edmonbpb"
+GH_REPO = "azangoo"
+
+# GH_TOKEN is a secret, never a var here. Set it once with:
+#   wrangler secret put GH_TOKEN
+# Scope: a fine-grained token limited to this repository, Issues read/write only.

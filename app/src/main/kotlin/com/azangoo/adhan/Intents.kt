@@ -8,11 +8,14 @@ import com.azangoo.adhan.alarm.NotificationActionReceiver
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.overlay.OverlayService
+import com.azangoo.adhan.ui.AboutActivity
 import com.azangoo.adhan.ui.AdhanActivity
 import com.azangoo.adhan.ui.CityPickerActivity
 import com.azangoo.adhan.ui.MainActivity
 import com.azangoo.adhan.ui.PermissionHealthActivity
+import com.azangoo.adhan.ui.PrayerLogActivity
 import com.azangoo.adhan.ui.QiblaActivity
+import com.azangoo.adhan.ui.ReportActivity
 import com.azangoo.adhan.ui.SettingsActivity
 import com.azangoo.adhan.ui.ThemePickerActivity
 
@@ -105,6 +108,15 @@ object Intents {
 
     fun permissionHealth(context: Context): Intent =
         Intent(context, PermissionHealthActivity::class.java)
+
+    fun prayerLog(context: Context): Intent =
+        Intent(context, PrayerLogActivity::class.java)
+
+    fun about(context: Context): Intent =
+        Intent(context, AboutActivity::class.java)
+
+    fun report(context: Context): Intent =
+        Intent(context, ReportActivity::class.java)
 
     fun overlay(context: Context, show: Boolean): Intent =
         Intent(context, OverlayService::class.java).apply {

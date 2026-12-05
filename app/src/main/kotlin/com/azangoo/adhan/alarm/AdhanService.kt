@@ -13,6 +13,8 @@ import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.audio.AdhanPlayer
 import com.azangoo.adhan.core.Prayer
+import com.azangoo.adhan.data.PrayerLog
+import com.azangoo.adhan.data.PrayerOutcome
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.notif.Notifier
 import com.azangoo.adhan.overlay.OverlayService
@@ -92,6 +94,7 @@ class AdhanService : Service() {
         }
         val spec = settings.soundFor(prayer)
         if (spec.isSilent) {
+            runCatching { PrayerLog.record(this, prayer, PrayerOutcome.SILENT, "spec=silent") }
             if (settings.vibrate) vibrateOnce()
             finishUp(prayer)
             return
@@ -114,6 +117,7 @@ class AdhanService : Service() {
         }.getOrDefault(false)
 
         if (!started) {
+            runCatching { PrayerLog.record(this, prayer, PrayerOutcome.NO_AUDIO, "start=false") }
             // SoundSpec.start() already falls back to the bundled call, so reaching here means the
             // device has no playable audio at all. The notification is still on screen; say so
             // rather than failing silently.
@@ -122,6 +126,7 @@ class AdhanService : Service() {
             return
         }
         if (settings.vibrate) vibrateOnce()
+        runCatching { PrayerLog.record(this, prayer, PrayerOutcome.PLAYED) }
         // Belt-and-braces stop in case the media callback is never delivered by a buggy Go codec.
         mainHandler.removeCallbacks(safetyStopTask)
         mainHandler.postDelayed(

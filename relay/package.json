@@ -1,0 +1,15 @@
+{
+  "name": "azangoo-relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Small free Cloudflare Worker that turns in-app bug/suggestion submissions into GitHub issues on edmonbpb/azangoo.",
+  "scripts": {
+    "login": "wrangler login",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

@@ -7,6 +7,8 @@ import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.data.LocationController
+import com.azangoo.adhan.data.PrayerLog
+import com.azangoo.adhan.data.PrayerOutcome
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.notif.AdhanDisplayMode
@@ -78,6 +80,7 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         if (!settings.isEnabled(prayer)) {
+            runCatching { PrayerLog.record(appContext, prayer, PrayerOutcome.DISABLED, "off") }
             AlarmScheduler.chainNext(appContext, LocalDateTime.now(zone))
             pendingResult.finish()
             return
@@ -91,13 +94,19 @@ class AlarmReceiver : BroadcastReceiver() {
             AdhanService.start(appContext, prayer, eventId)
         }
         val screen = AdhanActivity.intent(appContext, prayer, eventId)
-        runCatching {
+        val posted = runCatching {
             Notifier.post(
                 notifContext,
                 Notifier.notificationIdFor(eventId),
                 Notifier.prayerAlert(notifContext, prayer, eventId, mode, screen)
             )
-        }.onFailure { android.util.Log.e(TAG, "could not post the alert", it) }
+        }.onFailure { android.util.Log.e(TAG, "could not post the alert", it) }.isSuccess
+        // Only claim "a notification appeared" once it actually did: a failed post is silence too.
+        if (mode == AdhanDisplayMode.NOTIFICATION_ONLY && posted) {
+            runCatching {
+                PrayerLog.record(appContext, prayer, PrayerOutcome.SHOWN_ONLY, "mode=NOTIFICATION_ONLY")
+            }
+        }
 
         // With the overlay grant the ROM also permits a direct start, which is what makes the
         // screen appear instantly instead of after the intent is dispatched. The same is true
