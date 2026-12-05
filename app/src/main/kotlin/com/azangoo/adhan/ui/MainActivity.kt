@@ -121,7 +121,9 @@ class MainActivity : LocalizedActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyLayoutStyle()
+        applyHeaderStyle()
         buildRows()
+        for (t in headerTexts()) t.location.setOnClickListener { startActivity(Intents.cityPicker(this)) }
 
         activeTab = savedInstanceState?.getInt(STATE_ACTIVE_TAB, TAB_TIMES) ?: TAB_TIMES
         onBackPressedDispatcher.addCallback(this, backToTimes)
@@ -132,7 +134,6 @@ class MainActivity : LocalizedActivity() {
         binding.buttonClockSettings.setOnClickListener { ClockSettings.open(this) }
         binding.buttonPrevMonth.setOnClickListener { shiftShownMonth(-1) }
         binding.buttonNextMonth.setOnClickListener { shiftShownMonth(1) }
-        binding.textLocation.setOnClickListener { startActivity(Intents.cityPicker(this)) }
         binding.textMonthTitle.setOnClickListener {
             binding.monthGrid.visibility =
                 if (binding.monthGrid.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -202,6 +203,7 @@ class MainActivity : LocalizedActivity() {
             .registerReceiver(playingReceiver, IntentFilter(Intents.ACTION_PLAYING))
         renderAll(force = true)
         applyLayoutStyle()
+        applyHeaderStyle()
         handler.post(tick)
         renderHealth()
         renderClockNotice()
@@ -251,6 +253,27 @@ class MainActivity : LocalizedActivity() {
         }
     }
 
+    /** One copy of every data field for a header block; all copies are written, only one is shown. */
+    private data class HeaderTexts(
+        val location: TextView, val clock: TextView, val jalali: TextView,
+        val hijri: TextView, val gregorian: TextView, val occasion: TextView, val method: TextView
+    )
+
+    private fun headerTexts(): List<HeaderTexts> = listOf(
+        HeaderTexts(binding.textLocationCenter, binding.textClockCenter, binding.textJalaliCenter,
+            binding.textHijriCenter, binding.textGregorianCenter, binding.textOccasionCenter, binding.textMethodCenter),
+        HeaderTexts(binding.textLocationSpread, binding.textClockSpread, binding.textJalaliSpread,
+            binding.textHijriSpread, binding.textGregorianSpread, binding.textOccasionSpread, binding.textMethodSpread),
+        HeaderTexts(binding.textLocationChips, binding.textClockChips, binding.textJalaliChips,
+            binding.textHijriChips, binding.textGregorianChips, binding.textOccasionChips, binding.textMethodChips),
+        HeaderTexts(binding.textLocationColumns, binding.textClockColumns, binding.textJalaliColumns,
+            binding.textHijriColumns, binding.textGregorianColumns, binding.textOccasionColumns, binding.textMethodColumns),
+        HeaderTexts(binding.textLocationTrio, binding.textClockTrio, binding.textJalaliTrio,
+            binding.textHijriTrio, binding.textGregorianTrio, binding.textOccasionTrio, binding.textMethodTrio),
+        HeaderTexts(binding.textLocationGlass, binding.textClockGlass, binding.textJalaliGlass,
+            binding.textHijriGlass, binding.textGregorianGlass, binding.textOccasionGlass, binding.textMethodGlass)
+    )
+
     // ---- rendering ------------------------------------------------------------------------------
 
     private fun renderAll(force: Boolean) {
@@ -266,13 +289,9 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun renderHeader(today: LocalDate) {
-        binding.textLocation.text = getString(
-            R.string.prayer_horizon,
-            schedule.positionLabel(this)
-        )
         // ofLocalizedDate emits ASCII digits even for an Arabic-script locale, so the header date
         // needs the same rewrite the clock times get. Idempotent: an already-mapped digit is left alone.
-        binding.textGregorian.text = TimeFormat.toArabicIndicDigits(
+        val gregorianText = TimeFormat.toArabicIndicDigits(
             today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(App.locale())),
             App.locale()
         )
@@ -281,21 +300,15 @@ class MainActivity : LocalizedActivity() {
         // outside the table's range, where the header still needs something to show.
         val calendar = HijriCalendarStore.get(this)
         val measured = calendar?.hijriOf(today)
-        binding.textHijri.visibility = if (settings.showHijri) View.VISIBLE else View.GONE
-        if (settings.showHijri) {
-            binding.textHijri.text =
-                hijriLine(measured ?: HijriDate.of(today, settings.hijriOffsetDays))
-        }
-        binding.textJalali.text = jalaliLine(JalaliDate.of(today))
+        val showHijri = settings.showHijri
+        val hijriText = if (showHijri) hijriLine(measured ?: HijriDate.of(today, settings.hijriOffsetDays)) else ""
+        val jalaliText = jalaliLine(JalaliDate.of(today))
         val hijri = calendar
         val occasions = OccasionStore.get(this)
-        if (hijri == null) {
-            binding.textOccasion.visibility = View.GONE
-        } else {
+        val occasionExpanded = if (hijri == null) null else run {
             val decadeDay = CalendarEvents.decadeDay(today, hijri, 1)
             if (decadeDay != null) {
-                binding.textOccasion.visibility = View.VISIBLE
-                binding.textOccasion.text = getString(
+                getString(
                     R.string.event_decade_day,
                     TimeFormat.number(decadeDay, resources.configuration.locales[0]),
                     getString(R.string.hijri_month_1)
@@ -304,23 +317,36 @@ class MainActivity : LocalizedActivity() {
                 val next = CalendarEvents.next(today, hijri, occasions)
                 if (next != null) {
                     val titleRes = CalendarText.titleRes(next.first.key)
-                    binding.textOccasion.visibility = if (titleRes == 0) View.GONE else View.VISIBLE
                     if (titleRes != 0) {
-                        binding.textOccasion.text = getString(
+                        getString(
                             R.string.event_days_until,
                             TimeFormat.number(next.second, resources.configuration.locales[0]),
                             getString(titleRes)
                         )
-                    }
-                } else {
-                    binding.textOccasion.visibility = View.GONE
-                }
+                    } else null
+                } else null
             }
         }
-        binding.textMethod.text = getString(
+        val methodText = getString(
             R.string.calculation_method_label,
             getString(CalculationMethod.labelRes(settings.methodId))
         )
+        val locationText = getString(
+            R.string.prayer_horizon,
+            schedule.positionLabel(this)
+        )
+        for (t in headerTexts()) {
+            t.location.text = locationText
+            t.clock.text = ""
+            t.jalali.text = jalaliText
+            t.hijri.text = hijriText
+            t.hijri.visibility = if (showHijri) View.VISIBLE else View.GONE
+            val occasionText = occasionExpanded
+            t.occasion.visibility = if (occasionText != null) View.VISIBLE else View.GONE
+            t.occasion.text = occasionText ?: ""
+            t.gregorian.text = gregorianText
+            t.method.text = methodText
+        }
     }
 
     private fun renderCalendar(today: LocalDate) {
@@ -585,11 +611,23 @@ class MainActivity : LocalizedActivity() {
             if (Layouts.isCelestial(style)) View.VISIBLE else View.GONE
     }
 
+    /** Shows exactly one header box; the other five stay hidden. Defaults to the center clock. */
+    private fun applyHeaderStyle() {
+        val selected = settings.headerStyle
+        binding.headerCenter.visibility = if (selected == SettingsStore.HERO_CENTER) View.VISIBLE else View.GONE
+        binding.headerSpread.visibility = if (selected == SettingsStore.HERO_SPREAD) View.VISIBLE else View.GONE
+        binding.headerChips.visibility = if (selected == SettingsStore.HERO_CHIPS) View.VISIBLE else View.GONE
+        binding.headerColumns.visibility = if (selected == SettingsStore.HERO_COLUMNS) View.VISIBLE else View.GONE
+        binding.headerTrio.visibility = if (selected == SettingsStore.HERO_TRIO) View.VISIBLE else View.GONE
+        binding.headerGlass.visibility = if (selected == SettingsStore.HERO_GLASS) View.VISIBLE else View.GONE
+    }
+
     private fun renderCountdown() {
         val now = LocalDateTime.now(schedule.zone())
-        binding.textClock.text = TimeFormat.civil(
+        val clockText = TimeFormat.civil(
             now.toLocalTime(), !settings.display24Hour, resources.configuration.locales[0]
         )
+        for (t in headerTexts()) t.clock.text = clockText
         val next = runCatching { schedule.countdown(now) }.getOrNull()
         if (next == null) {
             binding.textCountdown.setText(R.string.all_prayers_disabled)

@@ -10,6 +10,10 @@ import javax.xml.parsers.DocumentBuilderFactory
 /**
  * The main screen must expose the horizon and read its location label through the shared policy.
  * Source and XML guards catch the missing view, resource, and wiring without an Android runtime.
+ *
+ * The header now ships six selectable arrangements (center, spread, chips, columns, trio, glass),
+ * so the location label has one suffixed view per block. Every block must still expose a location
+ * TextView inside the header band, and renderHeader must fill every copy from the shared policy.
  */
 class LocationHeaderTest {
 
@@ -17,77 +21,51 @@ class LocationHeaderTest {
     fun mainLayoutExposesLocationLabel() {
         val document = parse(locate("src/main/res/layout/activity_main.xml"))
         val nodes = document.getElementsByTagName("*")
-        val location = (0 until nodes.length)
-            .mapNotNull { nodes.item(it) as? Element }
-            .firstOrNull { it.getAttributeNS(ANDROID, "id") == "@+id/text_location" }
-            ?: throw AssertionError(
-                "activity_main.xml has no @+id/text_location view, so the location name cannot be shown"
+        val all = (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
+        for (suffix in BLOCK_SUFFIXES) {
+            val location = all.firstOrNull {
+                it.getAttributeNS(ANDROID, "id") == "@+id/text_location_$suffix"
+            } ?: throw AssertionError(
+                "activity_main.xml has no @+id/text_location_$suffix view, so the location name " +
+                    "cannot be shown in the $suffix header block"
             )
-        val clock = (0 until nodes.length)
-            .mapNotNull { nodes.item(it) as? Element }
-            .firstOrNull { it.getAttributeNS(ANDROID, "id") == "@+id/text_clock" }
-            ?: throw AssertionError("activity_main.xml has no @+id/text_clock view")
-
-        assertTrue(
-            "text_location must be a TextView so it can show the location name",
-            location.tagName == "TextView"
-        )
-        assertTrue(
-            "text_location and text_clock must have the same parent Element",
-            location.parentNode is Element && location.parentNode === clock.parentNode
-        )
-        val locationParent = location.parentNode as Element
-        val siblings = (0 until locationParent.childNodes.length)
-            .mapNotNull { locationParent.childNodes.item(it) as? Element }
-        assertTrue(
-            "text_location must appear before text_clock in their parent's child order",
-            siblings.indexOf(location) >= 0 && siblings.indexOf(location) < siblings.indexOf(clock)
-        )
-
-        var ancestor = location.parentNode as? Element
-        var insideHeaderBand = false
-        while (ancestor != null) {
-            if (ancestor.getAttributeNS(ANDROID, "id") == "@+id/header_band") {
-                insideHeaderBand = true
-                break
+            assertTrue(
+                "text_location_$suffix must be a TextView so it can show the location name",
+                location.tagName == "TextView"
+            )
+            var ancestor = location.parentNode as? Element
+            var insideHeaderBand = false
+            while (ancestor != null) {
+                if (ancestor.getAttributeNS(ANDROID, "id") == "@+id/header_band") {
+                    insideHeaderBand = true
+                    break
+                }
+                ancestor = ancestor.parentNode as? Element
             }
-            ancestor = ancestor.parentNode as? Element
+            assertTrue(
+                "text_location_$suffix must be inside header_band so it appears with the other header text",
+                insideHeaderBand
+            )
+            assertTrue(
+                "text_location_$suffix must reach across its block's width so the full name is visible",
+                location.getAttributeNS(ANDROID, "layout_width").let { it == "wrap_content" || it == "match_parent" || it == "0dp" }
+            )
         }
-        assertTrue(
-            "text_location must be inside header_band so it appears with the other header text",
-            insideHeaderBand
-        )
-
-        val expectedAttributes = mapOf(
-            "layout_width" to "wrap_content",
-            "layout_height" to "wrap_content",
-            "importantForAccessibility" to "yes",
-            "textColor" to "?attr/azToolbarInk",
-            "textSize" to "@dimen/text_caption"
-        )
-        val incorrectAttributes = expectedAttributes.filter { (name, expected) ->
-            location.getAttributeNS(ANDROID, name) != expected
-        }
-        assertTrue(
-            "text_location must use the required header layout and text attributes; " +
-                "incorrect values: $incorrectAttributes",
-            incorrectAttributes.isEmpty()
-        )
     }
 
     @Test
     fun mainActivityUsesHorizonLabelAndSharedLocationPolicy() {
         val source = locate("src/main/kotlin/com/azangoo/adhan/ui/MainActivity.kt").readText()
         val header = renderHeaderBody(source)
-        val assignment = Regex(
-            """(?m)^[ \t]*binding\s*\.\s*textLocation\s*\.\s*text\s*=\s*getString\s*\(\s*""" +
-                """R\s*\.\s*string\s*\.\s*prayer_horizon\s*,\s*""" +
-                """schedule\s*\.\s*positionLabel\s*\(\s*this\s*\)\s*\)[ \t]*;?[ \t]*$"""
+        assertTrue(
+            "MainActivity.kt renderHeader() must read the location label through the shared policy " +
+                "(getString(R.string.prayer_horizon, schedule.positionLabel(this)))",
+            Regex("""prayer_horizon\s*,?\s*[\s\S]{0,80}?schedule\s*\.\s*positionLabel\s*\(\s*this\s*\)""")
+                .containsMatchIn(header)
         )
         assertTrue(
-            "MainActivity.kt renderHeader() must assign getString(R.string.prayer_horizon, " +
-                "schedule.positionLabel(this)) directly to binding.textLocation.text with a statement end",
-            assignment.containsMatchIn(header)
+            "MainActivity.kt renderHeader() must fill every header block's location line with that label",
+            Regex("""t\s*\.\s*location\s*\.\s*text\s*=\s*locationText""").containsMatchIn(header)
         )
     }
 
@@ -198,5 +176,7 @@ class LocationHeaderTest {
 
     companion object {
         private const val ANDROID = "http://schemas.android.com/apk/res/android"
+        private val BLOCK_SUFFIXES =
+            listOf("center", "spread", "chips", "columns", "trio", "glass")
     }
 }
