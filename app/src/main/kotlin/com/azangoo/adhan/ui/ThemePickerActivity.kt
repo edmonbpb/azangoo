@@ -50,6 +50,10 @@ class ThemePickerActivity : LocalizedActivity() {
         }
 
         section(R.string.section_layout)
+        val layoutHint = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_text, container, false)
+        layoutHint.findViewById<TextView>(R.id.setting_text).setText(R.string.layout_section_hint)
+        container.addView(layoutHint)
         for (layout in SettingsStore.LAYOUTS) {
             val row = cardRow(container)
             // A layout has no colours of its own, so the swatches are dropped rather than filled
@@ -57,7 +61,7 @@ class ThemePickerActivity : LocalizedActivity() {
             row.findViewById<View>(R.id.theme_swatch_a).visibility = View.GONE
             row.findViewById<View>(R.id.theme_swatch_b).visibility = View.GONE
             row.findViewById<View>(R.id.theme_swatch_c).visibility = View.GONE
-            row.findViewById<TextView>(R.id.theme_name).setText(layoutLabelRes(layout))
+            row.findViewById<TextView>(R.id.theme_name).setText(layoutDescRes(layout))
             row.findViewById<ImageView>(R.id.theme_check).visibility =
                 if (layout == settings.layoutStyle) View.VISIBLE else View.INVISIBLE
             row.setOnClickListener { chooseLayout(layout) }
@@ -76,6 +80,8 @@ class ThemePickerActivity : LocalizedActivity() {
         val primary = resolveColor(styleTheme, androidx.appcompat.R.attr.colorPrimary)
         val heroTop = resolveColor(styleTheme, R.attr.azHeroTop)
         val heroBottom = resolveColor(styleTheme, R.attr.azHeroBottom)
+        val strokeWidth = (1f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+        val strokeColor = resolveColor(theme, R.attr.azStrokeEdge, 0x33888888)
         listOf(
             R.id.theme_swatch_a to primary,
             R.id.theme_swatch_b to heroTop,
@@ -84,14 +90,18 @@ class ThemePickerActivity : LocalizedActivity() {
             row.findViewById<View>(id).background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(color)
+                setStroke(strokeWidth, strokeColor)
             }
         }
     }
 
-    private fun resolveColor(theme: android.content.res.Resources.Theme, attr: Int): Int {
+    private fun resolveColor(
+        theme: android.content.res.Resources.Theme,
+        attr: Int,
+        fallback: Int = 0
+    ): Int {
         val value = TypedValue()
-        theme.resolveAttribute(attr, value, true)
-        return value.data
+        return if (theme.resolveAttribute(attr, value, true)) value.data else fallback
     }
 
     private fun section(titleRes: Int) {
@@ -134,15 +144,18 @@ class ThemePickerActivity : LocalizedActivity() {
     }
 
     private fun styleLabelRes(skin: String): Int = when (skin) {
+        "emerald" -> R.string.style_emerald
+        "turquoise" -> R.string.style_turquoise
+        "oled" -> R.string.style_oled
         "celestial" -> R.string.style_nightsky
         "kashi" -> R.string.style_kashi
         "ink" -> R.string.style_ink
         else -> R.string.style_glass
     }
 
-    private fun layoutLabelRes(layout: String): Int = when (layout) {
-        SettingsStore.LAYOUT_MINIMAL -> R.string.layout_minimal
-        SettingsStore.LAYOUT_CELESTIAL -> R.string.layout_celestial
-        else -> R.string.layout_arc
+    private fun layoutDescRes(layout: String): Int = when (layout) {
+        SettingsStore.LAYOUT_MINIMAL -> R.string.layout_desc_minimal
+        SettingsStore.LAYOUT_CELESTIAL -> R.string.layout_desc_celestial
+        else -> R.string.layout_desc_arc
     }
 }

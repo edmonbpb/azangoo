@@ -16,13 +16,13 @@
 
         <Button
             android:id="@+id/button_back"
-            android:background="?attr/azButton"
-            android:minHeight="@dimen/button_height"
-            android:textSize="@dimen/text_body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
             android:text="@string/back"
-            android:textColor="?attr/azToolbarInk" />
+            android:textColor="?attr/azToolbarInk"
+            android:textSize="@dimen/text_body" />
 
         <TextView
             android:id="@+id/toolbar_title"
@@ -34,15 +34,10 @@
             android:textSize="@dimen/text_title" />
     </LinearLayout>
 
-    <ScrollView
+    <include
+        android:id="@+id/settings_content"
+        layout="@layout/include_settings_content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <LinearLayout
-            android:id="@+id/settings_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </ScrollView>
+        android:layout_weight="1" />
 </LinearLayout>

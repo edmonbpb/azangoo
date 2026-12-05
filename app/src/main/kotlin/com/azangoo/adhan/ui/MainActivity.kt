@@ -18,6 +18,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.R as AppCompatR
@@ -73,6 +74,19 @@ class MainActivity : LocalizedActivity() {
     private var renderedDay: LocalDate? = null
     private var shownMonth: JalaliDate? = null
     private var selectedDay = 0
+    private var activeTab = TAB_TIMES
+    private var qiblaPanel: QiblaPanelController? = null
+    private var settingsPanel: SettingsPanelController? = null
+    private val askSettingsLocation = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        settingsPanel?.onLocationPermissionResult(grants)
+    }
+    private val backToTimes = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            selectTab(TAB_TIMES)
+        }
+    }
 
     private val askLocation = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -109,17 +123,76 @@ class MainActivity : LocalizedActivity() {
         applyLayoutStyle()
         buildRows()
 
-        binding.navTimes.setBackgroundResource(resolveDrawable(R.attr.azNavPill, R.drawable.bg_nav_pill))
-        binding.navTimes.alpha = 1f
-        binding.navQibla.alpha = 0.55f
-        binding.navSettings.alpha = 0.55f
-        binding.navQibla.setOnClickListener { startActivity(Intents.qibla(this)) }
-        binding.navSettings.setOnClickListener { startActivity(Intents.settings(this)) }
-        binding.navTimes.setOnClickListener { }
+        activeTab = savedInstanceState?.getInt(STATE_ACTIVE_TAB, TAB_TIMES) ?: TAB_TIMES
+        onBackPressedDispatcher.addCallback(this, backToTimes)
+        binding.navQibla.setOnClickListener { selectTab(TAB_QIBLA) }
+        binding.navSettings.setOnClickListener { selectTab(TAB_SETTINGS) }
+        binding.navTimes.setOnClickListener { selectTab(TAB_TIMES) }
         binding.buttonHealth.setOnClickListener { startActivity(Intents.permissionHealth(this)) }
         binding.buttonClockSettings.setOnClickListener { ClockSettings.open(this) }
         binding.buttonPrevMonth.setOnClickListener { shiftShownMonth(-1) }
         binding.buttonNextMonth.setOnClickListener { shiftShownMonth(1) }
+        binding.textLocation.setOnClickListener { startActivity(Intents.cityPicker(this)) }
+        binding.textMonthTitle.setOnClickListener {
+            binding.monthGrid.visibility =
+                if (binding.monthGrid.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+        selectTab(activeTab, initial = true, savedInstanceState = savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(STATE_ACTIVE_TAB, activeTab)
+        settingsPanel?.onSaveInstanceState(outState)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun selectTab(
+        tab: Int,
+        initial: Boolean = false,
+        savedInstanceState: Bundle? = null
+    ) {
+        if (!initial && activeTab == tab) return
+        activeTab = tab
+        val isTimes = tab == TAB_TIMES
+        val isQibla = tab == TAB_QIBLA
+        val isSettings = tab == TAB_SETTINGS
+        backToTimes.isEnabled = !isTimes
+        binding.scrollTimes.visibility = if (isTimes) View.VISIBLE else View.GONE
+        binding.qiblaTab.visibility = if (isQibla) View.VISIBLE else View.GONE
+        binding.settingsTab.visibility = if (isSettings) View.VISIBLE else View.GONE
+
+        val pill = resolveDrawable(R.attr.azNavPill, R.drawable.bg_nav_pill)
+        binding.navTimes.setBackgroundResource(if (isTimes) pill else 0)
+        binding.navQibla.setBackgroundResource(if (isQibla) pill else 0)
+        binding.navSettings.setBackgroundResource(if (isSettings) pill else 0)
+        binding.navTimes.alpha = if (isTimes) 1f else 0.55f
+        binding.navQibla.alpha = if (isQibla) 1f else 0.55f
+        binding.navSettings.alpha = if (isSettings) 1f else 0.55f
+
+        if (isTimes && !initial) {
+            renderAll(force = true)
+            renderHealth()
+            renderClockNotice()
+        }
+
+        if (isQibla) {
+            val panel = qiblaPanel ?: QiblaPanelController(this, binding.qiblaContent).also {
+                qiblaPanel = it
+            }
+            panel.reload()
+            if (!initial) panel.onResume()
+        } else {
+            qiblaPanel?.onPause()
+        }
+
+        if (isSettings) {
+            val panel = settingsPanel ?: SettingsPanelController(this, binding.settingsContent) {
+                askSettingsLocation.launch(LOCATION_PERMISSIONS)
+            }.also { settingsPanel = it }
+            panel.initIfNeeded(savedInstanceState)
+        } else {
+            settingsPanel?.onPause()
+        }
     }
 
     override fun onResume() {
@@ -132,6 +205,11 @@ class MainActivity : LocalizedActivity() {
         handler.post(tick)
         renderHealth()
         renderClockNotice()
+        if (activeTab == TAB_QIBLA) {
+            qiblaPanel?.reload()
+            qiblaPanel?.onResume()
+        }
+        settingsPanel?.onResume()
         if (settings.locationMode == SettingsStore.MODE_GPS &&
             LocationController.hasPermission(this) && !settings.hasCoordinates
         ) {
@@ -140,11 +218,18 @@ class MainActivity : LocalizedActivity() {
     }
 
     override fun onPause() {
+        qiblaPanel?.onPause()
+        settingsPanel?.onPause()
         handler.removeCallbacks(tick)
         runCatching {
             LocalBroadcastManager.getInstance(this).unregisterReceiver(playingReceiver)
         }
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        settingsPanel?.onDestroy()
+        super.onDestroy()
     }
 
     // ---- rows -----------------------------------------------------------------------------------
@@ -598,37 +683,69 @@ class MainActivity : LocalizedActivity() {
             return
         }
 
+        val locale = resources.configuration.locales[0]
+        val bidi = androidx.core.text.BidiFormatter.getInstance(locale)
         val labels = ClockLabels.forSystem()
-        // The phone's own label wins over the documented one: the measured phone spells the screen
-        // "Date and time" where AOSP spells it "Date & time", and a name the user cannot find on
-        // their own screen is the one thing this card must never print.
-        val dateTime = ClockSettings.screenLabel(this) ?: labels.dateAndTime
-        val minutes = TimeFormat.number(
-            notice.minutesAway.toInt(), resources.configuration.locales[0]
-        )
-        val place = if (settings.cityName.isBlank()) schedule.positionLabel(this) else settings.cityName
+        val rawDateTime = ClockSettings.screenLabel(this) ?: labels.dateAndTime
+
+        // Wrap injected system labels and terms with BidiFormatter to isolate English/LTR spans within Persian/RTL sentences.
+        val dateTime = bidi.unicodeWrap(rawDateTime)
+        val autoTimeLabel = bidi.unicodeWrap(labels.automaticDateAndTime)
+        val autoZoneLabel = bidi.unicodeWrap(labels.automaticTimeZone)
+        val minutesStr = TimeFormat.number(notice.minutesAway.toInt(), locale)
+        val rawPlace = if (settings.cityName.isBlank()) schedule.positionLabel(this) else settings.cityName
+        val place = bidi.unicodeWrap(rawPlace)
+        val devOffset = bidi.unicodeWrap(notice.formattedDeviceOffset)
+        val offOffset = bidi.unicodeWrap(notice.formattedOfficialOffset)
+
         binding.groupClock.visibility = View.VISIBLE
         binding.textClockTitle.text = when (notice.kind) {
             ClockNotice.Kind.ZONE_MISMATCH -> getString(R.string.clock_notice_title_zone, place)
             else -> getString(R.string.clock_notice_title_manual)
         }
+
         binding.textClockBody.text = when (notice.kind) {
-            ClockNotice.Kind.ZONE_MISMATCH -> getString(R.string.clock_notice_body_zone, minutes)
-            else -> getString(R.string.clock_notice_body_manual, labels.automaticDateAndTime)
+            ClockNotice.Kind.ZONE_MISMATCH -> {
+                val mainBody = when {
+                    notice.isAhead -> getString(R.string.clock_notice_body_zone_ahead, devOffset, minutesStr, place, offOffset)
+                    notice.isBehind -> getString(R.string.clock_notice_body_zone_behind, devOffset, minutesStr, place, offOffset)
+                    else -> getString(R.string.clock_notice_body_zone, devOffset, place, offOffset, minutesStr)
+                }
+                if (autoTime && autoZone) {
+                    mainBody + "\n\n" + getString(R.string.clock_notice_hint_wrong_city)
+                } else {
+                    mainBody
+                }
+            }
+            else -> when {
+                !autoTime && !autoZone -> getString(R.string.clock_notice_body_manual_both, autoTimeLabel, autoZoneLabel)
+                !autoTime -> getString(R.string.clock_notice_body_manual, autoTimeLabel)
+                else -> getString(R.string.clock_notice_body_manual_zone, autoZoneLabel)
+            }
         }
-        val steps = ArrayList<String>(3)
-        steps += getString(R.string.clock_notice_step_screen, dateTime)
-        steps += getString(R.string.clock_notice_step_auto_time, labels.automaticDateAndTime)
-        if (notice.kind == ClockNotice.Kind.ZONE_MISMATCH || !autoZone) {
-            steps += getString(R.string.clock_notice_step_auto_zone, labels.automaticTimeZone)
+
+        val steps = notice.steps
+        if (steps.isEmpty()) {
+            binding.textClockSteps.visibility = View.GONE
+            binding.textClockSteps.text = ""
+        } else {
+            binding.textClockSteps.visibility = View.VISIBLE
+            binding.textClockSteps.text = steps.mapIndexed { index, step ->
+                val action = when (step) {
+                    ClockNotice.Step.OPEN_SETTINGS -> getString(R.string.clock_notice_step_open_screen, dateTime)
+                    ClockNotice.Step.ENABLE_AUTO_TIME -> getString(R.string.clock_notice_step_turn_on, autoTimeLabel)
+                    ClockNotice.Step.ENABLE_AUTO_ZONE -> getString(R.string.clock_notice_step_turn_on, autoZoneLabel)
+                }
+                getString(R.string.clock_notice_step, TimeFormat.number(index + 1, locale), action)
+            }.joinToString("\n")
         }
-        binding.textClockSteps.text = steps.joinToString("\n")
         binding.buttonClockSettings.text = getString(R.string.clock_notice_open, dateTime)
     }
 
     private fun refreshLocation() {
         LocationController.updatePosition(this, force = false) { position ->
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 AlarmScheduler.rescheduleAll(this, "location")
                 renderAll(force = true)
                 renderHealth()
@@ -646,6 +763,11 @@ class MainActivity : LocalizedActivity() {
     }
 
     private companion object {
+        const val TAB_TIMES = 0
+        const val TAB_QIBLA = 1
+        const val TAB_SETTINGS = 2
+        const val STATE_ACTIVE_TAB = "active_tab"
+
         val LOCATION_PERMISSIONS = arrayOf(
             android.Manifest.permission.ACCESS_FINE_LOCATION,
             android.Manifest.permission.ACCESS_COARSE_LOCATION

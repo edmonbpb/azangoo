@@ -175,8 +175,7 @@ object Notifier {
             App.locale()
         )
         val usesFullScreen = mode == AdhanDisplayMode.FULL_SCREEN_INTENT
-        val channel = if (mode == AdhanDisplayMode.NOTIFICATION_ONLY) CHANNEL_SILENT
-        else if (usesFullScreen) CHANNEL_ADHAN else CHANNEL_RINGING
+        val channel = if (mode == AdhanDisplayMode.NOTIFICATION_ONLY) CHANNEL_SILENT else CHANNEL_ADHAN
         val contentIntent = PendingIntent.getActivity(
             context, eventId, playAdhanScreen, pendingFlags()
         )
@@ -210,9 +209,7 @@ object Notifier {
                     setFullScreenIntent(contentIntent, true)
                     setSound(null)
                 } else if (mode == AdhanDisplayMode.HEADS_UP) {
-                    // On API 26+ the channel is what actually makes the noise; this only records the
-                    // intent so a pre-Oreo-style ROM that ignores channels still gets a sound.
-                    setSound(SoundResolver.bundledUri(context, settings.soundFor(prayer)))
+                    setSound(null)
                     setVibrate(if (settings.vibrate) longArrayOf(0, 600, 400, 600) else longArrayOf(0))
                 } else {
                     setSound(null)
@@ -237,7 +234,7 @@ object Notifier {
             .addAction(
                 R.drawable.ic_stop,
                 context.getString(R.string.stop),
-                pendingFor(context, 91, Intents.stopService(context))
+                PendingIntent.getService(context, 91, Intents.stopService(context), pendingFlags())
             )
             .build()
 

@@ -202,7 +202,7 @@
 
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">Android 10 stopped apps from drawing over other apps in the background, so this app never depends on that permission for the Adhan itself. The call is played by a foreground service, and the screen is opened with a full-screen alarm alert, both of which the system allows. “Display over other apps” is only used for the small ticker above, and the Adhan works completely without it.</string>
-    <string name="app_license">Azangoo 2.1.0 · MIT licence · all calculation code, sounds, the city list and the five bundled Persian fonts are free and open source (see ASSETS.md)</string>
+    <string name="app_license">Azangoo · Version 2.1.0\nFree &amp; open-source software (MIT License)</string>
 
     <!-- overlay ticker -->
     <string name="overlay_next">%1$s in %2$s</string>
@@ -255,6 +255,10 @@
 
     <!-- theme picker -->
     <string name="section_layout">Layout style</string>
+    <string name="layout_section_hint">Controls how the countdown card and top header are styled.</string>
+    <string name="layout_desc_arc">Arc — curved progress gauge under the countdown</string>
+    <string name="layout_desc_minimal">Minimal — borderless countdown without a card</string>
+    <string name="layout_desc_celestial">Celestial — starry header backdrop and progress bar</string>
     <string name="theme_picker_hint">Changes apply to every screen right away</string>
     <string name="layout_arc">Arc</string>
     <string name="layout_minimal">Minimal</string>
@@ -262,6 +266,9 @@
 
     <!-- appearance styles -->
     <string name="style_skeuo">Skeuomorphic</string>
+    <string name="style_emerald">Minimal Emerald</string>
+    <string name="style_turquoise">Turquoise &amp; Kashi</string>
+    <string name="style_oled">Midnight OLED (saves battery in dark mode)</string>
     <string name="style_glass">Soft Glass</string>
     <string name="style_neumo">Neumorphic</string>
     <string name="style_clay">Clay</string>
@@ -368,6 +375,8 @@
     <string name="calendar_title">Calendar</string>
     <string name="calendar_prev_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
+    <string name="calendar_prev_chevron">‹</string>
+    <string name="calendar_next_chevron">›</string>
     <string name="event_days_until">%1$s days until %2$s</string>
     <string name="event_decade_day">Day %1$s of %2$s</string>
     <string name="event_none_for_day">No occasions for this day</string>
@@ -491,9 +500,17 @@
          lines carry are injected from ClockLabels, which answers in the phone's own menu language,
          not the app's: the user has to find that exact row in the Settings app. -->
     <string name="clock_notice_title_zone">Phone clock does not match %1$s official time</string>
-    <string name="clock_notice_body_zone">It is %1$s minutes off, so the prayer times on this screen are %1$s minutes off too.</string>
+    <string name="clock_notice_body_zone_ahead">Your device time zone (%1$s) is %2$s minutes ahead of %3$s official time (%4$s). Prayer times on this screen are %2$s minutes early.</string>
+    <string name="clock_notice_body_zone_behind">Your device time zone (%1$s) is %2$s minutes behind %3$s official time (%4$s). Prayer times on this screen are %2$s minutes late.</string>
+    <string name="clock_notice_body_zone">Device time zone (%1$s) differs from %2$s official time (%3$s) by %4$s minutes.</string>
     <string name="clock_notice_title_manual">Phone clock is set by hand</string>
-    <string name="clock_notice_body_manual">“%1$s” is off, so the clock can drift and the prayer times drift with it.</string>
+    <string name="clock_notice_body_manual">“%1$s” is off, so the clock can drift and prayer times drift with it.</string>
+    <string name="clock_notice_body_manual_zone">“%1$s” is off, so the device time zone is set manually and may not update automatically.</string>
+    <string name="clock_notice_body_manual_both">“%1$s” and “%2$s” are off, so the clock and time zone can drift.</string>
+    <string name="clock_notice_hint_wrong_city">Note: Automatic time and time zone settings are both on. If you are travelling, make sure the selected city in the app matches your current location.</string>
+    <string name="clock_notice_step">%1$s. %2$s</string>
+    <string name="clock_notice_step_open_screen">Open “%1$s” in Settings.</string>
+    <string name="clock_notice_step_turn_on">Turn on “%1$s”.</string>
     <string name="clock_notice_step_screen">1. Open “%1$s” in Settings.</string>
     <string name="clock_notice_step_auto_time">2. Turn on “%1$s”.</string>
     <string name="clock_notice_step_auto_zone">3. Turn on “%1$s” too.</string>

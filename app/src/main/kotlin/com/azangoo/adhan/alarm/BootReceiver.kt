@@ -31,6 +31,8 @@ class BootReceiver : BroadcastReceiver() {
             android.content.Intent.ACTION_TIMEZONE_CHANGED ->
                 // The stored civil times stay, but the instants they map to all move.
                 AlarmScheduler.rescheduleAll(appContext, "clock")
+            ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED ->
+                AlarmScheduler.rescheduleAll(appContext, "exact-alarm-permission")
             else -> AlarmScheduler.rescheduleAll(appContext, "boot")
         }
         if (settings.overlayTickerEnabled &&
@@ -46,5 +48,10 @@ class BootReceiver : BroadcastReceiver() {
                 if (position != null) AlarmScheduler.rescheduleAll(appContext, "boot-fix")
             } }
         }
+    }
+
+    private companion object {
+        const val ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED =
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
     }
 }

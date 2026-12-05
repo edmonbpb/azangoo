@@ -107,4 +107,43 @@
         <item name="azQiblaPlate">#08FFFFFF</item><item name="azQiblaDial">#33F2F2EF</item><item name="azQiblaNeedle">#60A5FA</item><item name="azQiblaAligned">#1460A5FA</item>
     </style>
 
+    <style name="Theme.Azangoo.Skin.Emerald" parent="Theme.Azangoo">
+        <item name="colorPrimary">@color/emerald_primary</item><item name="colorPrimaryDark">@color/emerald_primary</item><item name="colorAccent">@color/emerald_gold</item>
+        <item name="android:windowBackground">@drawable/bg_hero_celestial</item><item name="android:textColorPrimary">@color/emerald_ink</item><item name="android:textColorSecondary">@color/emerald_muted</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/emerald_hero_top</item><item name="android:navigationBarColor" tools:targetApi="21">@color/emerald_bg</item>
+        <item name="azSurface">@color/emerald_surface</item><item name="azSurfaceMuted">@color/emerald_surface_muted</item><item name="azStrokeEdge">@color/emerald_line</item><item name="azRowSelected">@color/emerald_sel</item><item name="azRowPressed">@color/emerald_hover</item><item name="azDivider">@color/emerald_line</item>
+        <item name="azTextOnPrimary">@color/emerald_on_accent</item><item name="azTextOnDark">@color/emerald_adhan_ink</item><item name="azTextOnTeal">@color/emerald_on_accent</item><item name="azTextSecondaryGlass">@color/emerald_muted</item><item name="azOk">@color/emerald_ok</item><item name="azWarn">@color/emerald_bad</item>
+        <item name="azToolbarBand">@color/emerald_hero_top</item><item name="azToolbarInk">@color/emerald_hero_ink</item>
+        <item name="azAdhanBg">@color/emerald_adhan_bg</item><item name="azAdhanAccent">@color/emerald_adhan_accent</item><item name="azAdhanInk">@color/emerald_adhan_ink</item><item name="azHeroTop">@color/emerald_hero_top</item><item name="azHeroMid">@color/emerald_hero_mid</item><item name="azHeroBottom">@color/emerald_hero_bottom</item>
+        <item name="azCard">@drawable/bg_card_celestial</item><item name="azRow">@drawable/bg_row_celestial</item><item name="azHeroBackdrop">@drawable/bg_hero_celestial</item><item name="azNavBg">@drawable/bg_nav_bar_celestial</item><item name="azNavPill">@drawable/bg_nav_pill_celestial</item><item name="azButton">@drawable/bg_button_celestial</item><item name="azButtonFilled">@drawable/bg_button_filled_celestial</item>
+        <item name="azCardElevation">2dp</item><item name="azRowElevation">0dp</item><item name="azTextHeadline">26sp</item><item name="azTextCountdown">44sp</item><item name="azTitleTracking">0</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+        <item name="azQiblaPlate">#14FFFFFF</item><item name="azQiblaDial">#33EAF4F1</item><item name="azQiblaNeedle">#5CE5C7</item><item name="azQiblaAligned">#555CE5C7</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Turquoise" parent="Theme.Azangoo">
+        <item name="colorPrimary">@color/turquoise_primary</item><item name="colorPrimaryDark">@color/turquoise_primary</item><item name="colorAccent">@color/turquoise_gold</item>
+        <item name="android:windowBackground">@drawable/bg_hero_kashi</item><item name="android:textColorPrimary">@color/turquoise_ink</item><item name="android:textColorSecondary">@color/turquoise_muted</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/turquoise_hero_top</item><item name="android:navigationBarColor" tools:targetApi="21">@color/turquoise_bg</item>
+        <item name="azSurface">@color/turquoise_surface</item><item name="azSurfaceMuted">@color/turquoise_surface_muted</item><item name="azStrokeEdge">@color/turquoise_line</item><item name="azRowSelected">@color/turquoise_sel</item><item name="azRowPressed">@color/turquoise_hover</item><item name="azDivider">@color/turquoise_line</item>
+        <item name="azTextOnPrimary">@color/turquoise_on_accent</item><item name="azTextOnDark">@color/turquoise_adhan_ink</item><item name="azTextOnTeal">@color/turquoise_on_accent</item><item name="azTextSecondaryGlass">@color/turquoise_muted</item><item name="azOk">@color/turquoise_ok</item><item name="azWarn">@color/turquoise_bad</item>
+        <item name="azToolbarBand">@color/turquoise_hero_top</item><item name="azToolbarInk">@color/turquoise_hero_ink</item>
+        <item name="azAdhanBg">@color/turquoise_adhan_bg</item><item name="azAdhanAccent">@color/turquoise_adhan_accent</item><item name="azAdhanInk">@color/turquoise_adhan_ink</item><item name="azHeroTop">@color/turquoise_hero_top</item><item name="azHeroMid">@color/turquoise_hero_mid</item><item name="azHeroBottom">@color/turquoise_hero_bottom</item>
+        <item name="azCard">@drawable/bg_card_kashi</item><item name="azRow">@drawable/bg_row_kashi</item><item name="azHeroBackdrop">@drawable/bg_hero_kashi</item><item name="azNavBg">@drawable/bg_nav_bar_kashi</item><item name="azNavPill">@drawable/bg_nav_pill_kashi</item><item name="azButton">@drawable/bg_button_kashi</item><item name="azButtonFilled">@drawable/bg_button_filled_kashi</item>
+        <item name="azCardElevation">2dp</item><item name="azRowElevation">0dp</item><item name="azTextHeadline">26sp</item><item name="azTextCountdown">44sp</item><item name="azTitleTracking">0</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+        <item name="azQiblaPlate">#14FFFFFF</item><item name="azQiblaDial">#33F5F2EA</item><item name="azQiblaNeedle">#F6D37A</item><item name="azQiblaAligned">#5538D3B0</item>
+    </style>
+
+    <style name="Theme.Azangoo.Skin.Oled" parent="Theme.Azangoo">
+        <item name="colorPrimary">@color/oled_primary</item><item name="colorPrimaryDark">@color/oled_primary</item><item name="colorAccent">@color/oled_gold</item>
+        <item name="android:windowBackground">@color/oled_bg</item><item name="android:textColorPrimary">@color/oled_ink</item><item name="android:textColorSecondary">@color/oled_muted</item>
+        <item name="android:statusBarColor" tools:targetApi="21">@color/oled_bg</item><item name="android:navigationBarColor" tools:targetApi="21">@color/oled_bg</item>
+        <item name="azSurface">@color/oled_surface</item><item name="azSurfaceMuted">@color/oled_surface_muted</item><item name="azStrokeEdge">@color/oled_line</item><item name="azRowSelected">@color/oled_sel</item><item name="azRowPressed">@color/oled_hover</item><item name="azDivider">@color/oled_line</item>
+        <item name="azTextOnPrimary">@color/oled_on_accent</item><item name="azTextOnDark">@color/oled_adhan_ink</item><item name="azTextOnTeal">@color/oled_on_accent</item><item name="azTextSecondaryGlass">@color/oled_muted</item><item name="azOk">@color/oled_ok</item><item name="azWarn">@color/oled_bad</item>
+        <item name="azToolbarBand">@color/oled_bg</item><item name="azToolbarInk">@color/oled_hero_ink</item>
+        <item name="azAdhanBg">@color/oled_adhan_bg</item><item name="azAdhanAccent">@color/oled_adhan_accent</item><item name="azAdhanInk">@color/oled_adhan_ink</item><item name="azHeroTop">@color/oled_hero_top</item><item name="azHeroMid">@color/oled_hero_mid</item><item name="azHeroBottom">@color/oled_hero_bottom</item>
+        <item name="azCard">@drawable/bg_card_celestial</item><item name="azRow">@drawable/bg_row_celestial</item><item name="azHeroBackdrop">@drawable/bg_hero_celestial</item><item name="azNavBg">@drawable/bg_nav_bar_celestial</item><item name="azNavPill">@drawable/bg_nav_pill_celestial</item><item name="azButton">@drawable/bg_button_celestial</item><item name="azButtonFilled">@drawable/bg_button_filled_celestial</item>
+        <item name="azCardElevation">2dp</item><item name="azRowElevation">0dp</item><item name="azTextHeadline">26sp</item><item name="azTextCountdown">44sp</item><item name="azTitleTracking">0</item><item name="android:windowAnimationStyle">@style/Animation.Azangoo</item>
+        <item name="azQiblaPlate">#14FFFFFF</item><item name="azQiblaDial">#33EEF1FF</item><item name="azQiblaNeedle">#FFD97D</item><item name="azQiblaAligned">#558BA4FF</item>
+    </style>
+
 </resources>

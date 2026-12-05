@@ -7,6 +7,7 @@ import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import com.azangoo.adhan.data.SoundResolver
 import com.azangoo.adhan.data.SoundSpec
@@ -37,10 +38,9 @@ class AdhanPlayer(context: Context) {
 
     val isPreviewing: Boolean get() = previewPlayer?.isPlaying == true
 
-    // Named timers so stop() can clear exactly these two and nothing else (the fade steps in
-    // finishAfterFade() post anonymous runnables that must survive an unrelated stop).
     private val realStopTask = Runnable { finishAfterFade() }
     private val previewStopTask = Runnable { releasePreview() }
+    private val fadeTasks = mutableListOf<Runnable>()
 
     /**
      * @param volumeOverride 0..1, or a negative value to follow the device alarm stream.
@@ -79,6 +79,7 @@ class AdhanPlayer(context: Context) {
         return try {
             volume = if (volumeOverride in 0f..1f) volumeOverride else 1f
             media.setVolume(volume, volume)
+            runCatching { media.setWakeMode(appContext, PowerManager.PARTIAL_WAKE_LOCK) }
             requestFocus()
             media.prepare()
             media.setOnCompletionListener { finishAfterFade() }
@@ -167,8 +168,15 @@ class AdhanPlayer(context: Context) {
     fun stop() {
         mainHandler.removeCallbacks(realStopTask)
         mainHandler.removeCallbacks(previewStopTask)
+        clearFadeTasks()
+        onFinished = null
         release()
         releasePreview()
+    }
+
+    private fun clearFadeTasks() {
+        fadeTasks.forEach { mainHandler.removeCallbacks(it) }
+        fadeTasks.clear()
     }
 
     private fun finishAfterFade() {
@@ -179,16 +187,21 @@ class AdhanPlayer(context: Context) {
         val current = volume
         for (i in 1..steps) {
             val factor = 1f - i / steps.toFloat()
-            mainHandler.postDelayed({
+            val stepTask = Runnable {
                 runCatching { media.setVolume(current * factor, current * factor) }
-            }, (FADE_SECONDS * 1000L / steps) * i)
+            }
+            fadeTasks.add(stepTask)
+            mainHandler.postDelayed(stepTask, (FADE_SECONDS * 1000L / steps) * i)
         }
-        mainHandler.postDelayed({
+        val finishTask = Runnable {
+            fadeTasks.clear()
             release()
             val callback = onFinished
             onFinished = null
             callback?.invoke()
-        }, FADE_SECONDS * 1000L + 120)
+        }
+        fadeTasks.add(finishTask)
+        mainHandler.postDelayed(finishTask, FADE_SECONDS * 1000L + 120)
     }
 
     private fun release() {
@@ -217,7 +230,7 @@ class AdhanPlayer(context: Context) {
             val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
                 .setAudioAttributes(SoundResolver.playbackAttributes())
                 .setWillPauseWhenDucked(false)
-                .setOnAudioFocusChangeListener({ }, mainHandler)
+                .setOnAudioFocusChangeListener(focusListener, mainHandler)
                 .build()
             focusRequest = request
             audioManager.requestAudioFocus(request)
@@ -239,12 +252,15 @@ class AdhanPlayer(context: Context) {
         }
     }
 
-    @Suppress("DEPRECATION")
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         if (change == AudioManager.AUDIOFOCUS_LOSS ||
             change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
         ) {
-            mainHandler.post { finishAfterFade() }
+            mainHandler.post {
+                val callback = onFinished
+                stop()
+                callback?.invoke()
+            }
         }
     }
 

@@ -50,7 +50,11 @@ object AlarmScheduler {
         val triggerAt = event.epochMillis.coerceAtLeast(System.currentTimeMillis() + 1_000L)
         val pending = pendingFor(context, event, NET_REQUEST_OFFSET)
         if (OverlayAccess.canScheduleExactAlarms(context)) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            try {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            } catch (_: SecurityException) {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            }
         } else {
             // Without the exact-alarm grant this is the best the platform allows; the notification
             // still appears and the permission-health screen explains what to turn on.

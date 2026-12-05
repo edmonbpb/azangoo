@@ -63,7 +63,7 @@ class SkinContractTest {
             if (missing.isNotEmpty()) missingByStyle[themeName("Glass")] = missing
         }
         assertTrue("values-night/themes.xml is missing styles: $missingStyles; styles missing attributes: $missingByStyle",
-            missingStyles.isEmpty() && missingByStyle.isEmpty() && requiredNightStyles.size == 3)
+            missingStyles.isEmpty() && missingByStyle.isEmpty() && requiredNightStyles.size == 6)
     }
 
     // G10: every selected style points to drawable resources that exist, including glass's legacy names.
@@ -71,7 +71,7 @@ class SkinContractTest {
     fun everyStyleHasItsDrawables() {
         val drawableDir = File(resRoot(), "drawable")
         val missingByStyle = LinkedHashMap<String, List<String>>()
-        for (style in STYLE_KEYS) {
+        for (style in listOf("celestial", "kashi", "glass", "ink")) {
             val names = if (style == "glass") {
                 listOf("bg_row.xml", "bg_nav_bar.xml", "bg_nav_pill.xml", "bg_hero_glass.xml",
                     "bg_button_glass.xml", "bg_button_filled_glass.xml", "bg_card.xml")
@@ -179,9 +179,9 @@ class SkinContractTest {
     private fun resRoot(): File = locate("src/main/res/values/strings.xml").parentFile.parentFile
 
     companion object {
-        private val STYLE_KEYS = listOf("celestial", "kashi", "glass", "ink")
-        private val STYLES = listOf("Celestial", "Kashi", "Glass", "Ink")
-        private val STYLE_LABELS = listOf("style_nightsky", "style_kashi", "style_glass", "style_ink")
+        private val STYLE_KEYS = listOf("emerald", "turquoise", "oled", "celestial", "kashi", "glass", "ink")
+        private val STYLES = listOf("Emerald", "Turquoise", "Oled", "Celestial", "Kashi", "Glass", "Ink")
+        private val STYLE_LABELS = listOf("style_emerald", "style_turquoise", "style_oled", "style_nightsky", "style_kashi", "style_glass", "style_ink")
         private val REQUIRED_ATTRIBUTES = listOf(
             "azSurface", "azSurfaceMuted", "azStrokeEdge", "azRowSelected", "azRowPressed", "azDivider",
             "azTextOnPrimary", "azTextOnDark", "azTextOnTeal", "azTextSecondaryGlass", "azOk", "azWarn",

@@ -59,11 +59,11 @@ class LocationHeaderTest {
         )
 
         val expectedAttributes = mapOf(
-            "layout_width" to "match_parent",
+            "layout_width" to "wrap_content",
             "layout_height" to "wrap_content",
             "importantForAccessibility" to "yes",
             "textColor" to "?attr/azToolbarInk",
-            "textSize" to "@dimen/text_body"
+            "textSize" to "@dimen/text_caption"
         )
         val incorrectAttributes = expectedAttributes.filter { (name, expected) ->
             location.getAttributeNS(ANDROID, name) != expected

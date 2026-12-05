@@ -94,7 +94,7 @@ object LocationController {
         }
 
         val cached = bestCachedFix(manager, force)
-        if (cached != null && !force && isFresh(settings.locationFixTime)) {
+        if (cached != null && !force && isFresh(cached.time)) {
             persist(appContext, cached, Source.CACHED, writeId, requestId, requestGate, onResult)
             return
         }
@@ -177,10 +177,18 @@ object LocationController {
         requestGate: LocationRequestGate,
         onResult: (Position?) -> Unit
     ) {
+        val lat = location.latitude
+        val lon = location.longitude
+        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
+            onResult(null)
+            return
+        }
+        val rawElevation = if (location.hasAltitude()) location.altitude else 0.0
+        val elevation = if (rawElevation.isFinite()) rawElevation else 0.0
         val coordinates = Coordinates(
-            latitude = location.latitude,
-            longitude = location.longitude,
-            elevation = if (location.hasAltitude()) location.altitude else 0.0
+            latitude = lat,
+            longitude = lon,
+            elevation = elevation
         )
         persistenceExecutor.execute {
             val zoneId = TimeZone.getDefault().id

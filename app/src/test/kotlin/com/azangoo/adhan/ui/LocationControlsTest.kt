@@ -43,17 +43,17 @@ class LocationControlsTest {
 
     @Test
     fun settingsUsesSharedLocationPolicyAndPositionRefresh() {
-        val source = locate("src/main/kotlin/com/azangoo/adhan/ui/SettingsActivity.kt").readText()
+        val source = locate("src/main/kotlin/com/azangoo/adhan/ui/SettingsPanelController.kt").readText()
         assertTrue(
-            "SettingsActivity.kt does not call positionLabel(, so its location status bypasses the shared policy",
+            "SettingsPanelController.kt does not call positionLabel(, so its location status bypasses the shared policy",
             source.contains("positionLabel(")
         )
         assertTrue(
-            "SettingsActivity.kt does not call LocationController.updatePosition(, so its location state is not refreshed",
+            "SettingsPanelController.kt does not call LocationController.updatePosition(, so its location state is not refreshed",
             source.contains("LocationController.updatePosition(")
         )
         assertTrue(
-            "SettingsActivity.kt does not give its location request its own gate",
+            "SettingsPanelController.kt does not give its location request its own gate",
             source.contains("requestGate = locationRequestGate")
         )
     }
@@ -61,8 +61,8 @@ class LocationControlsTest {
     @Test
     fun settingsSavesRestoresAndResumesLocationWork() {
         assertLocationRecreationWiring(
-            locate("src/main/kotlin/com/azangoo/adhan/ui/SettingsActivity.kt").readText(),
-            "SettingsActivity.kt"
+            locate("src/main/kotlin/com/azangoo/adhan/ui/SettingsPanelController.kt").readText(),
+            "SettingsPanelController.kt"
         )
     }
 
@@ -144,7 +144,7 @@ class LocationControlsTest {
     private fun assertLocationRecreationWiring(source: String, fileName: String) {
         assertTrue(
             "$fileName does not save the in-flight location flag",
-            source.contains("override fun onSaveInstanceState(") &&
+            source.contains("fun onSaveInstanceState(") &&
                 source.contains("outState.putBoolean(STATE_FINDING_LOCATION, findingLocation)")
         )
         assertTrue(
@@ -153,8 +153,13 @@ class LocationControlsTest {
                 "outState.putLong(STATE_LOCATION_PERMISSION_REQUEST_ID, locationPermissionRequestId)"
             )
         )
-        val create = source.substringAfter("override fun onCreate(", "")
-            .substringBefore("\n    override fun onSaveInstanceState(")
+        val create = if (source.contains("override fun onCreate(")) {
+            source.substringAfter("override fun onCreate(", "")
+                .substringBefore("\n    override fun onSaveInstanceState(")
+        } else {
+            source.substringAfter("fun initIfNeeded(", "")
+                .substringBefore("\n    fun onResume(")
+        }
         assertTrue(
             "$fileName does not restore and then consider resuming its location work",
             create.contains("restoreLocationState(savedInstanceState)") &&
@@ -174,11 +179,13 @@ class LocationControlsTest {
         )
         val resume = source.substringAfter("private fun resumeLocationFixIfNeeded(")
             .substringBefore("\n    override fun")
+            .substringBefore("\n    fun ")
             .substringBefore("\n    /**")
         assertTrue(
             "$fileName resumes without checking GPS mode, permission, and a pending prompt",
             resume.contains("settings.locationMode != SettingsStore.MODE_GPS") &&
-                resume.contains("LocationController.hasPermission(this)") &&
+                (resume.contains("LocationController.hasPermission(this)") ||
+                    resume.contains("LocationController.hasPermission(activity)")) &&
                 resume.contains("locationPermissionRequestId != 0L") &&
                 resume.contains("requestLocationFix()")
         )

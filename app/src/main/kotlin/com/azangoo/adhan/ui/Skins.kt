@@ -15,6 +15,9 @@ object Skins {
 
     /** The theme for a normal screen. */
     fun theme(skin: String): Int = when (skin) {
+        "emerald" -> R.style.Theme_Azangoo_Skin_Emerald
+        "turquoise" -> R.style.Theme_Azangoo_Skin_Turquoise
+        "oled" -> R.style.Theme_Azangoo_Skin_Oled
         "celestial" -> R.style.Theme_Azangoo_Skin_Celestial
         "kashi" -> R.style.Theme_Azangoo_Skin_Kashi
         "ink" -> R.style.Theme_Azangoo_Skin_Ink
@@ -23,6 +26,9 @@ object Skins {
 
     /** The theme for the Adhan page, which uses its own palette. */
     fun adhanTheme(skin: String): Int = when (skin) {
+        "emerald" -> R.style.Theme_Azangoo_Adhan_Skin_Emerald
+        "turquoise" -> R.style.Theme_Azangoo_Adhan_Skin_Turquoise
+        "oled" -> R.style.Theme_Azangoo_Adhan_Skin_Oled
         "celestial" -> R.style.Theme_Azangoo_Adhan_Skin_Celestial
         "kashi" -> R.style.Theme_Azangoo_Adhan_Skin_Kashi
         "ink" -> R.style.Theme_Azangoo_Adhan_Skin_Ink

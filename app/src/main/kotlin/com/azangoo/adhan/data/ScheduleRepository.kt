@@ -113,14 +113,16 @@ class ScheduleRepository private constructor(context: Context) {
      */
     fun countdown(now: LocalDateTime = LocalDateTime.now(zone())): NextPrayer? {
         val enabled = settings.enabledPrayers
+        val zone = zone()
+        val nowZoned = now.atZone(zone)
         timesFor(now.toLocalDate()).timeForNext(now, enabled)?.let { (prayer, at) ->
-            return NextPrayer(prayer, at, Duration.between(now, at))
+            return NextPrayer(prayer, at, Duration.between(nowZoned, at.atZone(zone)))
         }
         val tomorrow = timesFor(now.toLocalDate().plusDays(1))
         for (prayer in com.azangoo.adhan.core.Prayer.alarmOrder) {
             if (prayer !in enabled) continue
             val at = tomorrow.timeOf(prayer) ?: continue
-            return NextPrayer(prayer, at, Duration.between(now, at))
+            return NextPrayer(prayer, at, Duration.between(nowZoned, at.atZone(zone)))
         }
         return null
     }

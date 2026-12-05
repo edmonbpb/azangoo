@@ -106,4 +106,61 @@
     <color name="ink_hero_mid">#0B0B0C</color>
     <color name="ink_hero_bottom">#0B0B0C</color>
     <color name="ink_hero_ink">#F2F2EF</color>
+
+    <!-- emerald (Minimal Emerald), night -->
+    <color name="emerald_bg">#091513</color>
+    <color name="emerald_surface">#10231F</color>
+    <color name="emerald_surface_muted">#152E29</color>
+    <color name="emerald_ink">#EAF4F1</color>
+    <color name="emerald_muted">#95B8AF</color>
+    <color name="emerald_line">#1AFFFFFF</color>
+    <color name="emerald_primary">#5CE5C7</color>
+    <color name="emerald_gold">#F2C96B</color>
+    <color name="emerald_on_accent">#06221C</color>
+    <color name="emerald_sel">#245CE5C7</color>
+    <color name="emerald_hover">#12FFFFFF</color>
+    <color name="emerald_ok">#5CE5C7</color>
+    <color name="emerald_bad">#F87171</color>
+    <color name="emerald_hero_top">#0D221E</color>
+    <color name="emerald_hero_mid">#0B1B18</color>
+    <color name="emerald_hero_bottom">#091513</color>
+    <color name="emerald_hero_ink">#EAF4F1</color>
+
+    <!-- turquoise (Turquoise & Kashi), night -->
+    <color name="turquoise_bg">#081917</color>
+    <color name="turquoise_surface">#0E2925</color>
+    <color name="turquoise_surface_muted">#143631</color>
+    <color name="turquoise_ink">#F5F2EA</color>
+    <color name="turquoise_muted">#9EBAB4</color>
+    <color name="turquoise_line">#1EFFFFFF</color>
+    <color name="turquoise_primary">#38D3B0</color>
+    <color name="turquoise_gold">#F6D37A</color>
+    <color name="turquoise_on_accent">#072420</color>
+    <color name="turquoise_sel">#2438D3B0</color>
+    <color name="turquoise_hover">#12FFFFFF</color>
+    <color name="turquoise_ok">#38D3B0</color>
+    <color name="turquoise_bad">#F87171</color>
+    <color name="turquoise_hero_top">#0F4C45</color>
+    <color name="turquoise_hero_mid">#0B332E</color>
+    <color name="turquoise_hero_bottom">#081917</color>
+    <color name="turquoise_hero_ink">#FFFFFF</color>
+
+    <!-- oled (Midnight OLED), night -->
+    <color name="oled_bg">#000000</color>
+    <color name="oled_surface">#0D1222</color>
+    <color name="oled_surface_muted">#141B33</color>
+    <color name="oled_ink">#EEF1FF</color>
+    <color name="oled_muted">#9BA7CF</color>
+    <color name="oled_line">#1FB5C6FF</color>
+    <color name="oled_primary">#FFD97D</color>
+    <color name="oled_gold">#FFD97D</color>
+    <color name="oled_on_accent">#0D1222</color>
+    <color name="oled_sel">#24FFD97D</color>
+    <color name="oled_hover">#12B5C6FF</color>
+    <color name="oled_ok">#8BA4FF</color>
+    <color name="oled_bad">#F87171</color>
+    <color name="oled_hero_top">#000000</color>
+    <color name="oled_hero_mid">#000000</color>
+    <color name="oled_hero_bottom">#000000</color>
+    <color name="oled_hero_ink">#EEF1FF</color>
 </resources>

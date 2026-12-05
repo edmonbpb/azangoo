@@ -51,23 +51,23 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
     private val eventPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val cell = RectF()
     private var todayInk = 0xFFFFFFFF.toInt()
+    private var holidayColor = 0xFFE53935.toInt()
 
     init {
         val accent = context.resolveColor(AppCompatR.attr.colorPrimary, 0xFF0E6E63.toInt())
         dayPaint.color = context.resolveColor(android.R.attr.textColorPrimary, 0xFF202020.toInt())
         headerPaint.color = context.resolveColor(android.R.attr.textColorSecondary, 0xFF606060.toInt())
         currentPaint.color = accent
-        // Holidays must always render red, regardless of the selected theme/skin, so their meaning
-        // is unmistakable even when the app accent would otherwise blend in or conflict.
-        holidayPaint.color = 0xFFE53935.toInt()
+        holidayColor = context.resolveColor(R.attr.azWarn, 0xFFE53935.toInt())
+        holidayPaint.color = holidayColor
         holidayPaint.strokeWidth = 1.5f * density
         selectedPaint.color = accent
         selectedPaint.strokeWidth = 2f * density
         // The dot marks an occasion, so it uses the same gold accent the occasion rows below the grid use.
         eventPaint.color = context.resolveColor(AppCompatR.attr.colorAccent, 0xFFC8A24A.toInt())
-        // The digit inside today's/selected's circle sits on colorPrimary; use azTextOnTeal,
-        // the style's measured "text on teal/accent" token, which stays readable across skins.
-        todayInk = context.resolveColor(R.attr.azTextOnTeal, 0xFFF2EFE6.toInt())
+        // The digit inside today's filled circle sits on colorPrimary; use azTextOnPrimary,
+        // which is tuned to contrast with colorPrimary in every skin and both day/night modes.
+        todayInk = context.resolveColor(R.attr.azTextOnPrimary, 0xFFFFFFFF.toInt())
     }
 
     /** Populates the grid for [month]; [selectedDay] and [todayOfMonth] are 1-based or 0 for none. */
@@ -106,13 +106,11 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         headerPaint.textSize = 11f * scaledDensity
         dayPaint.textSize = 14f * scaledDensity
 
-        // Persian reads right to left, so Saturday is drawn in the rightmost cell and the week
-        // runs leftwards. A left-to-right grid would put day 1 of a month under the wrong weekday
-        // letter - the calendar would be off by up to six days and look perfectly normal.
+        val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
         val weekdays = resources.getStringArray(R.array.weekday_short)
         for (column in 0 until 7) {
             val label = if (weekdays.size == 7) weekdays[column] else ""
-            val slot = 6 - column
+            val slot = if (rtl) 6 - column else column
             canvas.drawText(label, slot * cw + cw / 2f, ch * 0.72f, headerPaint)
         }
 
@@ -120,7 +118,8 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         for (day in 1..monthLength) {
             val index = firstCell + day - 1
             val row = index / 7
-            val column = 6 - (index % 7)
+            val rawColumn = index % 7
+            val column = if (rtl) 6 - rawColumn else rawColumn
             val left = column * cw + padding
             val top = ch * (row + 1) + padding
             val right = (column + 1) * cw - padding
@@ -131,20 +130,28 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
             val isSelected = day == selected
             val radius = min(cell.width(), cell.height()) / 2.2f
 
-            if (isToday || isSelected) {
-                val bg = if (isSelected) selectedPaint else currentPaint
-                canvas.drawCircle(cell.centerX(), cell.centerY(), radius, bg)
+            if (isToday) {
+                canvas.drawCircle(cell.centerX(), cell.centerY(), radius, currentPaint)
+                if (isSelected) {
+                    canvas.drawCircle(cell.centerX(), cell.centerY(), radius + 2f * density, selectedPaint)
+                }
                 val tp = Paint(dayPaint).apply {
                     color = todayInk
-                    isFakeBoldText = isSelected
+                    isFakeBoldText = true
+                }
+                val baseline = cell.centerY() - (tp.descent() + tp.ascent()) / 2f
+                canvas.drawText(digits(day), cell.centerX(), baseline, tp)
+            } else if (isSelected) {
+                canvas.drawCircle(cell.centerX(), cell.centerY(), radius, selectedPaint)
+                val tp = Paint(dayPaint).apply {
+                    color = if (holidays.contains(day)) holidayColor else dayPaint.color
+                    isFakeBoldText = true
                 }
                 val baseline = cell.centerY() - (tp.descent() + tp.ascent()) / 2f
                 canvas.drawText(digits(day), cell.centerX(), baseline, tp)
             } else if (holidays.contains(day)) {
-                // Official day off: an always-red ring and red digits (theme-independent), so the day
-                // reads as a holiday without fighting the today/selected fills.
                 canvas.drawCircle(cell.centerX(), cell.centerY(), radius, holidayPaint)
-                val tp = Paint(dayPaint).apply { color = 0xFFE53935.toInt() }
+                val tp = Paint(dayPaint).apply { color = holidayColor }
                 val baseline = cell.centerY() - (tp.descent() + tp.ascent()) / 2f
                 canvas.drawText(digits(day), cell.centerX(), baseline, tp)
             } else {
@@ -166,8 +173,9 @@ class MonthGridView(context: Context, attrs: AttributeSet?) : View(context, attr
         if (event.action != MotionEvent.ACTION_UP) return true
         val cw = width / 7f
         val ch = cellHeight(width)
-        // The reverse of the mirror used in onDraw: the rightmost cell is column 0.
-        val column = 6 - (event.x / cw).toInt()
+        val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val rawColumn = (event.x / cw).toInt()
+        val column = if (rtl) 6 - rawColumn else rawColumn
         val row = (event.y / ch).toInt() - 1
         if (row < 0 || column !in 0..6) return true
         val day = row * 7 + column - firstCell + 1

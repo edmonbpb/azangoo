@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>آذان‌گو — دموهای تعاملی بازطراحی UI/UX</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800&display=swap');
+
+  :root {
+    --bg: #0b0f14;
+    --panel: #131a22;
+    --border: rgba(255,255,255,0.09);
+    --text: #eef2f6;
+    --muted: #93a1b2;
+    --accent: #38d3b0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, system-ui, sans-serif;
+    background: radial-gradient(circle at top, #15212d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  .topbar {
+    max-width: 1280px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+  }
+  .topbar h1 { font-size: 20px; font-weight: 800; }
+  .topbar p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tab-btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.09); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #06221c;
+    border-color: var(--accent);
+  }
+
+  .stage {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 28px;
+    justify-items: center;
+  }
+
+  .demo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 375px;
+  }
+  .demo-wrap.hidden { display: none; }
+
+  .demo-label {
+    text-align: center;
+  }
+  .demo-label h2 { font-size: 16px; font-weight: 700; }
+  .demo-label span { font-size: 12px; color: var(--muted); }
+
+  /* Phone Frame */
+  .phone {
+    width: 356px;
+    height: 740px;
+    border-radius: 40px;
+    padding: 10px;
+    background: #1b222c;
+    border: 2px solid rgba(255,255,255,0.14);
+    box-shadow: 0 28px 60px rgba(0,0,0,0.55);
+    display: flex;
+    flex-direction: column;
+  }
+  .screen {
+    flex: 1;
+    border-radius: 31px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Status bar */
+  .statusbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: .85;
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 14px 16px;
+    scrollbar-width: none;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* Bottom Nav */
+  .bnav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 10px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .bnav button {
+    font-family: inherit;
+    background: none;
+    border: none;
+    color: inherit;
+    opacity: .58;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 4px 14px;
+    border-radius: 14px;
+    transition: all .2s;
+  }
+  .bnav button.active { opacity: 1; font-weight: 700; }
+  .bnav svg { width: 20px; height: 20px; fill: currentColor; }
+
+  /* Common UI atoms */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+  }
+  .card {
+    border-radius: 20px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+    font-size: 11px;
+    margin-top: 8px;
+  }
+  .cal-day {
+    padding: 5px 0;
+    border-radius: 999px;
+  }
+  .cal-head { opacity: .55; font-size: 10px; }
+
+  .switch {
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    transition: .2s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    background: #fff;
+    transition: .2s;
+  }
+  .switch.on::after { left: 19px; }
+
+  .setting-group {
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    font-size: 12.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-val { font-size: 11.5px; opacity: .7; }
+  .section-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 10px 6px 6px;
+    opacity: .75;
+  }
+
+  /* ==================== DEMO 1: MINIMAL GLASS ==================== */
+  .d1 .screen { background: linear-gradient(180deg, #0d221e 0%, #091513 100%); color: #eaf4f1; }
+  .d1 .chip { background: rgba(56,211,176,0.14); color: #5ce5c7; border: 1px solid rgba(56,211,176,0.28); }
+  .d1 .card { background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.08); }
+  .d1 .hero { text-align: center; background: linear-gradient(160deg, rgba(56,211,176,0.16), rgba(255,255,255,0.04)); }
+  .d1 .countdown { font-size: 36px; font-weight: 800; color: #5ce5c7; letter-spacing: 1px; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .d1 .prayer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .d1 .p-tile {
+    background: rgba(255,255,255,0.045);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 15px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .d1 .p-tile.active {
+    background: rgba(56,211,176,0.16);
+    border-color: #5ce5c7;
+  }
+  .d1 .p-tile.past { opacity: .48; }
+  .d1 .bnav { background: #0b1917; }
+  .d1 .bnav button.active { color: #5ce5c7; background: rgba(56,211,176,0.12); }
+  .d1 .switch { background: rgba(255,255,255,0.18); }
+  .d1 .switch.on { background: #38d3b0; }
+  .d1 .setting-group { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.07); }
+
+  /* ==================== DEMO 2: KASHI & TURQUOISE ==================== */
+  .d2 .screen { background: #f5f2ea; color: #1d2a28; }
+  .d2 .statusbar { color: #fff; background: #0f4c45; }
+  .d2 .kashi-header {
+    background: linear-gradient(135deg, #0f4c45 0%, #146b60 65%, #1d8a7a 100%);
+    color: #fff;
+    padding: 10px 16px 20px;
+    border-radius: 0 0 26px 26px;
+    margin: -8px -14px 12px;
+    box-shadow: 0 10px 24px rgba(15,76,69,0.22);
+  }
+  .d2 .chip { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+  .d2 .card { background: #ffffff; border: 1px solid rgba(15,76,69,0.1); box-shadow: 0 6px 18px rgba(15,76,69,0.06); }
+  .d2 .countdown { font-size: 32px; font-weight: 800; color: #f6d37a; font-variant-numeric: tabular-nums; }
+  .d2 .p-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+  }
+  .d2 .p-pill {
+    flex: 1;
+    min-width: 56px;
+    background: #fff;
+    border: 1px solid rgba(15,76,69,0.12);
+    border-radius: 14px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 11px;
+  }
+  .d2 .p-pill.active {
+    background: #0f4c45;
+    color: #fff;
+    border-color: #0f4c45;
+  }
+  .d2 .bnav { background: #ffffff; border-top: 1px solid rgba(15,76,69,0.1); color: #2b3d3a; }
+  .d2 .bnav button.active { color: #0f4c45; background: rgba(15,76,69,0.1); }
+  .d2 .switch { background: #cfd8d5; }
+  .d2 .switch.on { background: #146b60; }
+  .d2 .setting-group { background: #ffffff; border: 1px solid rgba(15,76,69,0.1); }
+  .d2 .setting-row { border-bottom-color: rgba(15,76,69,0.08); }
+
+  /* ==================== DEMO 3: CELESTIAL OLED ==================== */
+  .d3 .screen {
+    background: radial-gradient(circle at 20% 0%, #1a2342 0%, #070a12 52%);
+    color: #eef1ff;
+  }
+  .d3 .chip { background: rgba(139,164,255,0.14); color: #b5c6ff; border: 1px solid rgba(139,164,255,0.28); }
+  .d3 .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(181,198,255,0.12); backdrop-filter: blur(8px); }
+  .d3 .countdown { font-size: 34px; font-weight: 800; color: #ffd97d; font-variant-numeric: tabular-nums; }
+  .d3 .ring-wrap {
+    width: 152px; height: 152px; margin: 6px auto 10px;
+    border-radius: 50%;
+    background: conic-gradient(#ffd97d 0deg 230deg, rgba(255,255,255,0.1) 230deg 360deg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .d3 .ring-inner {
+    width: 134px; height: 134px; border-radius: 50%;
+    background: #0d1222;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .d3 .p-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; border-radius: 12px; font-size: 12.5px; margin-bottom: 5px;
+    background: rgba(255,255,255,0.03);
+  }
+  .d3 .p-row.active {
+    background: linear-gradient(90deg, rgba(255,217,125,0.18), rgba(139,164,255,0.08));
+    border: 1px solid rgba(255,217,125,0.45);
+  }
+  .d3 .bnav {
+    margin: 0 12px 10px;
+    border-radius: 22px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 6px 8px;
+  }
+  .d3 .bnav button.active { color: #ffd97d; background: rgba(255,217,125,0.14); }
+  .d3 .switch { background: rgba(255,255,255,0.18); }
+  .d3 .switch.on { background: #8ba4ff; }
+  .d3 .setting-group { background: rgba(255,255,255,0.045); border: 1px solid rgba(181,198,255,0.12); }
+
+  /* Compass */
+  .compass {
+    width: 190px; height: 190px; margin: 18px auto;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    transition: box-shadow .3s ease, border-color .3s ease;
+  }
+  .compass.aligned {
+    box-shadow: 0 0 28px rgba(56,211,176,0.45);
+    border-color: #38d3b0;
+  }
+  .needle {
+    width: 4px; height: 120px;
+    background: linear-gradient(180deg, #38d3b0 0% 50%, rgba(255,255,255,0.25) 50% 100%);
+    border-radius: 4px;
+    transform: rotate(-38deg);
+    transition: transform .5s cubic-bezier(.22,1,.36,1);
+  }
+  .compass.aligned .needle { transform: rotate(0deg); }
+  .kaaba-badge {
+    position: absolute; top: -12px;
+    background: #1b222c; color: #ffd97d;
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid rgba(255,217,125,0.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>آذان‌گو — دموهای تعاملی بازطراحی تجاری (نسخه پیشنهادی ۳.۰)</h1>
+    <p>روی تب‌های پایین هر گوشی (اوقات، قبله، تنظیمات) کلیک کنید و المان‌ها را امتحان کنید.</p>
+  </div>
+  <div class="controls">
+    <button class="tab-btn active" onclick="filterDemo('all', this)">نمایش هر ۳ دمو کنار هم</button>
+    <button class="tab-btn" onclick="filterDemo('d1', this)">۱. نگارستان مینیمال</button>
+    <button class="tab-btn" onclick="filterDemo('d2', this)">۲. فیروزه و کاشی (پیشنهادی بازار)</button>
+    <button class="tab-btn" onclick="filterDemo('d3', this)">۳. آسمان شب (OLED)</button>
+  </div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<script>
+const DEMOS = [
+  {
+    id: 'd1',
+    title: '۱. نگارستان مینیمال (الهام از Pillars)',
+    subtitle: 'ساده، مدرن، اوقات امروز بلافاصله زیر شمارش معکوس'
+  },
+  {
+    id: 'd2',
+    title: '۲. فیروزه و کاشی (پیشنهادی کافه‌بازار و مایکت)',
+    subtitle: 'هویت ایرانی-اسلامی روشن، هدر گرادیانت و نوار اوقات'
+  },
+  {
+    id: 'd3',
+    title: '۳. آسمان شب (الهام از Just Pray OLED)',
+    subtitle: 'تیره و آرام‌بخش برای شب و سحر، حلقه شمارش معکوس و نوار شناور'
+  }
+];
+
+const state = {
+  d1: { tab: 'times', calOpen: true, aligned: false },
+  d2: { tab: 'times', calOpen: true, aligned: false },
+  d3: { tab: 'times', calOpen: false, aligned: false }
+};
+
+function filterDemo(which, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.demo-wrap').forEach(el => {
+    if (which === 'all' || el.dataset.id === which) el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  });
+}
+
+function setTab(demoId, tab) {
+  state[demoId].tab = tab;
+  renderAll();
+}
+
+function toggleCal(demoId) {
+  state[demoId].calOpen = !state[demoId].calOpen;
+  renderAll();
+}
+
+function toggleAlign(demoId) {
+  state[demoId].aligned = !state[demoId].aligned;
+  renderAll();
+}
+
+function renderCalendarBox(demoId) {
+  const open = state[demoId].calOpen;
+  const days = ['ش','ی','د','س','چ','پ','ج'];
+  let grid = '';
+  if (open) {
+    grid = `<div class="cal-grid">
+      ${days.map(d => `<div class="cal-head">${d}</div>`).join('')}
+      <div></div><div></div>
+      ${Array.from({length: 14}, (_, i) => {
+        const d = i + 1;
+        const isToday = d === 12;
+        const isFri = (i + 2) % 7 === 6;
+        const style = isToday
+          ? 'background:#38d3b0;color:#06221c;font-weight:800;'
+          : isFri ? 'color:#ff6b6b;' : '';
+        return `<div class="cal-day" style="${style}">${d.toLocaleString('fa-IR')}</div>`;
+      }).join('')}
+    </div>`;
+  }
+  return `
+    <div class="card">
+      <div class="row-between">
+        <button class="chip" style="padding:4px 10px" onclick="toggleCal('${demoId}')">‹</button>
+        <div style="font-size:13px;font-weight:700;cursor:pointer" onclick="toggleCal('${demoId}')">
+          آذر ۱۴۰۵ ${open ? '▾' : '▸'}
+        </div>
+        <button class="chip" style="padding:4px 10px" onclick="toggleCal('${demoId}')">›</button>
+      </div>
+      ${grid}
+      <div style="font-size:11px;opacity:.75;margin-top:8px">📅 ۲ روز تا روز بازار · ۱۴ جمادی‌الثانی ۱۴۴۸</div>
+    </div>
+  `;
+}
+
+function renderSettings(demoId) {
+  return `
+    <div class="section-lbl">مکان و محاسبه اوقات</div>
+    <div class="setting-group">
+      <div class="setting-row"><span>شهر و موقعیت</span><span class="setting-val">تهران (GPS)</span></div>
+      <div class="setting-row"><span>روش محاسبه</span><span class="setting-val">انجمن ژئوفیزیک تهران</span></div>
+      <div class="setting-row"><span>امساک پیش از صبح</span><span class="setting-val">۱۰+ دقیقه</span></div>
+    </div>
+
+    <div class="section-lbl">زنگ اذان و صدا</div>
+    <div class="setting-group">
+      <div class="setting-row"><span>مدیریت زنگ ۵ نماز (صبح تا عشا)</span><span class="setting-val">۵ فعال ›</span></div>
+      <div class="setting-row"><span>صدای مؤذن</span><span class="setting-val">ناصر القطامی</span></div>
+      <div class="setting-row"><span>حالت آرام (فقط اعلان)</span><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div class="section-lbl">ظاهر و نمایش</div>
+    <div class="setting-group">
+      <div class="setting-row"><span>سبک و چیدمان</span><span class="setting-val">شیشه نو · کمان</span></div>
+      <div class="setting-row"><span>پوسته و فونت</span><span class="setting-val">تیره · ساحل</span></div>
+      <div class="setting-row"><span>زبان برنامه</span><span class="setting-val">فارسی</span></div>
+    </div>
+
+    <div class="section-lbl">پایداری پخش</div>
+    <div class="setting-group">
+      <div class="setting-row"><span>بررسی مواردی که ممکن است مانع پخش اذان شوند</span><span class="setting-val" style="color:#38d3b0">سالم ›</span></div>
+    </div>
+
+    <div class="section-lbl">درباره</div>
+    <div class="setting-group">
+      <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+        <span style="font-weight:700">آذان‌گو · نسخه ۲.۱.۰</span>
+        <span class="setting-val">کد و داده‌ها آزاد و متن‌باز (پروانه MIT)</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderQibla(demoId) {
+  const aligned = state[demoId].aligned;
+  return `
+    <div class="card" style="text-align:center">
+      <div class="row-between" style="margin-bottom:8px">
+        <button class="chip">📍 تهران</button>
+        <span style="font-size:12px;opacity:.8">زاویه قبله: ۲۱۸° جنوب‌غربی</span>
+      </div>
+      <div class="compass ${aligned ? 'aligned' : ''}" onclick="toggleAlign('${demoId}')" style="cursor:pointer">
+        <div class="kaaba-badge">🕋 قبله</div>
+        <div class="needle"></div>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:${aligned ? '#38d3b0' : 'inherit'}">
+        ${aligned ? '✓ رو به قبله هستید' : 'برای شبیه‌سازی هم‌ترازی روی قطب‌نما بزنید'}
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+        <button class="chip">اطلاعات پیشرفته</button>
+        <button class="chip">مختصات دستی</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderTimes(demoId) {
+  if (demoId === 'd1') {
+    return `
+      <div class="row-between" style="margin-bottom:10px">
+        <button class="chip">📍 تهران ▾</button>
+        <span style="font-size:12px;opacity:.78">سه‌شنبه ۱۲ آذر · ۱۴ جمادی‌الثانی</span>
+      </div>
+      <div class="card hero">
+        <div style="font-size:13px;opacity:.8">تا اذان ظهر</div>
+        <div class="countdown">۰۲:۳۶:۲۹</div>
+        <div style="font-size:12px;opacity:.72">ساعت ۱۲:۰۴ · روش: اتحادیه جهان اسلام</div>
+      </div>
+      <div class="prayer-grid">
+        <div class="p-tile past"><span>صبح</span><span>۰۵:۱۸</span></div>
+        <div class="p-tile past"><span>طلوع</span><span>۰۶:۴۵</span></div>
+        <div class="p-tile active"><span>● ظهر</span><span>۱۲:۰۴</span></div>
+        <div class="p-tile"><span>عصر</span><span>۱۴:۵۸</span></div>
+        <div class="p-tile"><span>مغرب</span><span>۱۷:۱۷</span></div>
+        <div class="p-tile"><span>عشا</span><span>۱۸:۲۸</span></div>
+      </div>
+      ${renderCalendarBox(demoId)}
+    `;
+  }
+  if (demoId === 'd2') {
+    return `
+      <div class="kashi-header">
+        <div class="row-between" style="margin-bottom:10px">
+          <button class="chip">📍 تهران (تغییر)</button>
+          <span style="font-size:11.5px;opacity:.9">۱۲ آذر ۱۴۰۵</span>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:12px;opacity:.85">باقیمانده تا اذان ظهر</div>
+          <div class="countdown">۰۲:۳۶:۲۹</div>
+          <div style="font-size:11.5px;opacity:.85">ساعت ۱۲:۰۴ · ۱۴ جمادی‌الثانی ۱۴۴۸</div>
+        </div>
+      </div>
+      <div class="p-strip">
+        <div class="p-pill"><div>صبح</div><b>۰۵:۱۸</b></div>
+        <div class="p-pill active"><div>ظهر</div><b>۱۲:۰۴</b></div>
+        <div class="p-pill"><div>عصر</div><b>۱۴:۵۸</b></div>
+        <div class="p-pill"><div>مغرب</div><b>۱۷:۱۷</b></div>
+        <div class="p-pill"><div>عشا</div><b>۱۸:۲۸</b></div>
+      </div>
+      ${renderCalendarBox(demoId)}
+    `;
+  }
+  return `
+    <div class="row-between" style="margin-bottom:8px">
+      <button class="chip">📍 تهران</button>
+      <span style="font-size:11.5px;opacity:.75">۱۲ آذر · ۱۴ جمادی‌الثانی</span>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="ring-wrap">
+        <div class="ring-inner">
+          <span style="font-size:11px;opacity:.7">اذان بعدی: ظهر</span>
+          <span class="countdown" style="font-size:22px">۰۲:۳۶:۲۹</span>
+          <span style="font-size:11px;opacity:.7">ساعت ۱۲:۰۴</span>
+        </div>
+      </div>
+    </div>
+    <div class="p-row" style="opacity:.5"><span>صبح</span><span>۰۵:۱۸</span></div>
+    <div class="p-row active"><span>● ظهر (بعدی)</span><span>۱۲:۰۴</span></div>
+    <div class="p-row"><span>عصر</span><span>۱۴:۵۸</span></div>
+    <div class="p-row"><span>مغرب</span><span>۱۷:۱۷</span></div>
+    <div class="p-row"><span>عشا</span><span>۱۸:۲۸</span></div>
+    ${renderCalendarBox(demoId)}
+  `;
+}
+
+function renderAll() {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = DEMOS.map(d => {
+    const tab = state[d.id].tab;
+    let body = '';
+    if (tab === 'times') body = renderTimes(d.id);
+    else if (tab === 'qibla') body = renderQibla(d.id);
+    else body = renderSettings(d.id);
+
+    return `
+      <div class="demo-wrap ${d.id}" data-id="${d.id}">
+        <div class="demo-label">
+          <h2>${d.title}</h2>
+          <span>${d.subtitle}</span>
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar">
+              <span>۱۲:۴۰</span>
+              <span>🔋 ۸۰٪</span>
+            </div>
+            <div class="content">${body}</div>
+            <div class="bnav">
+              <button class="${tab === 'times' ? 'active' : ''}" onclick="setTab('${d.id}','times')">
+                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 11h-5V7h2v4h3z"/></svg>
+                <span>اوقات شرعی</span>
+              </button>
+              <button class="${tab === 'qibla' ? 'active' : ''}" onclick="setTab('${d.id}','qibla')">
+                <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm3.5 6.5-2.1 5.9-5.9 2.1 2.1-5.9z"/></svg>
+                <span>قبله‌نما</span>
+              </button>
+              <button class="${tab === 'settings' ? 'active' : ''}" onclick="setTab('${d.id}','settings')">
+                <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.28 7.28 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0-.05.94 7.43 7.43 0 0 0 .05.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.05.7 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54c.58-.24 1.13-.56 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
+                <span>تنظیمات</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>

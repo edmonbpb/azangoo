@@ -88,7 +88,7 @@ class BundledSoundTest {
     // an azan asset with no branch at all is listed as "chosen by you" and hides whose voice it is.
     @Test
     fun everyAzanLabelUsedBySettingsExistsInBothLanguages() {
-        val settingsSource = locate("src/main/kotlin/com/azangoo/adhan/ui/SettingsActivity.kt").readText()
+        val settingsSource = locate("src/main/kotlin/com/azangoo/adhan/ui/SettingsPanelController.kt").readText()
         val used = Regex("R\\.string\\.(sound_azan_[A-Za-z0-9_]+)")
             .findAll(settingsSource)
             .map { it.groupValues[1] }

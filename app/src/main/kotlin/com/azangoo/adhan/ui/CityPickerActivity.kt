@@ -362,9 +362,10 @@ class CityPickerActivity : LocalizedActivity() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         locationRequestGate.next()
         activeLocationFixRequestId = 0L
-        online.cancel()
+        online.shutdown()
         super.onDestroy()
     }
 

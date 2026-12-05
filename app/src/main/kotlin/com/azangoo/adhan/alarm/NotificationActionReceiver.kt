@@ -26,7 +26,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intents.ACTION_STOP, Intents.ACTION_DISMISS -> {
                 silence(appContext, prayer, eventId)
-                AlarmScheduler.chainNext(appContext, LocalDateTime.now())
+                AlarmScheduler.chainNext(appContext, LocalDateTime.now(ScheduleRepository.get(appContext).zone()))
             }
             Intents.ACTION_SNOOZE -> {
                 AdhanService.stop(appContext)

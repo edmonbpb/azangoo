@@ -33,6 +33,7 @@ class AdhanService : Service() {
 
     private lateinit var player: AdhanPlayer
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val safetyStopTask = Runnable { if (player.isPlaying) stopPlaying() }
     private var currentPrayer: Prayer? = null
     private var foregrounded = false
 
@@ -89,6 +90,12 @@ class AdhanService : Service() {
             stopSelf()
             return
         }
+        val spec = settings.soundFor(prayer)
+        if (spec.isSilent) {
+            if (settings.vibrate) vibrateOnce()
+            finishUp(prayer)
+            return
+        }
         currentPrayer = prayer
         val notification = Notifier.ongoingPlaying(l10n(), prayer)
         startForeground(Notifier.ID_ONGOING_PLAYING, notification)
@@ -97,7 +104,7 @@ class AdhanService : Service() {
 
         val started = runCatching {
             player.start(
-                spec = settings.soundFor(prayer),
+                spec = spec,
                 maxSeconds = settings.adhanDurationSeconds,
                 volumeOverride = settings.volume,
                 // The player fades itself out and reports here; drop the foreground notification
@@ -116,8 +123,9 @@ class AdhanService : Service() {
         }
         if (settings.vibrate) vibrateOnce()
         // Belt-and-braces stop in case the media callback is never delivered by a buggy Go codec.
+        mainHandler.removeCallbacks(safetyStopTask)
         mainHandler.postDelayed(
-            { if (player.isPlaying) stopPlaying() },
+            safetyStopTask,
             settings.adhanDurationSeconds * 1000L + 8_000L
         )
     }
@@ -134,11 +142,13 @@ class AdhanService : Service() {
     }
 
     private fun stopPlaying() {
+        mainHandler.removeCallbacks(safetyStopTask)
         runCatching { player.stop() }
         finishUp(currentPrayer ?: Prayer.FAJR)
     }
 
     private fun finishUp(prayer: Prayer) {
+        mainHandler.removeCallbacks(safetyStopTask)
         publish(prayer, false)
         currentPrayer = null
         Notifier.cancel(this, Notifier.ID_ONGOING_PLAYING)
@@ -150,6 +160,7 @@ class AdhanService : Service() {
     }
 
     override fun onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null)
         runCatching { player.stop() }
         currentPrayer?.let { publish(it, false) }
         currentPrayer = null

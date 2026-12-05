@@ -169,11 +169,11 @@
 
     <string name="autostart_hint_security">⁨برنامه امنیتی ← اجرای خودکار ← فعال کردن⁩</string>
     <string name="autostart_hint_battery">⁨باتری ← بدون محدودیت⁩</string>
-    <string name="autostart_hint_recent">⁨برنامههای اخیر ← قفل کردن این برنامه⁩</string>
-    <string name="autostart_hint_optimisation">⁨غیرفعال کردن بهینهسازی باتری برای این برنامه⁩</string>
+    <string name="autostart_hint_recent">⁨برنامه‌های اخیر ← قفل کردن این برنامه⁩</string>
+    <string name="autostart_hint_optimisation">⁨غیرفعال کردن بهینه‌سازی باتری برای این برنامه⁩</string>
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد. صدای اذان از یک سرویس فعال پخش می‌شود و صفحه هم با هشدار تمام‌صفحه‌ی زنگ باز می‌شود؛ هر دو را خود سیستم اجازه می‌دهد. اجازه «نمایش روی سایر برنامه‌ها» فقط برای همان نوار کوچک بالا به کار می‌رود و اذان بدون آن هم کامل کار می‌کند.</string>
-    <string name="app_license">Azangoo 2.1.0 · پروانه MIT · کدهای محاسبه، صداها، فهرست شهرها و پنج فونت فارسی همراهِ برنامه رایگان و متن‌باز هستند (به ASSETS.md نگاه کنید)</string>
+    <string name="app_license">آذان‌گو · نسخه ۲.۱.۰\nکد و داده‌ها آزاد و متن‌باز (پروانه MIT)</string>
 
     <!-- overlay ticker -->
     <string name="overlay_next">تا %1$s %2$s مانده است</string>
@@ -218,6 +218,10 @@
 
     <!-- theme picker -->
     <string name="section_layout">چیدمان صفحه</string>
+    <string name="layout_section_hint">نحوه نمایش کارت شمارش معکوس و کادر بالای صفحه را مشخص می‌کند.</string>
+    <string name="layout_desc_arc">کمان — نمایش قوس پیشرفت زیر شمارش معکوس</string>
+    <string name="layout_desc_minimal">ساده — نمایش شمارش معکوس بدون کادر</string>
+    <string name="layout_desc_celestial">شبانه — زمینه پرستاره در هدر و نوار خطی</string>
     <string name="theme_picker_hint">هر تغییر بی‌درنگ روی همهٔ صفحه‌ها اعمال می‌شود</string>
     <string name="layout_arc">کمان</string>
     <string name="layout_minimal">ساده</string>
@@ -225,6 +229,9 @@
 
     <!-- appearance styles -->
     <string name="style_skeuo">کلاسیک برنجی</string>
+    <string name="style_emerald">نگارستان مینیمال</string>
+    <string name="style_turquoise">فیروزه و کاشی</string>
+    <string name="style_oled">آسمان شب (OLED · کم‌مصرف در حالت تیره)</string>
     <string name="style_glass">شیشهٔ نو</string>
     <string name="style_neumo">برجستگی نرم</string>
     <string name="style_clay">خمیری</string>
@@ -253,7 +260,7 @@
     <string name="compass_south">ج</string>
     <string name="compass_west">غ</string>
     <string name="qibla_live">قبله‌نمای زنده</string>
-    <string name="qibla_calibrate">اگر عقره می‌پرد، گوشی را به شکل ۸ بچرخانید.</string>
+    <string name="qibla_calibrate">اگر عقربه می‌پرد، گوشی را به شکل ۸ بچرخانید.</string>
     <string name="qibla_low_accuracy">دقت قبله‌نما کم است؛ گوشی را به شکل ۸ بچرخانید تا درست شود.</string>
     <string name="qibla_no_compass">این گوشی قطب‌نما ندارد؛ عدد بالا نسبت به شمال واقعی است.</string>
     <string name="qibla_sun_hint">خورشید الان در سمت %1$s است؛ قبله %2$s درجه در جهت عقربه‌های ساعت از خورشید است.</string>
@@ -331,6 +338,8 @@
     <string name="calendar_title">تقویم</string>
     <string name="calendar_prev_month">ماه قبل</string>
     <string name="calendar_next_month">ماه بعد</string>
+    <string name="calendar_prev_chevron">‹</string>
+    <string name="calendar_next_chevron">›</string>
     <string name="event_days_until">%1$s روز مانده تا %2$s</string>
     <string name="event_decade_day">روز %1$s از %2$s</string>
     <string name="event_none_for_day">مناسبتی برای این روز ثبت نشده است</string>
@@ -453,9 +462,17 @@
     <!-- ساعت گوشی در برابر ساعت رسمی کشور انتخابی. نام‌های داخل گیومه از ClockLabels می‌آید و به
          زبان منوی خود گوشی است، نه زبان برنامه: کاربر باید همان ردیف را در تنظیمات پیدا کند. -->
     <string name="clock_notice_title_zone">ساعت گوشی با ساعت رسمی %1$s هم‌خوانی ندارد</string>
-    <string name="clock_notice_body_zone">اختلاف %1$s دقیقه است، پس زمان اذان‌های این صفحه هم %1$s دقیقه جابه‌جاست.</string>
+    <string name="clock_notice_body_zone_ahead">منطقه زمانی گوشی شما (%1$s) %2$s دقیقه از زمان رسمی %3$s (%4$s) جلوتر است، بنابراین اوقات اذان این صفحه %2$s دقیقه زودتر نمایش داده می‌شوند.</string>
+    <string name="clock_notice_body_zone_behind">منطقه زمانی گوشی شما (%1$s) %2$s دقیقه از زمان رسمی %3$s (%4$s) عقب‌تر است، بنابراین اوقات اذان این صفحه %2$s دقیقه دیرتر نمایش داده می‌شوند.</string>
+    <string name="clock_notice_body_zone">منطقه زمانی گوشی (%1$s) با زمان رسمی %2$s (%3$s) به میزان %4$s دقیقه تفاوت دارد.</string>
     <string name="clock_notice_title_manual">ساعت گوشی دستی تنظیم شده است</string>
     <string name="clock_notice_body_manual">«%1$s» خاموش است؛ ساعت گوشی می‌تواند بی‌صدا جلو یا عقب برود و اذان‌ها هم با آن جابه‌جا شوند.</string>
+    <string name="clock_notice_body_manual_zone">«%1$s» خاموش است؛ منطقه زمانی گوشی به‌صورت دستی تنظیم شده و خودکار به‌روزرسانی نمی‌شود.</string>
+    <string name="clock_notice_body_manual_both">«%1$s» و «%2$s» خاموش هستند؛ ساعت و منطقه زمانی گوشی ممکن است جابه‌جا شوند.</string>
+    <string name="clock_notice_hint_wrong_city">نکته: تنظیمات خودکار تاریخ و منطقه زمانی هر دو روشن هستند. اگر در سفر هستید، بررسی کنید که شهر انتخاب‌شده در برنامه با موقعیت فعلی شما یکسان باشد.</string>
+    <string name="clock_notice_step">%1$s. %2$s</string>
+    <string name="clock_notice_step_open_screen">در تنظیمات، «%1$s» را باز کن.</string>
+    <string name="clock_notice_step_turn_on">«%1$s» را روشن کن.</string>
     <string name="clock_notice_step_screen">۱. در تنظیمات، «%1$s» را باز کن.</string>
     <string name="clock_notice_step_auto_time">۲. «%1$s» را روشن کن.</string>
     <string name="clock_notice_step_auto_zone">۳. «%1$s» را هم روشن کن.</string>

@@ -26,24 +26,60 @@ class ClockNoticeTest {
         )
         assertEquals(ClockNotice.Kind.NONE, notice.kind)
         assertFalse(notice.isWarning)
+        assertFalse(notice.isAhead)
+        assertFalse(notice.isBehind)
+        assertTrue(notice.steps.isEmpty())
         assertEquals("an agreeing clock has no drift", 0L, notice.driftMinutes)
 
         val winterLondon = ClockCheck.at(
             winter, ZoneId.of("Europe/London"), ZoneId.of("Europe/London"), autoTime = true, autoTimeZone = true
         )
         assertEquals(ClockNotice.Kind.NONE, winterLondon.kind)
+        assertTrue(winterLondon.steps.isEmpty())
     }
 
     @Test
     fun aDifferentCountryZoneIsReportedInMinutes() {
-        // Tehran is UTC+03:30 all year; Riyadh is UTC+03:00, so the phone clock runs 30 minutes ahead.
+        // Phone deviceZone is Asia/Tehran (UTC+03:30). City officialZone is Asia/Riyadh (UTC+03:00).
+        // Device is UTC+03:30, official is UTC+03:00 -> drift = -30 min -> device clock is ahead.
         val notice = ClockCheck.at(
             summer, ZoneId.of("Asia/Tehran"), ZoneId.of("Asia/Riyadh"), autoTime = true, autoTimeZone = true
         )
         assertEquals(ClockNotice.Kind.ZONE_MISMATCH, notice.kind)
         assertEquals("official minus phone", -30L, notice.driftMinutes)
         assertEquals(30L, notice.minutesAway)
+        assertTrue(notice.isAhead)
+        assertFalse(notice.isBehind)
         assertTrue(notice.isWarning)
+        assertEquals("UTC+03:30", notice.formattedDeviceOffset)
+        assertEquals("UTC+03:00", notice.formattedOfficialOffset)
+        // Both automatic switches are already on (wrong-city / travelling case), so no switch steps are shown.
+        assertTrue(notice.steps.isEmpty())
+    }
+
+    @Test
+    fun isBehindIsSetCorrectlyWhenPhoneLagsOfficial() {
+        // Phone deviceZone is Asia/Riyadh (UTC+03:00). City officialZone is Asia/Tehran (UTC+03:30).
+        // Device is UTC+03:00, official is UTC+03:30 -> drift = +30 min -> device clock is behind.
+        val notice = ClockCheck.at(
+            summer, ZoneId.of("Asia/Riyadh"), ZoneId.of("Asia/Tehran"), autoTime = true, autoTimeZone = true
+        )
+        assertEquals(ClockNotice.Kind.ZONE_MISMATCH, notice.kind)
+        assertEquals(30L, notice.driftMinutes)
+        assertEquals(30L, notice.minutesAway)
+        assertFalse(notice.isAhead)
+        assertTrue(notice.isBehind)
+        assertEquals("UTC+03:00", notice.formattedDeviceOffset)
+        assertEquals("UTC+03:30", notice.formattedOfficialOffset)
+        assertTrue(notice.steps.isEmpty())
+    }
+
+    @Test
+    fun utcOffsetFormatting() {
+        assertEquals("UTC+03:30", ClockNotice.formatUtcOffset(java.time.ZoneOffset.ofHoursMinutes(3, 30)))
+        assertEquals("UTC+03:00", ClockNotice.formatUtcOffset(java.time.ZoneOffset.ofHours(3)))
+        assertEquals("UTC-05:00", ClockNotice.formatUtcOffset(java.time.ZoneOffset.ofHours(-5)))
+        assertEquals("UTC", ClockNotice.formatUtcOffset(java.time.ZoneOffset.UTC))
     }
 
     @Test
@@ -54,6 +90,8 @@ class ClockNoticeTest {
         )
         assertEquals(ClockNotice.Kind.ZONE_MISMATCH, notice.kind)
         assertEquals(-135L, notice.driftMinutes)
+        assertEquals("UTC+05:45", notice.formattedDeviceOffset)
+        assertEquals("UTC+03:30", notice.formattedOfficialOffset)
     }
 
     @Test
@@ -71,6 +109,7 @@ class ClockNoticeTest {
         assertEquals(ClockNotice.Kind.ZONE_MISMATCH, july.kind)
         assertEquals("London is an hour ahead of UTC in July", 60L, july.driftMinutes)
         assertEquals(60L, july.minutesAway)
+        assertTrue(july.isBehind)
     }
 
     @Test
@@ -80,7 +119,15 @@ class ClockNoticeTest {
         )
         assertEquals(ClockNotice.Kind.MANUAL_CLOCK, notice.kind)
         assertTrue(notice.isWarning)
+        assertFalse(notice.isAhead)
+        assertFalse(notice.isBehind)
+        assertFalse(notice.autoTime)
+        assertTrue(notice.autoTimeZone)
         assertEquals("a hand-set clock has no measurable drift", 0L, notice.driftMinutes)
+        assertEquals(
+            listOf(ClockNotice.Step.OPEN_SETTINGS, ClockNotice.Step.ENABLE_AUTO_TIME),
+            notice.steps
+        )
     }
 
     @Test
@@ -89,6 +136,33 @@ class ClockNoticeTest {
             summer, ZoneId.of("Asia/Tehran"), ZoneId.of("Asia/Tehran"), autoTime = true, autoTimeZone = false
         )
         assertEquals(ClockNotice.Kind.MANUAL_CLOCK, notice.kind)
+        assertFalse(notice.isAhead)
+        assertFalse(notice.isBehind)
+        assertTrue(notice.autoTime)
+        assertFalse(notice.autoTimeZone)
+        assertEquals(
+            listOf(ClockNotice.Step.OPEN_SETTINGS, ClockNotice.Step.ENABLE_AUTO_ZONE),
+            notice.steps
+        )
+    }
+
+    @Test
+    fun bothSwitchesOffInTheSameZoneListsAllThreeSteps() {
+        val notice = ClockCheck.at(
+            summer, ZoneId.of("Asia/Tehran"), ZoneId.of("Asia/Tehran"), autoTime = false, autoTimeZone = false
+        )
+        assertEquals(ClockNotice.Kind.MANUAL_CLOCK, notice.kind)
+        assertTrue(notice.isWarning)
+        assertFalse(notice.isAhead)
+        assertFalse(notice.isBehind)
+        assertEquals(
+            listOf(
+                ClockNotice.Step.OPEN_SETTINGS,
+                ClockNotice.Step.ENABLE_AUTO_TIME,
+                ClockNotice.Step.ENABLE_AUTO_ZONE
+            ),
+            notice.steps
+        )
     }
 
     @Test
@@ -101,6 +175,37 @@ class ClockNoticeTest {
             ClockNotice.Kind.ZONE_MISMATCH, notice.kind
         )
         assertEquals(-30L, notice.driftMinutes)
+        assertFalse(notice.autoTime)
+        assertFalse(notice.autoTimeZone)
+        assertEquals(
+            listOf(
+                ClockNotice.Step.OPEN_SETTINGS,
+                ClockNotice.Step.ENABLE_AUTO_TIME,
+                ClockNotice.Step.ENABLE_AUTO_ZONE
+            ),
+            notice.steps
+        )
+    }
+
+    @Test
+    fun zoneMismatchOnlyPromptsForTheSwitchThatIsActuallyOff() {
+        val onlyAutoTimeOff = ClockCheck.at(
+            summer, ZoneId.of("Asia/Tehran"), ZoneId.of("Asia/Riyadh"), autoTime = false, autoTimeZone = true
+        )
+        assertEquals(ClockNotice.Kind.ZONE_MISMATCH, onlyAutoTimeOff.kind)
+        assertEquals(
+            listOf(ClockNotice.Step.OPEN_SETTINGS, ClockNotice.Step.ENABLE_AUTO_TIME),
+            onlyAutoTimeOff.steps
+        )
+
+        val onlyAutoZoneOff = ClockCheck.at(
+            summer, ZoneId.of("Asia/Tehran"), ZoneId.of("Asia/Riyadh"), autoTime = true, autoTimeZone = false
+        )
+        assertEquals(ClockNotice.Kind.ZONE_MISMATCH, onlyAutoZoneOff.kind)
+        assertEquals(
+            listOf(ClockNotice.Step.OPEN_SETTINGS, ClockNotice.Step.ENABLE_AUTO_ZONE),
+            onlyAutoZoneOff.steps
+        )
     }
 
     @Test

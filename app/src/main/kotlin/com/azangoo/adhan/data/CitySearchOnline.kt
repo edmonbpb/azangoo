@@ -62,6 +62,7 @@ class CitySearchOnline {
      */
     fun search(query: String, onResult: (List<Hit>) -> Unit) {
         inFlight?.cancel(true)
+        if (executor.isShutdown) return
         val folded = PersianText.fold(query)
         if (folded.length < MIN_QUERY) {
             inFlight = null
@@ -76,6 +77,11 @@ class CitySearchOnline {
     fun cancel() {
         inFlight?.cancel(true)
         inFlight = null
+    }
+
+    fun shutdown() {
+        cancel()
+        executor.shutdownNow()
     }
 
     private fun request(query: String): List<Hit> {
@@ -123,13 +129,20 @@ class CitySearchOnline {
                 val name = row.optString("name")
                 val zone = row.optString("timezone")
                 if (name.isBlank() || zone.isBlank()) continue
+                val lat = row.optDouble("latitude")
+                val lon = row.optDouble("longitude")
+                if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
+                    continue
+                }
+                val rawElev = row.optDouble("elevation", 0.0)
+                val elev = if (rawElev.isFinite()) rawElev else 0.0
                 out += Hit(
                     name = name,
                     country = row.optString("country"),
                     countryCode = row.optString("country_code"),
-                    latitude = row.optDouble("latitude"),
-                    longitude = row.optDouble("longitude"),
-                    elevation = row.optDouble("elevation", 0.0),
+                    latitude = lat,
+                    longitude = lon,
+                    elevation = elev,
                     timezoneId = zone
                 )
             }

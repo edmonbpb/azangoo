@@ -16,14 +16,18 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:hint="@string/qibla_latitude"
-        android:inputType="numberDecimal|numberSigned" />
+        android:inputType="numberDecimal|numberSigned"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textColorHint="?android:attr/textColorSecondary" />
     <EditText
         android:id="@+id/edit_lon"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:hint="@string/qibla_longitude"
-        android:inputType="numberDecimal|numberSigned" />
+        android:inputType="numberDecimal|numberSigned"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textColorHint="?android:attr/textColorSecondary" />
     <TextView
         android:id="@+id/text_invalid"
         android:layout_width="match_parent"
@@ -37,5 +41,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="@string/qibla_save_coords" />
+        android:background="?attr/azButton"
+        android:minHeight="@dimen/button_height"
+        android:text="@string/qibla_save_coords"
+        android:textColor="?android:attr/textColorPrimary" />
 </LinearLayout>

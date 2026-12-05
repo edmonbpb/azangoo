@@ -42,7 +42,9 @@
         android:hint="@string/pref_position"
         android:imeOptions="actionSearch"
         android:inputType="text"
-        android:singleLine="true" />
+        android:singleLine="true"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textColorHint="?android:attr/textColorSecondary" />
 
     <Button
         android:id="@+id/button_use_device"

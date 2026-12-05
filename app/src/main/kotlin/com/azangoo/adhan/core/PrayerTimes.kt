@@ -64,7 +64,7 @@ data class PrayerTimes(
      * begin at sunset and the gap since Dhuhr would otherwise read as a stalled bar.
      */
     fun previousBefore(now: LocalDateTime): LocalDateTime? =
-        listOf(fajr, sunrise, dhuhr, asr, maghrib)
+        listOf(fajr, sunrise, dhuhr, asr, maghrib, isha)
             .filterNotNull()
             .filter { !it.isAfter(now) }
             .maxOrNull()

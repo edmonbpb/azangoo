@@ -74,6 +74,7 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
     private val bounds = RectF()
     private var bearing = 0f
     private var roseRotation = 0f
+    private var hasHeading = false
     private var aligned = false
 
     /** Cardinal letters, north first, read once from resources. */
@@ -100,12 +101,14 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
      * reference and puts the needle at the bearing. That is the fallback picture, deliberately the
      * same code path.
      */
-    fun setOrientation(qiblaBearing: Float, deviceHeading: Float = 0f) {
+    fun setOrientation(qiblaBearing: Float, deviceHeading: Float = Float.NaN) {
         val needle = wrap(qiblaBearing)
-        val rose = wrap(-deviceHeading)
-        if (bearing != needle || roseRotation != rose) {
+        val live = !deviceHeading.isNaN() && !deviceHeading.isInfinite()
+        val rose = if (live) wrap(-deviceHeading) else 0f
+        if (bearing != needle || roseRotation != rose || hasHeading != live) {
             bearing = needle
             roseRotation = rose
+            hasHeading = live
             invalidate()
         }
     }
@@ -187,26 +190,37 @@ class CompassDialView(context: Context, attrs: AttributeSet?) : View(context, at
         }
         canvas.restore()
 
-        canvas.save()
-        canvas.rotate(roseRotation + bearing, cx, cy)
-        // A tail as well as a point: one line from the centre leaves the reader guessing which end
-        // is north, and the tail is what makes the rotation legible at a glance.
-        canvas.drawLine(cx, cy, cx, cy - radius * 0.66f, needlePaint)
-        canvas.drawLine(cx, cy, cx, cy + radius * 0.22f, tailPaint)
-        canvas.restore()
+        // Live compass: needle points to the top of the device (12 o'clock) while the rose rotates.
+        // Static bearing fallback (no live heading): rose stays upright and needle points to Qibla.
+        val activeNeedlePaint = if (aligned) alignedPaint else needlePaint
+        if (hasHeading) {
+            canvas.drawLine(cx, cy, cx, cy - radius * 0.66f, activeNeedlePaint)
+            canvas.drawLine(cx, cy, cx, cy + radius * 0.22f, tailPaint)
+        } else {
+            canvas.save()
+            canvas.rotate(bearing, cx, cy)
+            canvas.drawLine(cx, cy, cx, cy - radius * 0.66f, activeNeedlePaint)
+            canvas.drawLine(cx, cy, cx, cy + radius * 0.22f, tailPaint)
+            canvas.restore()
+        }
 
         // A distinct "Qibla point" on the dial: a filled marker on the ring at the Qibla bearing,
-        // so the user sees exactly where the Kaaba sits on the rose and which way to turn. Drawn
-        // in the same rotated frame as the needle so it stays glued to the Qibla as the phone turns.
+        // with an upright label placed inside the cardinal letters so it never overlaps N/E/S/W
+        // or renders upside down.
         markerDotPaint.color = if (aligned) alignedPaint.color else needlePaint.color
-        canvas.save()
-        canvas.rotate(roseRotation + bearing, cx, cy)
-        val markerY = cy - (radius - 4f * density)
-        canvas.drawCircle(cx, markerY, 8f * density, markerDotPaint)
-        canvas.drawCircle(cx, markerY, 8f * density, markerRingPaint)
-        val labelY = cy - (radius - 20f * density) - (markerLabelPaint.ascent() + markerLabelPaint.descent()) / 2f
-        canvas.drawText(qiblaLabel, cx, labelY, markerLabelPaint)
-        canvas.restore()
+        val markerAngle = Math.toRadians((roseRotation + bearing).toDouble() - 90.0)
+        val markerCos = kotlin.math.cos(markerAngle).toFloat()
+        val markerSin = kotlin.math.sin(markerAngle).toFloat()
+        val markerRadius = radius - 4f * density
+        val mx = cx + markerCos * markerRadius
+        val my = cy + markerSin * markerRadius
+        canvas.drawCircle(mx, my, 8f * density, markerDotPaint)
+        canvas.drawCircle(mx, my, 8f * density, markerRingPaint)
+        val qiblaLabelRadius = radius - 42f * density
+        val lx = cx + markerCos * qiblaLabelRadius
+        val ly = cy + markerSin * qiblaLabelRadius -
+            (markerLabelPaint.ascent() + markerLabelPaint.descent()) / 2f
+        canvas.drawText(qiblaLabel, lx, ly, markerLabelPaint)
 
         canvas.drawCircle(cx, cy, 6f * density, centerPaint)
         if (aligned) {

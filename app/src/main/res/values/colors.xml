@@ -134,4 +134,70 @@
     <color name="ink_adhan_bg">#08080A</color>
     <color name="ink_adhan_ink">#F2F2EF</color>
     <color name="ink_adhan_accent">#60A5FA</color>
+
+    <!-- emerald (Minimal Emerald): clean mint-emerald glass -->
+    <color name="emerald_bg">#EDF5F2</color>
+    <color name="emerald_surface">#FFFFFF</color>
+    <color name="emerald_surface_muted">#E0EFEA</color>
+    <color name="emerald_ink">#0D221E</color>
+    <color name="emerald_muted">#496860</color>
+    <color name="emerald_line">#1A0D221E</color>
+    <color name="emerald_primary">#0F766E</color>
+    <color name="emerald_gold">#C48A1A</color>
+    <color name="emerald_on_accent">#FFFFFF</color>
+    <color name="emerald_sel">#1A0F766E</color>
+    <color name="emerald_hover">#0D0F766E</color>
+    <color name="emerald_ok">#15803D</color>
+    <color name="emerald_bad">#B91C1C</color>
+    <color name="emerald_hero_top">#0D221E</color>
+    <color name="emerald_hero_mid">#11332D</color>
+    <color name="emerald_hero_bottom">#EDF5F2</color>
+    <color name="emerald_hero_ink">#EAF4F1</color>
+    <color name="emerald_adhan_bg">#071613</color>
+    <color name="emerald_adhan_ink">#EAF4F1</color>
+    <color name="emerald_adhan_accent">#5CE5C7</color>
+
+    <!-- turquoise (Turquoise & Kashi): warm cream + Iranian emerald-turquoise + gold -->
+    <color name="turquoise_bg">#F5F2EA</color>
+    <color name="turquoise_surface">#FFFFFF</color>
+    <color name="turquoise_surface_muted">#EAE4D6</color>
+    <color name="turquoise_ink">#1D2A28</color>
+    <color name="turquoise_muted">#526662</color>
+    <color name="turquoise_line">#1A0F4C45</color>
+    <color name="turquoise_primary">#0F4C45</color>
+    <color name="turquoise_gold">#D99B26</color>
+    <color name="turquoise_on_accent">#FFFFFF</color>
+    <color name="turquoise_sel">#1A0F4C45</color>
+    <color name="turquoise_hover">#0D0F4C45</color>
+    <color name="turquoise_ok">#146B60</color>
+    <color name="turquoise_bad">#B91C1C</color>
+    <color name="turquoise_hero_top">#0F4C45</color>
+    <color name="turquoise_hero_mid">#146B60</color>
+    <color name="turquoise_hero_bottom">#F5F2EA</color>
+    <color name="turquoise_hero_ink">#FFFFFF</color>
+    <color name="turquoise_adhan_bg">#0A332E</color>
+    <color name="turquoise_adhan_ink">#FFFDF7</color>
+    <color name="turquoise_adhan_accent">#F6D37A</color>
+
+    <!-- oled (Midnight OLED): deep slate-indigo + starlight gold -->
+    <color name="oled_bg">#F2F4FA</color>
+    <color name="oled_surface">#FFFFFF</color>
+    <color name="oled_surface_muted">#E5E9F5</color>
+    <color name="oled_ink">#0D1222</color>
+    <color name="oled_muted">#4F5875</color>
+    <color name="oled_line">#1A1A2342</color>
+    <color name="oled_primary">#3B5BDB</color>
+    <color name="oled_gold">#C89B2B</color>
+    <color name="oled_on_accent">#FFFFFF</color>
+    <color name="oled_sel">#1A3B5BDB</color>
+    <color name="oled_hover">#0D3B5BDB</color>
+    <color name="oled_ok">#15803D</color>
+    <color name="oled_bad">#B91C1C</color>
+    <color name="oled_hero_top">#0D1222</color>
+    <color name="oled_hero_mid">#1A2342</color>
+    <color name="oled_hero_bottom">#F2F4FA</color>
+    <color name="oled_hero_ink">#EEF1FF</color>
+    <color name="oled_adhan_bg">#05070D</color>
+    <color name="oled_adhan_ink">#EEF1FF</color>
+    <color name="oled_adhan_accent">#FFD97D</color>
 </resources>

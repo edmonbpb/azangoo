@@ -62,29 +62,34 @@ class AlarmReceiver : BroadcastReceiver() {
 
         val pendingResult = goAsync()
         val settings = SettingsStore.get(appContext)
+        val zone = ScheduleRepository.get(appContext).zone()
         if (reminder) {
             val event = ScheduleRepository.Event(
                 prayer = prayer,
-                day = LocalDate.now(),
-                at = LocalDateTime.now(ScheduleRepository.get(appContext).zone()),
+                day = LocalDate.now(zone),
+                at = LocalDateTime.now(zone),
                 leadMinutes = lead,
                 reminder = true,
-                zone = ScheduleRepository.get(appContext).zone()
+                zone = zone
             )
             Notifier.post(notifContext, Notifier.ID_SERVICE_BASE + eventId, Notifier.preReminder(notifContext, event))
+            AlarmScheduler.chainNext(appContext, LocalDateTime.now(zone))
             pendingResult.finish()
             return
         }
         if (!settings.isEnabled(prayer)) {
+            AlarmScheduler.chainNext(appContext, LocalDateTime.now(zone))
             pendingResult.finish()
             return
         }
 
-        // The Adhan may run for minutes; keep it off the broadcast thread but stay inside the
-        // foreground-service grace window by starting the service synchronously.
-        AdhanService.start(appContext, prayer, eventId)
         val mode = runCatching { AdhanLaunchPlanner.plan(appContext) }
             .getOrDefault(AdhanDisplayMode.HEADS_UP)
+        if (mode != AdhanDisplayMode.NOTIFICATION_ONLY) {
+            // The Adhan may run for minutes; keep it off the broadcast thread but stay inside the
+            // foreground-service grace window by starting the service synchronously.
+            AdhanService.start(appContext, prayer, eventId)
+        }
         val screen = AdhanActivity.intent(appContext, prayer, eventId)
         runCatching {
             Notifier.post(
@@ -105,7 +110,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 .onFailure { android.util.Log.w(TAG, "direct start refused", it) }
         }
 
-        AlarmScheduler.chainNext(appContext, LocalDateTime.now())
+        AlarmScheduler.chainNext(appContext, LocalDateTime.now(zone))
         pendingResult.finish()
     }
 

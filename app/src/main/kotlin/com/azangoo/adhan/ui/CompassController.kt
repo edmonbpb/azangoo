@@ -58,6 +58,7 @@ class CompassController(
     private var haveGeomagnetic = false
     private var smoothed: Double? = null
     private var declination: Float? = null
+    private var started = false
 
     /**
      * The magnetic declination at the user's position, in degrees, when a caller can supply one.
@@ -77,7 +78,8 @@ class CompassController(
     }
 
     fun start() {
-        if (!available) return
+        if (!available || started) return
+        started = true
         if (rotationSensor != null) {
             sensors.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_UI)
         } else {
@@ -87,7 +89,10 @@ class CompassController(
     }
 
     fun stop() {
+        if (!started) return
+        started = false
         sensors.unregisterListener(this)
+        smoothed = null
     }
 
     override fun onSensorChanged(event: SensorEvent) {

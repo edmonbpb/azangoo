@@ -319,7 +319,7 @@ class SettingsStore private constructor(context: Context) {
         const val SKIN_GLASS = "glass"
 
         /** The four pickable palettes, in the order the picker shows them. */
-        val SKINS = listOf("celestial", "kashi", "glass", "ink")
+        val SKINS = listOf("emerald", "turquoise", "oled", "celestial", "kashi", "glass", "ink")
 
         const val LAYOUT_ARC = "arc"
         const val LAYOUT_MINIMAL = "minimal"
