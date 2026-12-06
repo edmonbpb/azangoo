@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ده پیشنهاد برای باکس سرصفحهٔ اوقات نماز</title>
+<style>
+  :root{
+    --bg:#0e1216; --ink:#eef2f6; --sub:#c8ced6; --dim:#9aa2ab; --line:#2c3742;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:Tahoma,'Segoe UI',sans-serif;margin:0;padding:24px}
+  h1{font-size:18px;margin:0 0 4px}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 24px;max-width:760px;line-height:1.8}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
+  .card{background:#151b21;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card h2{font-size:14px;margin:0 0 2px}
+  .num{color:#e3c47e;font-weight:bold}
+  .desc{font-size:12px;color:var(--dim);margin:0 0 12px;line-height:1.7}
+
+  /* phone shell */
+  .phone{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45);
+    direction:rtl;color:#202020}
+  .band{background:linear-gradient(180deg,#1b2531 0%,#25323f 100%);color:#f2f5f8;padding:14px 16px}
+  .shell-strip{height:18px;background:linear-gradient(180deg,#25323f,#1e2833)}
+
+  /* shared text bits */
+  .t-big{font-size:28px;font-weight:bold;color:#fff;letter-spacing:.5px}
+  .t-lg{font-size:17px;font-weight:bold;color:#fff}
+  .t-md{font-size:13px;color:#eef2f6}
+  .t-sm{font-size:11.5px;color:#d5dbe1}
+  .t-xs{font-size:10px;color:#aeb8c2}
+  .muted{opacity:.85}
+  .pill{background:#ffffff22;border:1px solid #ffffff33;border-radius:999px;padding:2px 10px;
+    font-size:10.5px;color:#f2f5f8;white-space:nowrap}
+  .hair{height:1px;background:#ffffff2a;margin:10px 0}
+  .dot{color:#6b7884;padding:0 6px}
+  .cap{font-size:9.5px;color:#8fa0b0}
+  .row{display:flex;align-items:center;gap:8px}
+  .spread{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .stack{display:flex;flex-direction:column;gap:3px}
+  .chip{background:#ffffff18;border:1px solid #ffffff2a;border-radius:8px;padding:4px 10px;
+    font-size:11px;color:#eef2f6;white-space:nowrap}
+  .chip small{display:block;font-size:8.5px;color:#8fa0b0;margin-bottom:1px}
+  .col{display:flex;flex-direction:column;gap:6px}
+  .col2{display:flex;gap:0;align-items:stretch}
+  .col2>div{flex:1}
+  .divider-v{width:1px;background:#ffffff26;margin:2px 12px}
+  .icon-clock{display:inline-flex;width:14px;height:14px;border:2px solid #e3c47e;border-radius:50%;
+    position:relative;flex:none}
+  .icon-clock::after{content:"";position:absolute;right:5px;top:2px;width:2px;height:4px;background:#e3c47e}
+  .arc{width:40px;height:40px;border-radius:50%;flex:none;
+    background:conic-gradient(#e3c47e 0 72%, #ffffff26 72% 100%);
+    -webkit-mask:radial-gradient(circle,transparent 55%,#000 56%);
+    mask:radial-gradient(circle,transparent 55%,#000 56%)}
+  .glasscard{background:#ffffff14;border:1px solid #ffffff26;border-radius:10px;padding:10px 12px}
+</style>
+</head>
+<body>
+
+<h1>ده پیشنهاد برای باکس بالای صفحهٔ اوقات نماز</h1>
+<p class="lead">هر کارت یک مفهوم جداست؛ همه با همۀ داده‌های واقعیِ باکس (محل، جلالی، هجری، میلادی، مناسبت، روش) کار می‌کنند.
+  نمونهٔ زمان ۱۴:۳۲ پنجشنبه ۱۵ آذر ۱۴۰۵ / ۱۶ جمادی‌الثانی ۱۴۴۸ / ۵ دسامبر ۲۰۲۶.</p>
+
+<div class="grid">
+
+  <!-- 1 -->
+  <div class="card">
+    <h2><span class="num">۱.</span> ساعت مرکزی</h2>
+    <p class="desc">ساعت بزرگ در وسطِ بالا، تاریخِ کوتاهِ جلالی زیرش. جزئیات در یک خطِ کم‌رنگ. ساده‌ترین و مطمئن‌ترین.</p>
+    <div class="phone">
+      <div class="band" style="text-align:center">
+        <div class="t-big">۱۴:۳۲</div>
+        <div class="t-md" style="margin-top:4px">پنجشنبه، ۱۵ آذر ۱۴۰۵</div>
+        <div class="hair"></div>
+        <div class="t-xs">تهران <span class="dot">·</span> ۱۶ جمادی‌الثانی ۱۴۴۸ <span class="dot">·</span> ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <h2><span class="num">۲.</span> جریان راست‌به‌چپ</h2>
+    <p class="desc">ساعت بزرگ از سمت راست شروع می‌شود (جای طبیعی RTL)، تاریخ در مقابلش. سطر دوم هجری و میلادی با برچسب.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="spread">
+          <span class="t-big">۱۴:۳۲</span>
+          <span class="t-lg">پنجشنبه ۱۵ آذر ۱۴۰۵</span>
+        </div>
+        <div class="spread" style="margin-top:10px">
+          <span class="t-sm muted"><span class="cap">هجری </span>۱۶ جمادی‌الثانی ۱۴۴۸</span>
+          <span class="t-sm muted"><span class="cap">میلادی </span>۵ دسامبر ۲۰۲۶</span>
+        </div>
+        <div class="t-xs" style="margin-top:8px">تهران <span class="dot">·</span> ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <h2><span class="num">۳.</span> چیپ‌های تاریخ</h2>
+    <p class="desc">هر تاریخ در یک چیپ جدا با برچسبِ بالایش؛ چشم دقیقاً می‌فهمد هر عدد مال کدام تقویم است. مرتب‌ترین حالت چندتقویمی.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="spread">
+          <span class="t-big">۱۴:۳۲</span>
+          <span class="pill">تهران</span>
+        </div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
+          <span class="chip"><small>جلالی</small>۱۵ آذر ۱۴۰۵</span>
+          <span class="chip"><small>هجری</small>۱۶ جمادی‌الثانی ۱۴۴۸</span>
+          <span class="chip"><small>میلادی</small>۵ دسامبر ۲۰۲۶</span>
+        </div>
+        <div class="t-xs" style="margin-top:8px">ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <h2><span class="num">۴.</span> دو ستون با جداکننده</h2>
+    <p class="desc">سمت راست: ساعت و روز هفته. سمت چپ: سه تقویم روی هم با برچسب. خط عمودی ظریف، تراز کامل، هیچ‌چیز شناور نیست.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="col2">
+          <div class="col">
+            <span class="t-big" style="font-size:26px">۱۴:۳۲</span>
+            <span class="t-md">پنجشنبه</span>
+            <span class="t-xs">تهران</span>
+          </div>
+          <div class="divider-v"></div>
+          <div class="col">
+            <span class="t-sm"><span class="cap">جلالی </span>۱۵ آذر ۱۴۰۵</span>
+            <span class="t-sm"><span class="cap">هجری </span>۱۶ جمادی‌الثانی ۱۴۴۸</span>
+            <span class="t-sm"><span class="cap">میلادی </span>۵ دسامبر ۲۰۲۶</span>
+          </div>
+        </div>
+        <div class="t-xs" style="margin-top:8px">ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <h2><span class="num">۵.</span> مینیمال تک‌خطی</h2>
+    <p class="desc">کمترین فضای ممکن: یک خطِ اصلی با ساعت و تاریخ، یک خطِ فرعی با بقیه. برای گوشی‌های کوچک و تم‌های فشرده.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="t-lg">۱۴:۳۲ <span class="dot">·</span> پنجشنبه ۱۵ آذر ۱۴۰۵</div>
+        <div class="t-xs" style="margin-top:6px">۱۶ جمادی‌الثانی ۱۴۴۸ <span class="dot">·</span> ۵ دسامبر ۲۰۲۶ <span class="dot">·</span> تهران <span class="dot">·</span> ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card">
+    <h2><span class="num">۶.</span> تاریخِ قهرمان</h2>
+    <p class="desc">برعکس حالت‌های ساعت‌محور: تاریخِ جلالی بزرگ است (مهم‌ترین داده برای کاربر ایرانی)، ساعت کنارش با آیکون.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="spread">
+          <span class="t-lg" style="font-size:22px">پنجشنبه، ۱۵ آذر ۱۴۰۵</span>
+          <span class="row"><span class="icon-clock"></span><span class="t-md">۱۴:۳۲</span></span>
+        </div>
+        <div class="t-xs" style="margin-top:8px">۱۶ جمادی‌الثانی ۱۴۴۸ <span class="dot">·</span> ۵ دسامبر ۲۰۲۶ <span class="dot">·</span> تهران <span class="dot">·</span> ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card">
+    <h2><span class="num">۷.</span> نوارِ جمع‌وجورِ بالا</h2>
+    <p class="desc">باکس فقط ۲ خط کوتاه: خط اول ساعت + محل + جلالی؛ خط دوم بقیه با نیم‌فاصله. کمترین ارتفاع، مناسب وقتی کارتِ نمازِ بعدی باید بالا بیاید.</p>
+    <div class="phone">
+      <div class="band" style="padding:10px 14px">
+        <div class="spread">
+          <span class="t-lg">۱۴:۳۲</span>
+          <span class="t-sm">پنجشنبه ۱۵ آذر <span class="dot">·</span> تهران</span>
+        </div>
+        <div class="t-xs" style="margin-top:4px">۱۶ جمادی‌الثانی ۱۴۴۸ <span class="dot">·</span> ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card">
+    <h2><span class="num">۸.</span> ساعت + حلقهٔ پیشرفت</h2>
+    <p class="desc">سمت ساعت، یک حلقهٔ کوچکِ طلایی که پیشرفتِ همینِ نمازِ جاری را نشان می‌دهد؛ ساعت و زمان‌بندی در یک نگاه.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="spread">
+          <span class="t-big">۱۴:۳۲</span>
+          <span class="arc"></span>
+        </div>
+        <div class="t-md" style="margin-top:6px">پنجشنبه ۱۵ آذر ۱۴۰۵ <span class="dot">·</span> تهران</div>
+        <div class="t-xs" style="margin-top:4px">۱۶ جمادی‌الثانی ۱۴۴۸ <span class="dot">·</span> ۵ دسامبر ۲۰۲۶ <span class="dot">·</span> ام‌القری</div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="card">
+    <h2><span class="num">۹.</span> دو سطح با سه‌ستونِ پایینی</h2>
+    <p class="desc">سطح اول: ساعت + جلالی. بعد از خط ظریف، سه داده باقی (هجری / میلادی / روش) هرکدام یک ستونِ برابر و هم‌تراز.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="spread">
+          <span class="t-big">۱۴:۳۲</span>
+          <span class="t-lg">پنجشنبه ۱۵ آذر ۱۴۰۵</span>
+        </div>
+        <div class="hair"></div>
+        <div class="spread">
+          <span class="t-sm"><span class="cap" style="display:block">هجری</span>۱۶ جمادی‌الثانی ۱۴۴۸</span>
+          <span class="t-sm"><span class="cap" style="display:block">میلادی</span>۵ دسامبر ۲۰۲۶</span>
+          <span class="t-sm"><span class="cap" style="display:block">روش</span>ام‌القری</span>
+        </div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="card">
+    <h2><span class="num">۱۰.</span> کارتِ شیشه‌ای داخلِ نوار</h2>
+    <p class="desc">نوارِ تیره می‌ماند ولی داده‌ها داخل یک کارتِ نیمه‌شفافِ جمع می‌شوند؛ اطلاعات «باکس‌شده» به نظر می‌رسد نه پراکنده. با تم‌های آسمانی و ستاره‌ای هماهنگ است.</p>
+    <div class="phone">
+      <div class="band">
+        <div class="glasscard">
+          <div class="spread">
+            <span class="t-big" style="font-size:26px">۱۴:۳۲</span>
+            <span class="t-md">پنجشنبه ۱۵ آذر ۱۴۰۵</span>
+          </div>
+          <div class="t-xs" style="margin-top:6px">۱۶ جمادی‌الثانی ۱۴۴۸ <span class="dot">·</span> ۵ دسامبر ۲۰۲۶ <span class="dot">·</span> تهران <span class="dot">·</span> ام‌القری</div>
+        </div>
+      </div>
+      <div class="shell-strip"></div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

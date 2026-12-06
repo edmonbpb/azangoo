@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>باکس سرصفحهٔ اوقات نماز — قبل / بعد</title>
+<style>
+  :root{
+    --bg:#101418; --ink:#eef2f6; --sub:#c8ced6; --dim:#9aa2ab;
+    --gold:#e3c47e; --panel:#1b222a; --line:#2c3742;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:Tahoma,'Segoe UI',sans-serif;margin:0;padding:24px}
+  h1{font-size:18px;margin:0 0 4px}
+  .lead{color:var(--sub);font-size:13px;margin:0 0 20px;max-width:720px;line-height:1.8}
+  .row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .col{flex:1;min-width:300px;max-width:440px}
+  .col h2{font-size:14px;color:var(--dim);font-weight:bold;margin:0 0 8px}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-bottom:8px;font-weight:bold}
+  .now .badge{background:#3a2022;color:#ffb4ab;border:1px solid #7a3a3a}
+  .after .badge{background:#17351f;color:#a5e3b0;border:1px solid #2f6b3f}
+
+  /* ------- shared phone shell ------- */
+  .phone{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);
+    direction:rtl;font-family:Tahoma,'Segoe UI',sans-serif;color:#202020}
+  .band{background:linear-gradient(180deg,#1b2531 0%,#243140 100%);color:#f2f5f8;padding:16px}
+  .hero-label{font-size:10px;color:#7f8c99;letter-spacing:.5px;margin-bottom:8px}
+
+  /* footer strip so the phone looks like a screen, not a bare card */
+  .shell-footer{background:linear-gradient(180deg,#243140,#243140);height:6px}
+
+  /* ================= CURRENT ================= */
+  .now .band{padding-bottom:26px;position:relative}
+  .row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pill{background:#ffffff22;border:1px solid #ffffff33;border-radius:999px;
+    padding:3px 10px;font-size:11px;color:#f2f5f8;white-space:nowrap}
+  .jajali{font-size:15px;font-weight:bold;color:#f2f5f8;white-space:nowrap}
+  .row2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .hijri{font-size:12px;color:#d5dbe1;opacity:.85;white-space:nowrap}
+  .milaadi{font-size:11px;color:#d5dbe1;opacity:.75;white-space:nowrap}
+  .occ{font-size:12px;color:#d5dbe1;margin-top:6px;opacity:.85}
+  .method{font-size:10px;color:#b9c1c9;margin-top:4px;opacity:.75}
+  .note{font-size:10px;color:#8fa0b0;margin-top:6px;font-style:italic;opacity:.8}
+
+  /* ================= PROPOSED ================= */
+  .after .band{padding-bottom:22px;position:relative}
+  .clockline{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .bigtime{font-size:30px;font-weight:bold;color:#fff;letter-spacing:1px}
+  .dayword{font-size:13px;color:#adbac7}
+  .daystrong{font-size:15px;font-weight:bold;color:#fff}
+  .split{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;
+    border-top:1px solid #ffffff2a;padding-top:10px}
+  .gline{font-size:13px;color:#edf1f5}
+  .hdate{font-size:13px;color:#dfe5eb}
+  .sep{width:1px;height:14px;background:#ffffff33}
+  .meta{font-size:12px;color:#cdd5dc;margin-top:8px;opacity:.9}
+  .both{display:flex;gap:14px;align-items:center}
+  .both .it{display:flex;gap:6px;align-items:baseline}
+  .cap{font-size:10px;color:#8fa0b0}
+  .val{font-size:12px;color:#e8edf2}
+
+  /* bullet issues / fixes */
+  ul{padding-right:18px;margin:12px 0 0;line-height:1.9}
+  .issues li span{color:#ffb4ab}
+  .fixes li span{color:#a5e3b0}
+  .vsep{display:flex;align-items:center;color:#5b6671;font-weight:bold;padding-top:60px}
+</style>
+</head>
+<body>
+
+<h1>باکس بالای اوقات نماز (تاریخ و ساعت): چرا «نامرتب» دیده میشود و چه پیشنهادی دارم</h1>
+<p class="lead">
+  این دمو فقط برای نشان دادنِ همان یک باکس بالای تب اوقات نماز است. نیمهٔ سمت راست = رفتار فعلی (ساختار واقعی فایل چیدمان)،
+  نیمهٔ سمت چپ = پیشنهاد من. اعداد و کلمات فارسی برای نمونه گذاشته شده‌اند و نمای موبایل را تقریب می‌زنند.
+</p>
+
+<div class="row">
+  <!-- ================= CURRENT ================= -->
+  <div class="col now">
+    <div class="badge">فعلی</div>
+    <div class="phone">
+      <div class="band">
+        <div class="hero-label">باکس بالای صفحه (اکنون)</div>
+        <div class="row1">
+          <span class="pill">تهران</span>
+          <span class="jajali">۱۴ دسامبر ۲۰۲۶</span>
+        </div>
+        <div class="row2">
+          <span class="hijri">۱۶ جمادیالثانی ۱۴۴۸</span>
+          <span class="milaadi">۱۴ دسامبر ۲۰۲۶</span>
+        </div>
+        <div class="occ">ولادت امام هادی (ع)</div>
+        <div class="method">روش محاسبه: دانشگاه ام‌القری</div>
+        <div class="note">ساعتِ روز در این باکس اصلاً نمایش داده نمی‌شود.</div>
+      </div>
+      <div class="shell-footer"></div>
+    </div>
+    <ul class="issues">
+      <li>سه تاریخ (جلالی، هجری، میلادی) با سه اندازهٔ متفاوت و بدون یک خطِ تراز مشترک در دو سطر ردیف شده‌اند: <span>جلالی بولد بزرگ، هجری کوچک، میلادی کوچک‌تر — چشم نمی‌داند کدام برجسته است</span>.</li>
+      <li>ساعتِ روز که این باکس را «تاریخ و ساعت» می‌کند <span>هیچ‌جا نیست</span>.</li>
+      <li>سطر بالا محل+جلالی، سطر پایین هجری+میلادی — دو بلوکِ بی‌ربط به هم به نظر می‌رسند.</li>
+      <li>یکسره‌های رنگ (درجهٔ شفافیت) برای هر سطر با هم فرق دارند.</li>
+    </ul>
+  </div>
+
+  <div class="vsep">⬅ پیشنهاد</div>
+
+  <!-- ================= PROPOSED ================= -->
+  <div class="col after">
+    <div class="badge">پیشنهاد من</div>
+    <div class="phone">
+      <div class="band">
+        <div class="hero-label">ساختار پیشنهادی</div>
+        <div class="clockline">
+          <span class="bigtime">14:32</span>
+          <span class="dayword"><span class="daystrong">۱۴ دسامبر</span> ۲۰۲۶</span>
+        </div>
+        <div class="split">
+          <span class="gline">روز هفتم · پنجشنبه</span>
+          <div class="both">
+            <span class="it"><span class="cap">هجری</span><span class="hdate">۱۶ جمادیالثانی ۱۴۴۸</span></span>
+            <span class="it"><span class="cap">روش</span><span class="val">ام‌القری</span></span>
+          </div>
+        </div>
+        <div class="meta">تهران · ولادت امام هادی (ع)</div>
+      </div>
+      <div class="shell-footer"></div>
+    </div>
+    <ul class="fixes">
+      <li><span>یک خطِ اصلی «ساعت بزرگ + یک تاریخ کوتاه»</span> که همان «تاریخ و ساعت روز» را همان‌طور که کاربر می‌خواهد نشان دهد.</li>
+      <li>بقیه‌ی تاریخ‌ها زیرش در یک خطِ ترازِ واحد، با یک برچسبِ کوتاه کنار هرکدام (هجری / میلادی).</li>
+      <li>یک خطِ جداکنندهٔ ظریف بین «ساعت+تاریخ» و «جزئیات» — صفحه مرتب‌تر خوانده می‌شود.</li>
+      <li>محل و مناسبت در یک خطِ کم‌رنگِ ثابت در پایین، نه ستونِ جدا از بقیه.</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اذان گو (Azangoo) · ۸ دموی اسپلش اسکرین (جانماز، مُهر و تسبیح)</title>
+<style>
+  :root {
+    --bg: #070d11;
+    --surface: #0f1920;
+    --border: rgba(223, 186, 97, 0.25);
+    --text: #eef3f5;
+    --muted: #9eb0b8;
+    --gold: #DFBA61;
+    --speed: 1;
+  }
+  body.slow-mo { --speed: 2; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    background:
+      radial-gradient(circle at 25% 0%, rgba(14, 110, 99, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 80% 0%, rgba(223, 186, 97, 0.12) 0%, transparent 40%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 36px 20px 80px;
+    line-height: 1.75;
+  }
+  .container { max-width: 1320px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(90deg, rgba(223, 186, 97, 0.16), rgba(14, 110, 99, 0.22));
+    border: 1px solid rgba(223, 186, 97, 0.42);
+    color: var(--gold); font-size: 12.5px; font-weight: 700;
+    padding: 5px 16px; border-radius: 999px; margin-bottom: 14px;
+  }
+  header h1 { font-size: 26px; color: #fff; margin-bottom: 10px; }
+  header p { color: var(--muted); font-size: 14.5px; max-width: 860px; margin: 0 auto; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; align-items: center;
+    margin: 24px 0 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 18px; border-radius: 16px;
+  }
+  .seg-btn {
+    background: transparent; color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 7px 15px; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    transition: all .18s ease;
+  }
+  .seg-btn.active, .seg-btn:hover {
+    background: rgba(223, 186, 97, 0.18);
+    border-color: var(--gold); color: var(--gold);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(18, 30, 38, 0.96) 0%, rgba(12, 20, 26, 0.98) 100%);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+  .card:hover { border-color: rgba(223, 186, 97, 0.58); }
+
+  .card-head { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-num {
+    background: linear-gradient(135deg, #DFBA61, #B9872D);
+    color: #091015; font-size: 11.5px; font-weight: 800;
+    padding: 3px 10px; border-radius: 999px; flex-shrink: 0;
+  }
+  .card-title { font-size: 15.5px; font-weight: 800; color: #fff; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .phone-frame {
+    width: 210px; height: 410px;
+    border-radius: 30px;
+    border: 4px solid #2b3c48;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+    background: #061518;
+  }
+  .phone-notch {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 56px; height: 6px; border-radius: 99px;
+    background: rgba(255,255,255,0.22); z-index: 10;
+  }
+
+  .splash-stage {
+    width: 100%; height: 100%; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 34px 16px 20px;
+    overflow: hidden;
+  }
+
+  .brand-top { position: relative; z-index: 4; text-align: center; }
+  .brand-zikr { font-size: 11px; font-weight: 700; opacity: 0; }
+  .brand-fa { font-size: 21px; font-weight: 900; margin-top: 2px; opacity: 0; }
+  .brand-en { font-size: 9.5px; letter-spacing: 2.5px; opacity: 0; }
+
+  .ritual-box {
+    position: relative; z-index: 3;
+    width: 170px; height: 222px;
+    display: grid; place-items: center;
+  }
+  .ritual-box svg { width: 100%; height: 100%; overflow: visible; }
+
+  .stage-footer {
+    position: relative; z-index: 4;
+    font-size: 9.5px; opacity: 0; text-align: center;
+  }
+
+  /* ===== ۱. جانماز ===== */
+  .anim .janamaz-body {
+    animation: unrollMat calc(0.95s * var(--speed)) cubic-bezier(.22,.85,.36,1) 0.1s both;
+  }
+  .anim .janamaz-roll {
+    animation: rollEdge calc(0.95s * var(--speed)) cubic-bezier(.22,.85,.36,1) 0.1s both;
+  }
+  .anim .janamaz-fold {
+    animation: unfoldCenter calc(0.9s * var(--speed)) cubic-bezier(.22,.85,.36,1) 0.1s both;
+    transform-box: fill-box; transform-origin: center;
+  }
+  .anim .qibla-needle {
+    animation: lockQibla calc(0.85s * var(--speed)) cubic-bezier(.2,.9,.3,1.1) 0.05s both;
+    transform-box: fill-box; transform-origin: center;
+  }
+  .anim .ink-stroke {
+    stroke-dasharray: 460;
+    stroke-dashoffset: 460;
+    animation: drawStroke calc(1.05s * var(--speed)) ease-out 0.1s forwards;
+  }
+
+  /* ===== ۲. مهر تربت ===== */
+  .anim .turbah-shadow {
+    animation: turbahShadow calc(0.6s * var(--speed)) ease-out calc(0.96s * var(--speed)) both;
+    transform-box: fill-box; transform-origin: center;
+  }
+  .anim .turbah-piece {
+    animation: placeTurbah calc(0.6s * var(--speed)) cubic-bezier(.2,.9,.3,1.06) calc(0.96s * var(--speed)) both;
+    transform-box: fill-box; transform-origin: center;
+  }
+  .anim .turbah-glow {
+    animation: glowSettle calc(0.85s * var(--speed)) ease-out calc(1.1s * var(--speed)) both;
+    transform-box: fill-box; transform-origin: center;
+  }
+
+  /* ===== ۳. تسبیح بلند: گویی دست از دم تسبیح گرفته و از سرِ حلقه تا دم به آرامی روی جانماز می‌گذارد ===== */
+  .anim .cord-arm {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation: layCordToTail calc(0.95s * var(--speed)) cubic-bezier(.22,.8,.35,1) calc(1.45s * var(--speed)) forwards;
+  }
+  .anim .t-bead {
+    animation: layBeadFromTail calc(0.55s * var(--speed)) cubic-bezier(.18,.86,.32,1) both;
+    animation-delay: calc(var(--bd, 1.5s) * var(--speed));
+    transform-box: fill-box; transform-origin: center;
+  }
+  .anim .tasbih-tassel {
+    animation: layTailLast calc(0.68s * var(--speed)) cubic-bezier(.16,.88,.3,1) calc(2.26s * var(--speed)) both;
+    transform-box: fill-box; transform-origin: top center;
+  }
+  .anim .ring-extra {
+    animation: placeRing calc(0.65s * var(--speed)) cubic-bezier(.2,.9,.3,1) calc(2.3s * var(--speed)) both;
+    transform-box: fill-box; transform-origin: center;
+  }
+
+  /* ===== ۴. نام برنامه ===== */
+  .anim .brand-fa { animation: fadeUp calc(0.6s * var(--speed)) ease-out calc(2.55s * var(--speed)) both; }
+  .anim .brand-en { animation: fadeUp calc(0.6s * var(--speed)) ease-out calc(2.66s * var(--speed)) both; }
+  .anim .brand-zikr { animation: fadeUp calc(0.6s * var(--speed)) ease-out calc(2.76s * var(--speed)) both; }
+  .anim .stage-footer { animation: fadeUp calc(0.6s * var(--speed)) ease-out calc(2.86s * var(--speed)) both; }
+
+  @keyframes unrollMat {
+    0% { clip-path: inset(88% 0 0 0 round 6px); opacity: 0.35; }
+    15% { opacity: 1; }
+    100% { clip-path: inset(0% 0 0 0 round 6px); opacity: 1; }
+  }
+  @keyframes rollEdge {
+    0% { transform: translateY(156px); opacity: 0.95; }
+    85% { opacity: 0.95; }
+    100% { transform: translateY(-6px); opacity: 0; }
+  }
+  @keyframes unfoldCenter {
+    0% { transform: scaleX(0.15) scaleY(0.45); opacity: 0; }
+    60% { transform: scaleX(1.03) scaleY(1); opacity: 1; }
+    100% { transform: scaleX(1) scaleY(1); opacity: 1; }
+  }
+  @keyframes lockQibla {
+    0% { transform: rotate(-42deg) scale(0.85); opacity: 0; }
+    70% { transform: rotate(4deg) scale(1.04); opacity: 1; }
+    100% { transform: rotate(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+  @keyframes placeTurbah {
+    0% { opacity: 0; transform: translateY(-20px) scale(1.16); }
+    75% { opacity: 1; transform: translateY(1.5px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes turbahShadow {
+    0% { opacity: 0; transform: scale(1.45); }
+    100% { opacity: 0.45; transform: scale(1); }
+  }
+  @keyframes glowSettle {
+    0% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 0.8; transform: scale(1.15); }
+    100% { opacity: 0; transform: scale(1.45); }
+  }
+
+  /* نخ و دانه‌ها از سرِ حلقه به سمت دم روی جانماز می‌خوابند */
+  @keyframes layCordToTail {
+    0% { stroke-dashoffset: 220; opacity: 0.2; }
+    100% { stroke-dashoffset: 0; opacity: 0.65; }
+  }
+  @keyframes layBeadFromTail {
+    0% {
+      opacity: 0;
+      transform: translate(var(--dx, 0px), var(--dy, -14px)) scale(1.18);
+    }
+    70% {
+      opacity: 1;
+      transform: translate(0px, 1px) scale(0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(0px, 0px) scale(1);
+    }
+  }
+  @keyframes layTailLast {
+    0% {
+      opacity: 0;
+      transform: translate(4px, -28px) rotate(-10deg) scale(1.15);
+    }
+    75% {
+      opacity: 1;
+      transform: translate(0px, 1.5px) rotate(1.5deg) scale(0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(0px, 0px) rotate(0deg) scale(1);
+    }
+  }
+  @keyframes placeRing {
+    0% { opacity: 0; transform: translate(-10px, -10px) scale(1.14); }
+    100% { opacity: 1; transform: translate(0, 0) scale(1); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .steps-strip {
+    width: 100%; display: flex; justify-content: space-between; gap: 4px;
+    font-size: 10.5px; color: var(--muted);
+    background: rgba(255,255,255,0.03); padding: 7px 10px; border-radius: 10px;
+  }
+  .steps-strip span { white-space: nowrap; }
+  .steps-strip b { color: var(--gold); }
+
+  .card-btns { width: 100%; display: flex; gap: 8px; }
+  .btn-play {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(223, 186, 97, 0.2), rgba(14, 110, 99, 0.25));
+    color: #fff; border: 1px solid rgba(223, 186, 97, 0.4);
+    padding: 8px 12px; border-radius: 11px; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 700;
+  }
+  .btn-play:hover { background: var(--gold); color: #0a1217; }
+  .btn-zoom {
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 8px 12px; border-radius: 11px; cursor: pointer;
+    font-family: inherit; font-size: 12px;
+  }
+  .btn-zoom:hover { border-color: var(--gold); color: var(--gold); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4, 8, 12, 0.88);
+    backdrop-filter: blur(10px); z-index: 100;
+    display: none; place-items: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .modal-phone {
+    width: 300px; height: 590px; border-radius: 40px;
+    border: 5px solid #2e404d; overflow: hidden; position: relative;
+    box-shadow: 0 26px 70px rgba(0,0,0,0.78);
+  }
+  .modal-phone .ritual-box { width: 245px; height: 320px; }
+  .modal-phone .brand-fa { font-size: 29px; }
+  .modal-phone .brand-en { font-size: 13px; }
+  .modal-phone .brand-zikr { font-size: 14px; }
+  .modal-phone .stage-footer { font-size: 12px; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-btn {
+    background: var(--gold); color: #111; border: none;
+    padding: 9px 22px; border-radius: 999px; font-weight: 800;
+    cursor: pointer; font-family: inherit; font-size: 13px;
+  }
+  .modal-btn.sec { background: rgba(255,255,255,0.12); color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">اذان گو (Azangoo) · گذاشتن تسبیح از دُمِ تسبیح در کنار مُهر</div>
+    <h1>۸ دموی اسپلش اسکرین: پهن شدن جانماز، نشستنِ مُهر و قرارگیری تسبیح از دُمِ آن</h1>
+    <p>
+      حرکت تسبیح طوری طراحی شده که انگار فرد <strong>از دُمِ تسبیح (شیخک و منگوله)</strong> گرفته و آن را به آرامی کنار یا دور مُهر روی جانماز می‌گذارد: ابتدا سرِ حلقه به جانماز می‌رسد، سپس دو رشتهٔ دانه‌ها آرام‌آرام روی پارچه می‌خوابند و در نهایت شیخک و منگوله آرام در پایین قرار می‌گیرند.
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <button class="seg-btn" onclick="replayAll()">▶ پخش هم‌زمان همهٔ دموها</button>
+    <button class="seg-btn" id="slowBtn" onclick="toggleSlowMo(this)">🐢 پخش آهسته (۰.۵x) برای دیدن جزئیات</button>
+  </div>
+
+  <div class="grid" id="splashGrid"></div>
+</div>
+
+<div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-phone" id="modalPhone"></div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="replayModal()">▶ پخش مجدد انیمیشن</button>
+      <button class="modal-btn sec" onclick="document.getElementById('modal').classList.remove('open')">بستن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function cubicPt(p0, p1, p2, p3, t) {
+  const mt = 1 - t;
+  return {
+    x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
+    y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y
+  };
+}
+
+function sampleSegment(seg, count) {
+  const dense = [];
+  const sub = 60;
+  for (let i = 0; i <= sub; i++) {
+    dense.push(cubicPt(seg[0], seg[1], seg[2], seg[3], i / sub));
+  }
+  const dists = [0];
+  for (let i = 1; i < dense.length; i++) {
+    dists.push(dists[i - 1] + Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y));
+  }
+  const totalLen = dists[dists.length - 1];
+  const pts = [];
+  for (let k = 0; k < count; k++) {
+    const target = (k / (count - 1)) * totalLen;
+    let idx = 0;
+    while (idx < dists.length - 2 && dists[idx + 1] < target) idx++;
+    const segLen = dists[idx + 1] - dists[idx] || 1;
+    const f = (target - dists[idx]) / segLen;
+    pts.push({
+      x: dense[idx].x + (dense[idx + 1].x - dense[idx].x) * f,
+      y: dense[idx].y + (dense[idx + 1].y - dense[idx].y) * f
+    });
+  }
+  return pts;
+}
+
+/**
+ * چیدمان تسبیح بلند کنار / دور مُهر به‌طوری‌که سرِ حلقه اول بنشیند و دو رشته آرام‌آرام به سمت دُمِ تسبیح (شیخک) روی جانماز بخوابند.
+ * mode = 'beside' (تسبیح بلند کنار مُهر) یا 'around' (حلقه بلند دور مُهر)
+ */
+function buildHandLaidTasbih({
+  mode = 'beside',
+  mx = 85, my = 76, // مختصات مهر
+  beadR = 2.8,
+  beadFill = '#2EC4B6',
+  dividerFill = '#DFBA61',
+  tasselFill = '#DFBA61',
+  shine = '#ffffff',
+  cordColor = '#DFBA61'
+}) {
+  let apex, tail, armLeft, armRight;
+
+  if (mode === 'beside') {
+    // تسبیح بلند و خوش‌فرم در کنار مُهر (مهر کمی چپ‌تر و تسبیح قوس‌دار در کنارش تا پایین جانماز)
+    apex = { x: mx + 26, y: my - 22 };
+    tail = { x: mx + 24, y: my + 84 };
+    armLeft = [
+      apex,
+      { x: mx + 4, y: my - 12 },
+      { x: mx + 2, y: my + 48 },
+      tail
+    ];
+    armRight = [
+      apex,
+      { x: mx + 48, y: my - 6 },
+      { x: mx + 44, y: my + 52 },
+      tail
+    ];
+  } else if (mode === 'beside-left') {
+    // تسبیح بلند در سمت چپِ مُهر
+    apex = { x: mx - 26, y: my - 22 };
+    tail = { x: mx - 22, y: my + 84 };
+    armLeft = [
+      apex,
+      { x: mx - 48, y: my - 6 },
+      { x: mx - 42, y: my + 52 },
+      tail
+    ];
+    armRight = [
+      apex,
+      { x: mx - 4, y: my - 12 },
+      { x: mx - 2, y: my + 48 },
+      tail
+    ];
+  } else {
+    // حلقه بلند که کنار و دور مُهر می‌چرخد و دُم تسبیح پایین قرار می‌گیرد
+    apex = { x: mx, y: my - 29 };
+    tail = { x: mx + 12, y: my + 80 };
+    armLeft = [
+      apex,
+      { x: mx - 38, y: my - 26 },
+      { x: mx - 32, y: my + 48 },
+      tail
+    ];
+    armRight = [
+      apex,
+      { x: mx + 40, y: my - 22 },
+      { x: mx + 42, y: my + 46 },
+      tail
+    ];
+  }
+
+  // ۳۳ دانه: ۱ دانه در راس حلقه + ۱۶ دانه در بازوی چپ + ۱۶ دانه در بازوی راست
+  const leftPts = sampleSegment(armLeft, 18);  // 0=apex, 1..16=beads, 17=tail
+  const rightPts = sampleSegment(armRight, 18);
+
+  const cordLeftD = `M ${apex.x.toFixed(1)},${apex.y.toFixed(1)} C ${armLeft[1].x.toFixed(1)},${armLeft[1].y.toFixed(1)} ${armLeft[2].x.toFixed(1)},${armLeft[2].y.toFixed(1)} ${tail.x.toFixed(1)},${tail.y.toFixed(1)}`;
+  const cordRightD = `M ${apex.x.toFixed(1)},${apex.y.toFixed(1)} C ${armRight[1].x.toFixed(1)},${armRight[1].y.toFixed(1)} ${armRight[2].x.toFixed(1)},${armRight[2].y.toFixed(1)} ${tail.x.toFixed(1)},${tail.y.toFixed(1)}`;
+
+  let html = `
+    <path class="cord-arm" d="${cordLeftD}" fill="none" stroke="${cordColor}" stroke-width="1.15"/>
+    <path class="cord-arm" d="${cordRightD}" fill="none" stroke="${cordColor}" stroke-width="1.15"/>
+  `;
+
+  function drawBead(p, progressFromApex, isDivider) {
+    // از سر حلقه (progress=0) به سمت دم (progress=1): تاخیر و ارتفاع بیشتر می‌شوند
+    const delay = (1.46 + progressFromApex * 0.74).toFixed(3);
+    const dy = (-6 - progressFromApex * 20).toFixed(1);
+    const dx = ((tail.x - p.x) * 0.06 * progressFromApex).toFixed(1);
+    const r = isDivider ? beadR * 1.15 : beadR;
+    const fill = isDivider ? dividerFill : beadFill;
+    let s = `<g class="t-bead" style="--bd:${delay}s; --dx:${dx}px; --dy:${dy}px">`;
+    s += `<circle cx="${(p.x + 0.6).toFixed(1)}" cy="${(p.y + 1.1).toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(0,0,0,0.34)"/>`;
+    s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}"/>`;
+    if (shine) {
+      s += `<circle cx="${(p.x - r * 0.3).toFixed(1)}" cy="${(p.y - r * 0.3).toFixed(1)}" r="${(r * 0.33).toFixed(1)}" fill="${shine}" fill-opacity="0.72"/>`;
+    }
+    s += `</g>`;
+    return s;
+  }
+
+  // دانه راس (اولین تماس با جانماز)
+  html += drawBead(apex, 0, false);
+
+  // ۳۲ دانه در دو رشته به سمت دم (مجموعاً ۳۳ دانه)
+  for (let i = 1; i <= 16; i++) {
+    const prog = i / 17;
+    html += drawBead(leftPts[i], prog, i === 11);
+    html += drawBead(rightPts[i], prog, i === 11);
+  }
+
+  // دُم تسبیح (شیخک و منگوله) که از دست رها می‌شود و در پایان آرام روی جانماز می‌نشیند
+  const sx = tail.x;
+  const sy = tail.y;
+  html += `
+    <g class="tasbih-tassel">
+      <rect x="${(sx - 2.3).toFixed(1)}" y="${(sy - 1).toFixed(1)}" width="4.6" height="9.5" rx="2.2" fill="${tasselFill}" stroke="rgba(0,0,0,0.25)" stroke-width="0.6"/>
+      <circle cx="${sx.toFixed(1)}" cy="${(sy + 9.5).toFixed(1)}" r="2" fill="${dividerFill}"/>
+      <path d="M ${(sx-1).toFixed(1)},${(sy+11).toFixed(1)} L ${(sx-4).toFixed(1)},${(sy+21).toFixed(1)} M ${sx.toFixed(1)},${(sy+11).toFixed(1)} L ${sx.toFixed(1)},${(sy+22).toFixed(1)} M ${(sx+1).toFixed(1)},${(sy+11).toFixed(1)} L ${(sx+4).toFixed(1)},${(sy+21).toFixed(1)}" stroke="${tasselFill}" stroke-width="1.3" stroke-linecap="round"/>
+    </g>`;
+
+  return html;
+}
+
+const SPLASH_DEMOS = [
+  {
+    id: 1,
+    title: "۱. جانماز فیروزه‌ای، مُهر و تسبیح کنار مُهر",
+    sub: "سر حلقه اول می‌نشیند ← دانه‌ها آرام تا دُمِ تسبیح پایین می‌آیند",
+    bg: "linear-gradient(175deg, #052622 0%, #094842 58%, #041F1C 100%)",
+    textColor: "#FAF6EE",
+    zikrColor: "#EBC86E",
+    zikr: "اَقِمِ الصَّلاةَ لِذِکری",
+    footer: "به وقتِ نماز · اذان گو",
+    steps: ["۱. پهن شدن جانماز", "۲. نشستن مُهر", "۳. گذاشتن تسبیح از دُم"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${p}mat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0E6E63"/><stop offset="100%" stop-color="#07443E"/>
+          </linearGradient>
+          <linearGradient id="${p}roll" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#198F82"/><stop offset="100%" stop-color="#052E2A"/>
+          </linearGradient>
+        </defs>
+        <g class="janamaz-body">
+          <path d="M40 14 V20 M52 14 V20 M64 14 V20 M76 14 V20 M85 14 V20 M94 14 V20 M106 14 V20 M118 14 V20 M130 14 V20" stroke="#DFBA61" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M40 198 V204 M52 198 V204 M64 198 V204 M76 198 V204 M85 198 V204 M94 198 V204 M106 198 V204 M118 198 V204 M130 198 V204" stroke="#DFBA61" stroke-width="1.5" stroke-linecap="round"/>
+          <rect x="29" y="20" width="112" height="178" rx="7" fill="url(#${p}mat)" stroke="#DFBA61" stroke-width="2.3"/>
+          <path d="M39 188 V76 C39 47 85 31 85 31 C85 31 131 47 131 76 V188 Z" fill="#084842" stroke="#DFBA61" stroke-width="1.5"/>
+        </g>
+        <g class="janamaz-roll">
+          <rect x="26" y="18" width="118" height="14" rx="7" fill="url(#${p}roll)" stroke="#DFBA61" stroke-width="1.4"/>
+        </g>
+        <circle class="turbah-glow" cx="68" cy="76" r="22" fill="#FFE8A3" fill-opacity="0.45"/>
+        <ellipse class="turbah-shadow" cx="68" cy="79" rx="16" ry="14" fill="#021714"/>
+        <g class="turbah-piece">
+          <polygon points="68,60 80,65 84,76 80,87 68,92 56,87 52,76 56,65" fill="#E3CEAA" stroke="#9B7A4B" stroke-width="1.7"/>
+          <polygon points="68,68 70.5,73.5 76,76 70.5,78.5 68,84 65.5,78.5 60,76 65.5,73.5" fill="#8C6B3F"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'beside', mx: 74, my: 74,
+          beadFill: '#2EC4B6', dividerFill: '#DFBA61', tasselFill: '#DFBA61'
+        })}
+      </svg>`
+  },
+  {
+    id: 2,
+    title: "۲. جانماز ترمهٔ یزدی، مُهر شش‌گوشه و عقیق",
+    sub: "ترمه باز می‌شود ← مُهر می‌نشیند ← تسبیح عقیق از دُم کنار مُهر",
+    bg: "linear-gradient(172deg, #062A24 0%, #0A4A3F 55%, #3B0B14 125%)",
+    textColor: "#FAF4E8",
+    zikrColor: "#F2CE72",
+    footer: "ترمه و عقیقِ نماز شیعی · اذان گو",
+    zikr: "اَشهَدُ اَنَّ عَلِیّاً وَلِیُّ الله",
+    steps: ["۱. گشودن ترمه", "۲. مُهر شش‌گوشه", "۳. تسبیح عقیق از دُم"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="${p}aq" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FF7885"/><stop offset="55%" stop-color="#9B1124"/><stop offset="100%" stop-color="#45050F"/>
+          </radialGradient>
+        </defs>
+        <g class="janamaz-fold">
+          <rect x="29" y="20" width="112" height="178" rx="7" fill="#5D101B" stroke="#DFBA61" stroke-width="2.3"/>
+          <path d="M39 188 V76 C39 47 85 31 85 31 C85 31 131 47 131 76 V188 Z" fill="#094238" stroke="#DFBA61" stroke-width="1.5"/>
+          <path d="M44 42 Q51 33 59 39 Q50 48 44 42 Z" fill="#DFBA61" fill-opacity="0.82"/>
+          <path d="M126 42 Q119 33 111 39 Q120 48 126 42 Z" fill="#DFBA61" fill-opacity="0.82"/>
+        </g>
+        <circle class="turbah-glow" cx="102" cy="76" r="22" fill="#FFE8A3" fill-opacity="0.45"/>
+        <ellipse class="turbah-shadow" cx="102" cy="79" rx="15" ry="14" fill="#031A15"/>
+        <g class="turbah-piece">
+          <polygon points="102,60 115,68 115,84 102,92 89,84 89,68" fill="#E3CEAA" stroke="#9B7A4B" stroke-width="1.7"/>
+          <polygon points="102,68 104.5,73.5 110,76 104.5,78.5 102,84 99.5,78.5 94,76 99.5,73.5" fill="#8C6B3F"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'beside-left', mx: 96, my: 74,
+          beadFill: `url(#${p}aq)`, dividerFill: '#DFBA61', tasselFill: '#DFBA61'
+        })}
+        <g class="ring-extra">
+          <ellipse cx="106" cy="144" rx="8" ry="5.8" fill="none" stroke="#DFBA61" stroke-width="2.2"/>
+          <ellipse cx="106" cy="141" rx="5.8" ry="4" fill="url(#${p}aq)" stroke="#FFE599" stroke-width="0.9"/>
+        </g>
+      </svg>`
+  },
+  {
+    id: 3,
+    title: "۳. جانماز حرم رضوی و تسبیح شاه‌مقصود",
+    sub: "تسبیح کهربایی از راس حلقه تا شیخک کنار مُهر پهن می‌شود",
+    bg: "linear-gradient(172deg, #042925 0%, #084A43 56%, #0D645B 100%)",
+    textColor: "#FAF6EE",
+    zikrColor: "#F2CE72",
+    footer: "به وقتِ اذانِ حرم رضوی · اذان گو",
+    zikr: "السَّلامُ عَلَیکَ یا عَلیِّ بنَ موسَی الرِّضا",
+    steps: ["۱. سجاده حرم", "۲. مُهر رضوی", "۳. تسبیح شاه‌مقصود از دُم"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="${p}sh" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FFF0A8"/><stop offset="65%" stop-color="#D9A02E"/><stop offset="100%" stop-color="#7D5410"/>
+          </radialGradient>
+        </defs>
+        <g class="janamaz-body">
+          <rect x="29" y="20" width="112" height="178" rx="7" fill="#0B544C" stroke="#DFBA61" stroke-width="2.3"/>
+          <path d="M39 188 V76 C39 47 85 31 85 31 C85 31 131 47 131 76 V188 Z" fill="#073D37" stroke="#DFBA61" stroke-width="1.5"/>
+          <path d="M72 56 C72 47 85 41 85 41 C85 41 98 47 98 56 Z" fill="#DFBA61" fill-opacity="0.28"/>
+        </g>
+        <g class="janamaz-roll">
+          <rect x="26" y="18" width="118" height="14" rx="7" fill="#137C71" stroke="#DFBA61" stroke-width="1.4"/>
+        </g>
+        <circle class="turbah-glow" cx="68" cy="76" r="22" fill="#FFE8A3" fill-opacity="0.5"/>
+        <ellipse class="turbah-shadow" cx="68" cy="79" rx="15" ry="15" fill="#021916"/>
+        <g class="turbah-piece">
+          <circle cx="68" cy="76" r="15" fill="#E3CEAA" stroke="#9B7A4B" stroke-width="1.7"/>
+          <circle cx="68" cy="76" r="9.5" fill="none" stroke="#8C6B3F" stroke-width="1"/>
+          <circle cx="68" cy="76" r="3.5" fill="#8C6B3F"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'beside', mx: 74, my: 74,
+          beadFill: `url(#${p}sh)`, dividerFill: '#2EC4B6', tasselFill: '#F2CE72'
+        })}
+      </svg>`
+  },
+  {
+    id: 4,
+    title: "۴. محراب سحرگاهی، مُهر و تسبیح مرواریدی",
+    sub: "پرتو سحر در محراب ← سجاده ← تسبیح مرواریدی از دُم کنار مُهر",
+    bg: "linear-gradient(180deg, #081B33 0%, #0F4E5B 58%, #07262C 100%)",
+    textColor: "#FFFFFF",
+    zikrColor: "#FFE296",
+    footer: "نماز صبح و بین‌الطلوعین · اذان گو",
+    zikr: "اِنَّ قُرآنَ الفَجرِ کانَ مَشهوداً",
+    steps: ["۱. پهن شدن جانماز", "۲. مُهر در نور", "۳. تسبیح مرواریدی از دُم"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="${p}beam" cx="50%" cy="15%" r="75%">
+            <stop offset="0%" stop-color="#FFEBA8" stop-opacity="0.52"/><stop offset="100%" stop-color="#FFEBA8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path d="M22 206 V68 C22 30 85 10 85 10 C85 10 148 30 148 68 V206 Z" fill="rgba(255,255,255,0.03)" stroke="#FFE296" stroke-opacity="0.28" stroke-width="1.3"/>
+        <polygon points="85,12 24,206 146,206" fill="url(#${p}beam)"/>
+        <g class="janamaz-body">
+          <rect x="33" y="30" width="104" height="168" rx="7" fill="#0D4B55" stroke="#FFE296" stroke-width="2"/>
+          <path d="M42 188 V82 C42 56 85 42 85 42 C85 42 128 56 128 82 V188 Z" fill="#093640" stroke="#FFE296" stroke-opacity="0.6" stroke-width="1.3"/>
+        </g>
+        <g class="janamaz-roll">
+          <rect x="30" y="28" width="110" height="13" rx="6.5" fill="#166E7C" stroke="#FFE296" stroke-width="1.3"/>
+        </g>
+        <circle class="turbah-glow" cx="85" cy="78" r="22" fill="#FFF3C4" fill-opacity="0.55"/>
+        <ellipse class="turbah-shadow" cx="85" cy="81" rx="15" ry="14" fill="#041920"/>
+        <g class="turbah-piece">
+          <polygon points="85,62 96,67 100,78 96,89 85,94 74,89 70,78 74,67" fill="#E6D2AE" stroke="#9B7A4B" stroke-width="1.6"/>
+          <circle cx="85" cy="78" r="3.8" fill="#8C6B3F"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'around', mx: 85, my: 78,
+          beadFill: '#F7F3E9', dividerFill: '#FFE296', tasselFill: '#FFE296', beadR: 2.65
+        })}
+      </svg>`
+  },
+  {
+    id: 5,
+    title: "۵. شبِ قدر: مخمل سرمه‌ای و تسبیح عقیق",
+    sub: "تم شبانهٔ احیا با گذاشتن آرام تسبیح عقیق کنار مُهر",
+    bg: "radial-gradient(circle at 50% 38%, #251747 0%, #120D29 65%, #070512 100%)",
+    textColor: "#FAF4EA",
+    zikrColor: "#F2CA66",
+    footer: "نماز و شب‌زنده‌داری · اذان گو",
+    zikr: "سَلامٌ هِیَ حَتّی مَطلَعِ الفَجر",
+    steps: ["۱. سجادهٔ شب قدر", "۲. مُهر نورانی", "۳. تسبیح عقیق از دُم"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="${p}rub" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FF7885"/><stop offset="55%" stop-color="#9B1124"/><stop offset="100%" stop-color="#45050F"/>
+          </radialGradient>
+        </defs>
+        <circle cx="28" cy="20" r="1.4" fill="#fff" opacity="0.7"/>
+        <circle cx="144" cy="24" r="1.5" fill="#F2CA66" opacity="0.8"/>
+        <g class="janamaz-body">
+          <rect x="29" y="22" width="112" height="176" rx="7" fill="#1D1642" stroke="#F2CA66" stroke-width="2.2"/>
+          <path d="M39 188 V76 C39 48 85 34 85 34 C85 34 131 48 131 76 V188 Z" fill="#140E31" stroke="#F2CA66" stroke-width="1.4"/>
+        </g>
+        <g class="janamaz-roll">
+          <rect x="26" y="20" width="118" height="13" rx="6.5" fill="#2E2363" stroke="#F2CA66" stroke-width="1.3"/>
+        </g>
+        <circle class="turbah-glow" cx="68" cy="76" r="24" fill="#F2CA66" fill-opacity="0.45"/>
+        <ellipse class="turbah-shadow" cx="68" cy="79" rx="15" ry="14" fill="#070414"/>
+        <g class="turbah-piece">
+          <polygon points="68,60 80,65 84,76 80,87 68,92 56,87 52,76 56,65" fill="#E3CEAA" stroke="#9B7A4B" stroke-width="1.7"/>
+          <circle cx="68" cy="76" r="4.2" fill="#8C6B3F"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'beside', mx: 74, my: 74,
+          beadFill: `url(#${p}rub)`, dividerFill: '#F2CA66', tasselFill: '#F2CA66'
+        })}
+      </svg>`
+  },
+  {
+    id: 6,
+    title: "۶. قبله‌نما، سجاده، مُهر و تسبیح کنار آن",
+    sub: "قفل جهت قبله ← پهن شدن سجاده ← مُهر ← گذاشتن تسبیح از دُم",
+    bg: "radial-gradient(circle at 50% 40%, #193640 0%, #0E1D23 70%, #081216 100%)",
+    textColor: "#EEF3F5",
+    zikrColor: "#DFBA61",
+    footer: "هم‌جهت با قبله · اذان گو",
+    zikr: "فَوَلِّ وَجهَکَ شَطرَ المَسجِدِ الحَرام",
+    steps: ["۱. قفل قبله", "۲. سجاده و مُهر", "۳. تسبیح از دُم کنار مُهر"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <g class="qibla-needle">
+          <circle cx="85" cy="22" r="13" fill="#0B2228" stroke="#DFBA61" stroke-width="1.5"/>
+          <rect x="81" y="11" width="8" height="8" rx="1" fill="#111" stroke="#DFBA61" stroke-width="1.2"/>
+          <polygon points="85,21 89,30 85,27.5 81,30" fill="#DFBA61"/>
+        </g>
+        <g class="janamaz-body">
+          <rect x="31" y="40" width="108" height="162" rx="7" fill="#0E6E63" stroke="#DFBA61" stroke-width="2.2"/>
+          <path d="M41 190 V88 C41 62 85 49 85 49 C85 49 129 62 129 88 V190 Z" fill="#084A43" stroke="#DFBA61" stroke-width="1.4"/>
+        </g>
+        <g class="janamaz-roll">
+          <rect x="28" y="38" width="114" height="12" rx="6" fill="#178C7E" stroke="#DFBA61" stroke-width="1.3"/>
+        </g>
+        <circle class="turbah-glow" cx="69" cy="86" r="21" fill="#FFE8A3" fill-opacity="0.45"/>
+        <ellipse class="turbah-shadow" cx="69" cy="89" rx="14" ry="13" fill="#021714"/>
+        <g class="turbah-piece">
+          <polygon points="69,71 80,76 84,86 80,96 69,101 58,96 54,86 58,76" fill="#E3CEAA" stroke="#9B7A4B" stroke-width="1.6"/>
+          <circle cx="69" cy="86" r="3.8" fill="#8C6B3F"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'beside', mx: 75, my: 84,
+          beadFill: '#DFBA61', dividerFill: '#F5F2EA', tasselFill: '#DFBA61', beadR: 2.65
+        })}
+      </svg>`
+  },
+  {
+    id: 7,
+    title: "۷. سبکِ خطی و کاغذی (تم روشن / Ink)",
+    sub: "بسیار سبک، با گذاشتن آرام تسبیح فیروزه‌ای از دُم کنار مُهر",
+    bg: "linear-gradient(180deg, #FBF8F1 0%, #EFE9DA 100%)",
+    textColor: "#15242A",
+    zikrColor: "#0E6E63",
+    footer: "سبک، خوانا و روان · اذان گو",
+    zikr: "حَیَّ عَلی خَیرِ العَمَل",
+    steps: ["۱. ترسیم جانماز", "۲. قرارگیری مُهر", "۳. تسبیح از دُم کنار مُهر"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <rect class="ink-stroke" x="31" y="20" width="108" height="178" rx="8" fill="none" stroke="#15242A" stroke-width="2.3"/>
+        <path class="ink-stroke" d="M41 186 V76 C41 50 85 36 85 36 C85 36 129 50 129 76 V186" fill="none" stroke="#0E6E63" stroke-width="1.8"/>
+        <ellipse class="turbah-shadow" cx="68" cy="79" rx="15" ry="14" fill="#D5CCB8"/>
+        <g class="turbah-piece">
+          <polygon points="68,60 80,65 84,76 80,87 68,92 56,87 52,76 56,65" fill="#D8C29D" stroke="#15242A" stroke-width="1.7"/>
+          <circle cx="68" cy="76" r="4" fill="#15242A"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'beside', mx: 74, my: 74,
+          beadFill: '#0E6E63', dividerFill: '#C89B3C', tasselFill: '#C89B3C', shine: null, cordColor: '#15242A'
+        })}
+      </svg>`
+  },
+  {
+    id: 8,
+    title: "۸. طنین اذان شیعی، جانماز، مُهر و تسبیح",
+    sub: "امواج اذان ← جانماز ← مُهر ← تسبیح حضرت زهرا (س) از دُم",
+    bg: "radial-gradient(circle at 50% 42%, #117C70 0%, #084A43 65%, #042824 100%)",
+    textColor: "#FFFFFF",
+    zikrColor: "#F2CF78",
+    footer: "ندایِ اذان تا اقامهٔ نماز · اذان گو",
+    zikr: "قَد قامَتِ الصَّلاة · حَیَّ عَلی خَیرِ العَمَل",
+    steps: ["۱. جانماز و اذان", "۲. مُهر تربت", "۳. تسبیح از دُم کنار مُهر"],
+    scene: (p) => `
+      <svg viewBox="0 0 170 222" xmlns="http://www.w3.org/2000/svg">
+        <path d="M55 20 A34 34 0 0 1 115 20" fill="none" stroke="#F2CF78" stroke-opacity="0.48" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <g class="janamaz-body">
+          <rect x="29" y="28" width="112" height="170" rx="7" fill="#0B5C53" stroke="#F2CF78" stroke-width="2.2"/>
+          <path d="M39 188 V80 C39 52 85 40 85 40 C85 40 131 52 131 80 V188 Z" fill="#073F39" stroke="#F2CF78" stroke-width="1.5"/>
+        </g>
+        <g class="janamaz-roll">
+          <rect x="26" y="26" width="118" height="13" rx="6.5" fill="#178F82" stroke="#F2CF78" stroke-width="1.4"/>
+        </g>
+        <circle class="turbah-glow" cx="85" cy="78" r="22" fill="#FFE8A3" fill-opacity="0.5"/>
+        <ellipse class="turbah-shadow" cx="85" cy="81" rx="15" ry="14" fill="#021916"/>
+        <g class="turbah-piece">
+          <polygon points="85,62 97,67 101,78 97,89 85,94 73,89 69,78 73,67" fill="#E3CEAA" stroke="#9B7A4B" stroke-width="1.7"/>
+          <polygon points="85,70 87.5,75.5 93,78 87.5,80.5 85,86 82.5,80.5 77,78 82.5,75.5" fill="#8C6B3F"/>
+        </g>
+        ${buildHandLaidTasbih({
+          mode: 'around', mx: 85, my: 78,
+          beadFill: '#F2CF78', dividerFill: '#2EC4B6', tasselFill: '#F5F2EA', beadR: 2.65
+        })}
+      </svg>`
+  }
+];
+
+let activeModalId = null;
+
+function buildStage(d, prefix, play = true) {
+  return `
+    <div class="splash-stage ${play ? 'anim' : ''}" style="background:${d.bg}; color:${d.textColor}">
+      <div class="phone-notch"></div>
+      <div class="brand-top">
+        <div class="brand-fa">اذان گو</div>
+        <div class="brand-en" style="color:${d.zikrColor}">AZANGOO</div>
+        <div class="brand-zikr" style="color:${d.zikrColor}">${d.zikr}</div>
+      </div>
+      <div class="ritual-box">${d.scene(prefix)}</div>
+      <div class="stage-footer">${d.footer}</div>
+    </div>`;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('splashGrid');
+  grid.innerHTML = SPLASH_DEMOS.map(d => `
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${d.title}</div>
+          <div class="card-sub">${d.sub}</div>
+        </div>
+        <span class="card-num">اسپلش ${d.id}</span>
+      </div>
+
+      <div class="phone-frame" id="phone-${d.id}" onclick="openModal(${d.id})" title="برای نمای بزرگ و پخش مجدد کلیک کنید">
+        ${buildStage(d, 'sp' + d.id, true)}
+      </div>
+
+      <div class="steps-strip">
+        ${d.steps.map(s => `<span><b>•</b> ${s}</span>`).join('')}
+      </div>
+
+      <div class="card-btns">
+        <button class="btn-play" onclick="replayOne(${d.id})">▶ پخش دوباره</button>
+        <button class="btn-zoom" onclick="openModal(${d.id})">نمای بزرگ</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function replayOne(id) {
+  const d = SPLASH_DEMOS.find(x => x.id === id);
+  const el = document.getElementById('phone-' + id);
+  el.innerHTML = '';
+  void el.offsetWidth;
+  el.innerHTML = buildStage(d, 'sp' + id, true);
+}
+
+function replayAll() {
+  SPLASH_DEMOS.forEach((d, idx) => {
+    setTimeout(() => replayOne(d.id), idx * 140);
+  });
+}
+
+function toggleSlowMo(btn) {
+  document.body.classList.toggle('slow-mo');
+  btn.classList.toggle('active');
+  replayAll();
+}
+
+function openModal(id) {
+  activeModalId = id;
+  const d = SPLASH_DEMOS.find(x => x.id === id);
+  const mp = document.getElementById('modalPhone');
+  mp.innerHTML = buildStage(d, 'md' + id, true);
+  document.getElementById('modal').classList.add('open');
+}
+
+function replayModal() {
+  if (!activeModalId) return;
+  const d = SPLASH_DEMOS.find(x => x.id === activeModalId);
+  const mp = document.getElementById('modalPhone');
+  mp.innerHTML = '';
+  void mp.offsetWidth;
+  mp.innerHTML = buildStage(d, 'md' + d.id, true);
+}
+
+function closeModal(e) {
+  if (e.target.id === 'modal') {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+renderGrid();
+</script>
+</body>
+</html>
