@@ -120,7 +120,6 @@ object CalendarText {
         "event_qadr_night_3" -> R.string.event_qadr_night_3
         "event_fitr_1" -> R.string.event_fitr_1
         "event_fitr_2" -> R.string.event_fitr_2
-        "event_fitr_3" -> R.string.event_fitr_3
         "event_sadiq_martyrdom2" -> R.string.event_sadiq_martyrdom2
         "event_masumeh_martyrdom" -> R.string.event_masumeh_martyrdom
         "event_reza_birth" -> R.string.event_reza_birth
