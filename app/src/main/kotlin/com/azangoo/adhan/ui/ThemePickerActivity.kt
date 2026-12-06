@@ -68,6 +68,25 @@ class ThemePickerActivity : LocalizedActivity() {
             container.addView(row)
         }
 
+        // The header box is a second, independent composition inside the same layout section:
+        // it arranges the date and time at the top of the times tab, and is orthogonal to the
+        // three card compositions above. A description row explains what the choice does.
+        val headerHint = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_text, container, false)
+        headerHint.findViewById<TextView>(R.id.setting_text).setText(R.string.header_section_hint)
+        container.addView(headerHint)
+        for (header in SettingsStore.HEADER_STYLES) {
+            val row = cardRow(container)
+            row.findViewById<View>(R.id.theme_swatch_a).visibility = View.GONE
+            row.findViewById<View>(R.id.theme_swatch_b).visibility = View.GONE
+            row.findViewById<View>(R.id.theme_swatch_c).visibility = View.GONE
+            row.findViewById<TextView>(R.id.theme_name).setText(headerDescRes(header))
+            row.findViewById<ImageView>(R.id.theme_check).visibility =
+                if (header == settings.headerStyle) View.VISIBLE else View.INVISIBLE
+            row.setOnClickListener { chooseHeaderStyle(header) }
+            container.addView(row)
+        }
+
         val hint = LayoutInflater.from(this)
             .inflate(R.layout.item_setting_text, container, false)
         hint.findViewById<TextView>(R.id.setting_text).setText(R.string.style_picker_hint)
@@ -129,6 +148,15 @@ class ThemePickerActivity : LocalizedActivity() {
         rebuild()
     }
 
+    private fun chooseHeaderStyle(style: String) {
+        if (style == settings.headerStyle) return
+        settings.headerStyle = style
+        // The header box is read by the main screen while it is alive, so the live screens have to
+        // be rebuilt for the new arrangement to show.
+        (application as App).onSkinChanged()
+        rebuild()
+    }
+
     /**
      * Repaints the rows so the check mark follows the choice.
      *
@@ -157,5 +185,14 @@ class ThemePickerActivity : LocalizedActivity() {
         SettingsStore.LAYOUT_MINIMAL -> R.string.layout_desc_minimal
         SettingsStore.LAYOUT_CELESTIAL -> R.string.layout_desc_celestial
         else -> R.string.layout_desc_arc
+    }
+
+    private fun headerDescRes(header: String): Int = when (header) {
+        SettingsStore.HERO_SPREAD -> R.string.header_spread
+        SettingsStore.HERO_CHIPS -> R.string.header_chips
+        SettingsStore.HERO_COLUMNS -> R.string.header_columns
+        SettingsStore.HERO_TRIO -> R.string.header_trio
+        SettingsStore.HERO_GLASS -> R.string.header_glass
+        else -> R.string.header_center
     }
 }
