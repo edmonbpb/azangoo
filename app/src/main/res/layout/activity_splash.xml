@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/splash_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/splash_background"
+    android:fitsSystemWindows="false">
+
+    <!-- centerCrop, never fitXY: the artwork is 768x1376 and must fill the screen without being
+         stretched out of proportion on a taller or shorter display. -->
+    <ImageView
+        android:id="@+id/splash_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/splash_bg"
+        android:importantForAccessibility="no"
+        android:contentDescription="@null" />
+
+    <!-- Declared after the image so the ring draws on top of the artwork. The activity adds the
+         navigation-bar inset to this 40dp base margin in code. -->
+    <ProgressBar
+        android:id="@+id/splash_progress"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="40dp"
+        android:indeterminate="true"
+        android:indeterminateTint="@color/splash_accent" />
+
+</FrameLayout>

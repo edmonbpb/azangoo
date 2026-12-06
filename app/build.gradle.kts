@@ -90,6 +90,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
+    // 1.0.1 is the newest release whose minCompileSdk is 31; 1.2.0 needs compileSdk 35.
+    implementation("androidx.core:core-splashscreen:1.0.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20231013")

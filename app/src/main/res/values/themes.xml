@@ -232,6 +232,33 @@
         <item name="android:windowNoTitle">true</item>
     </style>
 
+    <!-- The cold-start splash is deliberately skin-independent: the artwork and its gold ring sit on
+         #0B0E14 in every theme and in both light and dark, so both styles are defined once here and
+         not repeated in values-night. Theme.Azangoo.Splash is the system splash theme (API 31+ draws
+         it, core-splashscreen backports it); postSplashScreenTheme then hands off to the real screen
+         theme, which repeats the window and bar colours so the hand-off does not flash white. -->
+    <!-- No android:windowBackground here on purpose. Before Android 12 the compat library paints the
+         splash through the starting window, so the inherited compat_splash_screen drawable is what
+         draws the icon over windowSplashScreenBackground; a flat colour would silently drop the icon
+         on Android 10 and 11. Android 12+ ignores this drawable and draws the platform splash from
+         the two attrs above, then the content theme below supplies the window colour behind the
+         artwork. -->
+    <style name="Theme.Azangoo.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Azangoo.Splash.Screen</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- AppCompat rather than the splash theme as the parent: the window keeps showing while the
+         artwork is inflated, and edge-to-edge is handled in code, so nothing else belongs here. -->
+    <style name="Theme.Azangoo.Splash.Screen" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
     <!-- reusable widget styles -->
     <style name="Card">
         <item name="android:background">?attr/azCard</item>
