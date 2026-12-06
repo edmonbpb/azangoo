@@ -46,9 +46,21 @@ class LocationHeaderTest {
                 "text_location_$suffix must be inside header_band so it appears with the other header text",
                 insideHeaderBand
             )
+            val width = location.getAttributeNS(ANDROID, "layout_width")
             assertTrue(
-                "text_location_$suffix must reach across its block's width so the full name is visible",
-                location.getAttributeNS(ANDROID, "layout_width").let { it == "wrap_content" || it == "match_parent" || it == "0dp" }
+                "text_location_$suffix must be wrap_content/match_parent/0dp so the full name fits; found $width",
+                width == "wrap_content" || width == "match_parent" || width == "0dp"
+            )
+            if (width == "0dp") {
+                assertTrue(
+                    "text_location_$suffix declares layout_width=\"0dp\" and must also carry a " +
+                        "layout_weight, otherwise the name collapses to nothing",
+                    location.getAttributeNS(ANDROID, "layout_weight").toFloatOrNull()?.let { it > 0f } == true
+                )
+            }
+            assertTrue(
+                "text_location_$suffix must be focusable for TalkBack (importantForAccessibility=\"yes\")",
+                location.getAttributeNS(ANDROID, "importantForAccessibility") == "yes"
             )
         }
     }

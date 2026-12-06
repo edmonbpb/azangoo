@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glass header panel: the opaque azHeroTop the band already wears, plus a 10% azToolbarInk
-     wash and an azDivider hairline. azToolbarInk always opposes azHeroTop, so the wash reads as a
-     visible panel in every skin and both modes, while the light-on-dark (and dark-on-light in the
-     ink skin's day) text keeps full contrast. Never use azCard here: that is a bright surface
-     that would erase azToolbarInk text in day mode. -->
+<!-- Glass header panel: the opaque azHeroTop the band already wears, plus a neutral 10% grey
+     wash (#1A808080, the same translucent overlay bg_location_pill uses) and an azDivider
+     hairline. The wash MUST be a translucent solid colour, never an <item android:alpha="...">:
+     LayerDrawable.inflateLayers ignores android:alpha on an item (the LayerDrawableItem styleable
+     has no alpha attribute), so such a layer renders fully opaque and would paint a solid
+     azToolbarInk card under azToolbarInk text, hiding the clock in every skin. A neutral grey
+     shifts the base only ~10% either way, so the panel reads as a distinct surface in every skin
+     and both modes while the light-on-dark (and dark-on-light in the ink skin's day) text keeps
+     full contrast. Never use azCard here: that is a bright surface that would erase the ink. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -11,10 +15,10 @@
             <solid android:color="?attr/azHeroTop" />
         </shape>
     </item>
-    <item android:alpha="0.10">
+    <item>
         <shape android:shape="rectangle">
             <corners android:radius="18dp" />
-            <solid android:color="?attr/azToolbarInk" />
+            <solid android:color="#1A808080" />
         </shape>
     </item>
     <item>

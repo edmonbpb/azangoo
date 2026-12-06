@@ -78,6 +78,91 @@ class HeaderBandLayoutTest {
         }
     }
 
+    @Test
+    fun headerPanelIsTranslucentAndNotAnOpaqueItemAlpha() {
+        val drawable = locateDrawable("bg_header_glass_panel.xml")
+        // Strip XML comments first: the file's own header documents the forbidden
+        // `<item android:alpha="...">` form, and only real markup may satisfy or break this guard.
+        val xml = drawable.readText().replace(Regex("""<!--[\s\S]*?-->"""), "")
+        if (Regex("""<item[^>]*android:alpha""").containsMatchIn(xml)) {
+            throw AssertionError(
+                "bg_header_glass_panel.xml uses android:alpha on a <item>; LayerDrawable ignores it, " +
+                    "so the wash renders fully opaque and hides the azToolbarInk text. Use a " +
+                    "translucent solid colour (e.g. #1A808080) instead."
+            )
+        }
+        if (!Regex("android:color\\s*=\\s*\"#1A808080\"").containsMatchIn(xml)) {
+            throw AssertionError(
+                "bg_header_glass_panel.xml must include the translucent #1A808080 wash as a solid " +
+                    "colour so the panel stays a visible but see-through surface over azHeroTop."
+            )
+        }
+    }
+
+    @Test
+    fun headerFillLoopRendersEveryTextField() {
+        val source = locateRelative("app/src/main/kotlin/com/azangoo/adhan/ui/MainActivity.kt").readText()
+        val renderHeader = bracedBody(
+            source,
+            Regex("""\bfun\s+renderHeader\s*\([^{}]*\)\s*\{""").find(source)
+                ?: throw AssertionError("MainActivity.kt has no renderHeader() function body")
+        )
+        val loop = bracedBody(
+            renderHeader,
+            Regex("""for\s*\(\s*t\s+in\s+headerTexts\s*\(\s*\)\s*\)\s*\{""").find(renderHeader)
+                ?: throw AssertionError(
+                    "renderHeader() must fill every header block through one `for (t in headerTexts()) { ... }` loop"
+                )
+        )
+        for (field in HEADER_TEXT_FIELDS) {
+            assertTrue(
+                "renderHeader's `for (t in headerTexts())` loop must assign t.$field.text, " +
+                    "otherwise that header line stays empty in every block",
+                Regex("""t\s*\.\s*$field\s*\.\s*text\s*=""").containsMatchIn(loop)
+            )
+        }
+    }
+
+    /**
+     * Returns the body between the braces of [declaration], skipping `//` line comments and string
+     * literals so a brace inside either does not unbalance the count.
+     */
+    private fun bracedBody(source: String, declaration: MatchResult): String {
+        var index = declaration.range.last + 1
+        var depth = 1
+        while (index < source.length) {
+            when (source[index]) {
+                '/' -> if (source.startsWith("//", index)) {
+                    index = source.indexOf('\n', index + 2)
+                    if (index < 0) break
+                } else {
+                    index++
+                }
+                '"' -> {
+                    index++
+                    while (index < source.length) {
+                        when (source[index++]) {
+                            '\\' -> if (index < source.length) index++
+                            '"' -> break
+                            else -> Unit
+                        }
+                    }
+                }
+                '{' -> {
+                    depth++
+                    index++
+                }
+                '}' -> {
+                    depth--
+                    index++
+                    if (depth == 0) return source.substring(declaration.range.last + 1, index - 1)
+                }
+                else -> index++
+            }
+        }
+        throw AssertionError("the body declared at ${declaration.range.first} has no closing brace")
+    }
+
     /** Runs [check] on every element that lives under one of the six header blocks. */
     private fun withInHeaderBlocks(nodes: NodeList, check: (Element) -> Unit) {
         val roots = HEADER_BLOCKS.mapNotNull { elementById(nodes, it) }
@@ -112,14 +197,22 @@ class HeaderBandLayoutTest {
         return factory.newDocumentBuilder().parse(file)
     }
 
-    private fun locateLayout(): File {
+    private fun locateLayout(): File = locateRelative("app/src/main/res/layout/activity_main.xml")
+
+    private fun locateDrawable(name: String): File =
+        locateRelative("app/src/main/res/drawable/$name").takeIf { it.isFile }
+            ?: throw AssertionError(
+                "could not find app/src/main/res/drawable/$name from ${File("").absolutePath}"
+            )
+
+    private fun locateRelative(relative: String): File {
         var dir: File? = File("").absoluteFile
         while (dir != null) {
-            val direct = File(dir, "app/src/main/res/layout/activity_main.xml")
+            val direct = File(dir, relative)
             if (direct.isFile) return direct
             dir = dir.parentFile
         }
-        return File("src/main/res/layout/activity_main.xml")
+        return File(relative.substringAfter("app/", relative))
     }
 
     private companion object {
@@ -129,6 +222,9 @@ class HeaderBandLayoutTest {
         private val HEADER_BLOCKS = listOf(
             "header_center", "header_spread", "header_chips",
             "header_columns", "header_trio", "header_glass"
+        )
+        private val HEADER_TEXT_FIELDS = listOf(
+            "clock", "jalali", "hijri", "gregorian", "occasion", "method"
         )
     }
 }
