@@ -34,6 +34,9 @@ object Intents {
     const val EXTRA_DISMISS_TOKEN = "dismiss_token"
     const val EXTRA_PLAYING = "playing"
 
+    /** The length the service actually resolved for the current sound file, in seconds. */
+    const val EXTRA_TOTAL_SECONDS = "total_seconds"
+
     const val ACTION_PLAYING = "com.azangoo.adhan.action.PLAYING"
 
     const val ACTION_PLAY = "com.azangoo.adhan.action.PLAY"

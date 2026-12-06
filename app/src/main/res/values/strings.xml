@@ -86,7 +86,6 @@
 
     <!-- Adhan screen -->
     <string name="adhan_subtitle">Allah is the Greatest</string>
-    <string name="adhan_auto_close">Closes in %1$d minutes</string>
     <string name="adhan_seconds_left">%1$d s left</string>
     <string name="adhan_preview_silent">Preview — no sound is played</string>
     <string name="audio_error">No playable sound was found on this device</string>
@@ -111,7 +110,6 @@
     <string name="pref_imsak">Imsak before Fajr (minutes)</string>
     <string name="pref_reminder_before">Remind before</string>
     <string name="pref_sound">Sound</string>
-    <string name="pref_adhan_length">Adhan length</string>
     <string name="pref_stop_preview">Stop the sound</string>
     <string name="pref_volume">Volume</string>
     <string name="pref_vibrate">Vibrate</string>
@@ -146,7 +144,6 @@
     <string name="prayer_log_yesterday">Yesterday</string>
     <string name="prayer_log_time">at %1$s</string>
     <string name="minutes_value">%1$d min</string>
-    <string name="seconds_value">%1$d s</string>
     <string name="volume_percent">%1$d steps</string>
     <string name="volume_device">Follow the device alarm volume</string>
 

@@ -257,8 +257,6 @@ class SettingsPanelController(
         }
 
         section(R.string.section_sound)
-        valueRow(R.string.pref_adhan_length, activity.getString(R.string.minutes_value,
-            settings.adhanDurationSeconds / 60)) { pickDuration() }
         // An action row, not a preference: the value slot stays empty so the row reads as a button
         // instead of showing the "â€”" that a missing value would print.
         valueRow(R.string.pref_stop_preview, "") { player.stopPreview() }
@@ -512,15 +510,6 @@ class SettingsPanelController(
         ) { which ->
             settings.setPreReminderMinutes(prayer, options[which])
             rearm()
-        }
-    }
-
-    private fun pickDuration() {
-        val options = intArrayOf(60, 120, 180, 240, 300, 420, 600)
-        singleChoice(R.string.pref_adhan_length,
-            options.map { activity.getString(R.string.seconds_value, it) }.toTypedArray(),
-            options.indexOf(settings.adhanDurationSeconds).coerceAtLeast(0)) { which ->
-            settings.adhanDurationSeconds = options[which]
         }
     }
 

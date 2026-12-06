@@ -30,6 +30,11 @@ class AdhanPlayer(context: Context) {
     private var focusRequest: AudioFocusRequest? = null
     private var startedAt = 0L
     private var maxSeconds = 0
+
+    /** Resolved length of the current real playback in seconds; 0 until one has been reported. */
+    var lastPlaybackSeconds: Int = 0
+        private set
+
     private var volume = 1f
     private var onFinished: (() -> Unit)? = null
     private var fadingOut = false
@@ -44,21 +49,19 @@ class AdhanPlayer(context: Context) {
 
     /**
      * @param volumeOverride 0..1, or a negative value to follow the device alarm stream.
-     * @param maxSeconds hard stop so a silent or looping file can never keep the service alive.
      */
     fun start(
         spec: SoundSpec,
-        maxSeconds: Int,
         volumeOverride: Float = -1f,
         fadeSeconds: Int = FADE_SECONDS,
         onFinished: () -> Unit
     ): Boolean {
         stop()
+        lastPlaybackSeconds = 0
         if (spec.isSilent) {
             onFinished()
             return false
         }
-        this.maxSeconds = maxSeconds.coerceAtLeast(5)
         this.onFinished = onFinished
 
         val created = runCatching { buildPlayer(spec) }.getOrNull()
@@ -82,12 +85,20 @@ class AdhanPlayer(context: Context) {
             runCatching { media.setWakeMode(appContext, PowerManager.PARTIAL_WAKE_LOCK) }
             requestFocus()
             media.prepare()
+            // The player must follow the real file, so its own length is the only source of the
+            // stop time; a stream that cannot report one gets the small failsafe length instead.
+            val reported = runCatching { media.duration }.getOrDefault(0)
+            maxSeconds = AdhanDuration.playbackSeconds(reported)
+            lastPlaybackSeconds = maxSeconds
             media.setOnCompletionListener { finishAfterFade() }
             media.setOnErrorListener { _, _, _ -> finishAfterFade(); true }
             media.start()
             startedAt = SystemClock.elapsedRealtime()
             media.isLooping = false
-            mainHandler.postDelayed(realStopTask, this.maxSeconds * 1000L)
+            mainHandler.postDelayed(
+                realStopTask,
+                (maxSeconds + AdhanDuration.FAILSAFE_SLACK_SECONDS) * 1000L
+            )
             true
         } catch (error: Exception) {
             release()
@@ -180,6 +191,9 @@ class AdhanPlayer(context: Context) {
     }
 
     private fun finishAfterFade() {
+        // The file ended on its own, so the failsafe stop that was counted from its reported length
+        // is no longer needed; leaving it queued would fire a second fade on the next playback.
+        mainHandler.removeCallbacks(realStopTask)
         if (fadingOut || player == null) return
         fadingOut = true
         val media = player ?: return

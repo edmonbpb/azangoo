@@ -11,6 +11,7 @@ import android.widget.Toast
 import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
+import com.azangoo.adhan.audio.AdhanDuration
 import com.azangoo.adhan.audio.AdhanPlayer
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.data.PrayerLog
@@ -37,6 +38,7 @@ class AdhanService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val safetyStopTask = Runnable { if (player.isPlaying) stopPlaying() }
     private var currentPrayer: Prayer? = null
+    private var currentEventId: Int = 0
     private var foregrounded = false
 
     override fun onCreate() {
@@ -92,14 +94,16 @@ class AdhanService : Service() {
             stopSelf()
             return
         }
+        currentPrayer = prayer
+        currentEventId = eventId
         val spec = settings.soundFor(prayer)
         if (spec.isSilent) {
             runCatching { PrayerLog.record(this, prayer, PrayerOutcome.SILENT, "spec=silent") }
             if (settings.vibrate) vibrateOnce()
-            finishUp(prayer)
+            // A silent prayer still shows its alert; the alert is not ours to remove.
+            finishUp(false)
             return
         }
-        currentPrayer = prayer
         val notification = Notifier.ongoingPlaying(l10n(), prayer)
         startForeground(Notifier.ID_ONGOING_PLAYING, notification)
         foregrounded = true
@@ -108,11 +112,10 @@ class AdhanService : Service() {
         val started = runCatching {
             player.start(
                 spec = spec,
-                maxSeconds = settings.adhanDurationSeconds,
                 volumeOverride = settings.volume,
                 // The player fades itself out and reports here; drop the foreground notification
                 // only once the sound is really gone.
-                onFinished = { mainHandler.post { if (!player.isPlaying) finishUp(prayer) } }
+                onFinished = { mainHandler.post { if (!player.isPlaying) finishUp(true) } }
             )
         }.getOrDefault(false)
 
@@ -122,17 +125,22 @@ class AdhanService : Service() {
             // device has no playable audio at all. The notification is still on screen; say so
             // rather than failing silently.
             Toast.makeText(l10n(), R.string.audio_error, Toast.LENGTH_LONG).show()
-            finishUp(prayer)
+            finishUp(false)
             return
         }
         if (settings.vibrate) vibrateOnce()
         runCatching { PrayerLog.record(this, prayer, PrayerOutcome.PLAYED) }
         // Belt-and-braces stop in case the media callback is never delivered by a buggy Go codec.
+        // The player resolves the real length after prepare(), so this can only be timed once the
+        // start() call above has returned. +10 keeps us strictly after the player's own failsafe,
+        // so this never cuts its fade short.
+        val total = player.lastPlaybackSeconds
         mainHandler.removeCallbacks(safetyStopTask)
         mainHandler.postDelayed(
             safetyStopTask,
-            settings.adhanDurationSeconds * 1000L + 8_000L
+            (total + AdhanDuration.FAILSAFE_SLACK_SECONDS + 10) * 1000L
         )
+        publish(prayer, true, total)
     }
 
     private fun vibrateOnce() {
@@ -149,14 +157,25 @@ class AdhanService : Service() {
     private fun stopPlaying() {
         mainHandler.removeCallbacks(safetyStopTask)
         runCatching { player.stop() }
-        finishUp(currentPrayer ?: Prayer.FAJR)
+        finishUp(true)
     }
 
-    private fun finishUp(prayer: Prayer) {
+    /**
+     * Tears the service down. [cancelAlert] is false for the paths where no sound ever played: the
+     * visual alert posted by the receiver does not belong to this service, so removing it there
+     * would take away an alert the user still needs.
+     */
+    private fun finishUp(cancelAlert: Boolean) {
         mainHandler.removeCallbacks(safetyStopTask)
-        publish(prayer, false)
+        val prayer = currentPrayer ?: Prayer.FAJR
+        val eventId = currentEventId
         currentPrayer = null
+        currentEventId = 0
+        publish(prayer, false)
         Notifier.cancel(this, Notifier.ID_ONGOING_PLAYING)
+        // eventId 0 means no playback ever ran in this instance, so no alert belongs to us; cancelling
+        // on it would hit notificationIdFor(0), which a real alert could coincidentally own.
+        if (cancelAlert && eventId != 0) Notifier.cancel(this, Notifier.notificationIdFor(eventId))
         if (foregrounded) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             foregrounded = false
@@ -174,8 +193,8 @@ class AdhanService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun publish(prayer: Prayer, playing: Boolean) {
-        Playing.publish(prayer, playing)
+    private fun publish(prayer: Prayer, playing: Boolean, totalSeconds: Int = 0) {
+        Playing.publish(prayer, playing, totalSeconds)
         // The ticker shows "now playing" while the call is up, then returns to the countdown.
         if (OverlayService.isRunning) OverlayService.refresh()
         runCatching {
@@ -184,6 +203,7 @@ class AdhanService : Service() {
                 .sendBroadcast(Intent(Intents.ACTION_PLAYING).apply {
                     putExtra(Intents.EXTRA_PRAYER, prayer.name)
                     putExtra(Intents.EXTRA_PLAYING, playing)
+                    if (totalSeconds > 0) putExtra(Intents.EXTRA_TOTAL_SECONDS, totalSeconds)
                 })
         }
     }
@@ -198,9 +218,15 @@ class AdhanService : Service() {
         var active: Boolean = false
             private set
 
-        fun publish(value: Prayer?, playing: Boolean) {
+        /** Length of the current playback in seconds; 0 until the player has resolved the file. */
+        @Volatile
+        var totalSeconds: Int = 0
+            private set
+
+        fun publish(value: Prayer?, playing: Boolean, total: Int = 0) {
             prayer = value
             active = playing
+            totalSeconds = total
         }
     }
 

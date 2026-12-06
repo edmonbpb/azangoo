@@ -55,6 +55,9 @@ object Notifier {
     const val ID_PERMISSION_HINT = 1002
     const val ID_PRE_NEXT = 1003
 
+    /** The alert no longer knows the Adhan's length, so it expires on a fixed window instead. */
+    private const val ALERT_TIMEOUT_MS = 5 * 60_000L
+
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         // A channel's name and description are fixed the moment Android accepts them; the only way
@@ -200,7 +203,7 @@ object Notifier {
             .setAutoCancel(false)
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
-            .setTimeoutAfter(settings.adhanDurationSeconds * 1000L + 60_000L)
+            .setTimeoutAfter(ALERT_TIMEOUT_MS)
             .setColor(ContextCompat_color(context))
             .apply {
                 if (usesFullScreen) {

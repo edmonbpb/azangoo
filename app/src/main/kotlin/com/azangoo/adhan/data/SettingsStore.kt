@@ -157,10 +157,6 @@ class SettingsStore private constructor(context: Context) {
         ) ?: SoundSpec.BUNDLED_ADHAN
         set(value) = prefs.edit().putString(KEY_DEFAULT_SOUND, value.encode()).apply()
 
-    var adhanDurationSeconds: Int
-        get() = prefs.getInt(KEY_ADHAN_DURATION, 180)
-        set(value) = prefs.edit().putInt(KEY_ADHAN_DURATION, value).apply()
-
     var preAdhanMessageSeconds: Int
         get() = prefs.getInt(KEY_PRE_ADHAN_MESSAGE, 0)
         set(value) = prefs.edit().putInt(KEY_PRE_ADHAN_MESSAGE, value).apply()
@@ -390,7 +386,6 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_PRE_REMINDER = "pre_reminder_"
         private const val KEY_SOUND = "sound_"
         private const val KEY_DEFAULT_SOUND = "default_sound"
-        private const val KEY_ADHAN_DURATION = "adhan_duration"
         private const val KEY_PRE_ADHAN_MESSAGE = "pre_adhan_message"
         private const val KEY_VOLUME = "volume"
         private const val KEY_VIBRATE = "vibrate"

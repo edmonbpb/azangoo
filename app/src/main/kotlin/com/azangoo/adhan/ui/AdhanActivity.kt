@@ -19,7 +19,6 @@ import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityAdhanBinding
 import com.azangoo.adhan.notif.Notifier
-import java.util.concurrent.TimeUnit
 
 /**
  * The full-screen call-to-prayer page.
@@ -40,11 +39,18 @@ class AdhanActivity : LocalizedActivity() {
     private var prayer: Prayer = Prayer.FAJR
     private var eventId: Int = 0
     private var preview = false
+    private var totalSeconds = 0
+    private var autoCloseScheduled = false
     private val handler = Handler(Looper.getMainLooper())
 
     private val stoppedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (!intent.getBooleanExtra(Intents.EXTRA_PLAYING, false)) close()
+            if (!intent.getBooleanExtra(Intents.EXTRA_PLAYING, false)) {
+                close()
+            } else {
+                val total = intent.getIntExtra(Intents.EXTRA_TOTAL_SECONDS, 0)
+                if (total > 0) syncTotal(total)
+            }
         }
     }
 
@@ -80,8 +86,6 @@ class AdhanActivity : LocalizedActivity() {
 
         binding.textPrayer.setText(labelOf(prayer))
         binding.textSubtitle.setText(R.string.adhan_subtitle)
-        binding.textRemain.text = TimeUnit.SECONDS.toMinutes(settings.adhanDurationSeconds.toLong())
-            .let { getString(R.string.adhan_auto_close, it) }
         binding.buttonStop.setOnClickListener { stopEverything() }
         binding.buttonDismiss.setOnClickListener { stopEverything() }
         binding.textOverlayNote.visibility =
@@ -95,8 +99,8 @@ class AdhanActivity : LocalizedActivity() {
             binding.textRemain.text = getString(R.string.adhan_preview_silent)
         } else {
             if (!AdhanService.Playing.active) AdhanService.start(this, prayer, eventId)
+            syncTotal(AdhanService.Playing.totalSeconds)
             startProgressPulse()
-            autoClose()
         }
     }
 
@@ -104,6 +108,8 @@ class AdhanActivity : LocalizedActivity() {
         super.onResume()
         LocalBroadcastManager.getInstance(this)
             .registerReceiver(stoppedReceiver, IntentFilter(Intents.ACTION_PLAYING))
+        // A cold-started service can resolve the length before this screen starts listening.
+        syncTotal(AdhanService.Playing.totalSeconds)
     }
 
     override fun onPause() {
@@ -121,10 +127,12 @@ class AdhanActivity : LocalizedActivity() {
 
     private val pulse = object : Runnable {
         override fun run() {
-            val total = settings.adhanDurationSeconds
-            val remaining = (total - elapsed).coerceAtLeast(0)
-            binding.progressAdhan.progress = (1000 - remaining * 1000 / total.coerceAtLeast(1))
-            binding.textRemain.text = getString(R.string.adhan_seconds_left, remaining)
+            if (totalSeconds <= 0) syncTotal(AdhanService.Playing.totalSeconds)
+            if (totalSeconds > 0) {
+                val remaining = (totalSeconds - elapsed).coerceAtLeast(0)
+                binding.progressAdhan.progress = 1000 - remaining * 1000 / totalSeconds
+                binding.textRemain.text = getString(R.string.adhan_seconds_left, remaining)
+            }
             elapsed++
             // When this screen started the service itself, the flag is set on a later main-thread
             // pass than the first tick, and a cold-started service can trail it by seconds on a
@@ -139,12 +147,17 @@ class AdhanActivity : LocalizedActivity() {
 
     private var elapsed = 0
 
-    private fun autoClose() {
-        if (!settings.autoDismissAdhanScreen) return
-        handler.postDelayed(
-            { if (!isFinishing) close() },
-            (settings.adhanDurationSeconds + 15) * 1_000L
-        )
+    /**
+     * Adopts the length the service resolved. The sound file decides how long the call lasts, so the
+     * screen cannot close on a timer it scheduled before that number was known.
+     */
+    private fun syncTotal(seconds: Int) {
+        if (preview || autoCloseScheduled || seconds <= 0) return
+        totalSeconds = seconds
+        autoCloseScheduled = true
+        if (settings.autoDismissAdhanScreen) {
+            handler.postDelayed({ if (!isFinishing) close() }, (seconds + 15) * 1_000L)
+        }
     }
 
     private fun stopEverything() {

@@ -65,7 +65,6 @@
 
     <!-- Adhan screen -->
     <string name="adhan_subtitle">الله اکبر</string>
-    <string name="adhan_auto_close">%1$d دقیقه دیگر بسته می‌شود</string>
     <string name="adhan_seconds_left">%1$d ثانیه مانده است</string>
     <string name="adhan_preview_silent">پیش‌نمایش — صدایی پخش نمی‌شود</string>
     <string name="audio_error">هیچ صدای قابل پخشی در این دستگاه یافت نشد</string>
@@ -90,7 +89,6 @@
     <string name="pref_imsak">امساک پیش از اذان صبح (دقیقه)</string>
     <string name="pref_reminder_before">یادآوری پیش از</string>
     <string name="pref_sound">صدا</string>
-    <string name="pref_adhan_length">طول مدت اذان</string>
     <string name="pref_stop_preview">قطع صدا</string>
     <string name="pref_volume">بلندی صدا</string>
     <string name="pref_vibrate">لرزش</string>
@@ -125,7 +123,6 @@
     <string name="prayer_log_yesterday">دیروز</string>
     <string name="prayer_log_time">ساعت %1$s</string>
     <string name="minutes_value">%1$d دقیقه</string>
-    <string name="seconds_value">%1$d ثانیه</string>
     <string name="volume_percent">%1$d پله</string>
     <string name="volume_device">همان بلندی صدای زنگ هشدار دستگاه</string>
 
