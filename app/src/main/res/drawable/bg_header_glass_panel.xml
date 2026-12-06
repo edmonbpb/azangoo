@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass header panel: the opaque azHeroTop the band already wears, plus a 10% azToolbarInk
+     wash and an azDivider hairline. azToolbarInk always opposes azHeroTop, so the wash reads as a
+     visible panel in every skin and both modes, while the light-on-dark (and dark-on-light in the
+     ink skin's day) text keeps full contrast. Never use azCard here: that is a bright surface
+     that would erase azToolbarInk text in day mode. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="?attr/azHeroTop" />
+        </shape>
+    </item>
+    <item android:alpha="0.10">
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="?attr/azToolbarInk" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <stroke android:width="1dp" android:color="?attr/azDivider" />
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+</layer-list>

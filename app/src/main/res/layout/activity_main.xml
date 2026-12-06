@@ -86,6 +86,7 @@
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="5dp"
                                 android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption"
                                 android:textStyle="bold" />
 
@@ -94,7 +95,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="12dp"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -102,7 +104,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="12dp"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="11sp" />
                         </LinearLayout>
 
@@ -111,14 +114,16 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="@dimen/text_caption" />
 
                         <TextView
                             android:id="@+id/text_method_center"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -172,7 +177,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="end"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="@dimen/text_caption" />
 
                         <TextView
@@ -180,7 +186,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="@dimen/text_caption" />
                     </LinearLayout>
 
@@ -208,7 +215,8 @@
                             android:paddingTop="5dp"
                             android:paddingEnd="12dp"
                             android:paddingBottom="5dp"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="@dimen/text_caption" />
 
                         <TextView
@@ -218,14 +226,16 @@
                             android:layout_marginStart="10dp"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="@dimen/text_caption" />
 
                         <TextView
                             android:id="@+id/text_method_spread"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -287,7 +297,8 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -309,7 +320,8 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -331,7 +343,8 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -350,7 +363,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:gravity="center"
-                        android:textColor="?attr/azTextSecondaryGlass"
+                        android:textColor="?attr/azToolbarInk"
+                        android:alpha="0.8"
                         android:textSize="@dimen/text_caption" />
 
                     <TextView
@@ -358,7 +372,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:textColor="?attr/azTextSecondaryGlass"
+                        android:textColor="?attr/azToolbarInk"
+                        android:alpha="0.8"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -428,7 +443,8 @@
                                 android:id="@+id/text_jalali_columns"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_body"
                                 android:textStyle="bold" />
 
@@ -437,7 +453,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -445,7 +462,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
                         </LinearLayout>
                     </LinearLayout>
@@ -456,7 +474,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:gravity="center"
-                        android:textColor="?attr/azTextSecondaryGlass"
+                        android:textColor="?attr/azToolbarInk"
+                        android:alpha="0.8"
                         android:textSize="@dimen/text_caption" />
 
                     <TextView
@@ -464,7 +483,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:textColor="?attr/azTextSecondaryGlass"
+                        android:textColor="?attr/azToolbarInk"
+                        android:alpha="0.8"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -524,7 +544,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -546,7 +566,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -568,7 +588,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -599,7 +619,8 @@
                             android:paddingTop="5dp"
                             android:paddingEnd="12dp"
                             android:paddingBottom="5dp"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="@dimen/text_caption" />
 
                         <TextView
@@ -609,7 +630,7 @@
                             android:layout_marginStart="10dp"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
                             android:textSize="@dimen/text_caption" />
                     </LinearLayout>
                 </LinearLayout>
@@ -627,7 +648,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="?attr/azCard"
+                        android:background="@drawable/bg_header_glass_panel"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -659,7 +680,8 @@
                                 android:id="@+id/text_hijri_glass"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -667,7 +689,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="10dp"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -684,7 +707,8 @@
                                 android:paddingTop="5dp"
                                 android:paddingEnd="12dp"
                                 android:paddingBottom="5dp"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="@dimen/text_caption" />
 
                             <TextView
@@ -692,7 +716,8 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="10dp"
-                                android:textColor="?attr/azTextSecondaryGlass"
+                                android:textColor="?attr/azToolbarInk"
+                                android:alpha="0.8"
                                 android:textSize="11sp" />
                         </LinearLayout>
 
@@ -701,7 +726,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:textColor="?attr/azTextSecondaryGlass"
+                            android:textColor="?attr/azToolbarInk"
+                            android:alpha="0.8"
                             android:textSize="@dimen/text_caption" />
                     </LinearLayout>
                 </LinearLayout>

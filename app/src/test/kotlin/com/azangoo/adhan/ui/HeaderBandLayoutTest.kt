@@ -11,11 +11,14 @@ import javax.xml.parsers.DocumentBuilderFactory
 /**
  * Guards the six header boxes against the failure the theme system is built to prevent.
  *
- * The header band sits on ?attr/azHeroTop, which is dark in every skin and both columns, so its
- * text must always be light ink. A view that inks itself with android:textColorPrimary or with a
- * literal #RRGGBB turns dark in a light theme at day, and its text vanishes into the dark band.
- * Both failure modes are silent — no compile error — so they are asserted here the same way
- * ContrastGuardTest guards drawables.
+ * The header band sits on ?attr/azHeroTop, which is dark in six of the seven skins at day and in
+ * all of them at night (only the ink skin's day is light), so its text must always be
+ * ?attr/azToolbarInk, the ink that always opposes that surface. Two silent regressions are
+ * guarded here: a line inked with a dark role such as ?attr/azTextSecondaryGlass (the dark slate
+ * meant for bright cards, measured at 1.3-2.7:1 on the band, i.e. invisible in day mode), and a
+ * bright ?attr/azCard surface painted inside the band, which erases the light ink the same way.
+ * Neither is a compile error, so they are asserted here the way ContrastGuardTest guards
+ * drawables.
  */
 class HeaderBandLayoutTest {
 
@@ -38,16 +41,27 @@ class HeaderBandLayoutTest {
     fun headerTextNeverUsesPrimaryInkOrALiteralColor() {
         val nodes = parse(locateLayout()).getElementsByTagName("*")
         withInHeaderBlocks(nodes) { element ->
-            val color = element.getAttributeNS(ANDROID, "textColor")
-            if (color.isBlank()) return@withInHeaderBlocks
             val id = element.getAttributeNS(ANDROID, "id")
-            if (color == "?android:attr/textColorPrimary" || color == "?attr/textColorPrimary") {
-                throw AssertionError("header view $id inks a dark text role; it sits on the dark " +
-                    "azHeroTop so must use light ink like ?attr/azToolbarInk")
+
+            val color = element.getAttributeNS(ANDROID, "textColor")
+            if (color.isNotBlank() && color != BAND_INK) {
+                throw AssertionError(
+                    "header view ${id.ifBlank { element.tagName }} inks itself with $color; it " +
+                        "sits on the azHeroTop band, which is dark in 6 of 7 skins at day and in " +
+                        "all of them at night, so every header line must use $BAND_INK. " +
+                        "azTextSecondaryGlass is the dark-slate ink for bright cards and measures " +
+                        "1.3-2.7:1 here, i.e. invisible in day mode."
+                )
             }
-            if (color.startsWith("#")) {
-                throw AssertionError("header view $id uses a literal colour $color; use a ?attr/ " +
-                    "reference or a @color/ name with a night twin")
+
+            val background = element.getAttributeNS(ANDROID, "background")
+            if (background == BRIGHT_CARD) {
+                throw AssertionError(
+                    "header view ${id.ifBlank { element.tagName }} sits on $background; that is " +
+                        "a bright card surface and painting it under the azHeroTop band erases " +
+                        "$BAND_INK text in day mode. Use a panel that follows the band, like " +
+                        "@drawable/bg_header_glass_panel."
+                )
             }
         }
     }
@@ -98,6 +112,8 @@ class HeaderBandLayoutTest {
 
     private companion object {
         private const val ANDROID = "http://schemas.android.com/apk/res/android"
+        private const val BAND_INK = "?attr/azToolbarInk"
+        private const val BRIGHT_CARD = "?attr/azCard"
         private val HEADER_BLOCKS = listOf(
             "header_center", "header_spread", "header_chips",
             "header_columns", "header_trio", "header_glass"
