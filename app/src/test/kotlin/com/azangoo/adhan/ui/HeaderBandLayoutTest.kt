@@ -54,6 +54,18 @@ class HeaderBandLayoutTest {
                 )
             }
 
+            if (element.tagName == "TextView" && color == BAND_INK) {
+                val alpha = element.getAttributeNS(ANDROID, "alpha")
+                if (alpha.isNotBlank() && alpha.toDoubleOrNull() != 1.0) {
+                    throw AssertionError(
+                        "header text ${id.ifBlank { "TextView" }} is dimmed with android:alpha=$alpha; " +
+                            "at 0.8 the glass and kashi skins fall to 3.78:1 and 4.07:1 on the " +
+                            "bg_header_glass_panel (below 4.5:1). Keep text at full opacity and build " +
+                            "hierarchy with text size instead."
+                    )
+                }
+            }
+
             val background = element.getAttributeNS(ANDROID, "background")
             if (background == BRIGHT_CARD) {
                 throw AssertionError(
