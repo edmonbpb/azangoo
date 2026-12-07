@@ -150,6 +150,32 @@ class SettingsStore private constructor(context: Context) {
         prefs.edit().putString("$KEY_SOUND$prayer", spec.encode()).apply()
     }
 
+    // ---- per-prayer vibrate and flash --------------------------------------------------------
+
+    /** Whether the adhan for [prayer] should vibrate (in addition to or instead of sound). */
+    fun vibrateFor(prayer: Prayer): Boolean =
+        prefs.getBoolean("$KEY_VIBRATE_ON${prayer.name}", false)
+
+    fun setVibrateFor(prayer: Prayer, on: Boolean) {
+        prefs.edit().putBoolean("$KEY_VIBRATE_ON$prayer", on).apply()
+    }
+
+    /** The chosen vibrate pattern id for [prayer]; see the [VIBRATE_*] constants. */
+    fun vibratePatternFor(prayer: Prayer): Int =
+        prefs.getInt("$KEY_VIBRATE_PATTERN${prayer.name}", VIBRATE_SHORT)
+
+    fun setVibratePatternFor(prayer: Prayer, pattern: Int) {
+        prefs.edit().putInt("$KEY_VIBRATE_PATTERN$prayer", pattern).apply()
+    }
+
+    /** Whether the phone's torch should blink every 3s while [prayer]'s adhan plays. */
+    fun flashFor(prayer: Prayer): Boolean =
+        prefs.getBoolean("$KEY_FLASH_ON${prayer.name}", false)
+
+    fun setFlashFor(prayer: Prayer, on: Boolean) {
+        prefs.edit().putBoolean("$KEY_FLASH_ON$prayer", on).apply()
+    }
+
     var defaultSound: SoundSpec
         get() = SoundSpec.decode(
             prefs.getString(KEY_DEFAULT_SOUND, SoundSpec.BUNDLED_ADHAN.encode())
@@ -403,6 +429,9 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_PRAYER_ON = "prayer_on_"
         private const val KEY_PRE_REMINDER = "pre_reminder_"
         private const val KEY_SOUND = "sound_"
+        private const val KEY_VIBRATE_ON = "vibrate_on_"
+        private const val KEY_VIBRATE_PATTERN = "vibrate_pattern_"
+        private const val KEY_FLASH_ON = "flash_"
         private const val KEY_DEFAULT_SOUND = "default_sound"
         private const val KEY_PRE_ADHAN_MESSAGE = "pre_adhan_message"
         private const val KEY_VOLUME = "volume"
@@ -427,6 +456,18 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_ONBOARDING_VERSION = "onboarding_version"
         private const val KEY_ONBOARDING_FRESH = "onboarding_fresh_install"
         private const val KEY_QIBLA_ADVANCED = "qibla_advanced"
+
+        /** Vibrate-off state; stored as a pattern id so the adhan path only branches on one value. */
+        const val VIBRATE_NONE = 0
+
+        /** A short single pulse, the default. */
+        const val VIBRATE_SHORT = 1
+
+        /** A long single pulse. */
+        const val VIBRATE_LONG = 2
+
+        /** A rapid on/off pulse train. */
+        const val VIBRATE_PULSE = 3
 
         @Volatile
         private var instance: SettingsStore? = null

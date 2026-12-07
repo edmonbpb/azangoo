@@ -3,17 +3,25 @@
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
+import android.view.Window
+import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import java.util.Locale
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -527,40 +535,209 @@ class SettingsPanelController(
     }
 
     /**
-     * Per-prayer sound choice. The system ringtone picker and the document picker are used instead of
-     * a custom file browser: both already exist on every Android build and both persist read access
+     * Per-prayer sound choice now opens a small mini-player instead of the single-choice list. The
+     * system ringtone picker and the document picker still run behind the two non-playable entries
+     * of the next/prev cycle: both already exist on every Android build and both persist read access
      * for us, which is the part that is easy to get wrong.
      */
     private fun pickSound(prayer: Prayer) {
         val stored = settings.soundFor(prayer)
-        val options = ArrayList<Pair<String, SoundSpec?>>()
-        for (spec in SoundSpec.bundledOptions) options += soundName(spec) to spec
-        options += activity.getString(R.string.sound_ringtone_picker) to null
-        options += activity.getString(R.string.sound_file_picker) to null
-        val labels = options.map { it.first }.toTypedArray()
-        val current = options.indexOfFirst { it.second == stored }.coerceAtLeast(0)
-        singleChoice(R.string.pref_sound, labels, current) { which ->
-            val chosen = options[which].second
-            soundTargetPrayer = prayer
-            soundUsesDocument = which == options.size - 1
-            when {
-                chosen != null -> {
-                    settings.setSoundFor(prayer, chosen)
-                    if (!player.preview(
-                            chosen,
-                            5,
-                            settings.volume,
-                            onError = ::showSoundPlayFailed
-                        )
-                    ) {
-                        showSoundPlayFailed()
-                    }
-                    rebuildSoon()
-                }
-                soundUsesDocument -> launchSafely(documentPickerIntent())
-                else -> launchSafely(ringtonePickerIntent())
+        val playlist = buildSoundPlaylist()
+        val current = playlist.indexOfFirst { it.spec != null && it.spec.cacheKey == stored.cacheKey }
+            .let { if (it < 0) 0 else it }
+        showMiniPlayer(prayer, playlist, current)
+    }
+
+    /** One position in the mini-player's next/prev cycle. A [spec] of null means a system picker. */
+    private class MiniPlayerEntry(val label: String, val spec: SoundSpec?)
+
+    /** Full menu order: the seven playable built-ins plus the two non-playable picker entries. */
+    private fun buildSoundPlaylist(): List<MiniPlayerEntry> {
+        val list = ArrayList<MiniPlayerEntry>()
+        for (spec in SoundSpec.bundledOptions) list += MiniPlayerEntry(soundName(spec), spec)
+        list += MiniPlayerEntry(activity.getString(R.string.sound_ringtone_picker), null)
+        list += MiniPlayerEntry(activity.getString(R.string.sound_file_picker), null)
+        return list
+    }
+
+    private fun showMiniPlayer(prayer: Prayer, playlist: List<MiniPlayerEntry>, startIndex: Int) {
+        val view = LayoutInflater.from(activity).inflate(R.layout.dialog_mini_player, null)
+        val dialog = Dialog(activity).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setContentView(view)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+
+        val titleView = view.findViewById<TextView>(R.id.mini_player_title)
+        val closeBtn = view.findViewById<View>(R.id.mini_player_close)
+        val prevBtn = view.findViewById<View>(R.id.mini_player_prev)
+        val playBtn = view.findViewById<Button>(R.id.mini_player_play)
+        val nextBtn = view.findViewById<View>(R.id.mini_player_next)
+        val progressBar = view.findViewById<ProgressBar>(R.id.mini_player_progress)
+        val timeLabel = view.findViewById<TextView>(R.id.mini_player_time)
+        val volumeSeek = view.findViewById<SeekBar>(R.id.mini_player_volume)
+        val volumeLabel = view.findViewById<TextView>(R.id.mini_player_volume_label)
+        val allPrayers = view.findViewById<SwitchCompat>(R.id.mini_player_all_prayers)
+
+        var index = startIndex
+        var paused = false
+        val handler = Handler(Looper.getMainLooper())
+
+        fun formatClock(seconds: Int): String {
+            val m = seconds / 60
+            val s = seconds % 60
+            return "$m:${String.format(Locale.US, "%02d", s)}"
+        }
+
+        fun updateTimeAndProgress() {
+            if (player.isPreviewing) {
+                val progress = player.progress()
+                progressBar.progress = (progress * PROGRESS_MAX).toInt().coerceIn(0, PROGRESS_MAX)
+                timeLabel.text =
+                    formatClock((progress * PREVIEW_SECONDS).toInt()) + " / " +
+                        formatClock(PREVIEW_SECONDS)
+            } else {
+                progressBar.progress = 0
+                timeLabel.text = formatClock(0) + " / " + formatClock(PREVIEW_SECONDS)
             }
         }
+
+        fun refreshTransport() {
+            playBtn.text = activity.getString(
+                if (paused || !player.isPreviewing) R.string.player_play else R.string.player_pause
+            )
+        }
+
+        val progressTick = object : Runnable {
+            override fun run() {
+                updateTimeAndProgress()
+                if (player.isPreviewing) {
+                    handler.postDelayed(this, PROGRESS_TICK_MS)
+                } else {
+                    refreshTransport()
+                }
+            }
+        }
+
+        fun stopProgress() {
+            handler.removeCallbacks(progressTick)
+            progressBar.progress = 0
+            timeLabel.text = formatClock(0) + " / " + formatClock(PREVIEW_SECONDS)
+        }
+
+        fun startPreview() {
+            val spec = playlist[index].spec
+            paused = false
+            if (spec == null || spec.isSilent) {
+                // A picker entry or silence has no audio: stop any preview and show no progress.
+                player.stopPreview()
+                stopProgress()
+                return
+            }
+            player.preview(spec, PREVIEW_SECONDS, settings.volume, onError = ::showSoundPlayFailed)
+            handler.removeCallbacks(progressTick)
+            handler.post(progressTick)
+        }
+
+        fun updateTitle() {
+            val prayerName = activity.getString(prayerLabel(prayer))
+            titleView.text = activity.getString(R.string.player_sound_title) +
+                " — " + prayerName + " — " + playlist[index].label
+        }
+
+        fun selectIndex(newIndex: Int) {
+            index = ((newIndex % playlist.size) + playlist.size) % playlist.size
+            updateTitle()
+            player.stopPreview()
+            paused = false
+            startPreview()
+            refreshTransport()
+        }
+
+        fun togglePlay() {
+            if (player.isPreviewing) {
+                player.stopPreview()
+                paused = true
+                stopProgress()
+            } else {
+                val spec = playlist[index].spec
+                if (spec == null || spec.isSilent) return
+                paused = false
+                player.preview(spec, PREVIEW_SECONDS, settings.volume, onError = ::showSoundPlayFailed)
+                handler.removeCallbacks(progressTick)
+                handler.post(progressTick)
+            }
+            refreshTransport()
+        }
+
+        fun saveCurrent() {
+            val spec = playlist[index].spec
+            if (spec == null) {
+                // A picker entry never saves a mode: it hands off to the system picker, whose result
+                // is persisted through the shared soundPicker result path.
+                soundTargetPrayer = prayer
+                soundUsesDocument = index == playlist.size - 1
+                if (soundUsesDocument) launchSafely(documentPickerIntent())
+                else launchSafely(ringtonePickerIntent())
+                return
+            }
+            if (allPrayers.isChecked) {
+                for (p in Prayer.alarmOrder) settings.setSoundFor(p, spec)
+            } else {
+                settings.setSoundFor(prayer, spec)
+            }
+            rebuildSoon()
+            Toast.makeText(activity, R.string.player_save_sound, Toast.LENGTH_SHORT).show()
+        }
+
+        view.findViewById<View>(R.id.mini_player_save).setOnClickListener { saveCurrent() }
+        closeBtn.setOnClickListener {
+            handler.removeCallbacks(progressTick)
+            player.stopPreview()
+            if (dialog.isShowing) dialog.dismiss()
+        }
+        prevBtn.setOnClickListener { selectIndex(index - 1) }
+        playBtn.setOnClickListener { togglePlay() }
+        nextBtn.setOnClickListener { selectIndex(index + 1) }
+        dialog.setOnDismissListener {
+            handler.removeCallbacks(progressTick)
+            player.stopPreview()
+        }
+
+        // Volume slider: mirror the settings slider row's behavior exactly - alarm stream, -1 means
+        // "follow the device", and releasing the thumb re-applies the volume to the preview.
+        val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val maxVolume = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+        val initialVolume = settings.volume
+        volumeSeek.max = maxVolume
+        volumeSeek.progress =
+            if (initialVolume < 0f) maxVolume else (initialVolume * maxVolume).toInt().coerceIn(0, maxVolume)
+        volumeLabel.text = if (initialVolume < 0f) activity.getString(R.string.volume_device)
+        else activity.getString(R.string.percent_value, (initialVolume * 100).toInt())
+        volumeSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seek: SeekBar?, progress: Int, fromUser: Boolean) {
+                val ratio = progress.toFloat() / maxVolume
+                volumeLabel.text = activity.getString(R.string.volume_percent, progress)
+                settings.volume = if (progress >= maxVolume) -1f else ratio
+            }
+
+            override fun onStartTrackingTouch(seek: SeekBar?) = Unit
+
+            override fun onStopTrackingTouch(seek: SeekBar?) {
+                val spec = playlist[index].spec
+                if (spec != null && !spec.isSilent && !paused) {
+                    // Restart the current preview so the newly chosen volume takes effect.
+                    selectIndex(index)
+                }
+            }
+        })
+
+        allPrayers.isChecked = false // default off: save only for the opened prayer
+
+        updateTitle()
+        startPreview()
+        refreshTransport()
+        dialog.show()
     }
 
     private fun ringtonePickerIntent() = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
@@ -832,6 +1009,14 @@ class SettingsPanelController(
         const val STATE_LOCATION_PERMISSION_REQUEST_ID = "locationPermissionRequestId"
         const val STATE_SOUND_TARGET_PRAYER = "soundTargetPrayer"
         const val STATE_SOUND_USES_DOCUMENT = "soundUsesDocument"
+
+        /** The mini-player preview runs for this many seconds and the progress bar counts to it. */
+        const val PREVIEW_SECONDS = 8
+        /** Progress bar granularity: 1000 is smooth enough and avoids per-millisecond churn. */
+        const val PROGRESS_MAX = 1000
+        /** How often the progress bar repaints while a preview is playing. */
+        const val PROGRESS_TICK_MS = 200L
+
         val LOCATION_PERMISSIONS = arrayOf(
             android.Manifest.permission.ACCESS_FINE_LOCATION,
             android.Manifest.permission.ACCESS_COARSE_LOCATION

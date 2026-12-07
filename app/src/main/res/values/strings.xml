@@ -608,4 +608,21 @@
     <string name="report_mail_subject">Azangoo report: %1$s</string>
     <string name="report_privacy">Your report carries the app version, your phone model, and this app\'s prayer log for the last 48 hours. Nothing else is collected.</string>
     <string name="support_email">sbedmon1@gmail.com</string>
+
+    <!-- mini-player and per-prayer alerts -->
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_prev">Previous</string>
+    <string name="player_next">Next</string>
+    <string name="player_save_sound">Select &amp; save this sound</string>
+    <string name="player_all_prayers">All prayers</string>
+    <string name="player_sound_title">Sound</string>
+    <string name="vibrate_pattern">Vibrate pattern</string>
+    <string name="vibrate_pattern_none">None</string>
+    <string name="vibrate_pattern_short">Short</string>
+    <string name="vibrate_pattern_long">Long</string>
+    <string name="vibrate_pattern_pulse">Pulse</string>
+    <string name="sound_vibrate_only">Silent + vibrate</string>
+    <string name="flash">Flash</string>
+    <string name="flash_explained">Blink the torch every 3 seconds while the adhan plays</string>
 </resources>

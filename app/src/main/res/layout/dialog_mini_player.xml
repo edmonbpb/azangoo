@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mini-player: a compact surface opened from the settings "sound" row instead of the old single
+     choice list. It previews the selected bundled tone with play/pause, next/prev, a progress bar
+     and a volume slider, then "save this sound" persists the current selection without closing the
+     dialog. The close button in the title row is the only way to leave once saved. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mini_player_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/azSurface"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_margin">
+
+    <!-- title row: fixed prefix + prayer + current entry, with the dismiss button on the side -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/mini_player_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/mini_player_close"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="close"
+            android:gravity="center"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:text="\u2715"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <!-- transport row: previous / play-pause / next -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/screen_margin"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/mini_player_prev"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:text="@string/player_prev"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_caption" />
+
+        <Button
+            android:id="@+id/mini_player_play"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/screen_margin"
+            android:layout_marginEnd="@dimen/screen_margin"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:text="@string/player_play"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_caption" />
+
+        <Button
+            android:id="@+id/mini_player_next"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:text="@string/player_next"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_caption" />
+    </LinearLayout>
+
+    <!-- progress bar + elapsed / total time label -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/screen_margin"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ProgressBar
+            android:id="@+id/mini_player_progress"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="1000" />
+
+        <TextView
+            android:id="@+id/mini_player_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/screen_margin"
+            android:text="0:00 / 0:08"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="@dimen/text_caption" />
+    </LinearLayout>
+
+    <!-- volume slider: writes straight through to the alarm stream, like the settings slider row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/screen_margin"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/mini_player_volume_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/pref_volume"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_body" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <SeekBar
+                android:id="@+id/mini_player_volume"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/mini_player_volume_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- all-prayers switch: on = the saved sound applies to every prayer -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/screen_margin"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/player_all_prayers"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_body" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/mini_player_all_prayers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <!-- primary action: save the current selection and keep the dialog open -->
+    <Button
+        android:id="@+id/mini_player_save"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/screen_margin"
+        android:background="?attr/azButtonFilled"
+        android:minHeight="@dimen/button_height"
+        android:text="@string/player_save_sound"
+        android:textColor="?attr/azTextOnPrimary"
+        android:textSize="@dimen/text_body" />
+</LinearLayout>

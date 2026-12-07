@@ -18,16 +18,20 @@ import java.util.UUID
  */
 data class SoundSpec(val kind: Kind, val value: String = "") {
 
-    enum class Kind { BUNDLED, RINGTONE, FILE, SILENT }
+    enum class Kind { BUNDLED, RINGTONE, FILE, SILENT, VIBRATE_ONLY }
 
     fun encode(): String = when (kind) {
         Kind.BUNDLED -> "bundled:$value"
         Kind.RINGTONE -> "ringtone:$value"
         Kind.FILE -> "file:$value"
         Kind.SILENT -> "silent"
+        Kind.VIBRATE_ONLY -> "vibrateonly"
     }
 
-    val isSilent: Boolean get() = kind == Kind.SILENT
+    val isSilent: Boolean get() = kind == Kind.SILENT || kind == Kind.VIBRATE_ONLY
+
+    /** True when this spec plays no audio: the caller should skip the player and vibrate instead. */
+    val isVibrateOnly: Boolean get() = kind == Kind.VIBRATE_ONLY
 
     /** A stable id so RecyclerView can diff rows without comparing long URI strings. */
     val cacheKey: String get() = encode()
@@ -40,6 +44,9 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
         val BUNDLED_CHIME = SoundSpec(Kind.BUNDLED, "chime")
         val BUNDLED_BEEP = SoundSpec(Kind.BUNDLED, "beep")
         val SILENT = SoundSpec(Kind.SILENT)
+
+        /** "No audio, only vibrate" - a per-prayer mode, not a playlist entry. */
+        val VIBRATE_ONLY_SPEC = SoundSpec(Kind.VIBRATE_ONLY)
 
         /**
          * The picker entries, in display order: four recitations, two alert tones, SILENT last.
@@ -67,6 +74,7 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
          */
         fun decode(raw: String): SoundSpec = when {
             raw == "silent" -> SILENT
+            raw == "vibrateonly" -> VIBRATE_ONLY_SPEC
             raw.startsWith("bundled:") -> {
                 val asset = raw.removePrefix("bundled:")
                 bundledOptions.firstOrNull { it.kind == Kind.BUNDLED && it.value == asset }
@@ -147,5 +155,6 @@ object SoundResolver {
         SoundSpec.Kind.RINGTONE -> "ringtone"
         SoundSpec.Kind.FILE -> "file"
         SoundSpec.Kind.SILENT -> "silent"
+        SoundSpec.Kind.VIBRATE_ONLY -> "silent"
     }
 }

@@ -3,6 +3,9 @@ package com.azangoo.adhan.alarm
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -40,6 +43,13 @@ class AdhanService : Service() {
     private var currentPrayer: Prayer? = null
     private var currentEventId: Int = 0
     private var foregrounded = false
+
+    // Torch blink state. cameraId is resolved lazily on first use (it is a cheap query and may be
+    // needed only near the start of play), and null when no usable back camera exists.
+    private var flashCameraId: String? = null
+    private var torchOn = false
+    private val flashTask = Runnable { blinkTorch() }
+    private val flashFinishTask = Runnable { stopFlash(); finishUp(false) }
 
     override fun onCreate() {
         super.onCreate()
@@ -97,9 +107,27 @@ class AdhanService : Service() {
         currentPrayer = prayer
         currentEventId = eventId
         val spec = settings.soundFor(prayer)
+        if (spec.isVibrateOnly) {
+            // "Silent + vibrate": no audio at all, so there is no player callback that would ever
+            // finish the service. The outcome is SILENT (nothing played), but the chosen per-prayer
+            // vibrate and flash still run so the user is told the adhan arrived. With the flash on we
+            // keep the service up only for the blink's fixed max [FLASH_MAX_MS], then finish; with the
+            // flash off we can tear down immediately. A STOP arriving here cancels everything through
+            // [stopPlaying], and the flash's [flashFinishTask] is removed by [stopFlash] the same way
+            // the blink loop is.
+            runCatching { PrayerLog.record(this, prayer, PrayerOutcome.SILENT, "spec=vibrate-only") }
+            vibrateWithPattern(prayer)
+            if (SettingsStore.get(this).flashFor(prayer)) {
+                startFlashLoop(prayer)
+                mainHandler.postDelayed(flashFinishTask, FLASH_MAX_MS)
+            } else {
+                finishUp(false)
+            }
+            return
+        }
         if (spec.isSilent) {
             runCatching { PrayerLog.record(this, prayer, PrayerOutcome.SILENT, "spec=silent") }
-            if (settings.vibrate) vibrateOnce()
+            vibrateWithPattern(prayer)
             // A silent prayer still shows its alert; the alert is not ours to remove.
             finishUp(false)
             return
@@ -128,7 +156,8 @@ class AdhanService : Service() {
             finishUp(false)
             return
         }
-        if (settings.vibrate) vibrateOnce()
+        vibrateWithPattern(prayer)
+        startFlashLoop(prayer)
         runCatching { PrayerLog.record(this, prayer, PrayerOutcome.PLAYED) }
         // Belt-and-braces stop in case the media callback is never delivered by a buggy Go codec.
         // The player resolves the real length after prepare(), so this can only be timed once the
@@ -143,19 +172,103 @@ class AdhanService : Service() {
         publish(prayer, true, total)
     }
 
-    private fun vibrateOnce() {
+    /**
+     * Runs the vibrate for one prayer's adhan. Per-prayer override wins: when [SettingsStore.vibrateFor]
+     * is on, the prayer's chosen [SettingsStore.vibratePatternFor] selects the waveform. With the
+     * override off the old global [SettingsStore.vibrate] switch still applies a short pulse, so
+     * existing users keep today's behaviour. Never vibrates for NONE.
+     */
+    private fun vibrateWithPattern(prayer: Prayer) {
         val manager = getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator ?: return
+        val settings = SettingsStore.get(this)
+        val usePerPrayer = settings.vibrateFor(prayer)
+        val pattern = when {
+            usePerPrayer && settings.vibratePatternFor(prayer) == SettingsStore.VIBRATE_PULSE ->
+                longArrayOf(0, 300, 200, 300, 200, 600)
+            usePerPrayer && settings.vibratePatternFor(prayer) == SettingsStore.VIBRATE_LONG ->
+                longArrayOf(0, 1200)
+            usePerPrayer && settings.vibratePatternFor(prayer) != SettingsStore.VIBRATE_NONE ->
+                longArrayOf(0, 600)
+            !usePerPrayer && settings.vibrate -> longArrayOf(0, 600)
+            else -> return
+        }
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                manager.vibrate(android.os.VibrationEffect.createOneShot(600, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                manager.vibrate(
+                    android.os.VibrationEffect.createWaveform(pattern, -1)
+                )
             } else {
-                @Suppress("DEPRECATION") manager.vibrate(600)
+                @Suppress("DEPRECATION") manager.vibrate(pattern, -1)
             }
         }
     }
 
+    // ---- torch blink --------------------------------------------------------------------------
+
+    /**
+     * Whether the [android.Manifest.permission.CAMERA] grant needed for [CameraManager.setTorchMode]
+     * is present. Missing permission is not an error: the flash simply never starts, and sound and
+     * vibrate are unaffected.
+     */
+    private fun flashPermissionGranted(): Boolean =
+        checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    /** Id of the back (LENS_FACING_BACK) camera, or any camera when none is labelled back, else null. */
+    private fun backCameraId(): String? = runCatching {
+        val manager = getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return null
+        val ids = manager.cameraIdList
+        ids.firstOrNull {
+            runCatching {
+                manager.getCameraCharacteristics(it)
+                    .get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
+            }.getOrDefault(false)
+        } ?: ids.firstOrNull()
+    }.getOrNull()
+
+    /**
+     * Starts blinking the torch every 3s for [prayer]'s adhan. A no-op unless [SettingsStore.flashFor]
+     * is on, the CAMERA permission is granted and a back camera exists. Each blink turns the torch on
+     * briefly (250ms) then off, so the loop reads as a flash rather than a steady light.
+     */
+    private fun startFlashLoop(prayer: Prayer) {
+        if (!SettingsStore.get(this).flashFor(prayer)) return
+        if (!flashPermissionGranted()) return
+        val id = flashCameraId ?: backCameraId()?.also { flashCameraId = it } ?: return
+        if (torchOn) return
+        blinkTorch(id)
+    }
+
+    /** One 250ms torch blink, then reschedules itself 3s later; [stopFlash] breaks the chain. */
+    private fun blinkTorch(id: String) {
+        setTorch(id, true)
+        mainHandler.postDelayed({ setTorch(id, false) }, 250L)
+        mainHandler.removeCallbacks(flashTask)
+        mainHandler.postDelayed(flashTask, 3000L)
+    }
+
+    private fun blinkTorch() {
+        flashCameraId?.let { blinkTorch(it) }
+    }
+
+    private fun setTorch(id: String, on: Boolean) {
+        runCatching {
+            val manager = getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return
+            manager.setTorchMode(id, on)
+            torchOn = on
+        }
+    }
+
+    /** Stops the blink and the fixed-max finish, and turns the torch off. Safe when the loop never ran. */
+    private fun stopFlash() {
+        mainHandler.removeCallbacks(flashTask)
+        mainHandler.removeCallbacks(flashFinishTask)
+        flashCameraId?.let { setTorch(it, false) }
+        torchOn = false
+    }
+
     private fun stopPlaying() {
         mainHandler.removeCallbacks(safetyStopTask)
+        stopFlash()
         runCatching { player.stop() }
         finishUp(true)
     }
@@ -167,6 +280,7 @@ class AdhanService : Service() {
      */
     private fun finishUp(cancelAlert: Boolean) {
         mainHandler.removeCallbacks(safetyStopTask)
+        stopFlash()
         val prayer = currentPrayer ?: Prayer.FAJR
         val eventId = currentEventId
         currentPrayer = null
@@ -185,6 +299,7 @@ class AdhanService : Service() {
 
     override fun onDestroy() {
         mainHandler.removeCallbacksAndMessages(null)
+        stopFlash()
         runCatching { player.stop() }
         currentPrayer?.let { publish(it, false) }
         currentPrayer = null
@@ -232,6 +347,9 @@ class AdhanService : Service() {
 
     companion object {
         private const val TAG = "AdhanService"
+
+        /** Fixed max length of the torch blink for a no-audio (silent + vibrate) adhan. */
+        private const val FLASH_MAX_MS = 30_000L
 
         fun start(context: Context, prayer: Prayer, eventId: Int) {
             runCatching {

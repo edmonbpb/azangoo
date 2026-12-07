@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.View
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.appcompat.app.AppCompatActivity
@@ -183,6 +184,22 @@ class AdhanActivity : LocalizedActivity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() = stopEverything()
+
+    /**
+     * During a real (non-preview) adhan, the volume-down and power keys kill the whole alert
+     * (sound + vibrate + flash) exactly like the on-screen Stop button, because [stopEverything]
+     * stops the service that owns all three. Previews stay silent and manual, so they never
+     * interfere here.
+     */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val isRealAdhan = !preview
+        val isKillKey = keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_POWER
+        if (isRealAdhan && isKillKey) {
+            stopEverything()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)

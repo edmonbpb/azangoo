@@ -124,7 +124,8 @@ class AdhanPlayer(context: Context) {
                     val uri = SoundResolver.uriOf(spec) ?: throw IllegalStateException("no uri")
                     media.setDataSource(appContext, uri)
                 }
-                SoundSpec.Kind.SILENT -> throw IllegalStateException("silent")
+                SoundSpec.Kind.SILENT, SoundSpec.Kind.VIBRATE_ONLY ->
+                    throw IllegalStateException("no audio for this spec")
             }
             return media
         } catch (error: Exception) {

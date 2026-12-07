@@ -43,6 +43,14 @@ class SoundSpecTest {
         }
     }
 
+    @Test fun vibrateOnlyModeRoundTripsAndCountsAsSilent() {
+        val encoded = SoundSpec.VIBRATE_ONLY_SPEC.encode()
+        assertEquals("vibrateonly", encoded)
+        assertEquals(SoundSpec.VIBRATE_ONLY_SPEC, SoundSpec.decode(encoded))
+        assertTrue("a vibrate-only adhan must be treated as silent (no audio)", SoundSpec.VIBRATE_ONLY_SPEC.isSilent)
+        assertTrue("and must be flagged as vibrate-only", SoundSpec.VIBRATE_ONLY_SPEC.isVibrateOnly)
+    }
+
     @Test fun aChoiceWhoseTrackWasRemovedFallsBackToTheDefaultCall() {
         for (legacy in listOf(
             "bundled:azan_sib_07",

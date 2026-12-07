@@ -569,4 +569,21 @@
     <string name="report_mail_subject">گزارش آذان‌گو: %1$s</string>
     <string name="report_privacy">همراه گزارش، نسخهٔ برنامه، مدل گوشی و سابقهٔ ۴۸ ساعتهٔ اذان‌های همین برنامه می‌رود. چیز دیگری جمع نمی‌شود.</string>
     <string name="support_email">sbedmon1@gmail.com</string>
+
+    <!-- پخش‌کنندهٔ کوچک و هشدارهای هر نماز -->
+    <string name="player_play">پخش</string>
+    <string name="player_pause">توقف</string>
+    <string name="player_prev">قبلی</string>
+    <string name="player_next">بعدی</string>
+    <string name="player_save_sound">انتخاب و ذخیرهٔ همین صدا</string>
+    <string name="player_all_prayers">برای همهٔ اوقات</string>
+    <string name="player_sound_title">صدا</string>
+    <string name="vibrate_pattern">نوع ویبره</string>
+    <string name="vibrate_pattern_none">بدون</string>
+    <string name="vibrate_pattern_short">کوتاه</string>
+    <string name="vibrate_pattern_long">بلند</string>
+    <string name="vibrate_pattern_pulse">پالس</string>
+    <string name="sound_vibrate_only">بی‌صدا + ویبره</string>
+    <string name="flash">فلاش</string>
+    <string name="flash_explained">هنگام اذان هر ۳ ثانیه چراغ‌قوه را چشمک بزن</string>
 </resources>
