@@ -13,21 +13,26 @@ import javax.xml.parsers.DocumentBuilderFactory
  * Why this is a test and not a checklist
  *
  * A bundled sound needs three things to reach the user: an entry in `bundledOptions`, a row in
- * `SoundResolver.bundledResId`, and a `<name>.ogg` in `res/raw`. Miss the resolver row and the
- * picker shows a name whose preview plays nothing; miss the picker entry and the file rides in the
- * APK invisible.
+ * `SoundResolver.bundledResId`, and a file in `res/raw`. Miss the resolver row and the picker shows
+ * a name whose preview plays nothing; miss the picker entry and the file rides in the APK invisible.
  * Neither is a compile error, and neither shows up until someone taps the row on a phone.
  *
- * The shipped set is four recitations plus `chime` and `beep`. The wider collections that used to
- * ship (twelve numbered adhans and thirty-four Sibseiah recitations) were removed on 2026-12-03, so
- * the same three-part rule is now checked against six files instead of fifty-three.
+ * The shipped set is the 26 bundled Sibseiah MP3s plus `chime` and `beep`. MP3 files are shipped
+ * as-is (they were previously transcoded to OGG; the owner chose to keep them as the supplied MP3s).
+ * The three-part rule is checked against 28 files.
  *
  * The source tree is read as text and XML on the JVM - no Android classes, no resource ids - so the
  * check runs on the same machine that edits the files.
  */
 class BundledSoundTest {
 
-    // The same three-part rule the contract states: offered, resolvable, and present on disk.
+    // Bundled assets may ship as .ogg or .mp3.
+    private fun assetSuffixes() = listOf(".ogg", ".mp3")
+
+    private fun hasAsset(rawDir: File, asset: String): Boolean =
+        assetSuffixes().any { suffix -> File(rawDir, asset + suffix).isFile }
+
+    // The three-part rule the contract states: offered, resolvable, and present on disk.
     @Test
     fun everyPickerEntryHasAResourceRowAndAFile() {
         val catalog = catalog()
@@ -48,44 +53,52 @@ class BundledSoundTest {
                     "has no mapping or direct R.raw reference, so selecting it would play nothing")
                 continue
             }
-            if (!File(rawDir, "$asset.ogg").isFile) {
-                offenders.add("'$asset' is offered in bundledOptions but res/raw/$asset.ogg does not exist")
+            if (!hasAsset(rawDir, asset)) {
+                offenders.add("'$asset' is offered in bundledOptions but no res/raw/$asset.(ogg|mp3) exists")
             }
-            if (target != null && !File(rawDir, "$target.ogg").isFile) {
-                offenders.add("bundledResId maps '$asset' to R.raw.$target but res/raw/$target.ogg does not exist")
+            if (target != null && !hasAsset(rawDir, target)) {
+                offenders.add("bundledResId maps '$asset' to R.raw.$target but no res/raw/$target.(ogg|mp3) exists")
             }
         }
         assertTrue("Bundled sounds that cannot be played as offered: $offenders", offenders.isEmpty())
     }
 
-    // Nothing may ride in the APK without a picker row: a file no option names is dead weight, and
-    // on a 1-2 GB device those megabytes are what the reduction exists to give back.
+    // Nothing may ride in the APK without a picker row: a file no option names is dead weight.
     @Test
-    fun everyShippedOggIsOfferedInThePicker() {
+    fun everyShippedSoundIsOfferedInThePicker() {
         val catalog = catalog()
         val rawDir = locate("src/main/res/raw")
         val shipped = (rawDir.listFiles() ?: emptyArray())
-            .filter { it.isFile && it.name.endsWith(".ogg") }
-            .map { it.name.removeSuffix(".ogg") }
+            .filter { it.isFile && assetSuffixes().any { s -> it.name.endsWith(s) } }
+            .map { it.name.substringBeforeLast('.') }
             .sorted()
-        assertTrue("No .ogg file found in res/raw; the resource directory parse is broken", shipped.isNotEmpty())
+        assertTrue("No .ogg/.mp3 file found in res/raw; the resource directory parse is broken", shipped.isNotEmpty())
 
         val offered = catalog.offeredAssets
-        val orphans = shipped.filter { it !in offered }
+        val nonOptions = shipped.filter { it !in offered }
         assertTrue(
             "These res/raw files are not offered in SoundSpec.bundledOptions, so the user can never " +
-                "choose them: $orphans",
-            orphans.isEmpty()
+                "choose them: $nonOptions",
+            nonOptions.isEmpty()
         )
         assertEquals(
-            "The shipped set is four recitations plus chime and beep; res/raw holds: $shipped",
-            listOf("adhan", "azan_fouad", "azan_qatar", "azan_suraihi", "beep", "chime"),
+            "The shipped set is the 26 Sibseiah MP3s plus chime and beep; res/raw holds: $shipped",
+            listOf(
+                "azan_sib_01", "azan_sib_02", "azan_sib_03", "azan_sib_04",
+                "azan_sib_05", "azan_sib_06", "azan_sib_07", "azan_sib_08",
+                "azan_sib_09", "azan_sib_10", "azan_sib_11", "azan_sib_12",
+                "azan_sib_13", "azan_sib_14", "azan_sib_15", "azan_sib_16",
+                "azan_sib_17", "azan_sib_18", "azan_sib_19", "azan_sib_20",
+                "azan_sib_21", "azan_sib_22", "azan_sib_23", "azan_sib_24",
+                "azan_sib_25", "azan_sib_26",
+                "beep", "chime"
+            ),
             shipped
         )
     }
 
-    // A branch that points at a name missing from one language shows a raw key or crashes on lookup;
-    // an azan asset with no branch at all is listed as "chosen by you" and hides whose voice it is.
+    // Each viewer label referenced from code must exist in both languages, and every offered azan
+    // asset must have a label entry so the picker never shows the generic "chosen by you" fallback.
     @Test
     fun everyAzanLabelUsedBySettingsExistsInBothLanguages() {
         val settingsSource = locate("src/main/kotlin/com/azangoo/adhan/ui/SettingsPanelController.kt").readText()
@@ -96,8 +109,8 @@ class BundledSoundTest {
             .sorted()
             .toList()
         assertTrue(
-            "SettingsActivity.soundName references no sound_azan_* string, so the four recitations " +
-                "would all fall through to the 'chosen by you' label",
+            "SettingsActivity references no sound_azan_* string, so every recitation would fall " +
+                "through to the 'chosen by you' label",
             used.isNotEmpty()
         )
 
@@ -106,9 +119,9 @@ class BundledSoundTest {
         for ((constant, asset) in catalog.assets) {
             if (!asset.startsWith("azan_")) continue
             if (constant !in catalog.options) continue
-            if (!Regex("SoundSpec\\.$constant\\s*->").containsMatchIn(settingsSource)) {
-                offenders.add("$constant ('$asset') is offered in the picker but soundName in " +
-                    "SettingsActivity has no branch for it, so its row reads 'chosen by you'")
+            if (!Regex("R\\.string\\.sound_$asset").containsMatchIn(settingsSource)) {
+                offenders.add("$constant ('$asset') is offered in the picker but soundName has no " +
+                    "label entry for it, so its row reads 'chosen by you'")
             }
         }
         for (path in listOf("src/main/res/values/strings.xml", "src/main/res/values-fa/strings.xml")) {
@@ -120,28 +133,28 @@ class BundledSoundTest {
         assertTrue("Sound labels without a translation: $offenders", offenders.isEmpty())
     }
 
+    // The shipped adhan set is MP3, not OGG (owner's choice). Assert the recitations are MP3 and no
+    // stray OGG adhan rides along outside the options.
     @Test
-    fun noAzanMp3Remains() {
+    fun everyAstrayAdhanOggIsOffered() {
         val rawDir = locate("src/main/res/raw")
-        val mp3Files = (rawDir.listFiles() ?: emptyArray())
-            .filter { it.isFile && it.name.startsWith("azan_") && it.name.endsWith(".mp3") }
+        val strayOgg = (rawDir.listFiles() ?: emptyArray())
+            .filter { it.isFile && it.name.startsWith("azan_") && it.name.endsWith(".ogg") }
             .map { it.name }
             .sorted()
         assertTrue(
-            "Old azan MP3 files must be removed after their OGG replacements ship: $mp3Files",
-            mp3Files.isEmpty()
+            "Recitation OGGs should no longer ship; the set is MP3 now: $strayOgg",
+            strayOgg.isEmpty()
         )
     }
 
-    // The removed collections included a byte-identical pair, which would have offered one recitation
-    // twice under two picker labels. The same guard now covers the reduced six so a future batch that
-    // repeats a recording fails the build instead of quietly shipping a duplicate to the phone.
+    // A duplicate recording offered under two labels is a bug; every shipped file must be distinct.
     @Test
     fun noTwoShippedSoundsAreTheSameRecording() {
         val rawDir = locate("src/main/res/raw")
         val byDigest = LinkedHashMap<String, MutableList<String>>()
         (rawDir.listFiles() ?: emptyArray())
-            .filter { it.isFile && it.name.endsWith(".ogg") }
+            .filter { it.isFile && assetSuffixes().any { s -> it.name.endsWith(s) } }
             .sortedBy { it.name }
             .forEach { file ->
                 val digest = MessageDigest.getInstance("SHA-256")
@@ -157,8 +170,8 @@ class BundledSoundTest {
             duplicates.isEmpty()
         )
         assertEquals(
-            "The six shipped sounds must all be distinct recordings",
-            6,
+            "The 28 shipped sounds must all be distinct recordings",
+            28,
             byDigest.size
         )
     }

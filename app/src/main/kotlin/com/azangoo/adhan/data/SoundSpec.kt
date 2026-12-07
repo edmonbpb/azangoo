@@ -37,10 +37,34 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
     val cacheKey: String get() = encode()
 
     companion object {
-        val BUNDLED_ADHAN = SoundSpec(Kind.BUNDLED, "adhan")
-        val BUNDLED_AZAN_QATAR = SoundSpec(Kind.BUNDLED, "azan_qatar")
-        val BUNDLED_AZAN_SURAIHI = SoundSpec(Kind.BUNDLED, "azan_suraihi")
-        val BUNDLED_AZAN_FOUAD = SoundSpec(Kind.BUNDLED, "azan_fouad")
+        /** The default call. Re-pointed to the first Sibseiah recitation, the new bundled default. */
+        val BUNDLED_ADHAN = SoundSpec(Kind.BUNDLED, "azan_sib_01")
+        val BUNDLED_AZAN_SIB_01 = SoundSpec(Kind.BUNDLED, "azan_sib_01")
+        val BUNDLED_AZAN_SIB_02 = SoundSpec(Kind.BUNDLED, "azan_sib_02")
+        val BUNDLED_AZAN_SIB_03 = SoundSpec(Kind.BUNDLED, "azan_sib_03")
+        val BUNDLED_AZAN_SIB_04 = SoundSpec(Kind.BUNDLED, "azan_sib_04")
+        val BUNDLED_AZAN_SIB_05 = SoundSpec(Kind.BUNDLED, "azan_sib_05")
+        val BUNDLED_AZAN_SIB_06 = SoundSpec(Kind.BUNDLED, "azan_sib_06")
+        val BUNDLED_AZAN_SIB_07 = SoundSpec(Kind.BUNDLED, "azan_sib_07")
+        val BUNDLED_AZAN_SIB_08 = SoundSpec(Kind.BUNDLED, "azan_sib_08")
+        val BUNDLED_AZAN_SIB_09 = SoundSpec(Kind.BUNDLED, "azan_sib_09")
+        val BUNDLED_AZAN_SIB_10 = SoundSpec(Kind.BUNDLED, "azan_sib_10")
+        val BUNDLED_AZAN_SIB_11 = SoundSpec(Kind.BUNDLED, "azan_sib_11")
+        val BUNDLED_AZAN_SIB_12 = SoundSpec(Kind.BUNDLED, "azan_sib_12")
+        val BUNDLED_AZAN_SIB_13 = SoundSpec(Kind.BUNDLED, "azan_sib_13")
+        val BUNDLED_AZAN_SIB_14 = SoundSpec(Kind.BUNDLED, "azan_sib_14")
+        val BUNDLED_AZAN_SIB_15 = SoundSpec(Kind.BUNDLED, "azan_sib_15")
+        val BUNDLED_AZAN_SIB_16 = SoundSpec(Kind.BUNDLED, "azan_sib_16")
+        val BUNDLED_AZAN_SIB_17 = SoundSpec(Kind.BUNDLED, "azan_sib_17")
+        val BUNDLED_AZAN_SIB_18 = SoundSpec(Kind.BUNDLED, "azan_sib_18")
+        val BUNDLED_AZAN_SIB_19 = SoundSpec(Kind.BUNDLED, "azan_sib_19")
+        val BUNDLED_AZAN_SIB_20 = SoundSpec(Kind.BUNDLED, "azan_sib_20")
+        val BUNDLED_AZAN_SIB_21 = SoundSpec(Kind.BUNDLED, "azan_sib_21")
+        val BUNDLED_AZAN_SIB_22 = SoundSpec(Kind.BUNDLED, "azan_sib_22")
+        val BUNDLED_AZAN_SIB_23 = SoundSpec(Kind.BUNDLED, "azan_sib_23")
+        val BUNDLED_AZAN_SIB_24 = SoundSpec(Kind.BUNDLED, "azan_sib_24")
+        val BUNDLED_AZAN_SIB_25 = SoundSpec(Kind.BUNDLED, "azan_sib_25")
+        val BUNDLED_AZAN_SIB_26 = SoundSpec(Kind.BUNDLED, "azan_sib_26")
         val BUNDLED_CHIME = SoundSpec(Kind.BUNDLED, "chime")
         val BUNDLED_BEEP = SoundSpec(Kind.BUNDLED, "beep")
         val SILENT = SoundSpec(Kind.SILENT)
@@ -49,19 +73,37 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
         val VIBRATE_ONLY_SPEC = SoundSpec(Kind.VIBRATE_ONLY)
 
         /**
-         * The picker entries, in display order: four recitations, two alert tones, SILENT last.
-         *
-         * Four is deliberate. The app ships one default call, three alternative recitations and two
-         * short alert tones, so `res/raw` stays around 1.5 MB and the release APK fits comfortably
-         * on a 1-2 GB device. The wider collections this list used to offer (twelve numbered adhans
-         * and thirty-four Sibseiah recitations) added tens of megabytes for choices most users never
-         * opened, so they are no longer shipped.
+         * The picker entries, in display order: the 26 Sibseiah recitations, the two short alert
+         * tones, then SILENT. The recitations are the low-bitrate MP3 the user supplies, so they are
+         * bundled as-is rather than transcoded.
          */
         val bundledOptions = listOf(
-            BUNDLED_ADHAN,
-            BUNDLED_AZAN_QATAR,
-            BUNDLED_AZAN_SURAIHI,
-            BUNDLED_AZAN_FOUAD,
+            BUNDLED_AZAN_SIB_01,
+            BUNDLED_AZAN_SIB_02,
+            BUNDLED_AZAN_SIB_03,
+            BUNDLED_AZAN_SIB_04,
+            BUNDLED_AZAN_SIB_05,
+            BUNDLED_AZAN_SIB_06,
+            BUNDLED_AZAN_SIB_07,
+            BUNDLED_AZAN_SIB_08,
+            BUNDLED_AZAN_SIB_09,
+            BUNDLED_AZAN_SIB_10,
+            BUNDLED_AZAN_SIB_11,
+            BUNDLED_AZAN_SIB_12,
+            BUNDLED_AZAN_SIB_13,
+            BUNDLED_AZAN_SIB_14,
+            BUNDLED_AZAN_SIB_15,
+            BUNDLED_AZAN_SIB_16,
+            BUNDLED_AZAN_SIB_17,
+            BUNDLED_AZAN_SIB_18,
+            BUNDLED_AZAN_SIB_19,
+            BUNDLED_AZAN_SIB_20,
+            BUNDLED_AZAN_SIB_21,
+            BUNDLED_AZAN_SIB_22,
+            BUNDLED_AZAN_SIB_23,
+            BUNDLED_AZAN_SIB_24,
+            BUNDLED_AZAN_SIB_25,
+            BUNDLED_AZAN_SIB_26,
             BUNDLED_CHIME,
             BUNDLED_BEEP,
             SILENT
@@ -107,12 +149,34 @@ data class SoundSpec(val kind: Kind, val value: String = "") {
  */
 object SoundResolver {
 
-    /** The six files that actually ship in res/raw, one row per asset key. */
+    /** The files that actually ship in res/raw, one row per asset key. */
     private val table = mapOf(
-        "adhan" to com.azangoo.adhan.R.raw.adhan,
-        "azan_qatar" to com.azangoo.adhan.R.raw.azan_qatar,
-        "azan_suraihi" to com.azangoo.adhan.R.raw.azan_suraihi,
-        "azan_fouad" to com.azangoo.adhan.R.raw.azan_fouad,
+        "azan_sib_01" to com.azangoo.adhan.R.raw.azan_sib_01,
+        "azan_sib_02" to com.azangoo.adhan.R.raw.azan_sib_02,
+        "azan_sib_03" to com.azangoo.adhan.R.raw.azan_sib_03,
+        "azan_sib_04" to com.azangoo.adhan.R.raw.azan_sib_04,
+        "azan_sib_05" to com.azangoo.adhan.R.raw.azan_sib_05,
+        "azan_sib_06" to com.azangoo.adhan.R.raw.azan_sib_06,
+        "azan_sib_07" to com.azangoo.adhan.R.raw.azan_sib_07,
+        "azan_sib_08" to com.azangoo.adhan.R.raw.azan_sib_08,
+        "azan_sib_09" to com.azangoo.adhan.R.raw.azan_sib_09,
+        "azan_sib_10" to com.azangoo.adhan.R.raw.azan_sib_10,
+        "azan_sib_11" to com.azangoo.adhan.R.raw.azan_sib_11,
+        "azan_sib_12" to com.azangoo.adhan.R.raw.azan_sib_12,
+        "azan_sib_13" to com.azangoo.adhan.R.raw.azan_sib_13,
+        "azan_sib_14" to com.azangoo.adhan.R.raw.azan_sib_14,
+        "azan_sib_15" to com.azangoo.adhan.R.raw.azan_sib_15,
+        "azan_sib_16" to com.azangoo.adhan.R.raw.azan_sib_16,
+        "azan_sib_17" to com.azangoo.adhan.R.raw.azan_sib_17,
+        "azan_sib_18" to com.azangoo.adhan.R.raw.azan_sib_18,
+        "azan_sib_19" to com.azangoo.adhan.R.raw.azan_sib_19,
+        "azan_sib_20" to com.azangoo.adhan.R.raw.azan_sib_20,
+        "azan_sib_21" to com.azangoo.adhan.R.raw.azan_sib_21,
+        "azan_sib_22" to com.azangoo.adhan.R.raw.azan_sib_22,
+        "azan_sib_23" to com.azangoo.adhan.R.raw.azan_sib_23,
+        "azan_sib_24" to com.azangoo.adhan.R.raw.azan_sib_24,
+        "azan_sib_25" to com.azangoo.adhan.R.raw.azan_sib_25,
+        "azan_sib_26" to com.azangoo.adhan.R.raw.azan_sib_26,
         "chime" to com.azangoo.adhan.R.raw.chime,
         "beep" to com.azangoo.adhan.R.raw.beep
     )

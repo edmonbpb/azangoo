@@ -40,46 +40,26 @@
             android:textSize="@dimen/text_body" />
     </LinearLayout>
 
-    <!-- transport row: previous / play-pause / next -->
-    <LinearLayout
+    <!-- scrollable list of every bundled sound: tap one to preview it in full -->
+    <ListView
+        android:id="@+id/mini_player_list"
+        android:layout_width="match_parent"
+        android:layout_height="280dp"
+        android:layout_marginTop="@dimen/screen_margin"
+        android:divider="?android:attr/listDivider"
+        android:drawSelectorOnTop="false" />
+
+    <!-- play / pause transport -->
+    <Button
+        android:id="@+id/mini_player_play"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/screen_margin"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/mini_player_prev"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/azButton"
-            android:minHeight="@dimen/button_height"
-            android:text="@string/player_prev"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="@dimen/text_caption" />
-
-        <Button
-            android:id="@+id/mini_player_play"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/screen_margin"
-            android:layout_marginEnd="@dimen/screen_margin"
-            android:background="?attr/azButton"
-            android:minHeight="@dimen/button_height"
-            android:text="@string/player_play"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="@dimen/text_caption" />
-
-        <Button
-            android:id="@+id/mini_player_next"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/azButton"
-            android:minHeight="@dimen/button_height"
-            android:text="@string/player_next"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="@dimen/text_caption" />
-    </LinearLayout>
+        android:background="?attr/azButton"
+        android:minHeight="@dimen/button_height"
+        android:text="@string/player_play"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="@dimen/text_caption" />
 
     <!-- progress bar + elapsed / total time label -->
     <LinearLayout

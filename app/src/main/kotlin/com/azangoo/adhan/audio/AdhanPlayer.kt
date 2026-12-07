@@ -136,6 +136,8 @@ class AdhanPlayer(context: Context) {
 
     /**
      * A short, focus-free preview for the settings screen.
+     * @param seconds >0 caps the preview at that length; 0 or negative plays the file to its real
+     *   end (the [MediaPlayer] stops on its own completion, and the post delay is only a failsafe).
      * @param volumeOverride 0..1, or a negative value to follow the current stream volume.
      * @param onError called when playback fails asynchronously after this method returns.
      * @return true only when the preview was built, prepared and started successfully.
@@ -162,8 +164,20 @@ class AdhanPlayer(context: Context) {
             media.prepare()
             media.start()
             startedAt = SystemClock.elapsedRealtime()
-            maxSeconds = seconds
-            mainHandler.postDelayed(previewStopTask, seconds * 1000L)
+            if (seconds > 0) {
+                maxSeconds = seconds
+                lastPlaybackSeconds = seconds
+                mainHandler.postDelayed(previewStopTask, seconds * 1000L)
+            } else {
+                // Play to the file's real end; onCompletion frees the player. Only the duration is
+                // used to crop the progress bar and to schedule a failsafe stop well past the end.
+                val durationMs = (runCatching { media.duration }.getOrDefault(0).toLong())
+                    .takeIf { it > 0L } ?: FULL_PREVIEW_FAILSAKE_MS
+                val secondsCount = (durationMs / 1000L).toInt().coerceAtLeast(1)
+                maxSeconds = secondsCount
+                lastPlaybackSeconds = secondsCount
+                mainHandler.postDelayed(previewStopTask, durationMs + FAILSAFE_PREVIEW_SLACK_MS)
+            }
             true
         } catch (error: Exception) {
             releasePreview()
@@ -285,5 +299,11 @@ class AdhanPlayer(context: Context) {
 
     companion object {
         private const val FADE_SECONDS = 2
+
+        /** Failsafe cap when a play-to-end preview cannot report a real duration. */
+        private const val FULL_PREVIEW_FAILSAKE_MS = 15 * 60 * 1000L
+
+        /** Padding added on top of a real duration for the play-to-end failsafe stop. */
+        private const val FAILSAFE_PREVIEW_SLACK_MS = 2_000L
     }
 }

@@ -157,10 +157,6 @@
     <string name="percent_value">%1$d%%</string>
 
     <!-- sounds -->
-    <string name="sound_adhan">Bundled Adhan (Nasser al-Qatami)</string>
-    <string name="sound_azan_qatar">Adhan from Doha, Qatar (Fajr)</string>
-    <string name="sound_azan_suraihi">Adhan — Abdulmajid al-Suraihi</string>
-    <string name="sound_azan_fouad">Adhan — Fouad Adan</string>
     <string name="sound_play_failed">This sound could not be played.</string>
     <string name="sound_chime">Chime</string>
     <string name="sound_beep">Beep</string>
@@ -612,8 +608,6 @@
     <!-- mini-player and per-prayer alerts -->
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
-    <string name="player_prev">Previous</string>
-    <string name="player_next">Next</string>
     <string name="player_save_sound">Select &amp; save this sound</string>
     <string name="player_all_prayers">All prayers</string>
     <string name="player_sound_title">Sound</string>
@@ -626,4 +620,30 @@
     <string name="sound_vibrate_only">Silent + vibrate</string>
     <string name="flash">Flash</string>
     <string name="flash_explained">Blink the torch every 3 seconds while the adhan plays</string>
+    <string name="sound_azan_sib_01">Hassan Rezaian</string>
+    <string name="sound_azan_sib_02">Hossein Sabahdel</string>
+    <string name="sound_azan_sib_03">Hossein Karami</string>
+    <string name="sound_azan_sib_04">Hossein-Ali Sharif</string>
+    <string name="sound_azan_sib_05">Ragheb Mostafa Ghalwash</string>
+    <string name="sound_azan_sib_06">Rahim Khaki</string>
+    <string name="sound_azan_sib_07">Rahim Moazzenzadeh Ardabili</string>
+    <string name="sound_azan_sib_08">Rouhollah Kazemzadeh (Entezar)</string>
+    <string name="sound_azan_sib_09">Saeed Tousi 1 - Hejaz</string>
+    <string name="sound_azan_sib_10">Saeed Tousi 2 - Rast</string>
+    <string name="sound_azan_sib_11">Salim Moazzenzadeh Ardabili 2</string>
+    <string name="sound_azan_sib_12">Seyyed Mohsen Khoddam Hosseini</string>
+    <string name="sound_azan_sib_13">Seyyed Motawalli Abdol-Aal</string>
+    <string name="sound_azan_sib_14">Abbas Salimi</string>
+    <string name="sound_azan_sib_15">Abdolhassan Mohammadpour</string>
+    <string name="sound_azan_sib_16">Ali Ghasemabadi</string>
+    <string name="sound_azan_sib_17">Ghasem Raziei</string>
+    <string name="sound_azan_sib_18">Mohammad Aghati 1</string>
+    <string name="sound_azan_sib_19">Mohammad Tawkhi</string>
+    <string name="sound_azan_sib_20">Mohammad Ghaffari</string>
+    <string name="sound_azan_sib_21">Mohammad Mahdi Kalantar</string>
+    <string name="sound_azan_sib_22">Mohammad-Hossein Abouzeyd</string>
+    <string name="sound_azan_sib_23">Mohammad-Hossein Sabzeali</string>
+    <string name="sound_azan_sib_24">Mohammad-Abdolwahhab Tantawi</string>
+    <string name="sound_azan_sib_25">Morteza Sadat Fatemi</string>
+    <string name="sound_azan_sib_26">Karim Mansouri</string>
 </resources>

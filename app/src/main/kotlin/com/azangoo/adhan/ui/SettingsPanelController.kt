@@ -17,9 +17,11 @@ import android.os.Vibrator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.Window
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CompoundButton
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.TextView
@@ -584,7 +586,7 @@ class SettingsPanelController(
     private fun pickSound(prayer: Prayer) {
         val stored = settings.soundFor(prayer)
         val playlist = buildSoundPlaylist()
-        val current = playlist.indexOfFirst { it.spec != null && it.spec.cacheKey == stored.cacheKey }
+        val current = playlist.indexOfFirst { it.spec.cacheKey == stored.cacheKey }
             .let { if (it < 0) 0 else it }
         showMiniPlayer(prayer, playlist, current)
     }
@@ -609,9 +611,8 @@ class SettingsPanelController(
 
         val titleView = view.findViewById<TextView>(R.id.mini_player_title)
         val closeBtn = view.findViewById<View>(R.id.mini_player_close)
-        val prevBtn = view.findViewById<View>(R.id.mini_player_prev)
         val playBtn = view.findViewById<Button>(R.id.mini_player_play)
-        val nextBtn = view.findViewById<View>(R.id.mini_player_next)
+        val list = view.findViewById<ListView>(R.id.mini_player_list)
         val progressBar = view.findViewById<ProgressBar>(R.id.mini_player_progress)
         val timeLabel = view.findViewById<TextView>(R.id.mini_player_time)
         val volumeSeek = view.findViewById<SeekBar>(R.id.mini_player_volume)
@@ -631,10 +632,10 @@ class SettingsPanelController(
         fun updateTimeAndProgress() {
             if (player.isPreviewing) {
                 val progress = player.progress()
+                // Full-length preview: the total is the file's real length; short previews keep 8s.
+                val total = if (player.lastPlaybackSeconds > 0) player.lastPlaybackSeconds else PREVIEW_SECONDS
                 progressBar.progress = (progress * PROGRESS_MAX).toInt().coerceIn(0, PROGRESS_MAX)
-                timeLabel.text =
-                    formatClock((progress * PREVIEW_SECONDS).toInt()) + " / " +
-                        formatClock(PREVIEW_SECONDS)
+                timeLabel.text = formatClock((progress * total).toInt()) + " / " + formatClock(total)
             } else {
                 progressBar.progress = 0
                 timeLabel.text = formatClock(0) + " / " + formatClock(PREVIEW_SECONDS)
@@ -667,13 +668,14 @@ class SettingsPanelController(
         fun startPreview() {
             val spec = playlist[index].spec
             paused = false
-            if (spec == null || spec.isSilent) {
-                // A picker entry or silence has no audio: stop any preview and show no progress.
+            if (spec.isSilent) {
+                // Silence has no audio: stop any preview and show no progress.
                 player.stopPreview()
                 stopProgress()
                 return
             }
-            player.preview(spec, PREVIEW_SECONDS, settings.volume, onError = ::showSoundPlayFailed)
+            // seconds = -1 means play to the file's real end, not a fixed 8s preview.
+            player.preview(spec, -1, settings.volume, onError = ::showSoundPlayFailed)
             handler.removeCallbacks(progressTick)
             handler.post(progressTick)
         }
@@ -684,8 +686,9 @@ class SettingsPanelController(
                 " — " + prayerName + " — " + playlist[index].label
         }
 
-        fun selectIndex(newIndex: Int) {
-            index = ((newIndex % playlist.size) + playlist.size) % playlist.size
+        fun showIndex(newIndex: Int) {
+            index = newIndex
+            list.setItemChecked(index, true)
             updateTitle()
             player.stopPreview()
             paused = false
@@ -700,9 +703,9 @@ class SettingsPanelController(
                 stopProgress()
             } else {
                 val spec = playlist[index].spec
-                if (spec == null || spec.isSilent) return
+                if (spec.isSilent) return
                 paused = false
-                player.preview(spec, PREVIEW_SECONDS, settings.volume, onError = ::showSoundPlayFailed)
+                player.preview(spec, -1, settings.volume, onError = ::showSoundPlayFailed)
                 handler.removeCallbacks(progressTick)
                 handler.post(progressTick)
             }
@@ -711,15 +714,6 @@ class SettingsPanelController(
 
         fun saveCurrent() {
             val spec = playlist[index].spec
-            if (spec == null) {
-                // A picker entry never saves a mode: it hands off to the system picker, whose result
-                // is persisted through the shared soundPicker result path.
-                soundTargetPrayer = prayer
-                soundUsesDocument = index == playlist.size - 1
-                if (soundUsesDocument) launchSafely(documentPickerIntent())
-                else launchSafely(ringtonePickerIntent())
-                return
-            }
             if (allPrayers.isChecked) {
                 for (p in Prayer.alarmOrder) settings.setSoundFor(p, spec)
             } else {
@@ -735,13 +729,20 @@ class SettingsPanelController(
             player.stopPreview()
             if (dialog.isShowing) dialog.dismiss()
         }
-        prevBtn.setOnClickListener { selectIndex(index - 1) }
         playBtn.setOnClickListener { togglePlay() }
-        nextBtn.setOnClickListener { selectIndex(index + 1) }
         dialog.setOnDismissListener {
             handler.removeCallbacks(progressTick)
             player.stopPreview()
         }
+
+        // Scrollable list of every bundled sound; tapping one previews it in full.
+        list.choiceMode = ListView.CHOICE_MODE_SINGLE
+        list.adapter = ArrayAdapter(
+            activity,
+            android.R.layout.simple_list_item_single_choice,
+            playlist.map { it.label }
+        )
+        list.setOnItemClickListener { _, _, position, _ -> showIndex(position) }
 
         // Volume slider: mirror the settings slider row's behavior exactly - alarm stream, -1 means
         // "follow the device", and releasing the thumb re-applies the volume to the preview.
@@ -764,9 +765,9 @@ class SettingsPanelController(
 
             override fun onStopTrackingTouch(seek: SeekBar?) {
                 val spec = playlist[index].spec
-                if (spec != null && !spec.isSilent && !paused) {
+                if (!spec.isSilent && !paused) {
                     // Restart the current preview so the newly chosen volume takes effect.
-                    selectIndex(index)
+                    showIndex(index)
                 }
             }
         })
@@ -774,6 +775,7 @@ class SettingsPanelController(
         allPrayers.isChecked = false // default off: save only for the opened prayer
 
         updateTitle()
+        list.post { list.setItemChecked(index, true) }
         startPreview()
         refreshTransport()
         dialog.show()
@@ -1074,13 +1076,46 @@ class SettingsPanelController(
 
     private fun soundLabel(prayer: Prayer) = soundName(settings.soundFor(prayer))
 
+    /** The 26 Sibseiah recitation labels, indexed by the trailing number on their asset key. */
+    private val muadhinLabels = intArrayOf(
+        R.string.sound_azan_sib_01,
+        R.string.sound_azan_sib_02,
+        R.string.sound_azan_sib_03,
+        R.string.sound_azan_sib_04,
+        R.string.sound_azan_sib_05,
+        R.string.sound_azan_sib_06,
+        R.string.sound_azan_sib_07,
+        R.string.sound_azan_sib_08,
+        R.string.sound_azan_sib_09,
+        R.string.sound_azan_sib_10,
+        R.string.sound_azan_sib_11,
+        R.string.sound_azan_sib_12,
+        R.string.sound_azan_sib_13,
+        R.string.sound_azan_sib_14,
+        R.string.sound_azan_sib_15,
+        R.string.sound_azan_sib_16,
+        R.string.sound_azan_sib_17,
+        R.string.sound_azan_sib_18,
+        R.string.sound_azan_sib_19,
+        R.string.sound_azan_sib_20,
+        R.string.sound_azan_sib_21,
+        R.string.sound_azan_sib_22,
+        R.string.sound_azan_sib_23,
+        R.string.sound_azan_sib_24,
+        R.string.sound_azan_sib_25,
+        R.string.sound_azan_sib_26
+    )
+
     private fun soundName(spec: SoundSpec): String {
+        val asset = spec.value
+        if (spec.kind == SoundSpec.Kind.BUNDLED && asset.startsWith("azan_sib_")) {
+            val n = asset.removePrefix("azan_sib_").toIntOrNull()
+            if (n != null && n in 1..muadhinLabels.size) {
+                return activity.getString(muadhinLabels[n - 1])
+            }
+        }
         return activity.getString(
             when (spec) {
-                SoundSpec.BUNDLED_ADHAN -> R.string.sound_adhan
-                SoundSpec.BUNDLED_AZAN_QATAR -> R.string.sound_azan_qatar
-                SoundSpec.BUNDLED_AZAN_SURAIHI -> R.string.sound_azan_suraihi
-                SoundSpec.BUNDLED_AZAN_FOUAD -> R.string.sound_azan_fouad
                 SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
                 SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
                 SoundSpec.SILENT -> R.string.sound_silent

@@ -6,16 +6,25 @@ import org.junit.Test
 import java.util.Locale
 
 /**
- * The shipped set is four recitations plus two alert tones. These checks pin that contract: the
- * picker order is stable, a choice saved by an older build whose track is no longer shipped still
- * resolves to something audible, and no asset key depends on the default locale.
+ * The shipped set is the 26 Sibseiah recitations plus two alert tones. These checks pin that
+ * contract: the picker order is stable, a choice saved by an older build whose track is no longer
+ * shipped still resolves to something audible, and no asset key depends on the default locale.
  */
 class SoundSpecTest {
     private val recitations = listOf(
-        SoundSpec.BUNDLED_ADHAN,
-        SoundSpec.BUNDLED_AZAN_QATAR,
-        SoundSpec.BUNDLED_AZAN_SURAIHI,
-        SoundSpec.BUNDLED_AZAN_FOUAD
+        SoundSpec.BUNDLED_AZAN_SIB_01, SoundSpec.BUNDLED_AZAN_SIB_02,
+        SoundSpec.BUNDLED_AZAN_SIB_03, SoundSpec.BUNDLED_AZAN_SIB_04,
+        SoundSpec.BUNDLED_AZAN_SIB_05, SoundSpec.BUNDLED_AZAN_SIB_06,
+        SoundSpec.BUNDLED_AZAN_SIB_07, SoundSpec.BUNDLED_AZAN_SIB_08,
+        SoundSpec.BUNDLED_AZAN_SIB_09, SoundSpec.BUNDLED_AZAN_SIB_10,
+        SoundSpec.BUNDLED_AZAN_SIB_11, SoundSpec.BUNDLED_AZAN_SIB_12,
+        SoundSpec.BUNDLED_AZAN_SIB_13, SoundSpec.BUNDLED_AZAN_SIB_14,
+        SoundSpec.BUNDLED_AZAN_SIB_15, SoundSpec.BUNDLED_AZAN_SIB_16,
+        SoundSpec.BUNDLED_AZAN_SIB_17, SoundSpec.BUNDLED_AZAN_SIB_18,
+        SoundSpec.BUNDLED_AZAN_SIB_19, SoundSpec.BUNDLED_AZAN_SIB_20,
+        SoundSpec.BUNDLED_AZAN_SIB_21, SoundSpec.BUNDLED_AZAN_SIB_22,
+        SoundSpec.BUNDLED_AZAN_SIB_23, SoundSpec.BUNDLED_AZAN_SIB_24,
+        SoundSpec.BUNDLED_AZAN_SIB_25, SoundSpec.BUNDLED_AZAN_SIB_26
     )
 
     @Test fun bundledOptionsHaveCompleteStableOrder() {
@@ -27,9 +36,9 @@ class SoundSpecTest {
         assertEquals(expected, SoundSpec.bundledOptions)
     }
 
-    @Test fun exactlyFourRecitationsAreShipped() {
+    @Test fun exactlyTwentySixRecitationsAreShipped() {
         assertEquals(
-            "The picker must offer exactly the four shipped recitations",
+            "The picker must offer exactly the 26 shipped recitations",
             recitations,
             SoundSpec.bundledOptions.filter {
                 it.kind == SoundSpec.Kind.BUNDLED && it.value !in setOf("chime", "beep")
@@ -53,8 +62,10 @@ class SoundSpecTest {
 
     @Test fun aChoiceWhoseTrackWasRemovedFallsBackToTheDefaultCall() {
         for (legacy in listOf(
-            "bundled:azan_sib_07",
-            "bundled:azan_sib",
+            "bundled:adhan",
+            "bundled:azan_qatar",
+            "bundled:azan_suraihi",
+            "bundled:azan_fouad",
             "bundled:azan_04",
             "bundled:azan_12",
             "bundled:azan_harak"
@@ -72,7 +83,7 @@ class SoundSpecTest {
         try {
             Locale.setDefault(Locale("fa"))
             assertEquals(
-                listOf("adhan", "azan_qatar", "azan_suraihi", "azan_fouad"),
+                (1..26).map { index -> "azan_sib_%02d".format(Locale.US, index) },
                 recitations.map { it.value }
             )
         } finally {

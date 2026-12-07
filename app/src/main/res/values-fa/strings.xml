@@ -131,10 +131,6 @@
     <string name="stepper_increase">افزودن</string>
     <string name="percent_value">%1$d%%</string>
     <!-- sounds -->
-    <string name="sound_adhan">اذان همراه برنامه (ناصر القطامی)</string>
-    <string name="sound_azan_qatar">اذان فجر دوحه (قطر)</string>
-    <string name="sound_azan_suraihi">اذان عبدالمجید السریحی</string>
-    <string name="sound_azan_fouad">اذان فؤاد ادان</string>
     <string name="sound_play_failed">این صدا پخش نشد.</string>
     <string name="sound_chime">زنگ ملایم</string>
     <string name="sound_beep">بوق کوتاه</string>
@@ -573,8 +569,6 @@
     <!-- پخش‌کنندهٔ کوچک و هشدارهای هر نماز -->
     <string name="player_play">پخش</string>
     <string name="player_pause">توقف</string>
-    <string name="player_prev">قبلی</string>
-    <string name="player_next">بعدی</string>
     <string name="player_save_sound">انتخاب و ذخیرهٔ همین صدا</string>
     <string name="player_all_prayers">برای همهٔ اوقات</string>
     <string name="player_sound_title">صدا</string>
@@ -587,4 +581,30 @@
     <string name="sound_vibrate_only">بی‌صدا + ویبره</string>
     <string name="flash">فلاش</string>
     <string name="flash_explained">هنگام اذان هر ۳ ثانیه چراغ‌قوه را چشمک بزن</string>
+    <string name="sound_azan_sib_01">حسن رضائیان</string>
+    <string name="sound_azan_sib_02">حسین صبحدل</string>
+    <string name="sound_azan_sib_03">حسین کرمی</string>
+    <string name="sound_azan_sib_04">حسینعلی شریف</string>
+    <string name="sound_azan_sib_05">راغب مصطفی غلوش</string>
+    <string name="sound_azan_sib_06">رحیم خاکی</string>
+    <string name="sound_azan_sib_07">رحیم موذن زاده اردبیلی</string>
+    <string name="sound_azan_sib_08">روح الله کاظم زاده (اذان انتظار)</string>
+    <string name="sound_azan_sib_09">سعید طوسی 1 - حجاز</string>
+    <string name="sound_azan_sib_10">سعید طوسی 2 - رست</string>
+    <string name="sound_azan_sib_11">سلیم موذن زاده اردبیلی 2</string>
+    <string name="sound_azan_sib_12">سیدمحسن خدام حسینی</string>
+    <string name="sound_azan_sib_13">سید متولی عبدالعال</string>
+    <string name="sound_azan_sib_14">عباس سلیمی</string>
+    <string name="sound_azan_sib_15">عبدالحسن محمدپور</string>
+    <string name="sound_azan_sib_16">علی قاسم آبادی</string>
+    <string name="sound_azan_sib_17">قاسم رضیعی</string>
+    <string name="sound_azan_sib_18">محمد آقاتی 1</string>
+    <string name="sound_azan_sib_19">محمد طوخی</string>
+    <string name="sound_azan_sib_20">محمد غفاری</string>
+    <string name="sound_azan_sib_21">محمد مهدی کلانتر</string>
+    <string name="sound_azan_sib_22">محمدحسین أبوزید</string>
+    <string name="sound_azan_sib_23">محمدحسین سبزعلی</string>
+    <string name="sound_azan_sib_24">محمدعبدالوهاب طنطاوی</string>
+    <string name="sound_azan_sib_25">مرتضی سادات فاطمی</string>
+    <string name="sound_azan_sib_26">کریم منصوری</string>
 </resources>
