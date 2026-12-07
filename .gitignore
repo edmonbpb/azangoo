@@ -29,10 +29,10 @@ __pycache__/
 # The converted .ogg files in app/src/main/res/raw are what the app ships.
 /*.mp3
 
-# The Sibseiah source MP3s (~90 MB, stereo 80-128k) stay out of git. What the app
-# ships is the transcoded mono 22.05 kHz Vorbis set in res/raw, so dropping an MP3
-# back in there would only double the APK.
-/app/src/main/res/raw/azan_sib_*.mp3
+# The large Sibseiah source MP3s dropped at the repo root stay out of git; the
+# bundled set ships as MP3 in app/src/main/res/raw and IS tracked.
+/azan-sibesiah/
+/.sound-replacement-contract.md
 
 # Test screenshots
 /test_*.png
