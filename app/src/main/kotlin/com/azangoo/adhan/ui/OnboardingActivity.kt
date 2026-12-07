@@ -296,13 +296,16 @@ class OnboardingActivity : LocalizedActivity() {
 
     private fun renderCountryFiltered(query: String) {
         val inc = binding.includeLocation
-        val (entries, foldedNames) = cities.foldedCountries()
-        val folded = PersianText.fold(query)
-        val matches = if (folded.isEmpty()) {
-            entries
+        val folded = cities.foldedCountries()
+        val foldedQuery = PersianText.fold(query)
+        val matches = if (foldedQuery.isEmpty()) {
+            folded.entries
         } else {
-            entries.filterIndexed { index, entry ->
-                PersianText.matches(foldedNames[index], folded) || entry.code.contains(folded, true)
+            folded.entries.filterIndexed { index, entry ->
+                PersianText.matches(folded.foldedDisplay[index], foldedQuery) ||
+                    PersianText.matches(folded.foldedLatin[index], foldedQuery) ||
+                    PersianText.matches(folded.foldedPersian[index], foldedQuery) ||
+                    entry.code.contains(foldedQuery, true)
             }
         }.take(COUNTRY_CAP)
         inc.textCountryEmpty.isVisible = matches.isEmpty()

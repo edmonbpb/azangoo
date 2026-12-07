@@ -36,6 +36,18 @@ data class City(
     val displayName: String get() = if (country.isBlank()) name else "$name, $country"
 }
 
+/**
+ * The country list with the three searchable names pre-folded: [foldedDisplay] is the name in the
+ * current UI language, [foldedLatin] the gazetteer's English name, [foldedPersian] the Persian
+ * name. All three are searched so either script matches in either UI language.
+ */
+class FoldedCountries(
+    val entries: List<CountryIndex.CountryEntry>,
+    val foldedDisplay: List<String>,
+    val foldedLatin: List<String>,
+    val foldedPersian: List<String>
+)
+
 class CityRepository private constructor(context: Context) {
 
     private val cities: List<City> = readAsset(context)
@@ -84,14 +96,19 @@ class CityRepository private constructor(context: Context) {
     private var countryIndexLocale: Locale? = null
     private var countryIndexCache: CountryIndex? = null
     private var foldedCountriesLocale: Locale? = null
-    private var foldedCountriesCache: Pair<List<CountryIndex.CountryEntry>, List<String>>? = null
+    private var foldedCountriesCache: FoldedCountries? = null
 
     val countryIndex: CountryIndex
         get() {
             val locale = App.locale()
             val cached = countryIndexCache
             if (cached != null && locale == countryIndexLocale) return cached
-            return CountryIndex(cities, { code, fallback -> localisedCountry(code, fallback) }, locale)
+            // sortLocale is named because the Persian resolver now sits between it and displayName.
+            return CountryIndex(
+                cities,
+                { code, fallback -> localisedCountry(code, fallback) },
+                sortLocale = locale
+            )
                 .also { countryIndexCache = it; countryIndexLocale = locale }
         }
 
@@ -99,17 +116,21 @@ class CityRepository private constructor(context: Context) {
     fun countries(): List<CountryIndex.CountryEntry> = countryIndex.countryEntries()
 
     /**
-     * The countries with each name pre-folded, rebuilt only when the language changes. The picker
-     * re-filters this list on every keystroke, and folding 244 names per keystroke is wasteful on a
-     * 1 GB device.
+     * The countries with the display, Latin and Persian names pre-folded, rebuilt only when the
+     * language changes. The picker re-filters this list on every keystroke, and folding 244 names per
+     * keystroke is wasteful on a 1 GB device.
      */
-    fun foldedCountries(): Pair<List<CountryIndex.CountryEntry>, List<String>> {
+    fun foldedCountries(): FoldedCountries {
         val locale = App.locale()
         val cached = foldedCountriesCache
         if (cached != null && locale == foldedCountriesLocale) return cached
         val entries = countryIndex.countryEntries()
-        return (entries to entries.map { PersianText.fold(it.name) })
-            .also { foldedCountriesCache = it; foldedCountriesLocale = locale }
+        return FoldedCountries(
+            entries,
+            entries.map { PersianText.fold(it.name) },
+            entries.map { PersianText.fold(it.latin) },
+            entries.map { PersianText.fold(it.persian) }
+        ).also { foldedCountriesCache = it; foldedCountriesLocale = locale }
     }
 
     /** The cities that share [code]'s country, in stable gazetteer order. */
