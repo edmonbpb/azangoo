@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Toolbar-ish header: a back affordance, the step title, and three decorative progress dots. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/azToolbarBand"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/button_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <Button
+            android:id="@+id/button_back"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/onboarding_back"
+            android:textColor="?attr/azToolbarInk" />
+
+        <TextView
+            android:id="@+id/step_title"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="?attr/azToolbarInk"
+            android:textSize="@dimen/text_title" />
+
+        <!-- Decorative step dots; the active step is highlighted, inactive ones dimmed, in code. -->
+        <LinearLayout
+            android:id="@+id/step_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <include
+            android:id="@+id/include_location"
+            layout="@layout/include_onboarding_location"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <include
+            android:id="@+id/include_permissions"
+            layout="@layout/include_onboarding_permissions"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/include_clock"
+            layout="@layout/include_onboarding_clock"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</LinearLayout>

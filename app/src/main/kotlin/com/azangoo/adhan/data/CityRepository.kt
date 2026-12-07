@@ -1,7 +1,9 @@
 package com.azangoo.adhan.data
 
 import android.content.Context
+import com.azangoo.adhan.App
 import com.azangoo.adhan.core.Coordinates
+import java.util.Locale
 import java.util.TimeZone
 
 /**
@@ -70,6 +72,57 @@ class CityRepository private constructor(context: Context) {
     /** The city whose timezone should be used for a manual selection. */
     fun timezoneOf(city: City): TimeZone = runCatching { TimeZone.getTimeZone(city.timezoneId) }
         .getOrDefault(TimeZone.getDefault())
+
+    /**
+     * The distinct countries of the gazetteer, named in the app's current language. Built lazily on
+     * first call (never in `Application.onCreate`).
+     *
+     * Both the index and its folded copy are re-created when the app language changes: the country
+     * names are resolved through [App.locale], so a cached list from the previous language would
+     * otherwise keep showing the old names after a switch.
+     */
+    private var countryIndexLocale: Locale? = null
+    private var countryIndexCache: CountryIndex? = null
+    private var foldedCountriesLocale: Locale? = null
+    private var foldedCountriesCache: Pair<List<CountryIndex.CountryEntry>, List<String>>? = null
+
+    val countryIndex: CountryIndex
+        get() {
+            val locale = App.locale()
+            val cached = countryIndexCache
+            if (cached != null && locale == countryIndexLocale) return cached
+            return CountryIndex(cities, { code, fallback -> localisedCountry(code, fallback) }, locale)
+                .also { countryIndexCache = it; countryIndexLocale = locale }
+        }
+
+    /** The distinct countries, localised; see [countryIndex]. */
+    fun countries(): List<CountryIndex.CountryEntry> = countryIndex.countryEntries()
+
+    /**
+     * The countries with each name pre-folded, rebuilt only when the language changes. The picker
+     * re-filters this list on every keystroke, and folding 244 names per keystroke is wasteful on a
+     * 1 GB device.
+     */
+    fun foldedCountries(): Pair<List<CountryIndex.CountryEntry>, List<String>> {
+        val locale = App.locale()
+        val cached = foldedCountriesCache
+        if (cached != null && locale == foldedCountriesLocale) return cached
+        val entries = countryIndex.countryEntries()
+        return (entries to entries.map { PersianText.fold(it.name) })
+            .also { foldedCountriesCache = it; foldedCountriesLocale = locale }
+    }
+
+    /** The cities that share [code]'s country, in stable gazetteer order. */
+    fun byCountry(code: String): List<City> = countryIndex.citiesIn(code)
+
+    private fun localisedCountry(code: String, fallback: String): String {
+        val locale = App.locale()
+        return runCatching {
+            Locale("", code).getDisplayCountry(locale)
+        }.getOrNull()
+            ?.takeIf { it.isNotBlank() && !it.equals(code, ignoreCase = true) }
+            ?: fallback
+    }
 
     private fun readAsset(context: Context): List<City> {
         val faNames = readFaNames(context)

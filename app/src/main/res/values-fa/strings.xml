@@ -178,6 +178,40 @@
     <string name="health_battery_optimised">بهینه‌سازی باتری ممکن است هشدارها را به تأخیر بیندازد یا حذف کند</string>
     <string name="health_location_off">موقعیت مکانی خاموش است، بنابراین اوقات از آخرین موقعیت شناخته‌شده محاسبه می‌شوند</string>
 
+    <!-- onboarding: the fresh-install wizard -->
+    <string name="onboarding_location_title">کجایید؟</string>
+    <string name="onboarding_location_subtitle">شهر یا منطقهٔ زمانی خود را انتخاب کنید تا اوقات اذان با مسجد محل شما هم‌خوانی داشته باشد.</string>
+    <string name="onboarding_use_my_location">استفاده از موقعیت فعلی من</string>
+    <string name="onboarding_location_finding">در حال تشخیص موقعیت…</string>
+    <string name="onboarding_location_permission_blocked">اجازهٔ مکان برای اذان‌گو خاموش است. آن را از تنظیمات برنامه روشن کنید، یا شهرتان را از فهرست زیر انتخاب کنید.</string>
+    <string name="onboarding_country_label">کشور</string>
+    <string name="onboarding_city_label">شهر</string>
+    <string name="onboarding_choose_country">جست‌وجوی کشور…</string>
+    <string name="onboarding_step_of">گام %1$s از %2$s</string>
+    <string name="onboarding_city_of_country">شهر در %1$s</string>
+    <string name="onboarding_city_suggested">%1$s تشخیص داده شد. برای پذیرش آن را تأیید کنید.</string>
+    <string name="onboarding_confirm_city">تأیید شهر</string>
+    <string name="onboarding_city_chosen">شهر %1$s تنظیم شد</string>
+    <string name="onboarding_permissions_title">به اذان اجازه برسیدن بدهید</string>
+    <string name="onboarding_permissions_subtitle">چند مجوز، رسیدن مطمئن اذان را ممکن می‌کنند. بعداً هم می‌توانید آن‌ها را در «بررسی سلامت اذان» تغییر دهید.</string>
+    <string name="onboarding_perm_enable">فعال‌سازی</string>
+    <string name="onboarding_perm_open">تنظیمات</string>
+    <string name="onboarding_open_settings_manually">صفحهٔ تنظیمات باز نشد. آن را از تنظیمات گوشی، بخش برنامه‌ها، اذان‌گو باز کنید.</string>
+    <string name="onboarding_perm_granted">اعطا شده</string>
+    <string name="onboarding_perm_missing">لازم است — ممکن است اذان نمایش داده نشود</string>
+    <string name="onboarding_perm_location_optional">خاموش (اختیاری)</string>
+    <string name="onboarding_perm_footnote">هیچ‌کدام از این‌ها شما را از ادامه باز نمی‌دارد. هرکدام را بعداً در «بررسی سلامت اذان» می‌توانید روشن کنید.</string>
+    <string name="onboarding_next">بعدی</string>
+    <string name="onboarding_back">بازگشت</string>
+    <string name="onboarding_continue">ادامه</string>
+    <string name="onboarding_clock_title">بررسی ساعت گوشی</string>
+    <string name="onboarding_clock_subtitle">اوقات اذان تنها زمانی درست می‌ماند که گوشی زمان و منطقهٔ زمانی درست شهر شما را بداند.</string>
+    <string name="onboarding_clock_ok">ساعت گوشی با شهر شما هم‌خوانی دارد.</string>
+    <string name="onboarding_clock_skip">فعلاً نه، مرا جلو ببر</string>
+    <string name="onboarding_welcome_title">خوش آمدید</string>
+    <string name="onboarding_welcome_message">اذان‌گو برای اذان گفتن آماده است.</string>
+    <string name="onboarding_welcome_greeting">%1$s\n%2$s</string>
+
     <string name="autostart_hint_security">⁨برنامه امنیتی ← اجرای خودکار ← فعال کردن⁩</string>
     <string name="autostart_hint_battery">⁨باتری ← بدون محدودیت⁩</string>
     <string name="autostart_hint_recent">⁨برنامه‌های اخیر ← قفل کردن این برنامه⁩</string>

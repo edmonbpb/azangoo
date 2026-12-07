@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- The lists scroll; the action buttons do not. With up to 120 city rows the Next button used
+         to sit thousands of pixels below the fold, so a user who had already picked their city saw
+         no way forward. -->
+    <ScrollView
+        android:id="@+id/location_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <!-- The step heading lives in the activity's toolbar band; repeating it here would print
+                 the same sentence twice on one screen. -->
+            <TextView
+                android:id="@+id/location_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/onboarding_location_subtitle"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_body" />
+
+            <Button
+                android:id="@+id/button_use_my_location"
+                android:background="?attr/azButton"
+                android:textColor="?android:attr/textColorPrimary"
+                android:minHeight="@dimen/button_height"
+                android:textSize="@dimen/text_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/onboarding_use_my_location" />
+
+            <TextView
+                android:id="@+id/text_location_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_caption" />
+
+            <!-- Country picker panel. -->
+            <LinearLayout
+                android:id="@+id/country_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/country_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onboarding_country_label"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="@dimen/text_body"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/edit_country_search"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:hint="@string/onboarding_choose_country"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textColorHint="?android:attr/textColorSecondary" />
+
+                <TextView
+                    android:id="@+id/text_country_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/screen_margin"
+                    android:text="@string/cities_not_found_offline"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="@dimen/text_caption"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/country_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- City picker panel, revealed after a country is chosen. -->
+            <LinearLayout
+                android:id="@+id/city_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/city_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/onboarding_city_label"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="@dimen/text_body"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/edit_city_search"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:hint="@string/onboarding_city_label"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textColorHint="?android:attr/textColorSecondary" />
+
+                <TextView
+                    android:id="@+id/text_city_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/screen_margin"
+                    android:text="@string/cities_not_found_offline"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="@dimen/text_caption"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/text_city_suggested"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="@dimen/text_caption"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/city_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Pinned above the scroll area so Next is always visible once a city is confirmed, whether it
+         came from the list or from a GPS suggestion. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/screen_margin">
+
+        <Button
+            android:id="@+id/button_confirm_city"
+            android:background="?attr/azButton"
+            android:textColor="?android:attr/textColorPrimary"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/onboarding_confirm_city"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/button_next_location"
+            android:background="?attr/azButton"
+            android:textColor="?android:attr/textColorPrimary"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/onboarding_next"
+            android:enabled="false"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</LinearLayout>

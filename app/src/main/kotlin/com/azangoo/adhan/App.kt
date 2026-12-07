@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.azangoo.adhan.alarm.AlarmScheduler
+import com.azangoo.adhan.data.OnboardingGate
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.notif.Notifier
 import com.azangoo.adhan.overlay.OverlaySettings
@@ -38,12 +39,38 @@ class App : Application() {
         Notifier.createChannels(this)
         applyThemeMode()
         val settings = SettingsStore.get(this)
+        runMigration(settings)
         if (settings.onboardingDone) {
             // Cheap and idempotent: it only re-arms the single next-event alarm, and it repairs the
             // common "phone was force-stopped, alarm gone" case.
             runCatching { AlarmScheduler.rescheduleAll(this, "startup") }
         }
     }
+
+    /**
+     * The one-time onboarding migration gate. Runs exactly this process's first start; the probe is
+     * only ever invoked when the gate asks for it, so an already-migrated install pays no
+     * PackageManager call at all.
+     */
+    private fun runMigration(settings: SettingsStore) {
+        val decision = OnboardingGate.decide(
+            version = settings.onboardingVersion,
+            freshInstallConfirmed = settings.freshInstallConfirmed,
+            probeFreshInstall = { isFreshInstall() }
+        )
+        decision.writeVersion?.let { settings.onboardingVersion = it }
+        decision.writeFreshConfirmed?.let { settings.freshInstallConfirmed = it }
+    }
+
+    /**
+     * A genuine fresh install is one whose package file was written in the same run as it was
+     * installed. On any failure to read the package info the result is "not fresh", because the cost
+     * of being wrong is sending an existing user into the wizard.
+     */
+    private fun isFreshInstall(): Boolean = runCatching {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        info.firstInstallTime == info.lastUpdateTime
+    }.getOrDefault(false)
 
     /**
      * Re-inflates every screen that is currently alive after the user changes language.

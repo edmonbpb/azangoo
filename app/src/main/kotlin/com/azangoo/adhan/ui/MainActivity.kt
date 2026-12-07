@@ -11,7 +11,6 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -28,9 +27,6 @@ import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
 import com.azangoo.adhan.core.CalculationMethod
-import com.azangoo.adhan.core.ClockCheck
-import com.azangoo.adhan.core.ClockLabels
-import com.azangoo.adhan.core.ClockNotice
 import com.azangoo.adhan.core.HijriCalendar
 import com.azangoo.adhan.core.HijriDate
 import com.azangoo.adhan.core.HijriText
@@ -50,12 +46,10 @@ import com.azangoo.adhan.notif.Notifier
 import com.azangoo.adhan.overlay.OverlayAccess
 import com.azangoo.adhan.util.TimeFormat
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.time.ZoneId
 
 /**
  * The whole app on one screen: where you are, what time it is, what comes next.
@@ -702,82 +696,26 @@ class MainActivity : LocalizedActivity() {
      * its own once the clock is right, which is also the only proof that the fix worked. Nothing is
      * dismissed by hand, because a dismissed warning leaves a silently wrong prayer time.
      *
-     * The quoted names come from [ClockLabels], which answers in the phone's menu language rather than
-     * the app's, and the button opens that screen directly instead of making the user hunt for it.
+     * The text itself is built once by [ClockNoticeCardBuilder], which answers in the phone's menu
+     * language rather than the app's, and is shared verbatim with the onboarding clock step.
      */
     private fun renderClockNotice() {
-        val officialZone = runCatching { schedule.zone() }.getOrNull()
-        val autoTime = runCatching {
-            Settings.Global.getInt(contentResolver, Settings.Global.AUTO_TIME, 1) != 0
-        }.getOrDefault(true)
-        val autoZone = runCatching {
-            Settings.Global.getInt(contentResolver, Settings.Global.AUTO_TIME_ZONE, 1) != 0
-        }.getOrDefault(true)
-        val notice = officialZone?.let {
-            ClockCheck.at(Instant.now(), ZoneId.systemDefault(), it, autoTime, autoZone)
-        }
-        if (notice == null || !notice.isWarning) {
+        val card = ClockNoticeCardBuilder.build(this, schedule, settings)
+        if (!card.visible) {
             binding.groupClock.visibility = View.GONE
             return
         }
-
-        val locale = resources.configuration.locales[0]
-        val bidi = androidx.core.text.BidiFormatter.getInstance(locale)
-        val labels = ClockLabels.forSystem()
-        val rawDateTime = ClockSettings.screenLabel(this) ?: labels.dateAndTime
-
-        // Wrap injected system labels and terms with BidiFormatter to isolate English/LTR spans within Persian/RTL sentences.
-        val dateTime = bidi.unicodeWrap(rawDateTime)
-        val autoTimeLabel = bidi.unicodeWrap(labels.automaticDateAndTime)
-        val autoZoneLabel = bidi.unicodeWrap(labels.automaticTimeZone)
-        val minutesStr = TimeFormat.number(notice.minutesAway.toInt(), locale)
-        val rawPlace = if (settings.cityName.isBlank()) schedule.positionLabel(this) else settings.cityName
-        val place = bidi.unicodeWrap(rawPlace)
-        val devOffset = bidi.unicodeWrap(notice.formattedDeviceOffset)
-        val offOffset = bidi.unicodeWrap(notice.formattedOfficialOffset)
-
         binding.groupClock.visibility = View.VISIBLE
-        binding.textClockTitle.text = when (notice.kind) {
-            ClockNotice.Kind.ZONE_MISMATCH -> getString(R.string.clock_notice_title_zone, place)
-            else -> getString(R.string.clock_notice_title_manual)
-        }
-
-        binding.textClockBody.text = when (notice.kind) {
-            ClockNotice.Kind.ZONE_MISMATCH -> {
-                val mainBody = when {
-                    notice.isAhead -> getString(R.string.clock_notice_body_zone_ahead, devOffset, minutesStr, place, offOffset)
-                    notice.isBehind -> getString(R.string.clock_notice_body_zone_behind, devOffset, minutesStr, place, offOffset)
-                    else -> getString(R.string.clock_notice_body_zone, devOffset, place, offOffset, minutesStr)
-                }
-                if (autoTime && autoZone) {
-                    mainBody + "\n\n" + getString(R.string.clock_notice_hint_wrong_city)
-                } else {
-                    mainBody
-                }
-            }
-            else -> when {
-                !autoTime && !autoZone -> getString(R.string.clock_notice_body_manual_both, autoTimeLabel, autoZoneLabel)
-                !autoTime -> getString(R.string.clock_notice_body_manual, autoTimeLabel)
-                else -> getString(R.string.clock_notice_body_manual_zone, autoZoneLabel)
-            }
-        }
-
-        val steps = notice.steps
-        if (steps.isEmpty()) {
+        binding.textClockTitle.text = card.title
+        binding.textClockBody.text = card.body
+        if (card.steps == null) {
             binding.textClockSteps.visibility = View.GONE
             binding.textClockSteps.text = ""
         } else {
             binding.textClockSteps.visibility = View.VISIBLE
-            binding.textClockSteps.text = steps.mapIndexed { index, step ->
-                val action = when (step) {
-                    ClockNotice.Step.OPEN_SETTINGS -> getString(R.string.clock_notice_step_open_screen, dateTime)
-                    ClockNotice.Step.ENABLE_AUTO_TIME -> getString(R.string.clock_notice_step_turn_on, autoTimeLabel)
-                    ClockNotice.Step.ENABLE_AUTO_ZONE -> getString(R.string.clock_notice_step_turn_on, autoZoneLabel)
-                }
-                getString(R.string.clock_notice_step, TimeFormat.number(index + 1, locale), action)
-            }.joinToString("\n")
+            binding.textClockSteps.text = card.steps
         }
-        binding.buttonClockSettings.text = getString(R.string.clock_notice_open, dateTime)
+        binding.buttonClockSettings.text = card.buttonLabel
     }
 
     private fun refreshLocation() {

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_margin">
+
+        <!-- Heading is in the activity's toolbar band. -->
+        <TextView
+            android:id="@+id/clock_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/onboarding_clock_subtitle"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="@dimen/text_body" />
+
+        <LinearLayout
+            android:id="@+id/clock_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/azCard"
+            android:elevation="?attr/azCardElevation"
+            android:orientation="vertical"
+            android:padding="@dimen/card_padding">
+
+            <TextView
+                android:id="@+id/text_clock_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/azOk"
+                android:textSize="@dimen/text_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/text_clock_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAlignment="viewStart"
+                android:textDirection="anyRtl"
+                android:textColor="?attr/azWarn"
+                android:textSize="@dimen/text_title"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_clock_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAlignment="viewStart"
+                android:textDirection="anyRtl"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="@dimen/text_body"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_clock_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAlignment="viewStart"
+                android:textDirection="anyRtl"
+                android:textColor="?attr/azTextSecondaryGlass"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/button_clock_open"
+                android:background="?attr/azButton"
+                android:textColor="?android:attr/textColorPrimary"
+                android:minHeight="@dimen/button_height"
+                android:textSize="@dimen/text_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/button_next_clock"
+            android:background="?attr/azButton"
+            android:textColor="?android:attr/textColorPrimary"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/onboarding_clock_skip" />
+
+    </LinearLayout>
+</ScrollView>

@@ -298,6 +298,24 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_ONBOARDED, false)
         set(value) = prefs.edit().putBoolean(KEY_ONBOARDED, value).apply()
 
+    /**
+     * Which onboarding-schema version has been completed on this install; see [OnboardingGate].
+     * 0 means "never completed the wizard" (a legacy install or a fresh one that quit mid-flow),
+     * 1 means the wizard has finished. Written only at the very end of the wizard, never earlier.
+     */
+    var onboardingVersion: Int
+        get() = prefs.getInt(KEY_ONBOARDING_VERSION, 0)
+        set(value) = prefs.edit().putInt(KEY_ONBOARDING_VERSION, value).apply()
+
+    /**
+     * True once [App.onCreate] confirmed this install is fresh. Kept distinct from [onboardingVersion]
+     * so a user who dies inside the wizard still routes back into it on the next launch while the
+     * version stays 0.
+     */
+    var freshInstallConfirmed: Boolean
+        get() = prefs.getBoolean(KEY_ONBOARDING_FRESH, false)
+        set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_FRESH, value).apply()
+
     var qiblaAdvanced: Boolean
         get() = prefs.getBoolean(KEY_QIBLA_ADVANCED, false)
         set(value) = prefs.edit().putBoolean(KEY_QIBLA_ADVANCED, value).apply()
@@ -406,6 +424,8 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_LAST_SCHEDULED = "last_scheduled_day"
         private const val KEY_ONBOARDED = "onboarding_done"
+        private const val KEY_ONBOARDING_VERSION = "onboarding_version"
+        private const val KEY_ONBOARDING_FRESH = "onboarding_fresh_install"
         private const val KEY_QIBLA_ADVANCED = "qibla_advanced"
 
         @Volatile

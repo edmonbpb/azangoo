@@ -121,6 +121,13 @@
             android:label="@string/permission_health"
             android:parentActivityName=".ui.MainActivity" />
 
+        <!-- Fresh-install onboarding wizard; launched by SplashActivity, never exported. -->
+        <activity
+            android:name=".ui.OnboardingActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".ui.PrayerLogActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"

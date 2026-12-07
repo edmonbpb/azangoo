@@ -204,6 +204,40 @@
     <string name="health_battery_optimised">Battery optimisation may delay or drop your alarms</string>
     <string name="health_location_off">Location is off, so times use the last known position</string>
 
+    <!-- onboarding: the fresh-install wizard -->
+    <string name="onboarding_location_title">Where are you?</string>
+    <string name="onboarding_location_subtitle">Choose your city, or let us detect it from your location, so prayer times match your local mosque.</string>
+    <string name="onboarding_use_my_location">Use my current location</string>
+    <string name="onboarding_location_finding">Finding location…</string>
+    <string name="onboarding_location_permission_blocked">Location access is turned off for Azangoo. Turn it on in the app\u2019s settings, or pick your city by hand below.</string>
+    <string name="onboarding_country_label">Country</string>
+    <string name="onboarding_city_label">City</string>
+    <string name="onboarding_choose_country">Search a country…</string>
+    <string name="onboarding_step_of">Step %1$s of %2$s</string>
+    <string name="onboarding_city_of_country">City in %1$s</string>
+    <string name="onboarding_city_suggested">Detected %1$s. Confirm to accept it.</string>
+    <string name="onboarding_confirm_city">Confirm city</string>
+    <string name="onboarding_city_chosen">City set to %1$s</string>
+    <string name="onboarding_permissions_title">Let the Adhan reach you</string>
+    <string name="onboarding_permissions_subtitle">A few permissions help the call to prayer arrive reliably. You can change them later in Adhan health check.</string>
+    <string name="onboarding_perm_enable">Enable</string>
+    <string name="onboarding_perm_open">Settings</string>
+    <string name="onboarding_open_settings_manually">The settings screen could not open. Find Azangoo under Settings › Apps and open it from there.</string>
+    <string name="onboarding_perm_granted">Granted</string>
+    <string name="onboarding_perm_missing">Needed — the Adhan may not appear</string>
+    <string name="onboarding_perm_location_optional">Off (optional)</string>
+    <string name="onboarding_perm_footnote">None of these block you from continuing. You can turn any of them on later in Adhan health check.</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_clock_title">Check the phone clock</string>
+    <string name="onboarding_clock_subtitle">Prayer times only stay right if the phone knows the correct time and time zone for your city.</string>
+    <string name="onboarding_clock_ok">The phone clock matches your city.</string>
+    <string name="onboarding_clock_skip">Not now, take me forward</string>
+    <string name="onboarding_welcome_title">Welcome</string>
+    <string name="onboarding_welcome_message">Azangoo is ready to call you to prayer.</string>
+    <string name="onboarding_welcome_greeting">%1$s\n%2$s</string>
+
     <!-- Autostart hints for the ROMs whose app-killer has no API. The arrow is a neutral character,
          so a locale that writes right to left may need to isolate the hint - see values-fa. -->
     <string name="autostart_hint_security">Security app → Autostart → enable</string>

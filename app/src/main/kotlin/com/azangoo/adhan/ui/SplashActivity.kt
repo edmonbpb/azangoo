@@ -6,12 +6,16 @@ import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
 import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
+import com.azangoo.adhan.data.OnboardingGate
+import com.azangoo.adhan.data.SettingsStore
 
 /**
  * The first screen of a cold start: system splash, then the artwork, then a fade into the app.
@@ -20,11 +24,16 @@ import com.azangoo.adhan.R
  * and AppCompatActivity would throw on it; the splash owns nothing that needs AppCompat anyway.
  * Handing the system splash over to the layout means the artwork is already drawn when the icon
  * animates out, so there is no flash of background colour between the two.
+ *
+ * The splash doubles as the one-shot welcome splash the wizard launches on a fresh install
+ * ([Intents.EXTRA_WELCOME]): it shows a welcome line over the same artwork for a little longer,
+ * then continues to the main screen. A normal cold start instead routes through the onboarding gate
+ * so a not-yet-onboarded fresh install opens the wizard rather than the main screen.
  */
 class SplashActivity : android.app.Activity() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val transition = Runnable { navigateToMain() }
+    private val transition = Runnable { continueFromSplash() }
     private var baseProgressMargin = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,12 +73,32 @@ class SplashActivity : android.app.Activity() {
             insets
         }
 
-        handler.postDelayed(transition, SPLASH_MILLIS)
+        val welcome = intent?.getBooleanExtra(Intents.EXTRA_WELCOME, false) ?: false
+        if (welcome) {
+            findViewById<TextView>(R.id.splash_welcome).apply {
+                text = getString(
+                    R.string.onboarding_welcome_greeting,
+                    getString(R.string.onboarding_welcome_title),
+                    getString(R.string.onboarding_welcome_message)
+                )
+                visibility = android.view.View.VISIBLE
+            }
+        }
+        handler.postDelayed(transition, if (welcome) WELCOME_MILLIS else SPLASH_MILLIS)
     }
 
     @Suppress("DEPRECATION")
-    private fun navigateToMain() {
-        startActivity(Intent(this, MainActivity::class.java))
+    private fun continueFromSplash() {
+        if (intent?.getBooleanExtra(Intents.EXTRA_WELCOME, false) == true) {
+            // Back must never return to the welcome splash.
+            startActivity(Intents.main(this))
+        } else {
+            val settings = SettingsStore.get(this)
+            when (OnboardingGate.route(settings.onboardingVersion, settings.freshInstallConfirmed)) {
+                OnboardingGate.Route.WIZARD -> startActivity(Intents.onboarding(this))
+                OnboardingGate.Route.MAIN -> startActivity(Intents.main(this))
+            }
+        }
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         finish()
     }
@@ -82,5 +111,6 @@ class SplashActivity : android.app.Activity() {
 
     private companion object {
         const val SPLASH_MILLIS = 1_200L
+        const val WELCOME_MILLIS = 1_800L
     }
 }

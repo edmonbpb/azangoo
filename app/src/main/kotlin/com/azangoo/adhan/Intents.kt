@@ -12,11 +12,13 @@ import com.azangoo.adhan.ui.AboutActivity
 import com.azangoo.adhan.ui.AdhanActivity
 import com.azangoo.adhan.ui.CityPickerActivity
 import com.azangoo.adhan.ui.MainActivity
+import com.azangoo.adhan.ui.OnboardingActivity
 import com.azangoo.adhan.ui.PermissionHealthActivity
 import com.azangoo.adhan.ui.PrayerLogActivity
 import com.azangoo.adhan.ui.QiblaActivity
 import com.azangoo.adhan.ui.ReportActivity
 import com.azangoo.adhan.ui.SettingsActivity
+import com.azangoo.adhan.ui.SplashActivity
 import com.azangoo.adhan.ui.ThemePickerActivity
 
 /**
@@ -33,6 +35,7 @@ object Intents {
     const val EXTRA_DAY = "day"
     const val EXTRA_DISMISS_TOKEN = "dismiss_token"
     const val EXTRA_PLAYING = "playing"
+    const val EXTRA_WELCOME = "welcome"
 
     /** The length the service actually resolved for the current sound file, in seconds. */
     const val EXTRA_TOTAL_SECONDS = "total_seconds"
@@ -111,6 +114,19 @@ object Intents {
 
     fun permissionHealth(context: Context): Intent =
         Intent(context, PermissionHealthActivity::class.java)
+
+    /** The onboarding wizard; clear-task so Back never returns to the splash. */
+    fun onboarding(context: Context): Intent =
+        Intent(context, OnboardingActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
+
+    /** The one-shot welcome splash shown after onboarding finishes, before MainActivity. */
+    fun welcomeSplash(context: Context): Intent =
+        Intent(context, SplashActivity::class.java).apply {
+            putExtra(EXTRA_WELCOME, true)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
 
     fun prayerLog(context: Context): Intent =
         Intent(context, PrayerLogActivity::class.java)
