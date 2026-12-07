@@ -622,6 +622,7 @@
     <string name="vibrate_pattern_short">Short</string>
     <string name="vibrate_pattern_long">Long</string>
     <string name="vibrate_pattern_pulse">Pulse</string>
+    <string name="vibrate_pattern_save">Save</string>
     <string name="sound_vibrate_only">Silent + vibrate</string>
     <string name="flash">Flash</string>
     <string name="flash_explained">Blink the torch every 3 seconds while the adhan plays</string>

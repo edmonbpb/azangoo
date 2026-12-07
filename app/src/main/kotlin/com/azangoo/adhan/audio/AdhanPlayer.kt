@@ -235,8 +235,12 @@ class AdhanPlayer(context: Context) {
 
     private fun elapsedSeconds(): Double = (SystemClock.elapsedRealtime() - startedAt) / 1000.0
 
-    fun progress(): Float =
-        if (maxSeconds <= 0 || player == null) 0f else (elapsedSeconds() / maxSeconds).toFloat().coerceIn(0f, 1f)
+    /** Progress of whichever player is running: the settings preview or the real Adhan. */
+    fun progress(): Float {
+        val active = previewPlayer ?: player ?: return 0f
+        if (maxSeconds <= 0 || !active.isPlaying) return 0f
+        return (elapsedSeconds() / maxSeconds).toFloat().coerceIn(0f, 1f)
+    }
 
     // ---- audio focus --------------------------------------------------------------------------
 

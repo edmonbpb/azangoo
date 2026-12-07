@@ -182,15 +182,11 @@ class AdhanService : Service() {
         val manager = getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator ?: return
         val settings = SettingsStore.get(this)
         val usePerPrayer = settings.vibrateFor(prayer)
-        val pattern = when {
-            usePerPrayer && settings.vibratePatternFor(prayer) == SettingsStore.VIBRATE_PULSE ->
-                longArrayOf(0, 300, 200, 300, 200, 600)
-            usePerPrayer && settings.vibratePatternFor(prayer) == SettingsStore.VIBRATE_LONG ->
-                longArrayOf(0, 1200)
-            usePerPrayer && settings.vibratePatternFor(prayer) != SettingsStore.VIBRATE_NONE ->
-                longArrayOf(0, 600)
-            !usePerPrayer && settings.vibrate -> longArrayOf(0, 600)
-            else -> return
+        val pattern = if (usePerPrayer) {
+            Vibration.waveformFor(settings.vibratePatternFor(prayer))
+                ?: return
+        } else {
+            Vibration.legacyWaveformFor(settings.vibrate) ?: return
         }
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -583,6 +583,7 @@
     <string name="vibrate_pattern_short">کوتاه</string>
     <string name="vibrate_pattern_long">بلند</string>
     <string name="vibrate_pattern_pulse">پالس</string>
+    <string name="vibrate_pattern_save">ذخیره</string>
     <string name="sound_vibrate_only">بی‌صدا + ویبره</string>
     <string name="flash">فلاش</string>
     <string name="flash_explained">هنگام اذان هر ۳ ثانیه چراغ‌قوه را چشمک بزن</string>

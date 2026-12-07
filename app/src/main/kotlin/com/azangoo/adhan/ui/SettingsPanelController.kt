@@ -8,9 +8,12 @@ import android.graphics.drawable.ColorDrawable
 import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.Window
@@ -32,6 +35,7 @@ import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
+import com.azangoo.adhan.alarm.Vibration
 import com.azangoo.adhan.audio.AdhanPlayer
 import com.azangoo.adhan.core.CalculationMethod
 import com.azangoo.adhan.core.Prayer
@@ -180,6 +184,7 @@ class SettingsPanelController(
 
     fun onPause() {
         player.stopPreview()
+        stopVibratePreview()
     }
 
     fun onDestroy() {
@@ -584,15 +589,13 @@ class SettingsPanelController(
         showMiniPlayer(prayer, playlist, current)
     }
 
-    /** One position in the mini-player's next/prev cycle. A [spec] of null means a system picker. */
-    private class MiniPlayerEntry(val label: String, val spec: SoundSpec?)
+    /** One position in the mini-player's next/prev cycle. */
+    private class MiniPlayerEntry(val label: String, val spec: SoundSpec)
 
-    /** Full menu order: the seven playable built-ins plus the two non-playable picker entries. */
+    /** Full menu order: the playable built-ins in picker order. */
     private fun buildSoundPlaylist(): List<MiniPlayerEntry> {
         val list = ArrayList<MiniPlayerEntry>()
         for (spec in SoundSpec.bundledOptions) list += MiniPlayerEntry(soundName(spec), spec)
-        list += MiniPlayerEntry(activity.getString(R.string.sound_ringtone_picker), null)
-        list += MiniPlayerEntry(activity.getString(R.string.sound_file_picker), null)
         return list
     }
 
@@ -856,6 +859,7 @@ class SettingsPanelController(
     )
 
     private fun pickVibratePattern(prayer: Prayer) {
+        stopVibratePreview()
         val labels = arrayOf(
             activity.getString(R.string.vibrate_pattern_none),
             activity.getString(R.string.vibrate_pattern_short),
@@ -869,11 +873,74 @@ class SettingsPanelController(
             SettingsStore.VIBRATE_PULSE
         )
         val current = settings.vibratePatternFor(prayer)
-        val index = values.indexOf(current).coerceAtLeast(1)
-        singleChoice(R.string.vibrate_pattern, labels, index) { which ->
-            settings.setVibratePatternFor(prayer, values[which])
-            rebuildSoon()
+        val startIndex = values.indexOf(current).takeIf { it >= 0 } ?: 1
+        var checked = values[startIndex]
+        val dialog = AlertDialog.Builder(activity)
+            .setTitle(R.string.vibrate_pattern)
+            .setSingleChoiceItems(labels, startIndex) { _, which ->
+                checked = values[which]
+                if (checked == SettingsStore.VIBRATE_NONE) {
+                    // "None" never previews; it only stops whatever is playing.
+                    stopVibratePreview()
+                } else {
+                    // A real pattern previews the exact adhan waveform for 5s, but does not dismiss
+                    // or persist - the user keeps feeling options until Save is tapped.
+                    startVibratePreview(checked)
+                }
+            }
+            .setPositiveButton(R.string.vibrate_pattern_save) { _, _ ->
+                settings.setVibratePatternFor(prayer, checked)
+                rebuildSoon()
+                // The dialog dismisses on its own; its dismiss listener stops the preview.
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        // Cancel, back press, outside-tap and onPause all land here: stop the vibration, never save.
+        dialog.setOnDismissListener { stopVibratePreview() }
+    }
+
+    // ---- vibrate pattern preview ----------------------------------------------------------------
+
+    private var vibratePreviewHandler: Handler? = null
+    private var vibratePreviewStop: Runnable? = null
+    private var vibratePreviewDevice: Vibrator? = null
+
+    /**
+     * Stops any preview vibration and cancels its auto-stop schedule. Safe to call repeatedly; a
+     * no-op when there is no active preview. Also used by [onPause] so a preview never survives the
+     * screen going away.
+     */
+    private fun stopVibratePreview() {
+        vibratePreviewStop?.let { vibratePreviewHandler?.removeCallbacks(it) }
+        vibratePreviewStop = null
+        runCatching { vibratePreviewDevice?.cancel() }
+        vibratePreviewDevice = null
+    }
+
+    /**
+     * Physically vibrates the exact waveform for [pattern] for [Vibration.PREVIEW_WINDOW_MS]. Stops
+     * any prior preview first. A missing Vibrator, an already-vibrating device, or any platform
+     * error is swallowed by [runCatching] - never a crash, and NONE never reaches here.
+     */
+    private fun startVibratePreview(pattern: Int) {
+        stopVibratePreview()
+        val waveform = Vibration.waveformFor(pattern) ?: return
+        val vibrator = activity.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+        vibratePreviewDevice = vibrator
+        val repeated = Vibration.previewWaveform(Vibration.PREVIEW_WINDOW_MS, waveform)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator.vibrate(VibrationEffect.createWaveform(repeated, -1))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(repeated, -1)
+            }
         }
+        val handler = vibratePreviewHandler
+            ?: Handler(Looper.getMainLooper()).also { vibratePreviewHandler = it }
+        val stop = Runnable { stopVibratePreview() }
+        vibratePreviewStop = stop
+        handler.postDelayed(stop, Vibration.PREVIEW_WINDOW_MS)
     }
 
     private fun toggleVibrateOnly(prayer: Prayer) {
