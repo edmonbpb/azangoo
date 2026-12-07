@@ -71,6 +71,10 @@ class SettingsPanelController(
     private val player = AdhanPlayer(activity)
     private var initialized = false
 
+    /** Per-prayer patrol that needs the torch on this prayertime; set when a flash row is toggled on. */
+    private var flashTargetPrayer: Prayer? = null
+    private var flashPermissionLauncher: ActivityResultLauncher<String>? = null
+
     /** Finding and failure messages stay beside the GPS switch until the next successful fix. */
     private var locationStatus: String? = null
     private var findingLocation = false
@@ -108,6 +112,7 @@ class SettingsPanelController(
         restoreLocationState(savedInstanceState)
         restoreSoundPickerState(savedInstanceState)
         registerSoundPicker()
+        registerFlashPermission()
         build()
         resumeLocationFixIfNeeded()
     }
@@ -182,6 +187,8 @@ class SettingsPanelController(
         activeLocationFixRequestId = 0L
         soundPicker?.unregister()
         soundPicker = null
+        flashPermissionLauncher?.unregister()
+        flashPermissionLauncher = null
         player.stop()
     }
 
@@ -261,6 +268,30 @@ class SettingsPanelController(
             ) { pickReminder(prayer) }
             valueRow(R.string.pref_sound, soundLabel(prayer), indent = true) {
                 pickSound(prayer)
+            }
+            // Per-prayer alerts (locked decisions): no global vibrate switch, these are per prayer.
+            switchRow(
+                R.string.pref_vibrate,
+                settings.vibrateFor(prayer),
+                indent = true
+            ) { on ->
+                settings.setVibrateFor(prayer, on)
+                rebuildSoon()
+            }
+            if (settings.vibrateFor(prayer)) {
+                valueRow(R.string.vibrate_pattern, vibratePatternLabel(settings.vibratePatternFor(prayer)), indent = true) {
+                    pickVibratePattern(prayer)
+                }
+            }
+            switchRow(R.string.flash, settings.flashFor(prayer), indent = true) { on ->
+                toggleFlash(prayer, on)
+            }
+            // "Silent + vibrate" is set here (outside the mini-player). Once active the prayer row
+            // already shows it via soundLabel, so this action only makes sense while it is off.
+            if (!settings.soundFor(prayer).isVibrateOnly) {
+                valueRow(R.string.sound_vibrate_only, null, indent = true) {
+                    toggleVibrateOnly(prayer)
+                }
             }
         }
 
@@ -387,6 +418,7 @@ class SettingsPanelController(
         titleRes: Int,
         checked: Boolean,
         value: String? = null,
+        indent: Boolean = false,
         onChange: (Boolean) -> Unit
     ) {
         val view = LayoutInflater.from(activity)
@@ -397,6 +429,10 @@ class SettingsPanelController(
                 text = value
                 visibility = View.VISIBLE
             }
+        }
+        if (indent) {
+            val edge = (20 * activity.resources.displayMetrics.density).toInt()
+            view.setPadding(edge, view.paddingTop, view.paddingRight, view.paddingBottom)
         }
         val toggle = view.findViewById<SwitchCompat>(R.id.setting_switch)
         toggle.isChecked = checked
@@ -776,6 +812,77 @@ class SettingsPanelController(
         }
     }
 
+    private fun registerFlashPermission() {
+        flashPermissionLauncher = activity.activityResultRegistry.register(
+            "az_flash_permission",
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            val prayer = flashTargetPrayer
+            flashTargetPrayer = null
+            // Only confirm the switch when the CAMERA grant actually landed; without it the torch
+            // will never light, so leaving the row off is the honest state.
+            if (granted && prayer != null) {
+                settings.setFlashFor(prayer, true)
+            }
+            rebuildSoon()
+        }
+    }
+
+    private fun toggleFlash(prayer: Prayer, on: Boolean) {
+        if (!on) {
+            settings.setFlashFor(prayer, false)
+            rebuildSoon()
+            return
+        }
+        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                activity, android.Manifest.permission.CAMERA
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            settings.setFlashFor(prayer, true)
+            rebuildSoon()
+        } else {
+            flashTargetPrayer = prayer
+            flashPermissionLauncher?.launch(android.Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun vibratePatternLabel(pattern: Int): String = activity.getString(
+        when (pattern) {
+            SettingsStore.VIBRATE_NONE -> R.string.vibrate_pattern_none
+            SettingsStore.VIBRATE_LONG -> R.string.vibrate_pattern_long
+            SettingsStore.VIBRATE_PULSE -> R.string.vibrate_pattern_pulse
+            else -> R.string.vibrate_pattern_short
+        }
+    )
+
+    private fun pickVibratePattern(prayer: Prayer) {
+        val labels = arrayOf(
+            activity.getString(R.string.vibrate_pattern_none),
+            activity.getString(R.string.vibrate_pattern_short),
+            activity.getString(R.string.vibrate_pattern_long),
+            activity.getString(R.string.vibrate_pattern_pulse)
+        )
+        val values = intArrayOf(
+            SettingsStore.VIBRATE_NONE,
+            SettingsStore.VIBRATE_SHORT,
+            SettingsStore.VIBRATE_LONG,
+            SettingsStore.VIBRATE_PULSE
+        )
+        val current = settings.vibratePatternFor(prayer)
+        val index = values.indexOf(current).coerceAtLeast(1)
+        singleChoice(R.string.vibrate_pattern, labels, index) { which ->
+            settings.setVibratePatternFor(prayer, values[which])
+            rebuildSoon()
+        }
+    }
+
+    private fun toggleVibrateOnly(prayer: Prayer) {
+        // "Silent + vibrate" is a per-prayer mode set outside the mini-player. Picking it replaces
+        // the prayer's sound; picking any real sound from the mini-player replaces it back.
+        settings.setSoundFor(prayer, SoundSpec.VIBRATE_ONLY_SPEC)
+        rebuildSoon()
+    }
+
     /**
      * A ringtone URI and a document URI need different SoundSpec kinds because they are played back
      * differently - only the document one carries a persistable permission.
@@ -910,6 +1017,7 @@ class SettingsPanelController(
                 SoundSpec.BUNDLED_CHIME -> R.string.sound_chime
                 SoundSpec.BUNDLED_BEEP -> R.string.sound_beep
                 SoundSpec.SILENT -> R.string.sound_silent
+                SoundSpec.VIBRATE_ONLY_SPEC -> R.string.sound_vibrate_only
                 else -> R.string.sound_custom
             }
         )
