@@ -25,14 +25,17 @@ class ManualCoordsActivity : LocalizedActivity() {
                 binding.textInvalid.visibility = View.VISIBLE
                 return@setOnClickListener
             }
-            settings.latitude = parsed.first
-            settings.longitude = parsed.second
-            settings.elevationMeters = 0.0
-            settings.locationMode = SettingsStore.MODE_MANUAL
-            settings.cityName = getString(R.string.qibla_source_manual)
-            settings.countryName = ""
-            settings.timezoneId = ""
-            settings.locationFixTime = System.currentTimeMillis()
+            // One atomic write: manual coordinates have no name or zone of their own, so the store is
+            // tagged with the on-screen "Manual" label. saveLocation stamps the fix time "now".
+            settings.saveLocation(
+                mode = SettingsStore.MODE_MANUAL,
+                latitude = parsed.first,
+                longitude = parsed.second,
+                elevationMeters = 0.0,
+                cityName = getString(R.string.qibla_source_manual),
+                countryName = "",
+                timezoneId = ""
+            )
             settings.onboardingDone = true
             AlarmScheduler.rescheduleAll(this, "manual_coords")
             finish()

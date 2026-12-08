@@ -88,6 +88,9 @@ class CityPickerActivity : LocalizedActivity() {
     /** True while an online lookup is in flight, so a "searching" row can be shown. */
     private var onlinePending = false
 
+    /** True when the last online lookup failed (no network, a 5xx); shows a failure row. */
+    private var onlineFailed = false
+
     /** The text the user typed most recently; the online lookup uses it. */
     private var queryText = ""
 
@@ -169,6 +172,7 @@ class CityPickerActivity : LocalizedActivity() {
             online.cancel()
             requestToken++
             onlinePending = false
+            onlineFailed = false
             onlineResults = emptyList()
             // Repaint right away so the rows of the previous lookup do not linger under the new
             // text. The offline rows stay: they are still a fair answer to what is on screen.
@@ -188,8 +192,10 @@ class CityPickerActivity : LocalizedActivity() {
     /**
      * Asks the geocoder for the current text and shows its rows under the offline ones.
      *
-     * A failure is silent by design: the online search returns an empty list, the screen keeps the
-     * offline rows it already had, and the "search the internet" row stays available for a retry.
+     * A reachable server with no matches looks like the empty list it always did. A failure to reach
+     * the server is reported: the offline rows stay on screen and the online-search row stays
+     * available for a retry, so the user is not silently told "nothing found" when the truth is "no
+     * connection".
      */
     private fun startOnlineSearch(query: String) {
         val trimmed = query.trim()
@@ -200,13 +206,16 @@ class CityPickerActivity : LocalizedActivity() {
         online.cancel()
         val token = ++requestToken
         onlinePending = true
+        onlineFailed = false
         onlineResults = emptyList()
         render()
-        online.search(trimmed) { hits ->
+        online.searchDetailed(trimmed) { result ->
             runOnUiThread {
                 if (token != requestToken || isFinishing || isDestroyed) return@runOnUiThread
                 onlinePending = false
-                onlineResults = hits.map { it.toCity() }
+                onlineFailed = result is CitySearchOnline.SearchResult.Failed
+                onlineResults = (result as? CitySearchOnline.SearchResult.Success)
+                    ?.hits?.map { it.toCity() } ?: emptyList()
                 render()
             }
         }
@@ -225,13 +234,18 @@ class CityPickerActivity : LocalizedActivity() {
     private fun render() {
         val container: LinearLayout = binding.listContainer
         container.removeAllViews()
-        val nothingAtAll = offlineResults.isEmpty() && onlineResults.isEmpty() && !onlinePending
+        val nothingAtAll = offlineResults.isEmpty() && onlineResults.isEmpty() &&
+            !onlinePending && !onlineFailed
         binding.textEmpty.visibility = if (nothingAtAll) View.VISIBLE else View.GONE
         for (city in offlineResults) {
             addCityRow(container, city)
         }
         if (onlinePending) {
             addMessageRow(container, getString(R.string.cities_searching_online))
+        }
+        if (onlineFailed) {
+            // The lookup row below stays the way back, so a failure is a retry, not a dead end.
+            addMessageRow(container, getString(R.string.cities_online_failed))
         }
         for (city in onlineResults) {
             addCityRow(container, city)
@@ -294,13 +308,15 @@ class CityPickerActivity : LocalizedActivity() {
         locationPermissionRequestId = 0L
         locationPermissionRequests.cancel()
         findingLocation = false
-        settings.locationMode = SettingsStore.MODE_MANUAL
-        settings.latitude = city.latitude
-        settings.longitude = city.longitude
-        settings.elevationMeters = city.elevation
-        settings.cityName = city.name
-        settings.countryName = city.country
-        settings.timezoneId = city.timezoneId
+        settings.saveLocation(
+            mode = SettingsStore.MODE_MANUAL,
+            latitude = city.latitude,
+            longitude = city.longitude,
+            elevationMeters = city.elevation,
+            cityName = city.name,
+            countryName = city.country,
+            timezoneId = city.timezoneId
+        )
         settings.onboardingDone = true
         AlarmScheduler.rescheduleAll(this, "city")
         setResult(RESULT_OK, Intents.main(this))

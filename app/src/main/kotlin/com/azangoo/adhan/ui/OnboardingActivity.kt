@@ -408,13 +408,15 @@ class OnboardingActivity : LocalizedActivity() {
         locationPermissionState.cancel()
         findingLocation = false
         clearPendingGps()
-        settings.locationMode = SettingsStore.MODE_MANUAL
-        settings.latitude = city.latitude
-        settings.longitude = city.longitude
-        settings.elevationMeters = city.elevation
-        settings.cityName = city.name
-        settings.countryName = city.country
-        settings.timezoneId = city.timezoneId
+        settings.saveLocation(
+            mode = SettingsStore.MODE_MANUAL,
+            latitude = city.latitude,
+            longitude = city.longitude,
+            elevationMeters = city.elevation,
+            cityName = city.name,
+            countryName = city.country,
+            timezoneId = city.timezoneId
+        )
         binding.includeLocation.buttonNextLocation.isVisible = true
         binding.includeLocation.buttonNextLocation.isEnabled = true
         binding.includeLocation.textLocationStatus.text =
@@ -560,14 +562,17 @@ class OnboardingActivity : LocalizedActivity() {
     private fun confirmGpsSuggestion() {
         val city = pendingGps ?: return
         // Confirm writes all six location fields exactly like CityPickerActivity.choose(), so the
-        // accepted city - not the raw fix - is what the schedule is based on.
-        settings.locationMode = SettingsStore.MODE_GPS
-        settings.latitude = city.latitude
-        settings.longitude = city.longitude
-        settings.elevationMeters = city.elevation
-        settings.cityName = city.name
-        settings.countryName = city.country
-        settings.timezoneId = if (city.timezoneId.isNotBlank()) city.timezoneId else pendingZoneId
+        // accepted city - not the raw fix - is what the schedule is based on. The zone falls back to
+        // the fix's own zone when the matched city has none.
+        settings.saveLocation(
+            mode = SettingsStore.MODE_GPS,
+            latitude = city.latitude,
+            longitude = city.longitude,
+            elevationMeters = city.elevation,
+            cityName = city.name,
+            countryName = city.country,
+            timezoneId = if (city.timezoneId.isNotBlank()) city.timezoneId else pendingZoneId
+        )
         clearPendingGps()
         binding.includeLocation.buttonConfirmCity.isVisible = false
         binding.includeLocation.textLocationStatus.text =
@@ -614,9 +619,15 @@ class OnboardingActivity : LocalizedActivity() {
 
     private fun permissionRows(): List<View> {
         val rows = ArrayList<View>()
-        rows.add(permissionRow(
-            R.string.health_card_notifications, Notifier.canPostNotifications(this)
-        ) { requestNotifications() })
+        val notificationsRow = permissionRow(
+            R.string.health_card_notifications,
+            Notifier.canPostNotifications(this),
+            fixLabelRes = if (manualNotifCardNeeded()) R.string.onboarding_notif_manual_action else null
+        ) { requestNotifications() }
+        rows.add(notificationsRow)
+        if (manualNotifCardNeeded()) {
+            rows.add(manualNotifCard())
+        }
         if (Build.VERSION.SDK_INT >= 31) {
             rows.add(permissionRow(
                 R.string.health_card_exact_alarms, OverlayAccess.canScheduleExactAlarms(this)
@@ -643,6 +654,7 @@ class OnboardingActivity : LocalizedActivity() {
         titleRes: Int,
         ok: Boolean,
         optional: Boolean = false,
+        fixLabelRes: Int? = null,
         action: () -> Unit
     ): View {
         val view = LayoutInflater.from(this)
@@ -661,9 +673,32 @@ class OnboardingActivity : LocalizedActivity() {
         )
         val fix = view.findViewById<TextView>(R.id.health_fix)
         // A granted row opens Settings only to change something; labelling it "Enable" there is a
-        // lie about what the tap does.
-        fix.setText(if (ok) R.string.onboarding_perm_open else R.string.onboarding_perm_enable)
+        // lie about what the tap does. A caller can also override the label entirely (the manual
+        // notifications card replaces "Enable" with its own call to action).
+        fix.setText(fixLabelRes ?: (if (ok) R.string.onboarding_perm_open else R.string.onboarding_perm_enable))
         fix.setOnClickListener { action() }
+        return view
+    }
+
+    /**
+     * True when this build (target 29) sees Android 13+ but POST_NOTIFICATIONS is not granted. The
+     * system auto-prompt does not appear for a legacy-target build, so the only working route is a
+     * highlighted card that sends the user to the app's notification settings by hand.
+     */
+    private fun manualNotifCardNeeded(): Boolean =
+        Build.VERSION.SDK_INT >= 33 &&
+            applicationInfo.targetSdkVersion < 33 &&
+            !Notifier.canPostNotifications(this)
+
+    /** The explanatory card shown under the notifications row when [manualNotifCardNeeded]. */
+    private fun manualNotifCard(): View {
+        val view = LayoutInflater.from(this)
+            .inflate(R.layout.item_setting_text, binding.includePermissions.permissionList, false)
+        view.findViewById<TextView>(R.id.setting_text).apply {
+            text = getString(R.string.onboarding_notif_manual_title) + "\n" +
+                getString(R.string.onboarding_notif_manual_body)
+            setTextColor(ContextCompat.getColor(this@OnboardingActivity, R.color.warn_red))
+        }
         return view
     }
 
@@ -740,12 +775,17 @@ class OnboardingActivity : LocalizedActivity() {
         if (completed) return
         completed = true
         settings.onboardingDone = settings.hasCoordinates
-        settings.onboardingVersion = OnboardingGate.CURRENT
-        // Cleared on success so the flag keeps meaning "this install was fresh and has not finished
-        // the wizard yet". Left set, a future CURRENT bump would re-run the wizard for every
-        // already-onboarded user.
-        settings.freshInstallConfirmed = false
+        // The version is the "wizard completed" marker, and completing the wizard has no meaning
+        // without a location: fixing that would only send a no-position install back into a wizard
+        // where it has nothing to accept, and StorageGate would not even have entered Main. So the
+        // version (and the fresh-confirm clear that rides on it) are written only when coordinates
+        // exist; otherwise the install stays "not onboarded" for the next launch to retry.
         if (settings.hasCoordinates) {
+            settings.onboardingVersion = OnboardingGate.CURRENT
+            // Cleared on success so the flag keeps meaning "this install was fresh and has not finished
+            // the wizard yet". Left set, a future CURRENT bump would re-run the wizard for every
+            // already-onboarded user.
+            settings.freshInstallConfirmed = false
             AlarmScheduler.rescheduleAll(this, "onboarding")
         }
         startActivity(Intents.welcomeSplash(this))

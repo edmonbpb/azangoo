@@ -49,11 +49,16 @@ class AdhanPlayer(context: Context) {
 
     /**
      * @param volumeOverride 0..1, or a negative value to follow the device alarm stream.
+     * @param preferSpeaker route the sound to the built-in loudspeaker even when the audio stream
+     *   otherwise lands on a headset or another output. A headset-user who flips this on deliberately
+     *   moves the call to the speaker while the earbuds stay plugged in; harmless when no speaker
+     *   exists (best effort, failures are ignored).
      */
     fun start(
         spec: SoundSpec,
         volumeOverride: Float = -1f,
         fadeSeconds: Int = FADE_SECONDS,
+        preferSpeaker: Boolean = false,
         onFinished: () -> Unit
     ): Boolean {
         stop()
@@ -83,6 +88,7 @@ class AdhanPlayer(context: Context) {
             volume = if (volumeOverride in 0f..1f) volumeOverride else 1f
             media.setVolume(volume, volume)
             runCatching { media.setWakeMode(appContext, PowerManager.PARTIAL_WAKE_LOCK) }
+            if (preferSpeaker) routeToSpeaker(media)
             requestFocus()
             media.prepare()
             // The player must follow the real file, so its own length is the only source of the
@@ -131,6 +137,19 @@ class AdhanPlayer(context: Context) {
         } catch (error: Exception) {
             runCatching { media.release() }
             throw error
+        }
+    }
+
+    /**
+     * Pins playback to the built-in loudspeaker when one is present, instead of following whatever
+     * output the stream would otherwise use. Best effort: no speaker, a denied permission, or any
+     * other failure is swallowed so the call still plays on the default output.
+     */
+    private fun routeToSpeaker(media: MediaPlayer) {
+        runCatching {
+            val speaker = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                .firstOrNull { it.type == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+            if (speaker != null) media.setPreferredDevice(speaker)
         }
     }
 

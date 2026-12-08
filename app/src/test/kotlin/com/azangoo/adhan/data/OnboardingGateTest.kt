@@ -114,4 +114,40 @@ class OnboardingGateTest {
         assertEquals(OnboardingGate.Route.MAIN, OnboardingGate.route(version, freshCleared))
         assertEquals(OnboardingGate.Route.MAIN, OnboardingGate.decide(version, freshCleared) { true }.route)
     }
+
+    // ---- no-coordinates override ----------------------------------------------------------------
+
+    /**
+     * An install with no position cannot compute a single prayer time, so even an already-onboarded
+     * (version == [CURRENT]) install must be sent back into the wizard - without any flag writes or
+     * a fresh-install probe. The gate short-circuits before any of its other rules run.
+     */
+    @Test
+    fun currentVersionWithoutCoordinatesRoutesToWizard() {
+        var probed = false
+        val decision = OnboardingGate.decide(
+            version = OnboardingGate.CURRENT,
+            freshInstallConfirmed = false,
+            hasCoordinates = false
+        ) {
+            probed = true
+            true
+        }
+        assertEquals(OnboardingGate.Route.WIZARD, decision.route)
+        assertNull(decision.writeVersion)
+        assertNull(decision.writeFreshConfirmed)
+        assertTrue("the probe must not run when coordinates are missing", !probed)
+    }
+
+    @Test
+    fun routeWithoutCoordinatesRoutesToWizard() {
+        assertEquals(
+            OnboardingGate.Route.WIZARD,
+            OnboardingGate.route(OnboardingGate.CURRENT, false, hasCoordinates = false)
+        )
+        assertEquals(
+            OnboardingGate.Route.WIZARD,
+            OnboardingGate.route(0, true, hasCoordinates = false)
+        )
+    }
 }

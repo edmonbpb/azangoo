@@ -55,6 +55,9 @@ class AlarmReceiver : BroadcastReceiver() {
         val previous = delivered.put(eventId, now)
         if (previous != null && now - previous < DEDUP_WINDOW_MS) {
             android.util.Log.i(TAG, "duplicate delivery for $eventId ignored")
+            // Bookkeeping, never a fake failure: the prayer log must show this quiet delivery for
+            // what it is rather than as noise masking the real outcome.
+            runCatching { PrayerLog.record(appContext, prayer, PrayerOutcome.DUPLICATE_IGNORED, "dup=$eventId") }
             return
         }
         if (prayerKey(appContext, prayer) in dismissedToday) {

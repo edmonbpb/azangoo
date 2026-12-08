@@ -210,15 +210,22 @@ object LocationController {
                 val callbackIsCurrent = requestGate.isCurrent(requestId)
                 val gpsMode = settings.locationMode == SettingsStore.MODE_GPS
                 if (gpsMode && writeOrder.shouldApply(writeId)) {
-                    settings.latitude = coordinates.latitude
-                    settings.longitude = coordinates.longitude
-                    settings.elevationMeters = coordinates.elevation
-                    settings.timezoneId = zoneId
-                    settings.locationFixTime = System.currentTimeMillis()
-                    if (cityName.isNotBlank()) {
-                        settings.cityName = cityName
-                        settings.countryName = countryName
-                    }
+                    // The raw fix overwrites the names only when a fresh city name came back; when
+                    // the geocoder went silent, the previously saved place name and country survive.
+                    val writeCity = if (cityName.isNotBlank()) cityName else settings.cityName
+                    val writeCountry = if (cityName.isNotBlank()) countryName else settings.countryName
+                    // One atomic write of every field under the store's own lock, so a reader never
+                    // sees half of a position.
+                    settings.saveLocation(
+                        mode = SettingsStore.MODE_GPS,
+                        latitude = coordinates.latitude,
+                        longitude = coordinates.longitude,
+                        elevationMeters = coordinates.elevation,
+                        cityName = writeCity,
+                        countryName = writeCountry,
+                        timezoneId = zoneId,
+                        fixTime = System.currentTimeMillis()
+                    )
                     writeOrder.markApplied(writeId)
                 }
                 if (!callbackIsCurrent || !gpsMode) {

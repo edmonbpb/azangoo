@@ -308,6 +308,12 @@ class SettingsPanelController(
         valueRow(R.string.pref_stop_preview, "") { player.stopPreview() }
         sliderRow(R.string.pref_volume, settings.volume)
         switchRow(R.string.pref_vibrate, settings.vibrate) { settings.vibrate = it }
+        // Always play on the phone's speaker even with a headset plugged in; the description under
+        // it explains the trade-off so flipping it on is an informed choice.
+        switchRow(R.string.always_use_speaker, settings.alwaysUseSpeaker) {
+            settings.alwaysUseSpeaker = it
+        }
+        textRow(R.string.always_use_speaker_desc)
         switchRow(R.string.pref_quiet_mode, settings.useNotificationInsteadOfAlarm) { on ->
             settings.useNotificationInsteadOfAlarm = on
             rearm()
@@ -430,6 +436,11 @@ class SettingsPanelController(
     ) {
         val view = LayoutInflater.from(activity)
             .inflate(R.layout.item_setting_switch, binding.settingsContainer, false)
+        // Every row shares the same android:id `setting_switch`, so on an activity recreate Android
+        // would restore one row's checked state onto every row - and fire its listener, writing a
+        // wrong value to a different setting. State is always re-derived from SettingsStore when the
+        // list is rebuilt, so save/restore for this subtree is not just unwanted, it is harmful.
+        view.isSaveFromParentEnabled = false
         view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
         if (value != null) {
             view.findViewById<TextView>(R.id.setting_value).apply {
@@ -442,6 +453,9 @@ class SettingsPanelController(
             view.setPadding(edge, view.paddingTop, view.paddingRight, view.paddingBottom)
         }
         val toggle = view.findViewById<SwitchCompat>(R.id.setting_switch)
+        // The switch itself must not save its checked state either: with no saved state there is no
+        // cross-row restore to clash with build(), which always sets it from the store.
+        toggle.isSaveEnabled = false
         toggle.isChecked = checked
         toggle.setOnCheckedChangeListener { _: CompoundButton, on -> onChange(on) }
         view.setOnClickListener { toggle.toggle() }
@@ -484,9 +498,14 @@ class SettingsPanelController(
     private fun sliderRow(titleRes: Int, initial: Float) {
         val view = LayoutInflater.from(activity)
             .inflate(R.layout.item_setting_slider, binding.settingsContainer, false)
+        // Same duplicate-id collision as switchRow: `setting_slider` reappears on every row, so a
+        // recreate would restore one row's progress onto all of them and rewrite the volume. The
+        // progress is set from the store here, so no saved state is wanted.
+        view.isSaveFromParentEnabled = false
         view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
         val label = view.findViewById<TextView>(R.id.slider_value)
         val bar = view.findViewById<SeekBar>(R.id.setting_slider)
+        bar.isSaveEnabled = false
         val audio = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         bar.max = max
@@ -950,6 +969,15 @@ class SettingsPanelController(
         // the prayer's sound; picking any real sound from the mini-player replaces it back.
         settings.setSoundFor(prayer, SoundSpec.VIBRATE_ONLY_SPEC)
         rebuildSoon()
+        // Explain the one surprising part - this mode makes the adhan inaudible - the first time it
+        // is ever picked. One-shot: tapping OK records that this user has now seen it.
+        if (!settings.vibrateOnlyHintShown && !activity.isFinishing && !activity.isDestroyed) {
+            android.app.AlertDialog.Builder(activity)
+                .setTitle(R.string.vibrate_only_hint_title)
+                .setMessage(R.string.vibrate_only_hint_body)
+                .setPositiveButton(android.R.string.ok) { _, _ -> settings.vibrateOnlyHintShown = true }
+                .show()
+        }
     }
 
     /**

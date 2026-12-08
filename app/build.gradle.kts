@@ -32,8 +32,8 @@ android {
         minSdk = 29
         // Targeting API 29 keeps the Android 10 behaviour this app is designed around.
         targetSdk = 29
-        versionCode = 2
-        versionName = "2.1.0"
+        versionCode = 3
+        versionName = "2.1.1"
         resourceConfigurations += listOf("en", "fa")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

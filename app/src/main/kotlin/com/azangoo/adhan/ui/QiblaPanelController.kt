@@ -33,6 +33,10 @@ class QiblaPanelController(
     private var coordinates: Coordinates? = null
     private var lastGuidance: CompassGuidance.Guidance? = null
     private var lastHeading: Float? = null
+
+    /** Whether the last compass accuracy report was good enough to trust the facing badge. */
+    private var accuracyGood = true
+
     private var initialized = false
     private var fixRefreshInFlight = false
 
@@ -126,8 +130,11 @@ class QiblaPanelController(
                         binding.textQiblaFacing.visibility = View.GONE
                     } else {
                         val facing = CompassMath.isAligned(target, heading.toDouble())
-                        binding.azCompassDial.setAligned(facing)
-                        binding.textQiblaFacing.visibility = if (facing) View.VISIBLE else View.GONE
+                        binding.azCompassDial.setAligned(facing && accuracyGood)
+                        // A low-trust heading must never claim "you are facing"; the calibrate line
+                        // is the honest statement until accuracy recovers.
+                        binding.textQiblaFacing.visibility =
+                            if (facing && accuracyGood) View.VISIBLE else View.GONE
                         val delta = CompassMath.shortestDelta(heading.toDouble(), target)
                         val guidance = CompassGuidance.guidanceFor(delta)
                         if (guidance != lastGuidance) {
@@ -147,7 +154,18 @@ class QiblaPanelController(
                 }
             },
             onAccuracy = { good ->
+                accuracyGood = good
                 binding.textQiblaCalibrate.visibility = if (good) View.GONE else View.VISIBLE
+                if (good) {
+                    binding.textQiblaCalibrate.setText(R.string.qibla_calibrate)
+                } else {
+                    // A bad reading drops the low-trust "you are facing" badge and the dial's aligned
+                    // state on the spot; the next onHeading will keep them off while accuracy is low,
+                    // so a stationary, already-aligned phone cannot keep a stale badge.
+                    binding.textQiblaCalibrate.setText(R.string.qibla_calibrate_low_accuracy)
+                    binding.textQiblaFacing.visibility = View.GONE
+                    binding.azCompassDial.setAligned(false)
+                }
             }
         )
         compass = controller
@@ -193,7 +211,11 @@ class QiblaPanelController(
         }
 
         if (compass?.available == true) {
-            binding.textQiblaCalibrate.setText(R.string.qibla_calibrate)
+            // A fresh accuracy report set the text to qibla_calibrate when it improved; here we only
+            // re-target the low-accuracy case so a bad reading explains itself even on a full render.
+            binding.textQiblaCalibrate.setText(
+                if (accuracyGood) R.string.qibla_calibrate else R.string.qibla_calibrate_low_accuracy
+            )
             if (ageMin <= STALE_FIX_MINUTES || settings.locationMode != SettingsStore.MODE_GPS) {
                 binding.textQiblaSun.visibility = View.GONE
             }

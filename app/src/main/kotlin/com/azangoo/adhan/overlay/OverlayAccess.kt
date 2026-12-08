@@ -108,10 +108,75 @@ object OverlayAccess {
      * it should know about the UI is which hint to show. Resolving them needs a `Context`, which a
      * permission probe must not require - `PermissionHealthActivity` does the `getString`.
      */
-    fun autoStartSettingsHints(): List<Int> = listOf(
-        R.string.autostart_hint_security,
-        R.string.autostart_hint_battery,
-        R.string.autostart_hint_recent,
-        R.string.autostart_hint_optimisation
-    )
+    fun autoStartSettingsHints(): List<Int> = autoStartHintsFor(Build.MANUFACTURER).hintRes
+
+    /**
+     * The brand-specific autostart tour for a given manufacturer. Matches on the [Build.MANUFACTURER]
+     * string, case-insensitive and trimmed, folding each ROM family to one row:
+     *  - xiaomi / redmi / poco
+     *  - samsung
+     *  - huawei / honor
+     *  - oppo / realme / oneplus
+     *  - vivo / iqoo
+     * Anything unknown (or blank) falls back to the four generic hints.
+     *
+     * Pure over the manufacturer string so it is testable on a plain JVM without Android.
+     */
+    fun autoStartHintsFor(manufacturer: String): BrandHints {
+        val brand = manufacturer.trim().lowercase()
+        return when {
+            brand.contains("xiaomi") || brand.contains("redmi") || brand.contains("poco") ->
+                BrandHints(
+                    R.string.autostart_brand_title,
+                    listOf(
+                        R.string.autostart_hint_brand_xiaomi_1,
+                        R.string.autostart_hint_brand_xiaomi_2
+                    )
+                )
+            brand.contains("samsung") ->
+                BrandHints(
+                    R.string.autostart_brand_title,
+                    listOf(
+                        R.string.autostart_hint_brand_samsung_1,
+                        R.string.autostart_hint_brand_samsung_2
+                    )
+                )
+            brand.contains("huawei") || brand.contains("honor") ->
+                BrandHints(
+                    R.string.autostart_brand_title,
+                    listOf(
+                        R.string.autostart_hint_brand_huawei_1,
+                        R.string.autostart_hint_brand_huawei_2
+                    )
+                )
+            brand.contains("oppo") || brand.contains("realme") || brand.contains("oneplus") ->
+                BrandHints(
+                    R.string.autostart_brand_title,
+                    listOf(
+                        R.string.autostart_hint_brand_oppo_1,
+                        R.string.autostart_hint_brand_oppo_2
+                    )
+                )
+            brand.contains("vivo") || brand.contains("iqoo") ->
+                BrandHints(
+                    R.string.autostart_brand_title,
+                    listOf(
+                        R.string.autostart_hint_brand_vivo_1,
+                        R.string.autostart_hint_brand_vivo_2
+                    )
+                )
+            else -> BrandHints(
+                R.string.autostart_brand_title,
+                listOf(
+                    R.string.autostart_hint_security,
+                    R.string.autostart_hint_battery,
+                    R.string.autostart_hint_recent,
+                    R.string.autostart_hint_optimisation
+                )
+            )
+        }
+    }
+
+    /** The label for a brand's autostart tour plus its ordered hint bullets, as resource ids. */
+    data class BrandHints(val brandLabelRes: Int, val hintRes: List<Int>)
 }

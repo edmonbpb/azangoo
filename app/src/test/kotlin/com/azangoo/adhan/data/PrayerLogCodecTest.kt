@@ -230,4 +230,126 @@ class PrayerLogCodecTest {
         )
         assertEquals(listOf("2026-12-04"), PrayerLogCodec.days(entries, limit = 1))
     }
+
+    // ---- duplicate and not-scheduled bookkeeping ---------------------------------------------------
+
+    @Test fun laterDuplicateDoesNotReplaceAnEarlierPlayedOutcome() {
+        val entries = listOf(
+            entry(5_000L, Prayer.FAJR, PrayerOutcome.PLAYED),
+            entry(6_000L, Prayer.FAJR, PrayerOutcome.DUPLICATE_IGNORED, "dup=3")
+        )
+
+        val latest = PrayerLogCodec.latestForDay(entries, "2026-12-04")
+
+        assertEquals(PrayerOutcome.PLAYED, latest.getValue(Prayer.FAJR).outcome)
+        assertEquals(5_000L, latest.getValue(Prayer.FAJR).at)
+    }
+
+    @Test fun laterDuplicateDoesNotReplaceAnySubstantiveOutcome() {
+        for (substantive in listOf(
+            PrayerOutcome.SILENT,
+            PrayerOutcome.NO_AUDIO,
+            PrayerOutcome.SHOWN_ONLY,
+            PrayerOutcome.DISMISSED,
+            PrayerOutcome.DISABLED
+        )) {
+            val entries = listOf(
+                entry(5_000L, Prayer.FAJR, substantive),
+                entry(6_000L, Prayer.FAJR, PrayerOutcome.DUPLICATE_IGNORED)
+            )
+            val latest = PrayerLogCodec.latestForDay(entries, "2026-12-04")
+            assertEquals(substantive, latest.getValue(Prayer.FAJR).outcome)
+        }
+    }
+
+    @Test fun notScheduledNeverMasksASubstantiveOutcome() {
+        val entries = listOf(
+            entry(5_000L, Prayer.ISHA, PrayerOutcome.PLAYED),
+            entry(6_000L, Prayer.ISHA, PrayerOutcome.NOT_SCHEDULED, "security-ex")
+        )
+
+        val latest = PrayerLogCodec.latestForDay(entries, "2026-12-04")
+
+        assertEquals(PrayerOutcome.PLAYED, latest.getValue(Prayer.ISHA).outcome)
+    }
+
+    @Test fun onlyWeakOrDuplicateEntriesKeepsTheNewest() {
+        val entries = listOf(
+            entry(5_000L, Prayer.FAJR, PrayerOutcome.DUPLICATE_IGNORED, "dup=1"),
+            entry(6_000L, Prayer.FAJR, PrayerOutcome.NOT_SCHEDULED, "security-ex")
+        )
+
+        val latest = PrayerLogCodec.latestForDay(entries, "2026-12-04")
+
+        assertEquals(PrayerOutcome.NOT_SCHEDULED, latest.getValue(Prayer.FAJR).outcome)
+        assertEquals(6_000L, latest.getValue(Prayer.FAJR).at)
+    }
+
+    @Test fun newOutcomesRoundTripThroughEncodeAndDecode() {
+        val entries = listOf(
+            entry(1_000L, Prayer.FAJR, PrayerOutcome.DUPLICATE_IGNORED, "dup=7"),
+            entry(2_000L, Prayer.ISHA, PrayerOutcome.NOT_SCHEDULED, "no-coords")
+        )
+
+        val decoded = PrayerLogCodec.decode(PrayerLogCodec.encode(entries))
+
+        assertEquals(
+            listOf(PrayerOutcome.DUPLICATE_IGNORED, PrayerOutcome.NOT_SCHEDULED),
+            decoded.map { it.outcome }
+        )
+        assertEquals(listOf("dup=7", "no-coords"), decoded.map { it.detail })
+    }
+
+    @Test fun oldRawStringsWithoutTheNewOutcomesStillDecode() {
+        // A log written by an older build that predates the two new outcomes.
+        val raw = listOf(
+            "1000\t2026-12-04\tFAJR\tPLAYED\t",
+            "2000\t2026-12-04\tDHUHR\tDISABLED\t"
+        ).joinToString("\n")
+
+        val decoded = PrayerLogCodec.decode(raw)
+
+        assertEquals(2, decoded.size)
+        assertEquals(PrayerOutcome.PLAYED, decoded[0].outcome)
+        assertEquals(PrayerOutcome.DISABLED, decoded[1].outcome)
+    }
+
+    // ---- strength wins over timestamps (clock jump / unsorted input) ------------------------------
+
+    @Test fun substantiveWithAnOlderTimestampStillBeatsANewerWeakEntry() {
+        // Intentionally unsorted: the substantive entry has the older clock stamp, the weak duplicate
+        // the newer one - as after a device clock jump. Strength must win, not timestamp.
+        val entries = listOf(
+            entry(2_000L, Prayer.FAJR, PrayerOutcome.DUPLICATE_IGNORED, "dup=1"),
+            entry(1_000L, Prayer.FAJR, PrayerOutcome.PLAYED)
+        )
+
+        val latest = PrayerLogCodec.latestForDay(entries, "2026-12-04")
+
+        assertEquals(PrayerOutcome.PLAYED, latest.getValue(Prayer.FAJR).outcome)
+        assertEquals(1_000L, latest.getValue(Prayer.FAJR).at)
+    }
+
+    @Test fun weakWithAnOlderTimestampCannotReplaceASubstantiveOutcome() {
+        val entries = listOf(
+            entry(1_000L, Prayer.FAJR, PrayerOutcome.PLAYED),
+            entry(500L, Prayer.FAJR, PrayerOutcome.DUPLICATE_IGNORED, "dup=2")
+        )
+
+        val latest = PrayerLogCodec.latestForDay(entries, "2026-12-04")
+
+        assertEquals(PrayerOutcome.PLAYED, latest.getValue(Prayer.FAJR).outcome)
+    }
+
+    @Test fun genuinelyLaterSubstantiveOutcomeStillWins() {
+        val entries = listOf(
+            entry(1_000L, Prayer.FAJR, PrayerOutcome.DUPLICATE_IGNORED, "dup=1"),
+            entry(2_000L, Prayer.FAJR, PrayerOutcome.PLAYED)
+        )
+
+        val latest = PrayerLogCodec.latestForDay(entries, "2026-12-04")
+
+        assertEquals(PrayerOutcome.PLAYED, latest.getValue(Prayer.FAJR).outcome)
+        assertEquals(2_000L, latest.getValue(Prayer.FAJR).at)
+    }
 }

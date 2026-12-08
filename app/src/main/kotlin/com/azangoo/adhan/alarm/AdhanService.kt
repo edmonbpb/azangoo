@@ -141,6 +141,7 @@ class AdhanService : Service() {
             player.start(
                 spec = spec,
                 volumeOverride = settings.volume,
+                preferSpeaker = settings.alwaysUseSpeaker,
                 // The player fades itself out and reports here; drop the foreground notification
                 // only once the sound is really gone.
                 onFinished = { mainHandler.post { if (!player.isPlaying) finishUp(true) } }

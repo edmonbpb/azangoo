@@ -24,6 +24,7 @@
     <string name="cities_search_online">جست‌وجو در اینترنت</string>
     <string name="cities_searching_online">در حال جست‌وجو در اینترنت…</string>
     <string name="cities_not_found_offline">در فهرست آفلاین پیدا نشد</string>
+    <string name="cities_online_failed">به جست‌وجوی اینترنتی دسترسی پیدا نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
     <string name="calculation_method_label">روش محاسبه: %1$s</string>
 
     <string name="method_mwl">اتحادیه جهان اسلامی</string>
@@ -117,6 +118,8 @@
     <string name="prayer_log_shown_only">فقط اعلان آمد؛ اذان پخش نشد</string>
     <string name="prayer_log_dismissed">خودتان ساکتش کردید</string>
     <string name="prayer_log_disabled">این نماز خاموش است</string>
+    <string name="prayer_log_duplicate">اذان دوبار رسید؛ دومی نادیده گرفته شد.</string>
+    <string name="prayer_log_not_scheduled">هشدار زمان‌بندی نشد (اجازه یا موقعیت).</string>
     <string name="prayer_log_no_record">برنامه برای این اذان بیدار نشد</string>
     <string name="prayer_log_footer">این سابقه ۴۸ ساعت روی گوشی می‌ماند و فقط وقتی گزارش بفرستید از گوشی خارج می‌شود.</string>
     <string name="prayer_log_today">امروز</string>
@@ -125,6 +128,12 @@
     <string name="minutes_value">%1$d دقیقه</string>
     <string name="volume_percent">%1$d پله</string>
     <string name="volume_device">همان بلندی صدای زنگ هشدار دستگاه</string>
+    <!-- همیشه پخش اذان از بلندگوی داخلی، حتی وقتی هدفون وصل است. -->
+    <string name="always_use_speaker">همیشه از بلندگو استفاده کن</string>
+    <string name="always_use_speaker_desc">اذان را از بلندگوی داخلی گوشی پخش کن، حتی وقتی هدفون یا خروجی صدای دیگری وصل است.</string>
+    <!-- راهنمای یک‌بارهٔ اینکه «بی‌صدا + ویبره» اصلاً صدا ندارد. -->
+    <string name="vibrate_only_hint_title">بی‌صدا + ویبره</string>
+    <string name="vibrate_only_hint_body">این نماز به لرزش بدون صدا تنظیم شده، پس صدای اذان شنیده نمی‌شود؛ فقط گوشی می‌لرزد.</string>
 
     <string name="stepper_positive">⁦+%1$d⁩</string>
     <string name="stepper_decrease">کم کردن</string>
@@ -207,14 +216,30 @@
     <string name="onboarding_welcome_title">خوش آمدید</string>
     <string name="onboarding_welcome_message">اذان‌گو برای اذان گفتن آماده است.</string>
     <string name="onboarding_welcome_greeting">%1$s\n%2$s</string>
+    <!-- وقتی یک ROM اجازهٔ خودکار اعلان را نمی‌دهد و کاربر باید دستی بازش کند. -->
+    <string name="onboarding_notif_manual_title">اعلان‌های برنامه را دستی باز کنید</string>
+    <string name="onboarding_notif_manual_body">اعلان‌ها و اذان تمام‌صفحه به اجازهٔ اعلان نیاز دارند. می‌توانید آن را از صفحهٔ تنظیمات برنامه روشن کنید.</string>
+    <string name="onboarding_notif_manual_action">باز کردن تنظیمات</string>
 
     <string name="autostart_hint_security">⁨برنامه امنیتی ← اجرای خودکار ← فعال کردن⁩</string>
     <string name="autostart_hint_battery">⁨باتری ← بدون محدودیت⁩</string>
     <string name="autostart_hint_recent">⁨برنامه‌های اخیر ← قفل کردن این برنامه⁩</string>
     <string name="autostart_hint_optimisation">⁨غیرفعال کردن بهینه‌سازی باتری برای این برنامه⁩</string>
+    <!-- راهنمای اجرای خودکار مخصوص هر برند. جایگاه‌دارِ برند همان %1$s است و هر نوار گوشی مسیر منوی خودش را دارد. -->
+    <string name="autostart_brand_title">اجرای خودکار در %1$s</string>
+    <string name="autostart_hint_brand_xiaomi_1">⁨برنامه امنیتی ← اجرای خودکار ← اجازه دادن به این برنامه⁩</string>
+    <string name="autostart_hint_brand_xiaomi_2">⁨برنامه‌های اخیر ← نگه داشتن کارت این برنامه ← قفل کردن⁩</string>
+    <string name="autostart_hint_brand_samsung_1">⁨مراقبت دستگاه ← باتری ← برنامه‌های بدون نظارت ← افزودن این برنامه⁩</string>
+    <string name="autostart_hint_brand_samsung_2">⁨برنامه‌های اخیر ← ضربه روی آیکون برنامه ← قفل کردن این برنامه⁩</string>
+    <string name="autostart_hint_brand_huawei_1">⁨باتری ← راه‌اندازی ← مدیریت دستی ← اجازه دادن به این برنامه⁩</string>
+    <string name="autostart_hint_brand_huawei_2">⁨تنظیمات بیشتر ← در حال اجرا نگه داشتن برنامه‌ها ← افزودن این برنامه⁩</string>
+    <string name="autostart_hint_brand_oppo_1">⁨باتری ← مدیریت برنامه ← راه‌اندازی خودکار ← اجازه دادن به این برنامه⁩</string>
+    <string name="autostart_hint_brand_oppo_2">⁨برنامه‌های اخیر ← قفل کردن این برنامه⁩</string>
+    <string name="autostart_hint_brand_vivo_1">⁨باتری ← اجرای پس‌زمینه ← اجازه دادن به این برنامه⁩</string>
+    <string name="autostart_hint_brand_vivo_2">⁨برنامه‌های اخیر ← قفل کردن این برنامه⁩</string>
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد. صدای اذان از یک سرویس فعال پخش می‌شود و صفحه هم با هشدار تمام‌صفحه‌ی زنگ باز می‌شود؛ هر دو را خود سیستم اجازه می‌دهد. اجازه «نمایش روی سایر برنامه‌ها» فقط برای همان نوار کوچک بالا به کار می‌رود و اذان بدون آن هم کامل کار می‌کند.</string>
-    <string name="app_license">آذان‌گو · نسخه ۲.۱.۰\nکد و داده‌ها آزاد و متن‌باز (پروانه MIT)</string>
+    <string name="app_license">آذان‌گو · نسخه ۲.۱.۱\nکد و داده‌ها آزاد و متن‌باز (پروانه MIT)</string>
 
     <!-- صفحهٔ درباره؛ عددِ نسخه از BuildConfig می‌آید و ارقامش در کد به فارسی تبدیل می‌شود. -->
     <string name="about_row_title">دربارهٔ آذان‌گو</string>
@@ -300,6 +325,14 @@
     <string name="style_ink">مرکب</string>
     <string name="section_style">سبک ظاهری</string>
     <string name="style_picker_hint">تغییرها بی‌درنگ روی همهٔ صفحه‌ها اعمال می‌شوند</string>
+    <!-- ترکیب‌های آماده‌ی پوست، چیدمان، سربرگ و اندازهٔ متن؛ ببین ui/AppearancePresets. -->
+    <string name="appearance_presets_section">پیش‌تنظیم‌ها</string>
+    <string name="appearance_preset_balanced">متوازن</string>
+    <string name="appearance_preset_balanced_desc">یک کارت شیشه‌ای نرم، کمان پیشرفت و اندازهٔ متنی خوانا.</string>
+    <string name="appearance_preset_night">شب</string>
+    <string name="appearance_preset_night_desc">نمای تیره و کم‌مصرف با پس‌زمینهٔ آسمانی.</string>
+    <string name="appearance_preset_vivid">پررنگ</string>
+    <string name="appearance_preset_vivid_desc">پالت کاشیِ رنگارنگ در چیدمانی فشرده و مینیمال.</string>
 
     <!-- bottom navigation -->
     <string name="nav_times">اوقات نماز</string>
@@ -318,6 +351,7 @@
     <string name="qibla_live">قبله‌نمای زنده</string>
     <string name="qibla_calibrate">اگر عقربه می‌پرد، گوشی را به شکل ۸ بچرخانید.</string>
     <string name="qibla_low_accuracy">دقت قبله‌نما کم است؛ گوشی را به شکل ۸ بچرخانید تا درست شود.</string>
+    <string name="qibla_calibrate_low_accuracy">دقت قطبنما کم است؛ گوشی را به شکل ۸ بچرخانید تا کالیبره شود.</string>
     <string name="qibla_no_compass">این گوشی قطب‌نما ندارد؛ عدد بالا نسبت به شمال واقعی است.</string>
     <string name="qibla_sun_hint">خورشید الان در سمت %1$s است؛ قبله %2$s درجه در جهت عقربه‌های ساعت از خورشید است.</string>
     <string name="qibla_facing_you">به سمت قبله هستید.</string>
@@ -558,7 +592,8 @@
     <string name="report_rate_limited">در فاصلهٔ کوتاه گزارش زیادی فرستاده شده. چند دقیقه صبر کنید و دوباره امتحان کنید.</string>
     <string name="report_rejected">سرور این گزارش را نپذیرفت. متن را بررسی کنید و دوباره بفرستید.</string>
     <string name="report_offline">اتصال نیست. می‌توانید دوباره امتحان کنید یا همان گزارش را با ایمیل بفرستید.</string>
-    <string name="report_server_error">سرور الان نمی‌تواند گزارش را بگیرد. کمی بعد دوباره امتحان کنید.</string>
+    <!-- بارگذاری خودکار انجام نشد، پس کاربر را به گزینهٔ همیشه‌در دسترسِ ارسالِ ایمیلی راهنمایی کن. -->
+    <string name="report_server_error">سرور الان نمی‌تواند گزارش را بگیرد. کمی بعد دوباره تلاش کنید یا آن را به‌صورت ایمیل بفرستید.</string>
     <string name="report_send_email">فرستادن با ایمیل</string>
     <string name="report_no_mail_app">هیچ برنامهٔ ایمیلی روی این گوشی تنظیم نشده است.</string>
     <string name="report_interrupted">صفحه هنگام فرستادن دوباره بارگذاری شد. متن شما همین‌جاست؛ یک بار دیگر بفرستید.</string>

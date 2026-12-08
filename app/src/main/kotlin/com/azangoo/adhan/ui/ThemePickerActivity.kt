@@ -38,6 +38,24 @@ class ThemePickerActivity : LocalizedActivity() {
         val container: LinearLayout = binding.pickerContainer
         container.removeAllViews()
 
+        // One-tap presets come first: a user who just wants a different whole look can take it
+        // without touching any of the individual rows below. Each applies all four dimensions at
+        // once, then rebuilds so the lone selected state reflects the whole combo.
+        section(R.string.appearance_presets_section)
+        for (preset in APPEARANCE_PRESETS) {
+            val row = cardRow(container)
+            row.findViewById<View>(R.id.theme_swatch_a).visibility = View.GONE
+            row.findViewById<View>(R.id.theme_swatch_b).visibility = View.GONE
+            row.findViewById<View>(R.id.theme_swatch_c).visibility = View.GONE
+            // The card has one name line; the description rides on a second line under the label.
+            val name = getString(preset.labelRes)
+            val desc = presetDescRes(preset.id)?.let { getString(it) }
+            row.findViewById<TextView>(R.id.theme_name).text =
+                if (desc.isNullOrBlank()) name else name + "\n" + desc
+            row.setOnClickListener { choosePreset(preset) }
+            container.addView(row)
+        }
+
         section(R.string.section_style)
         for (skin in SettingsStore.SKINS) {
             val row = cardRow(container)
@@ -155,6 +173,32 @@ class ThemePickerActivity : LocalizedActivity() {
         // be rebuilt for the new arrangement to show.
         (application as App).onSkinChanged()
         rebuild()
+    }
+
+    /**
+     * Applies a preset: skin, layout, header and text size all at once.
+     *
+     * The keys here are [SettingsStore]'s own preference names, written through the store's atomic
+     * `edit` so the four land in one commit. `onSkinChanged` repaints the live screens and `rebuild`
+     * moves the check marks, exactly like the individual pickers below.
+     */
+    private fun choosePreset(preset: AppearancePreset) {
+        settings.edit {
+            putString("skin", preset.skin)
+            putString("layout_style", preset.layoutStyle)
+            putString("header_style", preset.headerStyle)
+            putInt("font_size", preset.fontSize)
+        }
+        (application as App).onSkinChanged()
+        rebuild()
+    }
+
+    /** The description resource for a preset id, or null when the preset is unrecognised. */
+    private fun presetDescRes(id: String): Int? = when (id) {
+        "balanced" -> R.string.appearance_preset_balanced_desc
+        "night" -> R.string.appearance_preset_night_desc
+        "vivid" -> R.string.appearance_preset_vivid_desc
+        else -> null
     }
 
     /**

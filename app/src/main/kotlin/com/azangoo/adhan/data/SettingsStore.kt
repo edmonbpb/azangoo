@@ -23,6 +23,9 @@ class SettingsStore private constructor(context: Context) {
 
     private val prefs: SharedPreferences = defaultPrefs(context)
 
+    /** Groups multiple [prefs] writes into one atomic commit. See [edit]. */
+    private val writeLock = Any()
+
     init {
         // Runs once per process, at the single place the store is created. Deliberately not in the
         // languageTag getter: that is read on every locale decision and must stay a plain read.
@@ -67,6 +70,38 @@ class SettingsStore private constructor(context: Context) {
     var locationFixTime: Long
         get() = prefs.getLong(KEY_FIX_TIME, 0L)
         set(value) = prefs.edit().putLong(KEY_FIX_TIME, value).apply()
+
+    /**
+     * Persists a complete location in one atomic commit.
+     *
+     * Setting latitude, longitude, elevation, zone and the two names through their individual
+     * setters would fan out into five `apply()` calls, and the alarm path could read half of a
+     * location with the other half stale. This writes every field under [writeLock] so a reader on
+     * another thread sees the whole location or none of it.
+     *
+     * The encodings are exactly the ones the individual setters use: latitude/longitude as float
+     * raw bits, elevation as a float, the rest as their plain types. [fixTime] is the GPS-fix epoch
+     * millis; null writes the current time, matching every existing fix path that stamps "now".
+     */
+    fun saveLocation(
+        mode: String,
+        latitude: Double,
+        longitude: Double,
+        elevationMeters: Double,
+        cityName: String,
+        countryName: String,
+        timezoneId: String,
+        fixTime: Long? = null
+    ) = edit {
+        putString(KEY_LOCATION_MODE, mode)
+        putInt(KEY_LAT_BITS, latitude.toFloat().toRawBits())
+        putInt(KEY_LNG_BITS, longitude.toFloat().toRawBits())
+        putFloat(KEY_ELEVATION, elevationMeters.toFloat())
+        putString(KEY_CITY_NAME, cityName)
+        putString(KEY_COUNTRY, countryName)
+        putString(KEY_TIMEZONE, timezoneId)
+        putLong(KEY_FIX_TIME, fixTime ?: System.currentTimeMillis())
+    }
 
     // ---- calculation --------------------------------------------------------------------------
 
@@ -199,6 +234,23 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_QUIET_NOTIFICATION, false)
         set(value) = prefs.edit().putBoolean(KEY_QUIET_NOTIFICATION, value).apply()
 
+    /**
+     * Prefer the phone's built-in loudspeaker for the adhan instead of whatever the audio stream
+     * is silently routed to (most often a plugged headset). Read by [com.azangoo.adhan.alarm.AdhanService]
+     * and pushed to the player as `preferSpeaker`.
+     */
+    var alwaysUseSpeaker: Boolean
+        get() = prefs.getBoolean(KEY_ALWAYS_SPEAKER, false)
+        set(value) = prefs.edit().putBoolean(KEY_ALWAYS_SPEAKER, value).apply()
+
+    /**
+     * One-shot dismissal of the "silent + vibrate" explanation hint. Kept so a user who has already
+     * seen and dismissed it does not get nudged again on a later prayer.
+     */
+    var vibrateOnlyHintShown: Boolean
+        get() = prefs.getBoolean(KEY_VIBRATE_ONLY_HINT, false)
+        set(value) = prefs.edit().putBoolean(KEY_VIBRATE_ONLY_HINT, value).apply()
+
     // ---- presentation -------------------------------------------------------------------------
 
     var display24Hour: Boolean
@@ -301,6 +353,19 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_OVERLAY, false)
         set(value) = prefs.edit().putBoolean(KEY_OVERLAY, value).apply()
 
+    /**
+     * Where the user last dropped the next-prayer ticker on screen. Shares the [overlay_x] /
+     * [overlay_y] keys with [com.azangoo.adhan.overlay.OverlaySettings] so both read one source of
+     * truth; this is where a batch of location/UI writes can atomically include the position too.
+     */
+    var overlayX: Int
+        get() = prefs.getInt(KEY_OVERLAY_X, 0)
+        set(value) = prefs.edit().putInt(KEY_OVERLAY_X, value).apply()
+
+    var overlayY: Int
+        get() = prefs.getInt(KEY_OVERLAY_Y, 0)
+        set(value) = prefs.edit().putInt(KEY_OVERLAY_Y, value).apply()
+
     /** How the Adhan screen is brought up; see ui/AdhanLaunchMode. */
     var adhanLaunchMode: String
         get() = prefs.getString(KEY_LAUNCH_MODE, LAUNCH_FULL_SCREEN_INTENT) ?: LAUNCH_FULL_SCREEN_INTENT
@@ -345,6 +410,16 @@ class SettingsStore private constructor(context: Context) {
     var qiblaAdvanced: Boolean
         get() = prefs.getBoolean(KEY_QIBLA_ADVANCED, false)
         set(value) = prefs.edit().putBoolean(KEY_QIBLA_ADVANCED, value).apply()
+
+    /**
+     * Batches several [SharedPreferences.Editor] writes in a single commit, serialised with [saveLocation]
+     * and any other grouped write through [writeLock], so a reader never sees a half-written group.
+     */
+    fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
+        synchronized(writeLock) {
+            prefs.edit().apply(block).apply()
+        }
+    }
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -456,6 +531,10 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_ONBOARDING_VERSION = "onboarding_version"
         private const val KEY_ONBOARDING_FRESH = "onboarding_fresh_install"
         private const val KEY_QIBLA_ADVANCED = "qibla_advanced"
+        private const val KEY_ALWAYS_SPEAKER = "always_use_speaker"
+        private const val KEY_VIBRATE_ONLY_HINT = "vibrate_only_hint_shown"
+        private const val KEY_OVERLAY_X = "overlay_x"
+        private const val KEY_OVERLAY_Y = "overlay_y"
 
         /** Vibrate-off state; stored as a pattern id so the adhan path only branches on one value. */
         const val VIBRATE_NONE = 0

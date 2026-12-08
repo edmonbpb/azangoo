@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.core.Prayer
+import com.azangoo.adhan.data.PrayerLog
+import com.azangoo.adhan.data.PrayerOutcome
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.overlay.OverlayAccess
@@ -39,13 +41,30 @@ object AlarmScheduler {
             android.util.Log.i(TAG, "no enabled prayer; nothing to schedule ($reason)")
             return
         }
-        scheduleEvent(appContext, next)
-        SettingsStore.get(appContext).lastScheduledDay = next.day.toString()
-        android.util.Log.i(TAG, "scheduled ${next.prayer} at ${next.at} ($reason)")
+        // Only mark the day as scheduled when an alarm was actually armed: a no-position build must
+        // not claim it scheduled the next day.
+        if (scheduleEvent(appContext, next)) {
+            SettingsStore.get(appContext).lastScheduledDay = next.day.toString()
+            android.util.Log.i(TAG, "scheduled ${next.prayer} at ${next.at} ($reason)")
+        }
     }
 
-    /** Arm the exact alarm plus its safety net for one event. */
-    fun scheduleEvent(context: Context, event: ScheduleRepository.Event) {
+    /**
+     * Arm the exact alarm plus its safety net for one event.
+     * @return true when the alarms were armed, false when no position made scheduling impossible (the
+     *   [NOT_SCHEDULED] "no-coords" early return).
+     */
+    fun scheduleEvent(context: Context, event: ScheduleRepository.Event): Boolean {
+        val appContext = context.applicationContext
+        // No position means no way to compute a meaningful next time; say why instead of scheduling
+        // something the user never asked for. This is the genuinely-not-ready case, not a permission
+        // denial, so it is logged even on the quiet paths.
+        if (!SettingsStore.get(appContext).hasCoordinates) {
+            runCatching {
+                PrayerLog.record(appContext, event.prayer, PrayerOutcome.NOT_SCHEDULED, "no-coords")
+            }
+            return false
+        }
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val triggerAt = event.epochMillis.coerceAtLeast(System.currentTimeMillis() + 1_000L)
         val pending = pendingFor(context, event, NET_REQUEST_OFFSET)
@@ -54,6 +73,12 @@ object AlarmScheduler {
                 manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
             } catch (_: SecurityException) {
                 manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+                // The ROM refused an exact alarm despite the grant; note why it may be late. Logged
+                // only on this security fallback, never on the ordinary no-grant path, so a healthy
+                // install does not accumulate noise entries.
+                runCatching {
+                    PrayerLog.record(appContext, event.prayer, PrayerOutcome.NOT_SCHEDULED, "security-ex")
+                }
             }
         } else {
             // Without the exact-alarm grant this is the best the platform allows; the notification
@@ -67,6 +92,7 @@ object AlarmScheduler {
             60_000L,
             net
         )
+        return true
     }
 
     /** Called by the receiver once an event has been handled. */

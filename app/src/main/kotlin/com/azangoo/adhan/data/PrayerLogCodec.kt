@@ -20,7 +20,19 @@ enum class PrayerOutcome {
     DISMISSED,
 
     /** The prayer was switched off when its alarm arrived. */
-    DISABLED
+    DISABLED,
+
+    /**
+     * A delivery was ignored because the exact alarm and its safety net both fired for the same
+     * event. A bookkeeping entry: it must never overshadow a real outcome.
+     */
+    DUPLICATE_IGNORED,
+
+    /**
+     * The alarm could not even be scheduled (a permission was refused, or there was no position to
+     * schedule against). A bookkeeping entry: it must never mask a real outcome.
+     */
+    NOT_SCHEDULED
 }
 
 data class PrayerLogEntry(
@@ -90,14 +102,48 @@ object PrayerLogCodec {
     fun append(existing: List<PrayerLogEntry>, entry: PrayerLogEntry, nowMillis: Long): List<PrayerLogEntry> =
         trim(existing + entry, nowMillis)
 
-    /** Last entry per Prayer for one ISO day. When a prayer has more than one entry the newest wins. */
+    /**
+     * The outcomes that say something real happened at the prayer: a delivery, a deliberate silence,
+     * or a failure. [DUPLICATE_IGNORED] and [NOT_SCHEDULED] are bookkeeping - they explain a quiet
+     * moment but carry no information about a real event.
+     */
+    private val SUBSTANTIVE = setOf(
+        PrayerOutcome.PLAYED,
+        PrayerOutcome.SILENT,
+        PrayerOutcome.NO_AUDIO,
+        PrayerOutcome.SHOWN_ONLY,
+        PrayerOutcome.DISMISSED,
+        PrayerOutcome.DISABLED
+    )
+
+    /**
+     * Last entry per Prayer for one ISO day. When a prayer has more than one entry the newest wins -
+     * except that a weak bookkeeping entry ([DUPLICATE_IGNORED], [NOT_SCHEDULED]) never replaces a
+     * real outcome, so a duplicate that fired after the adhan played still reports "played". If only
+     * weak or duplicate entries exist, the newest of them wins.
+     *
+     * Strength is decided *before* timestamps: a weak entry can never mask a substantive one even
+     * when the weak entry carries a newer clock timestamp (unsorted input, or a device clock that
+     * jumped). A substantive entry displaces a weak one no matter how they are ordered.
+     */
     fun latestForDay(entries: List<PrayerLogEntry>, day: String): Map<Prayer, PrayerLogEntry> {
         val latest = LinkedHashMap<Prayer, PrayerLogEntry>()
         for (entry in entries) {
             if (entry.day != day) continue
             val prayer = prayerOf(entry.prayer) ?: continue
             val previous = latest[prayer]
-            if (previous == null || entry.at >= previous.at) latest[prayer] = entry
+            val replace = when {
+                previous == null -> true
+                // Strength first: a real outcome always outranks bookkeeping regardless of timestamp.
+                entry.outcome in SUBSTANTIVE && previous.outcome !in SUBSTANTIVE -> true
+                entry.outcome !in SUBSTANTIVE && previous.outcome in SUBSTANTIVE -> false
+                // Same strength: the usual newest-wins tie-break applies.
+                previous.at > entry.at -> false
+                previous.at < entry.at -> true
+                // Same timestamp: the later element wins, matching the newest-order rule.
+                else -> true
+            }
+            if (replace) latest[prayer] = entry
         }
         return latest
     }

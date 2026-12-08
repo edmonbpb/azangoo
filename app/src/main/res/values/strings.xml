@@ -26,6 +26,7 @@
     <string name="cities_search_online">Search online</string>
     <string name="cities_searching_online">Searching online…</string>
     <string name="cities_not_found_offline">Not in the offline list</string>
+    <string name="cities_online_failed">Could not reach the online search. Check your connection and try again.</string>
     <string name="calculation_method_label">Method: %1$s</string>
 
     <!-- calculation methods: the name of the moon-sighting authority, transliterated rather than
@@ -138,6 +139,8 @@
     <string name="prayer_log_shown_only">Only a notification appeared; the adhan did not sound</string>
     <string name="prayer_log_dismissed">You silenced it</string>
     <string name="prayer_log_disabled">This prayer is switched off</string>
+    <string name="prayer_log_duplicate">The call arrived twice; the duplicate was ignored.</string>
+    <string name="prayer_log_not_scheduled">The alarm was not scheduled (permission or position).</string>
     <string name="prayer_log_no_record">The app never woke up for this prayer</string>
     <string name="prayer_log_footer">This log stays on your phone for 48 hours. It leaves the device only when you send a report.</string>
     <string name="prayer_log_today">Today</string>
@@ -146,6 +149,12 @@
     <string name="minutes_value">%1$d min</string>
     <string name="volume_percent">%1$d steps</string>
     <string name="volume_device">Follow the device alarm volume</string>
+    <!-- Always-route the adhan to the built-in speaker, even when headphones are plugged in. -->
+    <string name="always_use_speaker">Always use the loudspeaker</string>
+    <string name="always_use_speaker_desc">Play the Adhan on the phone\'s built-in speaker even when a headset or another audio output is connected.</string>
+    <!-- One-shot hint that "silent + vibrate" means no sound at all. -->
+    <string name="vibrate_only_hint_title">Silent + vibrate</string>
+    <string name="vibrate_only_hint_body">This prayer is set to vibrate without sound, so the Adhan will not be heard - the phone only vibrates.</string>
 
     <!-- A number glued to a sign or a unit. Concatenating these in Kotlin lets the bidi algorithm
          reorder the two halves ("3+" reads as a minus, "%" lands on the wrong side), so the order
@@ -233,6 +242,10 @@
     <string name="onboarding_welcome_title">Welcome</string>
     <string name="onboarding_welcome_message">Azangoo is ready to call you to prayer.</string>
     <string name="onboarding_welcome_greeting">%1$s\n%2$s</string>
+    <!-- Shown when a ROM refuses to auto-open the notification permission, so the user must do it by hand. -->
+    <string name="onboarding_notif_manual_title">Open app alerts manually</string>
+    <string name="onboarding_notif_manual_body">Alerts and the full-screen Adhan need notification permission. You can turn it on from the app\'s settings screen.</string>
+    <string name="onboarding_notif_manual_action">Open settings</string>
 
     <!-- Autostart hints for the ROMs whose app-killer has no API. The arrow is a neutral character,
          so a locale that writes right to left may need to isolate the hint - see values-fa. -->
@@ -240,10 +253,23 @@
     <string name="autostart_hint_battery">Battery → Unrestricted / No restrictions</string>
     <string name="autostart_hint_recent">Recent apps → lock this app</string>
     <string name="autostart_hint_optimisation">Disable data-saving battery optimisation for this app</string>
+    <!-- Brand-specific autostart tours. The brand name is the one placeholder; the bullets that
+         follow are each ROM's own menu path and cannot be deep-linked. -->
+    <string name="autostart_brand_title">Autostart on %1$s</string>
+    <string name="autostart_hint_brand_xiaomi_1">Security app → Autostart → allow this app</string>
+    <string name="autostart_hint_brand_xiaomi_2">Recent apps → hold this app\'s card → lock it</string>
+    <string name="autostart_hint_brand_samsung_1">Device care → Battery → unmonitored apps → add this app</string>
+    <string name="autostart_hint_brand_samsung_2">Recent apps → tap the app icon → Lock this app</string>
+    <string name="autostart_hint_brand_huawei_1">Battery → Launch → manage manually → allow this app</string>
+    <string name="autostart_hint_brand_huawei_2">More settings → Keep apps running → add this app</string>
+    <string name="autostart_hint_brand_oppo_1">Battery → App management → automatic launch → allow this app</string>
+    <string name="autostart_hint_brand_oppo_2">Recent apps → lock this app</string>
+    <string name="autostart_hint_brand_vivo_1">Battery → Background launch → allow this app</string>
+    <string name="autostart_hint_brand_vivo_2">Recent apps → lock this app</string>
 
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">Android 10 stopped apps from drawing over other apps in the background, so this app never depends on that permission for the Adhan itself. The call is played by a foreground service, and the screen is opened with a full-screen alarm alert, both of which the system allows. “Display over other apps” is only used for the small ticker above, and the Adhan works completely without it.</string>
-    <string name="app_license">Azangoo · Version 2.1.0\nFree &amp; open-source software (MIT License)</string>
+    <string name="app_license">Azangoo · Version 2.1.1\nFree &amp; open-source software (MIT License)</string>
 
     <!-- About screen. app_license above keeps a literal version for the settings row, so the About
          screen cannot reuse it: its version line comes from BuildConfig and would contradict it. -->
@@ -338,6 +364,14 @@
     <string name="style_ink">Ink</string>
     <string name="section_style">Appearance style</string>
     <string name="style_picker_hint">Changes apply to every screen right away</string>
+    <!-- One-tap combinations of skin + layout + header + text size; see ui/AppearancePresets. -->
+    <string name="appearance_presets_section">Presets</string>
+    <string name="appearance_preset_balanced">Balanced</string>
+    <string name="appearance_preset_balanced_desc">A soft glass card, an arc gauge and a readable text size.</string>
+    <string name="appearance_preset_night">Night</string>
+    <string name="appearance_preset_night_desc">A dark, energy-saving screen with a celestial backdrop.</string>
+    <string name="appearance_preset_vivid">Vivid</string>
+    <string name="appearance_preset_vivid_desc">A colourful Kashi palette in a compact minimal layout.</string>
 
     <!-- bottom navigation -->
     <string name="nav_times">Prayer times</string>
@@ -356,6 +390,7 @@
     <string name="qibla_live">Live compass</string>
     <string name="qibla_calibrate">If the needle jumps, wave the phone in a figure of eight.</string>
     <string name="qibla_low_accuracy">Compass accuracy is low; wave the phone in a figure of eight to improve it.</string>
+    <string name="qibla_calibrate_low_accuracy">Compass accuracy is low. Turn the phone in a figure of eight to calibrate it.</string>
     <string name="qibla_no_compass">This phone has no compass; the bearing above is measured from true north.</string>
     <string name="qibla_sun_hint">The sun is in the %1$s right now; the Qibla is %2$s degrees clockwise from the sun.</string>
     <string name="qibla_facing_you">You are facing the Qibla.</string>
@@ -597,7 +632,8 @@
     <string name="report_rate_limited">Too many reports in a short time. Wait a few minutes and try again.</string>
     <string name="report_rejected">The server did not accept this report. Please check the text and try again.</string>
     <string name="report_offline">No connection. You can try again, or send it as an email.</string>
-    <string name="report_server_error">The server could not take the report right now. Please try again later.</string>
+    <!-- The auto upload failed, so point the user at the always-available email fallback. -->
+    <string name="report_server_error">The server could not take the report right now. Please try again later, or send it as an email.</string>
     <string name="report_send_email">Send as email</string>
     <string name="report_no_mail_app">No email app is set up on this device.</string>
     <string name="report_interrupted">The screen restarted during the send. Your text is still here, so send it again.</string>

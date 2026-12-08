@@ -6,32 +6,41 @@ import com.azangoo.adhan.data.SettingsStore
 /**
  * Where the user dropped the ticker.
  *
- * Stored in plain SharedPreferences rather than in the typed [com.azangoo.adhan.data.SettingsStore]
- * because a drag writes on every gesture-outcome and the settings store is read from the UI thread
- * all over the app; keeping this separate avoids contending with it.
+ * This object exists separately from the rest of [SettingsStore] because a drag writes on every
+ * gesture-outcome, far more often than any other preference. For that reason it used to write the
+ * position straight to SharedPreferences to avoid contending with the settings store's own reads.
+ * The writes now go through the single store path ([SettingsStore.overlayX]/[overlayY], same keys,
+ * same defaults), so there is exactly one source of truth; the split is kept only to give a drag a
+ * tiny object to call without passing a settings store around.
  */
 object OverlaySettings {
 
-    private const val KEY_X = "overlay_x"
-    private const val KEY_Y = "overlay_y"
-
-    private var prefs: android.content.SharedPreferences? = null
+    private var appContext: Context? = null
 
     fun init(context: Context) {
-        prefs = SettingsStore.defaultPrefs(context.applicationContext)
+        appContext = context.applicationContext
     }
 
     var x: Int = 0
-        get() = prefs?.getInt(KEY_X, field) ?: field
+        get() = settings()?.overlayX ?: field
         private set
 
     var y: Int = 0
-        get() = prefs?.getInt(KEY_Y, field) ?: field
+        get() = settings()?.overlayY ?: field
         private set
 
     fun save(newX: Int, newY: Int) {
+        val store = settings() ?: run {
+            x = newX
+            y = newY
+            return
+        }
         x = newX
         y = newY
-        prefs?.edit()?.putInt(KEY_X, newX)?.putInt(KEY_Y, newY)?.apply()
+        store.overlayX = newX
+        store.overlayY = newY
     }
+
+    /** The typed store; null only before [init] (the Application inits it on every start). */
+    private fun settings(): SettingsStore? = appContext?.let { SettingsStore.get(it) }
 }

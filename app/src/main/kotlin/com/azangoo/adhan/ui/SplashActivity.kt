@@ -94,7 +94,11 @@ class SplashActivity : android.app.Activity() {
             startActivity(Intents.main(this))
         } else {
             val settings = SettingsStore.get(this)
-            when (OnboardingGate.route(settings.onboardingVersion, settings.freshInstallConfirmed)) {
+            when (OnboardingGate.route(
+                settings.onboardingVersion,
+                settings.freshInstallConfirmed,
+                settings.hasCoordinates
+            )) {
                 OnboardingGate.Route.WIZARD -> startActivity(Intents.onboarding(this))
                 OnboardingGate.Route.MAIN -> startActivity(Intents.main(this))
             }

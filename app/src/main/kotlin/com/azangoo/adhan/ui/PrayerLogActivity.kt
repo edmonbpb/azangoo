@@ -178,6 +178,8 @@ class PrayerLogActivity : LocalizedActivity() {
         PrayerOutcome.SHOWN_ONLY -> R.string.prayer_log_shown_only
         PrayerOutcome.DISMISSED -> R.string.prayer_log_dismissed
         PrayerOutcome.DISABLED -> R.string.prayer_log_disabled
+        PrayerOutcome.DUPLICATE_IGNORED -> R.string.prayer_log_duplicate
+        PrayerOutcome.NOT_SCHEDULED -> R.string.prayer_log_not_scheduled
     }
 
     private fun themeColor(attr: Int): Int {

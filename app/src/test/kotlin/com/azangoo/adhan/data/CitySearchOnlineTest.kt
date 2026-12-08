@@ -77,4 +77,42 @@ class CitySearchOnlineTest {
         assertEquals("Qom", qom.name)
         assertEquals(932.5, qom.elevation, 1e-6)
     }
+
+    // ---- interpret: the code/body interpreter, exposed so these run without sockets ----------------
+
+    private val emptyBody = """{"generationtime_ms":0.2}"""
+
+    @Test fun interpretNon2xxIsFailed() {
+        val result = CitySearchOnline().interpret(500, "server exploded")
+        assertTrue(result is CitySearchOnline.SearchResult.Failed)
+    }
+
+    @Test fun interpret2xxIsSuccessEvenWithEmptyResults() {
+        val result = CitySearchOnline().interpret(200, emptyBody)
+        assertTrue(
+            "a 2xx with no results is a clean empty answer, not a failure",
+            result is CitySearchOnline.SearchResult.Success && result.hits.isEmpty()
+        )
+    }
+
+    @Test fun interpret2xxIsSuccessWithParsedHits() {
+        val body = """
+            {
+              "results": [
+                {"name": "Tehran", "country": "Iran", "country_code": "IR",
+                 "latitude": 35.6892, "longitude": 51.3890, "elevation": 1200.0, "timezone": "Asia/Tehran"}
+              ]
+            }
+        """.trimIndent()
+
+        val result = CitySearchOnline().interpret(200, body) as CitySearchOnline.SearchResult.Success
+
+        assertEquals(1, result.hits.size)
+        assertEquals("Tehran", result.hits[0].name)
+    }
+
+    @Test fun interpretRedirectIsNotASuccess() {
+        val result = CitySearchOnline().interpret(302, emptyBody)
+        assertTrue(result is CitySearchOnline.SearchResult.Failed)
+    }
 }

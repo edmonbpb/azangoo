@@ -182,8 +182,14 @@ class ReportActivity : LocalizedActivity() {
             }
         )
         binding.textStatus.visibility = View.VISIBLE
+        // The email fallback is the way out whenever the server could not take the report: offline,
+        // a rate limit, or a server error all hand the same draft to a mail app. A code the upload
+        // could not reach or a rejected/too-long client report are not offered that route.
         binding.buttonSendEmail.visibility =
-            if (result == ReportClient.Result.Offline) View.VISIBLE else View.GONE
+            if (result == ReportClient.Result.Offline ||
+                result == ReportClient.Result.ServerError ||
+                result == ReportClient.Result.RateLimited
+            ) View.VISIBLE else View.GONE
         render()
     }
 

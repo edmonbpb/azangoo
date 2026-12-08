@@ -24,6 +24,15 @@ import java.util.concurrent.Future
  */
 class CitySearchOnline {
 
+    /** Outcome of an online lookup: a parsed hit list, or failure (offline, 5xx, bad body). */
+    sealed class SearchResult {
+        /** 2xx answer; the hits list may be empty when nothing matched. */
+        data class Success(val hits: List<Hit>) : SearchResult()
+
+        /** Non-2xx HTTP, a network error, or an exception while reading. */
+        data object Failed : SearchResult()
+    }
+
     /** One result row: the same shape the picker already draws, plus the zone the caller needs. */
     data class Hit(
         val name: String,
@@ -61,6 +70,17 @@ class CitySearchOnline {
      * main thread itself.
      */
     fun search(query: String, onResult: (List<Hit>) -> Unit) {
+        searchDetailed(query) { result ->
+            onResult((result as? SearchResult.Success)?.hits ?: emptyList())
+        }
+    }
+
+    /**
+     * A [search] that reports failure as such, for the screen that needs to tell the user "could
+     * not reach the server" apart from "nothing matched". Same cancellation, threading and query
+     * minimum as [search].
+     */
+    fun searchDetailed(query: String, onResult: (SearchResult) -> Unit) {
         inFlight?.cancel(true)
         if (executor.isShutdown) return
         val folded = PersianText.fold(query)
@@ -69,8 +89,9 @@ class CitySearchOnline {
             return
         }
         inFlight = executor.submit {
-            val hits = runCatching { request(query.trim()) }.getOrDefault(emptyList())
-            if (!Thread.currentThread().isInterrupted) onResult(hits)
+            val result = runCatching { request(query.trim()) }
+                .getOrElse { SearchResult.Failed }
+            if (!Thread.currentThread().isInterrupted) onResult(result)
         }
     }
 
@@ -84,7 +105,15 @@ class CitySearchOnline {
         executor.shutdownNow()
     }
 
-    private fun request(query: String): List<Hit> {
+    /**
+     * Interprets a server response without any socket: 2xx answers by parsing [body] (empty is a
+     * valid "nothing matched"), anything else is a failure. Exposed for the unit tests, which cannot
+     * open a real connection.
+     */
+    internal fun interpret(code: Int, body: String): SearchResult =
+        if (code in 200..299) SearchResult.Success(parse(body)) else SearchResult.Failed
+
+    private fun request(query: String): SearchResult {
         val encoded = URLEncoder.encode(query, "UTF-8")
         val url = URL(
             "https://geocoding-api.open-meteo.com/v1/search" +
@@ -96,9 +125,8 @@ class CitySearchOnline {
             connection.readTimeout = TIMEOUT_MS
             connection.requestMethod = "GET"
             connection.setRequestProperty("Accept", "application/json")
-            if (connection.responseCode !in 200..299) return emptyList()
             val body = connection.inputStream.bufferedReader().use { it.readText() }
-            return parse(body)
+            return interpret(connection.responseCode, body)
         } finally {
             runCatching { connection.disconnect() }
         }

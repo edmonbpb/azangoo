@@ -56,6 +56,7 @@ class App : Application() {
         val decision = OnboardingGate.decide(
             version = settings.onboardingVersion,
             freshInstallConfirmed = settings.freshInstallConfirmed,
+            hasCoordinates = settings.hasCoordinates,
             probeFreshInstall = { isFreshInstall() }
         )
         decision.writeVersion?.let { settings.onboardingVersion = it }

@@ -1,6 +1,7 @@
 package com.azangoo.adhan.ui
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -50,6 +51,17 @@ class PermissionHealthActivity : LocalizedActivity() {
     }
 
     private fun refresh() {
+        val brand = displayNameFor(Build.MANUFACTURER)
+        val autostartRow = row(
+            if (brand == null) R.string.health_card_autostart else R.string.autostart_brand_title,
+            true,
+            R.string.health_fix_autostart,
+            null
+        )
+        if (brand != null) {
+            autostartRow.findViewById<TextView>(R.id.health_title).text =
+                getString(R.string.autostart_brand_title, brand)
+        }
         val rows = listOf(
             row(R.string.health_card_notifications, Notifier.canPostNotifications(this),
                 R.string.health_fix_notifications, Settings.ACTION_APP_NOTIFICATION_SETTINGS),
@@ -63,8 +75,7 @@ class PermissionHealthActivity : LocalizedActivity() {
                 R.string.health_fix_generic, null),
             row(R.string.health_card_full_screen, OverlayAccess.hasFullScreenIntentAccess(this),
                 R.string.health_fix_generic, null),
-            row(R.string.health_card_autostart, true,
-                R.string.health_fix_autostart, null),
+            autostartRow,
             row(R.string.health_card_overlay, OverlayAccess.canDrawOverlays(this),
                 R.string.health_fix_overlay, null, optional = true)
         )
@@ -72,12 +83,29 @@ class PermissionHealthActivity : LocalizedActivity() {
         for (entry in rows) binding.healthList.addView(entry)
 
         // The overlay probe hands back resource ids, never text: this is the one place that owns a
-        // localised Context, so this is the one place that resolves them.
-        val hints = OverlayAccess.autoStartSettingsHints()
-        binding.textHints.text = hints.joinToString("\n") { "• " + getString(it) }
+        // localised Context, so this is the one place that resolves them. Branded and generic builds
+        // both render `hintRes` the same way - a bullet per hint.
+        val hints = OverlayAccess.autoStartHintsFor(Build.MANUFACTURER)
+        binding.textHints.text = hints.hintRes.joinToString("\n") { "• " + getString(it) }
         binding.textSummary.setText(
             if (rows.none { it.tag == TAG_BAD }) R.string.health_all_good else R.string.health_problems
         )
+    }
+
+    /**
+     * A display name for the autostart tour when [Build.MANUFACTURER] is a known app-killer brand,
+     * else null (the generic title and generic hints stay).
+     */
+    private fun displayNameFor(manufacturer: String): String? {
+        val brand = manufacturer.trim().lowercase()
+        return when {
+            brand.contains("xiaomi") || brand.contains("redmi") || brand.contains("poco") -> "Xiaomi"
+            brand.contains("samsung") -> "Samsung"
+            brand.contains("huawei") || brand.contains("honor") -> "Huawei"
+            brand.contains("oppo") || brand.contains("realme") || brand.contains("oneplus") -> "Oppo"
+            brand.contains("vivo") || brand.contains("iqoo") -> "Vivo"
+            else -> null
+        }
     }
 
     private fun row(
