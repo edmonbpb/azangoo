@@ -2,7 +2,9 @@ package com.azangoo.adhan.ui
 
 import android.content.Intent
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.azangoo.adhan.BuildConfig
 import com.azangoo.adhan.R
 import com.azangoo.adhan.core.Astronomy
 import com.azangoo.adhan.core.CompassGuidance
@@ -49,6 +51,22 @@ class QiblaPanelController(
         binding.buttonQiblaAdvanced.setOnClickListener {
             settings.qiblaAdvanced = !settings.qiblaAdvanced
             refreshAdvanced()
+        }
+        if (BuildConfig.DEBUG) {
+            // Debug build only: long-press the dial to simulate a bad compass reading so the
+            // low-accuracy reset can be exercised on hardware. The next real accuracy report from
+            // CompassController overwrites this, so the simulation is transient by design.
+            binding.azCompassDial.setOnLongClickListener {
+                applyAccuracy(!accuracyGood)
+                Toast.makeText(
+                    activity,
+                    if (accuracyGood) R.string.qibla_debug_accuracy_good
+                    else R.string.qibla_debug_accuracy_low,
+                    Toast.LENGTH_SHORT
+                ).show()
+                refreshAdvanced()
+                true
+            }
         }
         binding.azCompassDial.contentDescription = activity.getString(R.string.qibla_title)
         binding.textQiblaHint.contentDescription = activity.getString(R.string.qibla_title)
@@ -153,24 +171,32 @@ class QiblaPanelController(
                     refreshAdvanced()
                 }
             },
-            onAccuracy = { good ->
-                accuracyGood = good
-                binding.textQiblaCalibrate.visibility = if (good) View.GONE else View.VISIBLE
-                if (good) {
-                    binding.textQiblaCalibrate.setText(R.string.qibla_calibrate)
-                } else {
-                    // A bad reading drops the low-trust "you are facing" badge and the dial's aligned
-                    // state on the spot; the next onHeading will keep them off while accuracy is low,
-                    // so a stationary, already-aligned phone cannot keep a stale badge.
-                    binding.textQiblaCalibrate.setText(R.string.qibla_calibrate_low_accuracy)
-                    binding.textQiblaFacing.visibility = View.GONE
-                    binding.azCompassDial.setAligned(false)
-                }
-            }
+            onAccuracy = ::applyAccuracy
         )
         compass = controller
         coordinates?.let {
             controller.setLocation(it.latitude, it.longitude, it.elevation)
+        }
+    }
+
+    /**
+     * The single authority for the low-accuracy Qibla UI: keeps [accuracyGood] in sync, shows or
+     * hides the calibrate line, and drops the low-trust "you are facing" badge and dial-aligned
+     * state. Both the real [CompassController] accuracy reports and the debug long-press go through
+     * here, so the badge, the calibrate text and the advanced readout never disagree.
+     */
+    private fun applyAccuracy(good: Boolean) {
+        accuracyGood = good
+        binding.textQiblaCalibrate.visibility = if (good) View.GONE else View.VISIBLE
+        if (good) {
+            binding.textQiblaCalibrate.setText(R.string.qibla_calibrate)
+        } else {
+            // A bad reading drops the low-trust "you are facing" badge and the dial's aligned
+            // state on the spot; the next onHeading will keep them off while accuracy is low,
+            // so a stationary, already-aligned phone cannot keep a stale badge.
+            binding.textQiblaCalibrate.setText(R.string.qibla_calibrate_low_accuracy)
+            binding.textQiblaFacing.visibility = View.GONE
+            binding.azCompassDial.setAligned(false)
         }
     }
 
@@ -242,7 +268,7 @@ class QiblaPanelController(
             "Accel + Magnetometer" -> activity.getString(R.string.qibla_sensor_accel_mag)
             else -> activity.getString(R.string.qibla_sensor_none)
         }
-        val acc = if (compass?.lastAccuracyGood == true) {
+        val acc = if (accuracyGood) {
             activity.getString(R.string.qibla_accuracy_good)
         } else {
             activity.getString(R.string.qibla_accuracy_low)

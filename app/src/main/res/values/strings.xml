@@ -391,6 +391,9 @@
     <string name="qibla_calibrate">If the needle jumps, wave the phone in a figure of eight.</string>
     <string name="qibla_low_accuracy">Compass accuracy is low; wave the phone in a figure of eight to improve it.</string>
     <string name="qibla_calibrate_low_accuracy">Compass accuracy is low. Turn the phone in a figure of eight to calibrate it.</string>
+    <!-- Debug-only Qibla accuracy toggle (BuildConfig.DEBUG), never shown in a release build. -->
+    <string name="qibla_debug_accuracy_low">Debug: compass accuracy simulated LOW</string>
+    <string name="qibla_debug_accuracy_good">Debug: compass accuracy restored</string>
     <string name="qibla_no_compass">This phone has no compass; the bearing above is measured from true north.</string>
     <string name="qibla_sun_hint">The sun is in the %1$s right now; the Qibla is %2$s degrees clockwise from the sun.</string>
     <string name="qibla_facing_you">You are facing the Qibla.</string>

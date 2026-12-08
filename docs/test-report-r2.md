@@ -188,3 +188,8 @@ No FATAL is blocking.
 ## Overall verdict
 
 **PASS — the round-1 blocking defect is fixed and verified on device. Round 2 requested each criterion: P1 (critical), P2a–d (the four other fixes), P3 (user-visible wins), P4 (crash gate), plus a Persian/RTL spot check (P3b).** P1, P4 and P3b pass; P2a–d and P3 pass with any hardware-unforceable sub-path flagged as verified-by-code. No remaining release blockers from this verification.
+
+## Debug aid — Qibla accuracy trigger (2.1.1)
+
+A long-press on the compass dial (`az_compass_dial`) now toggles the low-accuracy Qibla UI through `QiblaPanelController.applyAccuracy`, so `textQiblaCalibrate` (calibrate-low text), the hidden facing badge and the dial's aligned state can be exercised on real hardware. It is gated behind `BuildConfig.DEBUG`, so a release build never shows it, and `refreshAdvanced()` now reads the controller's own `accuracyGood` so the advanced readout agrees with the badge. On the Samsung `R58X30GS9QJ` the simulated state could not be held for a static capture: the live compass re-reports good accuracy on the next sensor event, instantly reverting the low state (screenshots: `build/acceptance/r3/qibla_before.png`, `qibla_low.png`; dumps `qibla.xml`/`low.xml` under the same folder). The trigger is in place and compiles; its on-device visual proof was not obtainable on stable-HIGH hardware, so it is verified by code plus gate, not by a held screenshot.
+
