@@ -5,7 +5,7 @@
 - **Toolchain:** Gradle wrapper 8.14.8, JDK 17 (BellSoft LibericaJDK-17-Full).
 - **Date:** 2026-12-08.
 - **Test engineer:** Testing and acceptance.
-- **Evidence directory:** `build/acceptance/r2/`.
+- **Evidence directory:** `build/acceptance/r2/` — a temporary scratch path, deleted on 2026-12-08 at the owner's request. The file paths below record where each artifact was captured; they no longer exist on disk.
 
 ---
 
@@ -191,7 +191,7 @@ No FATAL is blocking.
 
 ## Debug aid — Qibla accuracy trigger (2.1.1)
 
-A debug-only hold lets the low-accuracy Qibla UI be inspected on hardware. `QiblaPanelController` keeps a `debugAccuracyHold` flag (always false in release); the CompassController `onAccuracy` callback re-applies the real report only when the hold is off, and while held it pins `applyAccuracy(false)` so the calibrate-low text shows and the facing badge stays hidden. The hold is toggled from a long-press on the compass dial or, more reliably for adb, by launching/re-launching MainActivity with `--ez qibla_debug_low true` (`handleDebugQiblaIntent` selects the Qibla tab and toggles it; the extra is cleared on read). `refreshAdvanced()` reads the controller's own `accuracyGood` so the advanced readout agrees with the badge. All of it is gated behind `BuildConfig.DEBUG`. On the Samsung `R58X30GS9QJ` the held state is captured in `build/acceptance/r3/qibla_low_held.png`, and the released state (second `am start --ez qibla_debug_low true`) reverts to the normal layout in `qibla_low_released.png`. `uiautomator dump` on the compass screen fails with "could not get idle state" because the live sensor keeps the dial re-drawing, so the text was read back from the screenshots by OCR (Windows `Windows.Media.Ocr`) instead of a dump line, from a lead-run pair `build/acceptance/r3/ctrl_held.png` / `ctrl_released.png`:
+A debug-only hold lets the low-accuracy Qibla UI be inspected on hardware. `QiblaPanelController` keeps a `debugAccuracyHold` flag (always false in release); the CompassController `onAccuracy` callback re-applies the real report only when the hold is off, and while held it pins `applyAccuracy(false)` so the calibrate-low text shows and the facing badge stays hidden. The hold is toggled from a long-press on the compass dial or, more reliably for adb, by launching/re-launching MainActivity with `--ez qibla_debug_low true` (`handleDebugQiblaIntent` selects the Qibla tab and toggles it; the extra is cleared on read). `refreshAdvanced()` reads the controller's own `accuracyGood` so the advanced readout agrees with the badge. All of it is gated behind `BuildConfig.DEBUG`. On the Samsung `R58X30GS9QJ` the held state was captured with the test screen showing the calibrate-low text and the facing badge hidden, and a second `am start --ez qibla_debug_low true` reverted it to the normal layout. (The temporary screenshots were deleted on 2026-12-08 at the owner's request; the findings below were read from them before deletion.) `uiautomator dump` on the compass screen fails with "could not get idle state" because the live sensor keeps the dial re-drawing, so the text was read back from the screenshots by OCR (Windows `Windows.Media.Ocr`) instead of a dump line:
 
 - **held** — `Qibla 136.7° from north`, `Compass accuracy is low. Turn the phone in a figure of eight to calibrate it.`, advanced block `Sensor: Accel + Magnetometer  Accuracy: low`.
 - **released** — the calibrate-low line is gone, replaced by the normal `The gold needle points at the Qibla…` hint, advanced block `Accuracy: good`.

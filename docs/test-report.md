@@ -5,7 +5,7 @@
 - **Toolchain:** Gradle wrapper 8.14.8, JDK 17 (BellSoft LibericaJDK-17-Full).
 - **Date:** 2026-12-08.
 - **Test engineer:** Testing and acceptance.
-- **Evidence directory:** `build/acceptance/` (screenshots, prefs dumps, logcat, gradle logs).
+- **Evidence directory:** `build/acceptance/` (screenshots, prefs dumps, logcat, gradle logs) — a temporary scratch path, deleted on 2026-12-08 at the owner's request. The file paths in this report record where each artifact was captured; they no longer exist on disk.
 
 ---
 
@@ -84,7 +84,7 @@ Manifest components read from `app/src/main/AndroidManifest.xml` (package `com.a
 - Connectivity re-enabled after C3/C9 (confirmed "Active default network" up).
 - App language restored to `en` after C12.
 - App prefs restored byte-exact to the captured pre-test snapshot (`prefs_snapshot.xml`) after C7 and after the regression counter-test; verified values identical (`city=Berlin`, `location_mode=manual`, `display_24h=true`, all switches true). App relaunched cleanly to `MainActivity`.
-- Screenshots, prefs dumps, `logcat_full.txt` / `logcat_final.txt`, and `gate_*_*.log` saved under `build/acceptance/`.
+- Screenshots, prefs dumps, `logcat_full.txt` / `logcat_final.txt`, and `gate_*_*.log` were saved under `build/acceptance/` (deleted 2026-12-08).
 - Nothing committed or pushed (per instruction).
 
 **Overall verdict (round 1): NOT PASS — release blocked** by the settings recreate corruption regression (§4). All 13 checks individually pass, but the reproduced HIGH-severity defect invalidates the "location and settings stay stable" acceptance behaviour.
