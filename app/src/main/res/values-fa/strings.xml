@@ -353,8 +353,8 @@
     <string name="qibla_low_accuracy">دقت قبله‌نما کم است؛ گوشی را به شکل ۸ بچرخانید تا درست شود.</string>
     <string name="qibla_calibrate_low_accuracy">دقت قطبنما کم است؛ گوشی را به شکل ۸ بچرخانید تا کالیبره شود.</string>
     <!-- کلیدِ اشکال‌زداییِ دقتِ قبله‌نما (پروژهٔ debug فقط)، در نسخهٔ نهایی نمایش داده نمی‌شود. -->
-    <string name="qibla_debug_accuracy_low">اشکال‌زدایی: دقت قطب‌نما به‌صورت آزمایشی کم شد</string>
-    <string name="qibla_debug_accuracy_good">اشکال‌زدایی: دقت قطب‌نما بازگشت</string>
+    <string name="qibla_debug_hold_on">اشکال‌زدایی: نگه‌داشتن دقت روشن شد — حالت کم ثابت است</string>
+    <string name="qibla_debug_hold_off">اشکال‌زدایی: نگه‌داشتن دقت خاموش شد — سنسور واقعی برگشت</string>
     <string name="qibla_no_compass">این گوشی قطب‌نما ندارد؛ عدد بالا نسبت به شمال واقعی است.</string>
     <string name="qibla_sun_hint">خورشید الان در سمت %1$s است؛ قبله %2$s درجه در جهت عقربه‌های ساعت از خورشید است.</string>
     <string name="qibla_facing_you">به سمت قبله هستید.</string>

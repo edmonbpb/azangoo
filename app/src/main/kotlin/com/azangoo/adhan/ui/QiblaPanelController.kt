@@ -39,6 +39,10 @@ class QiblaPanelController(
     /** Whether the last compass accuracy report was good enough to trust the facing badge. */
     private var accuracyGood = true
 
+    /** Debug builds only: while true, real sensor accuracy reports are ignored so the simulated
+     *  low-accuracy state stays on screen long enough to inspect. Always false in release. */
+    private var debugAccuracyHold = false
+
     private var initialized = false
     private var fixRefreshInFlight = false
 
@@ -53,15 +57,20 @@ class QiblaPanelController(
             refreshAdvanced()
         }
         if (BuildConfig.DEBUG) {
-            // Debug build only: long-press the dial to simulate a bad compass reading so the
-            // low-accuracy reset can be exercised on hardware. The next real accuracy report from
-            // CompassController overwrites this, so the simulation is transient by design.
+            // Debug build only: long-press the dial to toggle a held low-accuracy state. While held,
+            // real sensor reports are ignored so the calibrate-low text and hidden badge stay on
+            // screen for inspection; the next long-press (or the debug intent extra) releases it.
             binding.azCompassDial.setOnLongClickListener {
-                applyAccuracy(!accuracyGood)
+                debugAccuracyHold = !debugAccuracyHold
+                if (debugAccuracyHold) {
+                    applyAccuracy(false)
+                } else {
+                    applyAccuracy(compass?.lastAccuracyGood ?: true)
+                }
                 Toast.makeText(
                     activity,
-                    if (accuracyGood) R.string.qibla_debug_accuracy_good
-                    else R.string.qibla_debug_accuracy_low,
+                    if (debugAccuracyHold) R.string.qibla_debug_hold_on
+                    else R.string.qibla_debug_hold_off,
                     Toast.LENGTH_SHORT
                 ).show()
                 refreshAdvanced()
@@ -98,6 +107,15 @@ class QiblaPanelController(
 
     fun onPause() {
         compass?.stop()
+    }
+
+    /**
+     * Debug builds only. Toggles the simulated low-accuracy hold; called from the long-press
+     * gesture and from MainActivity's debug intent extra. No-op in release.
+     */
+    fun toggleDebugAccuracy() {
+        if (!BuildConfig.DEBUG) return
+        binding.azCompassDial.performLongClick()
     }
 
     private fun loadBearing() {
@@ -171,7 +189,11 @@ class QiblaPanelController(
                     refreshAdvanced()
                 }
             },
-            onAccuracy = ::applyAccuracy
+            onAccuracy = { good ->
+                // A debug hold keeps the simulated state on screen; the real report resumes the moment
+                // the hold is released, so release builds never reach this branch.
+                if (!(BuildConfig.DEBUG && debugAccuracyHold)) applyAccuracy(good)
+            }
         )
         compass = controller
         coordinates?.let {

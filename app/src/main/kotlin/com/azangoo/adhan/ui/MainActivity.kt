@@ -21,6 +21,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.R as AppCompatR
+import com.azangoo.adhan.BuildConfig
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
@@ -133,6 +134,29 @@ class MainActivity : LocalizedActivity() {
                 if (binding.monthGrid.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
         selectTab(activeTab, initial = true, savedInstanceState = savedInstanceState)
+        handleDebugQiblaIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleDebugQiblaIntent(intent)
+    }
+
+    /**
+     * Debug builds only. An `--ez qibla_debug_low true` on the launch intent selects the Qibla tab
+     * and toggles the frozen low-accuracy hold, so the calibrate-low text can be screenshotted by
+     * calling am start twice (once holds, once releases). The extra is cleared on read so a config
+     * change does not re-trigger it. No-op in release.
+     */
+    private fun handleDebugQiblaIntent(intent: Intent) {
+        if (!BuildConfig.DEBUG) return
+        if (!intent.getBooleanExtra("qibla_debug_low", false)) return
+        intent.removeExtra("qibla_debug_low")
+        // Select Qibla first: that builds/initialises the panel, which installs the long-click
+        // listener that toggleDebugAccuracy drives.
+        selectTab(TAB_QIBLA)
+        qiblaPanel?.toggleDebugAccuracy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
