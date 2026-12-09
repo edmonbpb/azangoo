@@ -33,7 +33,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
             Intents.ACTION_SNOOZE -> {
                 AdhanService.stop(appContext)
                 Notifier.cancel(appContext, Notifier.notificationIdFor(eventId))
-                AlarmReceiver.forgetDelivery(eventId)
                 // A snooze is a promise to ask again, so the "quiet for today" flag must not stand.
                 AlarmReceiver.clearDismissed(appContext, prayer)
                 snooze(appContext, prayer)
@@ -57,10 +56,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
         }
         AdhanService.stop(context)
         Notifier.cancel(context, Notifier.notificationIdFor(eventId))
+        // Marks today quiet: this also stops the pending safety net for the same instant, which the
+        // delivery ledger would otherwise let through only because its own instant is distinct.
         AlarmReceiver.markDismissed(context, prayer)
-        // The event id is derived from prayer+day, so a snooze re-arms the same id. Without clearing
-        // the dedup record the replay would be swallowed as a duplicate delivery.
-        AlarmReceiver.forgetDelivery(eventId)
     }
 
     /**

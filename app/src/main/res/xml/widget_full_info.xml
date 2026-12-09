@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis is 0 on purpose: the app pushes every repaint from the alarm layer, which
+     already re-arms on boot, clock change, city change and each adhan. A periodic wake-up would only
+     burn battery to redraw text that had not changed.
+
+     initialLayout is the plain fallback card the launcher paints before our first push, or if the
+     renderer fails; the real 4x3 layout is drawn by WidgetRenderer, not by this attribute. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_next_prayer"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="0"
+    android:description="@string/widget_description" />

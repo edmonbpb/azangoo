@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- High-contrast skin surface: near-black with a thicker gold rule and tucked-in corners.
+     Widget-only, so the colours are named resources and not ?attr tokens. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="18dp" />
+    <solid android:color="@color/widget_hc_bg" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/widget_hc_accent" />
+</shape>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One widget style in the gallery: a small placeholder standing in for the widget's shape, the
+     style name, and the check mark that marks the style currently applied to that size. The
+     placeholder carries no text on purpose - the real preview is the panel below the list, and a
+     second half-accurate copy in the row would compete with it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/azRow"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:padding="@dimen/screen_margin">
+
+    <FrameLayout
+        android:id="@+id/widget_mini_preview"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_card"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/widget_style_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="@dimen/text_body" />
+
+    <ImageView
+        android:id="@+id/widget_style_check"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="@string/widget_active"
+        android:src="@drawable/ic_check"
+        android:visibility="invisible"
+        app:tint="?attr/colorPrimary" />
+</LinearLayout>

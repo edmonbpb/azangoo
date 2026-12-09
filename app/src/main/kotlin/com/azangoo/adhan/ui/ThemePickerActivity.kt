@@ -5,13 +5,21 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.azangoo.adhan.App
 import com.azangoo.adhan.R
+import com.azangoo.adhan.core.CalculationMethod
+import com.azangoo.adhan.core.JalaliDate
+import com.azangoo.adhan.core.PersianCalendarText
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityThemePickerBinding
+import com.azangoo.adhan.util.TimeFormat
+import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * The appearance screen: pick a style and a composition.
@@ -23,6 +31,11 @@ class ThemePickerActivity : LocalizedActivity() {
 
     private lateinit var binding: ActivityThemePickerBinding
     private lateinit var settings: SettingsStore
+
+    /** A choice shown in the open preview but not yet written; exactly one of the two is set. */
+    private var pendingLayout: String? = null
+    private var pendingHeader: String? = null
+    private var previewPanel: View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +50,11 @@ class ThemePickerActivity : LocalizedActivity() {
     private fun build() {
         val container: LinearLayout = binding.pickerContainer
         container.removeAllViews()
+        // removeAllViews also drops the preview panel, so the stale reference goes with it. Nothing
+        // is pending any more either: the buttons that could have applied it are gone.
+        previewPanel = null
+        pendingLayout = null
+        pendingHeader = null
 
         // One-tap presets come first: a user who just wants a different whole look can take it
         // without touching any of the individual rows below. Each applies all four dimensions at
@@ -82,7 +100,7 @@ class ThemePickerActivity : LocalizedActivity() {
             row.findViewById<TextView>(R.id.theme_name).setText(layoutDescRes(layout))
             row.findViewById<ImageView>(R.id.theme_check).visibility =
                 if (layout == settings.layoutStyle) View.VISIBLE else View.INVISIBLE
-            row.setOnClickListener { chooseLayout(layout) }
+            row.setOnClickListener { previewLayout(layout) }
             container.addView(row)
         }
 
@@ -101,7 +119,7 @@ class ThemePickerActivity : LocalizedActivity() {
             row.findViewById<TextView>(R.id.theme_name).setText(headerDescRes(header))
             row.findViewById<ImageView>(R.id.theme_check).visibility =
                 if (header == settings.headerStyle) View.VISIBLE else View.INVISIBLE
-            row.setOnClickListener { chooseHeaderStyle(header) }
+            row.setOnClickListener { previewHeader(header) }
             container.addView(row)
         }
 
@@ -157,22 +175,104 @@ class ThemePickerActivity : LocalizedActivity() {
         rebuild()
     }
 
-    private fun chooseLayout(layout: String) {
+    /**
+     * Shows the layout that was tapped, without writing it.
+     *
+     * The composition is a whole-screen decision, so the first tap opens the preview and only the
+     * Apply button inside it stores the value. A second tap on another layout row just moves the
+     * pending choice and redraws the same panel.
+     */
+    private fun previewLayout(layout: String) {
         if (layout == settings.layoutStyle) return
-        settings.layoutStyle = layout
-        // The layout is read by the main screen while it is alive, so the live screens have to be
-        // rebuilt for the new composition to show.
+        pendingLayout = layout
+        pendingHeader = null
+        showPreview()
+    }
+
+    /** Same contract for the header box: preview first, write only on Apply. */
+    private fun previewHeader(style: String) {
+        if (style == settings.headerStyle) return
+        pendingHeader = style
+        pendingLayout = null
+        showPreview()
+    }
+
+    /**
+     * Appends the confirm panel under the list and fills its live card.
+     *
+     * A bottom panel is a deliberate simplification: anchoring it right after the tapped row means
+     * tracking sibling indices that `build()` rewrites on every rebuild, for no gain the user can
+     * see. It is still the same screen, and the card shows the real strings, so the choice is made
+     * against real data either way.
+     */
+    private fun showPreview() {
+        val container: LinearLayout = binding.pickerContainer
+        val panel = previewPanel ?: LayoutInflater.from(this)
+            .inflate(R.layout.item_preview_panel, container, false)
+            .also { inflated ->
+                container.addView(inflated)
+                previewPanel = inflated
+                inflated.findViewById<View>(R.id.button_cancel)
+                    .setOnClickListener { hidePreview() }
+                inflated.findViewById<View>(R.id.button_apply)
+                    .setOnClickListener { applyPending() }
+            }
+        val host = panel.findViewById<ViewGroup>(R.id.preview_host)
+        val card = LayoutInflater.from(this)
+            .inflate(R.layout.preview_header_card, host, false)
+        fillPreviewCard(card)
+        host.removeAllViews()
+        host.addView(card)
+        // The card is one stand-in for all six arrangements, so the title names what is being tried.
+        val pending = pendingLayout?.let { layoutDescRes(it) } ?: headerDescRes(pendingHeader ?: "")
+        panel.findViewById<TextView>(R.id.preview_title).text =
+            getString(R.string.widget_preview_title) + " · " + getString(pending)
+        // The panel is the last child of a long list, so bring it into view once it is laid out.
+        panel.post {
+            (container.parent as? ScrollView)?.smoothScrollTo(0, panel.top)
+        }
+    }
+
+    /** The four lines the real header shows, read from the store rather than from the row. */
+    private fun fillPreviewCard(card: View) {
+        val ui = App.effectiveContext(this)
+        val locale = App.locale()
+        card.findViewById<TextView>(R.id.preview_clock).text =
+            TimeFormat.civil(LocalTime.now(), !settings.display24Hour, locale)
+        val jalali = JalaliDate.of(LocalDate.now())
+        card.findViewById<TextView>(R.id.preview_jalali).text = PersianCalendarText.line(
+            date = jalali,
+            monthNames = JALALI_MONTH_RES.map { ui.getString(it) },
+            pattern = ui.getString(R.string.jalali_with_year),
+            dayText = TimeFormat.number(jalali.day, locale),
+            yearText = TimeFormat.number(jalali.year, locale)
+        )
+        card.findViewById<TextView>(R.id.preview_location).text =
+            settings.cityName.ifBlank { ui.getString(R.string.not_set) }
+        card.findViewById<TextView>(R.id.preview_method).text = ui.getString(
+            R.string.calculation_method_label,
+            ui.getString(CalculationMethod.labelRes(settings.methodId))
+        )
+    }
+
+    private fun applyPending() {
+        val layout = pendingLayout
+        val header = pendingHeader
+        when {
+            layout != null -> settings.layoutStyle = layout
+            header != null -> settings.headerStyle = header
+            else -> return
+        }
+        hidePreview()
         (application as App).onSkinChanged()
         rebuild()
     }
 
-    private fun chooseHeaderStyle(style: String) {
-        if (style == settings.headerStyle) return
-        settings.headerStyle = style
-        // The header box is read by the main screen while it is alive, so the live screens have to
-        // be rebuilt for the new arrangement to show.
-        (application as App).onSkinChanged()
-        rebuild()
+    private fun hidePreview() {
+        previewPanel?.let { binding.pickerContainer.removeView(it) }
+        previewPanel = null
+        pendingLayout = null
+        pendingHeader = null
     }
 
     /**
@@ -239,4 +339,15 @@ class ThemePickerActivity : LocalizedActivity() {
         SettingsStore.HERO_GLASS -> R.string.header_glass
         else -> R.string.header_center
     }
+
+    /**
+     * Resource ids rather than a Kotlin array, the same list `WidgetUpdater` builds the widget date
+     * from: a locale has to be able to spell its own month names.
+     */
+    private val JALALI_MONTH_RES = intArrayOf(
+        R.string.jalali_month_1, R.string.jalali_month_2, R.string.jalali_month_3,
+        R.string.jalali_month_4, R.string.jalali_month_5, R.string.jalali_month_6,
+        R.string.jalali_month_7, R.string.jalali_month_8, R.string.jalali_month_9,
+        R.string.jalali_month_10, R.string.jalali_month_11, R.string.jalali_month_12
+    )
 }

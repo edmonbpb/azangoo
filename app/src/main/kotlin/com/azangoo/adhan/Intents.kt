@@ -11,6 +11,8 @@ import com.azangoo.adhan.overlay.OverlayService
 import com.azangoo.adhan.ui.AboutActivity
 import com.azangoo.adhan.ui.AdhanActivity
 import com.azangoo.adhan.ui.CityPickerActivity
+import com.azangoo.adhan.ui.DocumentActivity
+import com.azangoo.adhan.ui.DonateActivity
 import com.azangoo.adhan.ui.MainActivity
 import com.azangoo.adhan.ui.OnboardingActivity
 import com.azangoo.adhan.ui.PermissionHealthActivity
@@ -32,13 +34,28 @@ object Intents {
     const val EXTRA_EVENT_ID = "event_id"
     const val EXTRA_LEAD_MINUTES = "lead_minutes"
     const val EXTRA_REMINDER = "reminder"
-    const val EXTRA_DAY = "day"
+
+    /** The instant the alarm was armed for; the exact alarm and its safety net share it. */
+    const val EXTRA_TRIGGER_AT = "trigger_at"
+
+    /**
+     * The prayer's own instant, even when the delivery is an earlier reminder or a late safety net.
+     * The one-shot mute is keyed on this, so a silenced adhan silences its reminder too and a tap
+     * at the prayer boundary cannot land on the next prayer by accident.
+     */
+    const val EXTRA_PRAYER_AT = "prayer_at"
     const val EXTRA_DISMISS_TOKEN = "dismiss_token"
     const val EXTRA_PLAYING = "playing"
     const val EXTRA_WELCOME = "welcome"
 
     /** The length the service actually resolved for the current sound file, in seconds. */
     const val EXTRA_TOTAL_SECONDS = "total_seconds"
+
+    /** Which long document [DocumentActivity] shows; one of [DOCUMENT_PRIVACY], [DOCUMENT_LICENSES]. */
+    const val EXTRA_DOCUMENT = "document"
+
+    const val DOCUMENT_PRIVACY = "privacy"
+    const val DOCUMENT_LICENSES = "licenses"
 
     const val ACTION_PLAYING = "com.azangoo.adhan.action.PLAYING"
 
@@ -49,7 +66,10 @@ object Intents {
     const val ACTION_RESCHEDULE = "com.azangoo.adhan.action.RESCHEDULE"
     const val ACTION_REFRESH_OVERLAY = "com.azangoo.adhan.action.REFRESH"
     const val ACTION_REFRESH_POSITION = "com.azangoo.adhan.action.REFRESH_POSITION"
-    const val ACTION_UPDATE = "android.appwidget.action.APPWIDGET_UPDATE"
+
+    const val ACTION_WIDGET_TOGGLE_MUTE = "com.azangoo.adhan.action.WIDGET_TOGGLE_MUTE"
+    const val ACTION_WIDGET_REFRESH = "com.azangoo.adhan.action.WIDGET_REFRESH"
+    const val ACTION_WIDGET_TEST_ADHAN = "com.azangoo.adhan.action.WIDGET_TEST_ADHAN"
 
     fun refreshPosition(context: Context): Intent =
         Intent(context, AlarmReceiver::class.java).apply {
@@ -81,6 +101,8 @@ object Intents {
             putExtra(EXTRA_EVENT_ID, event.id)
             putExtra(EXTRA_LEAD_MINUTES, event.leadMinutes)
             putExtra(EXTRA_REMINDER, event.reminder)
+            putExtra(EXTRA_TRIGGER_AT, event.epochMillis)
+            putExtra(EXTRA_PRAYER_AT, event.prayerEpochMillis)
         }
 
     fun playService(context: Context, prayer: Prayer, eventId: Int): Intent =
@@ -98,6 +120,19 @@ object Intents {
             this.action = action
             putExtra(EXTRA_EVENT_ID, eventId)
             putExtra(EXTRA_PRAYER, prayer.name)
+        }
+
+    /**
+     * A home-screen widget button. Always an explicit-component broadcast, so no other app can
+     * receive it, and the event id travels with it so the mute toggle knows which adhan it means.
+     * [muteAt] is the instant the card was showing, so a tap at the prayer boundary silences the
+     * prayer the user actually saw instead of the one that became next a second later.
+     */
+    fun widgetAction(context: Context, action: String, eventId: Int, muteAt: Long = 0L): Intent =
+        Intent(context, com.azangoo.adhan.widget.WidgetActionReceiver::class.java).apply {
+            this.action = action
+            putExtra(EXTRA_EVENT_ID, eventId)
+            if (muteAt != 0L) putExtra(EXTRA_PRAYER_AT, muteAt)
         }
 
     fun settings(context: Context): Intent =
@@ -136,6 +171,20 @@ object Intents {
 
     fun report(context: Context): Intent =
         Intent(context, ReportActivity::class.java)
+
+    fun donate(context: Context): Intent =
+        Intent(context, DonateActivity::class.java)
+
+    /** The privacy policy screen; the text itself is an asset, chosen from the app language. */
+    fun privacy(context: Context): Intent = document(context, DOCUMENT_PRIVACY)
+
+    /** The sources and licences screen, same Activity as [privacy]. */
+    fun licenses(context: Context): Intent = document(context, DOCUMENT_LICENSES)
+
+    private fun document(context: Context, kind: String): Intent =
+        Intent(context, DocumentActivity::class.java).apply {
+            putExtra(EXTRA_DOCUMENT, kind)
+        }
 
     fun overlay(context: Context, show: Boolean): Intent =
         Intent(context, OverlayService::class.java).apply {

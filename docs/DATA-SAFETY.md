@@ -52,15 +52,19 @@ The justification must match the manifest and the code, not just the store copy.
 | Permission / feature | Declared | Justification | Where it is used |
 |---|---|---|---|
 | Exact alarms (`SCHEDULE_EXACT_ALARM`) | Yes | a prayer alarm must fire at the minute it was announced, even in doze | `alarm/` scheduler; falls back to inexact when revoked |
+| Exact alarms, automatic route (`USE_EXACT_ALARM`) | Yes | API 33+ alternative to the revocable grant above; a call-to-prayer alarm is an alarm-clock use case | `alarm/` scheduler |
+| Media-playback foreground service (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`) | Yes | plays the Adhan from a started foreground service, which cannot be blocked by background-start limits | `alarm/AdhanService` |
 | Full-screen intent (`USE_FULL_SCREEN_INTENT`) | Yes | the call to prayer is the app's core function and has to reach a locked screen | `ui/AdhanActivity`, `AdhanLaunchPlanner` |
 | Display over other apps (`SYSTEM_ALERT_WINDOW`) | Yes, optional | the optional next-prayer ticker; every feature works without it | `overlay/OverlayController` |
 | Ignore battery optimisation (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) | Yes, optional | keeps an alarm from being delayed by doze; offered, never forced | settings screen |
 | Notifications (`POST_NOTIFICATIONS`) | Yes | shows the prayer alert | `notif/Notifier` |
 | Location (`ACCESS_FINE/COARSE_LOCATION`) | Yes, optional | computes prayer times for where the user is; also answered in Data safety §2 | `data/LocationController` |
 
-`USE_EXACT_ALARM` is deliberately **not** declared: the platform honours it only
-for apps targeting 33+, and this app targets 29 by design. Keep it out rather than
-declare a permission that grants nothing.
+Both exact-alarm permissions are declared together on purpose: `SCHEDULE_EXACT_ALARM`
+is the grant the user can revoke, and `USE_EXACT_ALARM` is the API 33+ route that is
+granted automatically and keeps Google's "invokes an exact alarm" foreground-service
+exemption intact. Declaring only the first would leave the app at the mercy of a
+revocation on newer releases.
 
 ## 4. Security practices
 
@@ -89,9 +93,9 @@ declare a permission that grants nothing.
    before pasting the URL. Until then the policy still applies through the app itself, and
    the contact address in it (`sbedmon1@gmail.com`) is what users write to.
 
-## 6. One current blocker for Play
+## 6. Play submission status
 
-Play does not accept a new app targeting below API 33, and this app targets 29 by
-design (README §Why targetSdk 29). The answers above are still needed for Bazaar,
-Myket and the website, and they become the Play answers unchanged once a Play build
-targets 33+ and the code has been re-checked against the newer behaviour.
+Play needs a new app to target API 33 or higher; this app now targets 34, so that
+floor is met (README §Why targetSdk 34). What still stands between the app and a Play
+listing is policy paperwork and the exact-alarm use-case declaration that `USE_EXACT_ALARM`
+requires, not the target level. Bazaar, Myket and the website are served by the same build.

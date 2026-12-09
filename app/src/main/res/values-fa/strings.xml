@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">اذان‌گو</string>
+
     <!-- prayers -->
     <string name="fajr">صبح</string>
     <string name="sunrise">طلوع آفتاب</string>
@@ -239,14 +241,19 @@
     <string name="autostart_hint_brand_vivo_2">⁨برنامه‌های اخیر ← قفل کردن این برنامه⁩</string>
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">در اندروید ۱۰، برنامه‌ها دیگر نمی‌توانند وقتی در پس‌زمینه هستند روی برنامه‌های دیگر چیزی نمایش دهند؛ به همین دلیل این برنامه برای خودِ اذان هرگز به آن اجازه نیاز ندارد. صدای اذان از یک سرویس فعال پخش می‌شود و صفحه هم با هشدار تمام‌صفحه‌ی زنگ باز می‌شود؛ هر دو را خود سیستم اجازه می‌دهد. اجازه «نمایش روی سایر برنامه‌ها» فقط برای همان نوار کوچک بالا به کار می‌رود و اذان بدون آن هم کامل کار می‌کند.</string>
-    <string name="app_license">آذان‌گو · نسخه ۲.۱.۱\nکد و داده‌ها آزاد و متن‌باز (پروانه MIT)</string>
+    <string name="app_license">اذان‌گو · نسخه ۲.۱.۲\nکد و داده‌ها آزاد و متن‌باز (پروانه MIT)</string>
 
     <!-- صفحهٔ درباره؛ عددِ نسخه از BuildConfig می‌آید و ارقامش در کد به فارسی تبدیل می‌شود. -->
-    <string name="about_row_title">دربارهٔ آذان‌گو</string>
+    <string name="about_row_title">دربارهٔ اذان‌گو</string>
     <string name="about_version">نسخه %1$s</string>
     <string name="about_license">نرم‌افزار آزاد و متن‌باز، با پروانهٔ MIT. وقت‌های نماز روی خودِ گوشی حساب می‌شود؛ نه حساب کاربری می‌خواهد و نه تبلیغی دارد.</string>
     <string name="about_report_row">گزارش یا پیشنهاد بفرست</string>
     <string name="about_github_row">کد برنامه در گیت‌هاب</string>
+    <string name="about_privacy_row">حریم خصوصی</string>
+    <string name="about_licenses_row">منابع و مجوزها</string>
+    <string name="privacy_title">حریم خصوصی</string>
+    <string name="licenses_title">منابع و مجوزها</string>
+    <string name="document_load_failed">این متن بارگذاری نشد.</string>
     <string name="about_made_with">برای کسی ساخته شده که می‌خواهد اذان را سرِ وقتش بشنود.</string>
 
     <!-- overlay ticker -->
@@ -600,7 +607,7 @@
     <string name="report_send_email">فرستادن با ایمیل</string>
     <string name="report_no_mail_app">هیچ برنامهٔ ایمیلی روی این گوشی تنظیم نشده است.</string>
     <string name="report_interrupted">صفحه هنگام فرستادن دوباره بارگذاری شد. متن شما همین‌جاست؛ یک بار دیگر بفرستید.</string>
-    <string name="report_mail_subject">گزارش آذان‌گو: %1$s</string>
+    <string name="report_mail_subject">گزارش اذان‌گو: %1$s</string>
     <string name="report_privacy">همراه گزارش، نسخهٔ برنامه، مدل گوشی و سابقهٔ ۴۸ ساعتهٔ اذان‌های همین برنامه می‌رود. چیز دیگری جمع نمی‌شود.</string>
     <string name="support_email">sbedmon1@gmail.com</string>
 
@@ -645,4 +652,78 @@
     <string name="sound_azan_sib_24">محمدعبدالوهاب طنطاوی</string>
     <string name="sound_azan_sib_25">مرتضی سادات فاطمی</string>
     <string name="sound_azan_sib_26">کریم منصوری</string>
+
+    <!-- support and donation -->
+    <string name="section_support">حمایت از اذان‌گو</string>
+    <string name="donate_row">حمایت از برنامه</string>
+    <string name="report_row">گزارش مشکل</string>
+    <string name="donate_title">حمایت از اذان‌گو</string>
+    <string name="donate_intro">اذان‌گو رایگان و بدون تبلیغ است. اگر برایتان مفید بوده، یک حمایت کوچک آن را همین‌طور نگه می‌دارد.</string>
+    <string name="donate_bottom_note">اگر حمایت مالی ممکن نیست، معرفی برنامه به دوستان هم کمک بزرگی است.</string>
+    <string name="donate_offline">اتصال اینترنت برقرار نیست. حمایت به اتصال نیاز دارد؛ بقیه‌ی برنامه مثل قبل کار می‌کند.</string>
+    <string name="donate_thanks">از حمایت شما سپاسگزاریم.</string>
+    <string name="donate_not_connected">درگاه پرداخت هنوز متصل نشده است.</string>
+    <string name="donate_amount_50">۵۰ هزار تومان</string>
+    <string name="donate_amount_100">۱۰۰ هزار تومان</string>
+    <string name="donate_amount_hint">انتخابِ مبلغ هنوز به پرداخت وصل نیست.</string>
+    <string name="support_report_copied">متن گزارش فنی در کلیپ‌بورد کپی شد.</string>
+    <string name="support_report_sent">متن گزارش کپی شد. آن را در گفت‌وگوی پشتیبانی بچسبانید و بفرستید.</string>
+    <string name="support_prompt_stage1_title">از عملکرد اذان‌گو راضی هستید؟</string>
+    <string name="support_prompt_yes">بله، راضی‌ام</string>
+    <string name="support_prompt_no">نه، مشکل دارم</string>
+    <string name="support_prompt_stage2_title">دوست دارید از اذان‌گو حمایت کنید؟</string>
+    <string name="support_prompt_stage2_body">حمایت شما اذان‌گو را رایگان و بدون تبلیغ نگه می‌دارد.</string>
+    <string name="support_prompt_donate">حمایت می‌کنم</string>
+    <string name="support_prompt_later">فعلاً نه</string>
+    <string name="support_prompt_never">دیگر نشان نده</string>
+    <string name="debug_support_preview_row">پیش‌نمایش کارت حمایت</string>
+    <string name="debug_support_preview_hint">فقط نسخه‌ی دیباگ. کارت دو مرحله‌ای حمایت را بدون صبر کردن، روی صفحه‌ی اصلی نشان می‌دهد.</string>
+
+    <!-- app update -->
+    <string name="section_update">بروزرسانی</string>
+    <string name="update_row">بررسی بروزرسانی</string>
+    <string name="update_none">شما آخرین نسخه را دارید.</string>
+    <string name="update_unavailable">پاسخ بروزرسانی از بازار دریافت نشد. کمی بعد دوباره امتحان کنید.</string>
+    <string name="update_available_title">نسخهٔ جدید موجود است</string>
+    <string name="update_available_body">نسخهٔ تازه‌تری از اذان‌گو در بازار هست. همین حالا دانلود و نصب شود؟</string>
+    <string name="update_downloaded_title">بروزرسانی آمادهٔ نصب است</string>
+    <string name="update_downloaded_body">نسخهٔ جدید را بازار دانلود کرده است. نصب ادامه پیدا کند؟</string>
+    <string name="update_now">دانلود و نصب</string>
+    <string name="update_install">نصب</string>
+    <string name="update_failed">بروزرسانی شروع نشد. از خود بازار دوباره امتحان کنید.</string>
+
+    <!-- home-screen widget -->
+    <string name="widget_description">وقت نماز بعدی و تاریخ امروز</string>
+    <string name="widget_open_hint">برای باز کردن، لمس کنید</string>
+    <string name="widget_section">ویجتِ صفحهٔ اصلی</string>
+    <string name="widget_picker_title">ویجتِ صفحهٔ اصلی</string>
+    <string name="widget_picker_hint">روی هر طرح بزن تا همین‌جا ببینی‌اش، بعد اعمال کن.</string>
+    <string name="widget_preview_title">پیش‌نمایش</string>
+    <string name="widget_apply">اعمال</string>
+    <string name="widget_cancel">انصراف</string>
+    <string name="widget_active">فعال</string>
+    <string name="widget_mute_once">این اذان را بی‌صدا کن</string>
+    <string name="widget_muted_once">این اذان بی‌صدا شده</string>
+    <string name="widget_refresh">تازه‌سازی</string>
+    <string name="widget_test_adhan">تستِ اذان</string>
+    <string name="widget_prayer_log">گزارشِ نماز</string>
+    <string name="widget_progress">%1$d%% تا %2$s</string>
+    <string name="widget_following">بعدی: %1$s · %2$s</string>
+    <string name="widget_previous">قبلی</string>
+    <string name="widget_next">نمازِ بعدی</string>
+    <string name="widget_qibla">قبله‌نما</string>
+    <string name="widget_pin_hint">از فهرستِ ویجت‌های صفحهٔ اصلی اضافه کنید</string>
+    <string name="widget_style_d01">آرام</string>
+    <string name="widget_style_d02">تمامِ روز</string>
+    <string name="widget_style_d03">نوارِ باریک</string>
+    <string name="widget_style_d04">مربعی</string>
+    <string name="widget_style_d05">کنتراستِ بالا</string>
+    <string name="widget_style_d06">شیشه‌ای</string>
+    <string name="widget_style_d07">تقویم</string>
+    <string name="widget_style_d08">خطِ زمان</string>
+    <string name="widget_style_d09">دکمه‌ها</string>
+    <string name="widget_style_d10">کاغذی</string>
+    <string name="widget_style_d11">دو وقت</string>
+    <string name="widget_style_d12">کامل</string>
+    <string name="header_preview_hint">اول همین‌جا ببین، بعد اعمال کن.</string>
 </resources>

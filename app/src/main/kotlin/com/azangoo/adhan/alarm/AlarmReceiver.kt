@@ -17,7 +17,6 @@ import com.azangoo.adhan.notif.Notifier
 import com.azangoo.adhan.ui.AdhanActivity
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The one entry point for every scheduled wake-up.
@@ -49,11 +48,20 @@ class AlarmReceiver : BroadcastReceiver() {
         val eventId = intent.getIntExtra(Intents.EXTRA_EVENT_ID, prayer.name.hashCode())
         val reminder = intent.getBooleanExtra(Intents.EXTRA_REMINDER, false)
         val lead = intent.getIntExtra(Intents.EXTRA_LEAD_MINUTES, 0)
+        val triggerAt = intent.getLongExtra(Intents.EXTRA_TRIGGER_AT, 0L)
+        // The prayer's own instant, which is the same for its reminder and for the late safety net.
+        // The mute is keyed on this so one toggle silences both the adhan and the reminder that
+        // leads up to it, instead of leaving the reminder to ring after the user asked for quiet.
+        val prayerAt = intent.getLongExtra(Intents.EXTRA_PRAYER_AT, triggerAt)
         val now = System.currentTimeMillis()
 
-        // Covers the exact alarm and its inexact safety net racing each other.
-        val previous = delivered.put(eventId, now)
-        if (previous != null && now - previous < DEDUP_WINDOW_MS) {
+        // An exact alarm and its inexact safety net both carry the instant they were armed for, and
+        // each id may sound exactly once for that instant. A plain time window cannot do this job:
+        // from API 31 the net's setWindow is stretched to 10 minutes, so it can arrive far later
+        // than any window that a legitimately re-armed event (a snooze, or a city correction that
+        // keeps the same id) would need.
+        val claimed = ledger.claim(DeliveryLedger.keyFor(eventId, triggerAt, prayer.name), now)
+        if (!claimed) {
             android.util.Log.i(TAG, "duplicate delivery for $eventId ignored")
             // Bookkeeping, never a fake failure: the prayer log must show this quiet delivery for
             // what it is rather than as noise masking the real outcome.
@@ -68,6 +76,23 @@ class AlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         val settings = SettingsStore.get(appContext)
         val zone = ScheduleRepository.get(appContext).zone()
+        // Silenced once from the widget: this one adhan passes without sound or notification, and
+        // the flag is cleared so the next one behaves normally again. Keyed on the prayer's own
+        // instant, so the early reminder is silenced with it rather than ringing minutes sooner.
+        if (prayerAt != 0L && settings.mutedPrayerEpochMillis == prayerAt) {
+            if (reminder) {
+                // The adhan itself is still to come and must stay silenced, so the flag survives
+                // this delivery and is cleared by the adhan that follows.
+                runCatching { PrayerLog.record(appContext, prayer, PrayerOutcome.SILENT, "muted_once_reminder") }
+            } else {
+                settings.mutedPrayerEpochMillis = 0L
+                runCatching { PrayerLog.record(appContext, prayer, PrayerOutcome.SILENT, "muted_once") }
+            }
+            AlarmScheduler.chainNext(appContext, LocalDateTime.now(zone))
+            runCatching { com.azangoo.adhan.widget.WidgetUpdater.updateAll(appContext) }
+            pendingResult.finish()
+            return
+        }
         if (reminder) {
             val event = ScheduleRepository.Event(
                 prayer = prayer,
@@ -164,8 +189,8 @@ class AlarmReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "AlarmReceiver"
-        private const val DEDUP_WINDOW_MS = 5 * 60_000L
-        private val delivered = ConcurrentHashMap<Int, Long>()
+
+        private val ledger = DeliveryLedger()
         private val dismissedToday = mutableSetOf<String>()
 
         /** Called from the alert's delete/close action. */
@@ -181,11 +206,6 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         fun clearDismissals() = dismissedToday.clear()
-
-        /** Lets a deliberately re-armed event (a snooze) through the dedup window. */
-        fun forgetDelivery(eventId: Int) {
-            delivered.remove(eventId)
-        }
 
         private fun keyFor(context: Context, prayer: Prayer): String =
             LocalDate.now(ScheduleRepository.get(context).zone()).toString() + "/" + prayer.name

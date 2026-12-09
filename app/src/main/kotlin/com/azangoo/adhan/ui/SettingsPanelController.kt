@@ -1,6 +1,8 @@
 ﻿package com.azangoo.adhan.ui
 
 import android.app.Dialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -34,6 +36,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
 import com.azangoo.adhan.App
+import com.azangoo.adhan.BuildConfig
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
@@ -42,6 +45,8 @@ import com.azangoo.adhan.audio.AdhanPlayer
 import com.azangoo.adhan.core.CalculationMethod
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.core.ShadowFactor
+import com.azangoo.adhan.data.DonationConfig
+import com.azangoo.adhan.data.FeatureFlags
 import com.azangoo.adhan.data.LocationController
 import com.azangoo.adhan.data.LocationPermissionRequestState
 import com.azangoo.adhan.data.LocationPermissionResult
@@ -50,8 +55,11 @@ import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.data.SoundResolver
 import com.azangoo.adhan.data.SoundSpec
+import com.azangoo.adhan.data.updater.AppUpdate
+import com.azangoo.adhan.data.updater.AppUpdateChecker
 import com.azangoo.adhan.databinding.IncludeSettingsContentBinding
 import com.azangoo.adhan.notif.AdhanDisplayMode
+import com.azangoo.adhan.widget.WidgetUpdater
 import com.azangoo.adhan.notif.AdhanLaunchPlanner
 import com.azangoo.adhan.overlay.OverlayAccess
 import com.azangoo.adhan.overlay.OverlayService
@@ -125,6 +133,7 @@ class SettingsPanelController(
 
     fun onResume() {
         if (!initialized) return
+        resetUpdateCheckState()
         val overlayGranted = OverlayAccess.canDrawOverlays(activity)
         if (settings.overlayTickerEnabled && overlayGranted) {
             applyOverlay()
@@ -203,6 +212,17 @@ class SettingsPanelController(
     private var shownPositionLabel: String? = null
     private var shownOverlayGranted: Boolean? = null
     private var shownLaunchMode: AdhanDisplayMode? = null
+
+    /**
+     * True while a check is unanswered: a second tap on the row is dropped instead of stacking a
+     * second dialog. Cleared by the answer, and again on every resume so a query that never
+     * reported cannot keep the row dead for the life of the screen.
+     */
+    private var updateCheckInFlight = false
+
+    private fun resetUpdateCheckState() {
+        updateCheckInFlight = false
+    }
 
     private fun build() {
         if (activity.isFinishing || activity.isDestroyed) return
@@ -342,8 +362,16 @@ class SettingsPanelController(
         textRow(R.string.overlay_explained)
 
         section(R.string.section_display)
-        switchRow(R.string.pref_24h, settings.display24Hour) { settings.display24Hour = it }
-        switchRow(R.string.pref_show_hijri, settings.showHijri) { settings.showHijri = it }
+        // Both of these change text the home-screen widget draws, and neither touches the alarm
+        // schedule, so they repaint the widget directly instead of going through rearm().
+        switchRow(R.string.pref_24h, settings.display24Hour) {
+            settings.display24Hour = it
+            repaintWidget()
+        }
+        switchRow(R.string.pref_show_hijri, settings.showHijri) {
+            settings.showHijri = it
+            repaintWidget()
+        }
         switchRow(R.string.pref_show_extras, settings.showSunriseAndImsak) {
             settings.showSunriseAndImsak = it
         }
@@ -353,6 +381,11 @@ class SettingsPanelController(
         // rather than a dialog: picking a layout blind, from a list of three words, told the user
         // nothing about what they were choosing.
         valueRow(R.string.section_layout, layoutLabel()) { activity.startActivity(Intents.themePicker(activity)) }
+        // The widget gallery is a doorway for the same reason the two rows above are: the choice is
+        // one of twelve looks, and a name alone does not say what they look like.
+        valueRow(R.string.widget_section, "") {
+            activity.startActivity(Intent(activity, WidgetPickerActivity::class.java))
+        }
         textRow(R.string.skin_applied_hint)
         valueRow(R.string.pref_theme, themeLabel()) { pickTheme() }
         // The font rows come last in the section: they change every screen at once, so they read
@@ -363,8 +396,104 @@ class SettingsPanelController(
         valueRow(R.string.pref_health, "") { activity.startActivity(Intents.permissionHealth(activity)) }
         valueRow(R.string.prayer_log_row, "") { activity.startActivity(Intents.prayerLog(activity)) }
 
+        // Support sits after the everyday settings and before About: it is an ask, not an option, so
+        // it must not push the switches the user came for further down the list. A release build with
+        // the heart-switch off drops the whole block, rows and section header together.
+        if (FeatureFlags.supportVisible(BuildConfig.DEBUG)) {
+            section(R.string.section_support)
+            // Both rows leave the settings screen, so the value slot stays empty: an em dash there
+            // would read as a missing setting rather than as a doorway.
+            valueRow(R.string.donate_row, "") { activity.startActivity(Intents.donate(activity)) }
+            valueRow(R.string.report_row, "") { copyReport() }
+            if (BuildConfig.DEBUG) {
+                switchRow(
+                    R.string.debug_support_preview_row,
+                    settings.supportDebugPreview
+                ) { settings.supportDebugPreview = it }
+                textRow(R.string.debug_support_preview_hint)
+            }
+        }
+
+        // The update row only exists where Bazaar is installed: the store SDK cannot answer
+        // without it, and a dead row would read as a broken app rather than as a missing store.
+        if (AppUpdateChecker.isSupported(activity)) {
+            section(R.string.section_update)
+            valueRow(R.string.update_row, "") { checkForUpdate() }
+        }
+
         section(R.string.section_about)
         valueRow(R.string.about_row_title, "") { activity.startActivity(Intents.about(activity)) }
+    }
+
+    /**
+     * Puts the short technical block on the clipboard, then - once a support handle exists - opens
+     * that messenger profile (Eitaa, else Bale) so the user only has to paste and send. With no
+     * handle set, the toast is the whole result, which is why it names the clipboard. An open
+     * failure never loses the copy.
+     */
+    private fun copyReport() {
+        val text = SupportReport.build(activity)
+        val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("azangoo report", text))
+        val profileUrl = DonationConfig.supportProfileUrl()
+        if (profileUrl == null) {
+            Toast.makeText(activity, R.string.support_report_copied, Toast.LENGTH_SHORT).show()
+            return
+        }
+        Toast.makeText(activity, R.string.support_report_sent, Toast.LENGTH_LONG).show()
+        val opened = runCatching {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(profileUrl)))
+        }.isSuccess
+        if (!opened) {
+            Toast.makeText(activity, R.string.support_report_copied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * Asks Bazaar whether a newer build exists and turns the answer into one dialog or one toast.
+     * The row is only drawn when the store is installed, so a missing-store answer here is a
+     * leftover case rather than the normal path. One query runs at a time: a second tap while the
+     * store is still answering is dropped instead of stacking two dialogs.
+     */
+    private fun checkForUpdate() {
+        if (updateCheckInFlight) return
+        updateCheckInFlight = true
+        AppUpdateChecker.check(activity) { update ->
+            updateCheckInFlight = false
+            if (activity.isFinishing || activity.isDestroyed) return@check
+            when (update) {
+                AppUpdate.NONE ->
+                    Toast.makeText(activity, R.string.update_none, Toast.LENGTH_SHORT).show()
+                AppUpdate.UNAVAILABLE ->
+                    Toast.makeText(activity, R.string.update_unavailable, Toast.LENGTH_SHORT).show()
+                AppUpdate.AVAILABLE ->
+                    AlertDialog.Builder(activity)
+                        .setTitle(R.string.update_available_title)
+                        .setMessage(R.string.update_available_body)
+                        .setPositiveButton(R.string.update_now) { _, _ ->
+                            // A false return means the store app refused the call itself, so the
+                            // user needs to know nothing was queued.
+                            if (!AppUpdateChecker.startUpdate(activity)) {
+                                Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+                AppUpdate.DOWNLOADED ->
+                    AlertDialog.Builder(activity)
+                        .setTitle(R.string.update_downloaded_title)
+                        .setMessage(R.string.update_downloaded_body)
+                        .setPositiveButton(R.string.update_install) { _, _ ->
+                            AppUpdateChecker.installDownloaded(activity) { ok ->
+                                if (!ok && !activity.isFinishing && !activity.isDestroyed) {
+                                    Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+            }
+        }
     }
 
     /** Requests one fix and repaints the location rows without leaving the settings screen. */
@@ -1240,6 +1369,11 @@ class SettingsPanelController(
 
     private fun rearm() {
         AlarmScheduler.rescheduleAll(activity, "settings")
+    }
+
+    /** A display-only setting changed; the widget shows it even though the alarms do not move. */
+    private fun repaintWidget() {
+        WidgetUpdater.updateAll(activity)
     }
 
     private companion object {

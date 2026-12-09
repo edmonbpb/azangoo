@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One layout for both long documents. The toolbar band and the back button are the same shapes
+     every secondary screen uses; the body is a single TextView, because the asset text already
+     carries its own paragraphs and a list of views would only add inflate cost on a 1 GB device. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/azToolbarBand"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/button_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <Button
+            android:id="@+id/button_back"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/back"
+            android:textColor="?attr/azToolbarInk" />
+
+        <!-- No android:text: the title depends on which document the Intent asked for. -->
+        <TextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="?attr/azToolbarInk"
+            android:textSize="@dimen/text_title" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <TextView
+            android:id="@+id/text_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.15"
+            android:padding="@dimen/screen_margin"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_body" />
+    </ScrollView>
+</LinearLayout>

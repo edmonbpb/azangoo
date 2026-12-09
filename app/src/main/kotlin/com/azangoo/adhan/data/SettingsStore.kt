@@ -251,6 +251,13 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_VIBRATE_ONLY_HINT, false)
         set(value) = prefs.edit().putBoolean(KEY_VIBRATE_ONLY_HINT, value).apply()
 
+    // ---- widget mute-once ---------------------------------------------------------------------
+
+    /** Epoch millis of the single upcoming adhan the user silenced from the widget; 0 = none. */
+    var mutedPrayerEpochMillis: Long
+        get() = prefs.getLong(KEY_MUTED_PRAYER_AT, 0L)
+        set(value) = prefs.edit().putLong(KEY_MUTED_PRAYER_AT, value).apply()
+
     // ---- presentation -------------------------------------------------------------------------
 
     var display24Hour: Boolean
@@ -411,6 +418,48 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_QIBLA_ADVANCED, false)
         set(value) = prefs.edit().putBoolean(KEY_QIBLA_ADVANCED, value).apply()
 
+    // ---- support prompt -----------------------------------------------------------------------
+
+    /** 0 until the first launch stamps this install's PackageManager time; see [App.onCreate]. */
+    var supportInstallAt: Long
+        get() = prefs.getLong(KEY_SUPPORT_INSTALL_AT, 0L)
+        set(value) = prefs.edit().putLong(KEY_SUPPORT_INSTALL_AT, value).apply()
+
+    /** Incremented once per process start in [App.onCreate]; gates the prompt on real use. */
+    var supportOpenCount: Int
+        get() = prefs.getInt(KEY_SUPPORT_OPEN_COUNT, 0)
+        set(value) = prefs.edit().putInt(KEY_SUPPORT_OPEN_COUNT, value).apply()
+
+    /** The user's answer to stage one; one of the [SupportPromptPolicy.STAGE_*] values. */
+    var supportStage1: String
+        get() = prefs.getString(KEY_SUPPORT_STAGE1, SupportPromptPolicy.STAGE_NONE)
+            ?: SupportPromptPolicy.STAGE_NONE
+        set(value) = prefs.edit().putString(KEY_SUPPORT_STAGE1, value).apply()
+
+    var supportDonated: Boolean
+        get() = prefs.getBoolean(KEY_SUPPORT_DONATED, false)
+        set(value) = prefs.edit().putBoolean(KEY_SUPPORT_DONATED, value).apply()
+
+    /** The user asked never to be shown the prompt again; outranks every other rule. */
+    var supportDismissedForever: Boolean
+        get() = prefs.getBoolean(KEY_SUPPORT_DISMISSED_FOREVER, false)
+        set(value) = prefs.edit().putBoolean(KEY_SUPPORT_DISMISSED_FOREVER, value).apply()
+
+    /** Epoch millis before which the prompt stays quiet; 0 means "not snoozed". */
+    var supportSnoozedUntil: Long
+        get() = prefs.getLong(KEY_SUPPORT_SNOOZED_UNTIL, 0L)
+        set(value) = prefs.edit().putLong(KEY_SUPPORT_SNOOZED_UNTIL, value).apply()
+
+    /** When the prompt was last actually put on screen, for support to read back. */
+    var supportLastShownAt: Long
+        get() = prefs.getLong(KEY_SUPPORT_LAST_SHOWN_AT, 0L)
+        set(value) = prefs.edit().putLong(KEY_SUPPORT_LAST_SHOWN_AT, value).apply()
+
+    /** Debug-only preview toggle, default false; see [SupportPromptPolicy.decide]. */
+    var supportDebugPreview: Boolean
+        get() = prefs.getBoolean(KEY_SUPPORT_DEBUG_PREVIEW, false)
+        set(value) = prefs.edit().putBoolean(KEY_SUPPORT_DEBUG_PREVIEW, value).apply()
+
     /**
      * Batches several [SharedPreferences.Editor] writes in a single commit, serialised with [saveLocation]
      * and any other grouped write through [writeLock], so a reader never sees a half-written group.
@@ -531,10 +580,19 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_ONBOARDING_VERSION = "onboarding_version"
         private const val KEY_ONBOARDING_FRESH = "onboarding_fresh_install"
         private const val KEY_QIBLA_ADVANCED = "qibla_advanced"
+        private const val KEY_SUPPORT_INSTALL_AT = "support_install_at"
+        private const val KEY_SUPPORT_OPEN_COUNT = "support_open_count"
+        private const val KEY_SUPPORT_STAGE1 = "support_stage1"
+        private const val KEY_SUPPORT_DONATED = "support_donated"
+        private const val KEY_SUPPORT_DISMISSED_FOREVER = "support_dismissed_forever"
+        private const val KEY_SUPPORT_SNOOZED_UNTIL = "support_snoozed_until"
+        private const val KEY_SUPPORT_LAST_SHOWN_AT = "support_last_shown_at"
+        private const val KEY_SUPPORT_DEBUG_PREVIEW = "support_debug_preview"
         private const val KEY_ALWAYS_SPEAKER = "always_use_speaker"
         private const val KEY_VIBRATE_ONLY_HINT = "vibrate_only_hint_shown"
         private const val KEY_OVERLAY_X = "overlay_x"
         private const val KEY_OVERLAY_Y = "overlay_y"
+        private const val KEY_MUTED_PRAYER_AT = "muted_prayer_at"
 
         /** Vibrate-off state; stored as a pattern id so the adhan path only branches on one value. */
         const val VIBRATE_NONE = 0

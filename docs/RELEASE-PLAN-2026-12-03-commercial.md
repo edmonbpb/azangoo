@@ -88,9 +88,9 @@
 
 ## ۵. موانع فروش و گزینه‌ها
 
-1. **Google Play — بزرگ‌ترین مانع.** از ۳۱ اوت ۲۰۲۵ اپ‌های جدید Play باید `targetSdk 35` باشند؛ این اپ `targetSdk 29` است و رد می‌شود. دو مسیر:
-   - **الف) انتشار بیرون از Play** (بازار، مایکت، سایت خودتان، APK مستقیم): با `targetSdk 29` سازگار است و طراحی فعلی اذان (شروع Activity از پس‌زمینه، full-screen intent) دست‌نخورده می‌ماند.
-   - **ب) Play**: نیاز به افزایش `targetSdk` و بازطراحی مسیر اذان (سرویس foreground، آلارم دقیق، بررسی مجدد full-screen intent) و تست روی Android 15/16 دارد؛ کار بزرگ‌تر از یک تغییر عدد است.
+1. **Google Play.** از ۳۱ اوت ۲۰۲۵ اپ‌های جدید Play باید `targetSdk 35` باشند. این اپ حالا `targetSdk 34` است: کف ۳۳ برای اپ جدید را رد می‌کند، ولی برای Play تازه هنوز به ۳۵ نرسیده. دو مسیر:
+   - **الف) انتشار بیرون از Play** (بازار، مایکت، سایت خودتان، APK مستقیم): با `targetSdk 34` سازگار است؛ کف بازار (۳۲) رعایت می‌شود و `minSdk 29` همان اندروید ۱۰ Go را پوشش می‌دهد. طراحی فعلی اذان (شروع Activity از پس‌زمینه، full-screen intent، سرویس foreground) با fallbackهای موجودش کار می‌کند.
+   - **ب) Play**: نیاز به بردن `targetSdk` به ۳۵ و یک دور تست روی Android 15/16 دارد؛ مسیر اذان (سرویس foreground، آلارم دقیق، بررسی مجدد full-screen intent) از قبل برای ۳۳+ آماده شده، ولی تست دستگاه لازم است.
 2. **امضا (انجام شد ۲۰۲۶-۱۲-۰۳)**: keystore واقعی در `C:/Users/edmon/keys/azangoo-release.jks` (RSA 4096، valid ۱۰۰۰۰ روز، alias `azangoo`) ساخته شد؛ `keystore.properties` در ریشهٔ پروژه و gitignored است. `versionCode = 2`، `versionName = "2.1.0"`. `assembleRelease` با گواهی `CN=Azangoo Adhan` امضا می‌شود (SHA-256: `9144de92…d3921`). **پشتیبان‌گیری حیاتی**: keystore + `keystore.properties` را در جای امن نگه دارید؛ بدون همین کلید هیچ به‌روزرسانی در فروشگاه ممکن نیست.
 3. **applicationId**: `com.azangoo.adhan` باید نهایی و یکتا باشد؛ بعد از اولین انتشار قابل تغییر نیست.
 4. **حریم خصوصی و Data safety**: دسترسی مکان (`ACCESS_FINE_LOCATION`/`ACCESS_COARSE_LOCATION`)، آلارم دقیق، نمایش روی برنامه‌های دیگر و اعلان‌ها نیاز به سیاست حریم خصوصی و فرم Data safety دارند؛ در Play، مجوز `USE_FULL_SCREEN_INTENT` و `USE_EXACT_ALARM` اعلامیهٔ policy می‌خواهد.

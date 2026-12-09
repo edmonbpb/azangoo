@@ -703,10 +703,10 @@ class OnboardingActivity : LocalizedActivity() {
     }
 
     private fun requestNotifications() {
-        // A POST_NOTIFICATIONS dialog only exists for apps targeting 33+. This build targets 29, so
-        // on Android 13+ the request is silently dropped - measured 2026-12-07 on Android 16, where
-        // the tap left no `user-set` flag on the permission. The system's own auto-prompt for legacy
-        // targets also never appeared, so Settings is the only route that actually works here.
+        // The POST_NOTIFICATIONS dialog only exists for apps targeting 33+, and this build now does,
+        // so Android 13+ shows the real prompt. The runtime check stays: with a legacy target the
+        // request is silently dropped (measured 2026-12-07 on Android 16, where the tap left no
+        // `user-set` flag), and Settings is then the only route that works.
         val canShowDialog = Build.VERSION.SDK_INT >= 33 && applicationInfo.targetSdkVersion >= 33
         if (canShowDialog && !notificationAsked && !Notifier.canPostNotifications(this)) {
             notificationAsked = true

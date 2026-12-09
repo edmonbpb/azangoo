@@ -13,6 +13,7 @@ import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.notif.Notifier
 import com.azangoo.adhan.overlay.OverlaySettings
 import com.azangoo.adhan.ui.Fonts
+import com.azangoo.adhan.widget.WidgetUpdater
 import java.util.Locale
 
 /**
@@ -39,6 +40,15 @@ class App : Application() {
         Notifier.createChannels(this)
         applyThemeMode()
         val settings = SettingsStore.get(this)
+        // Feeds the support prompt: how old this install is and how often it has been opened.
+        runCatching {
+            if (settings.supportInstallAt == 0L) {
+                settings.supportInstallAt = runCatching {
+                    packageManager.getPackageInfo(packageName, 0).firstInstallTime
+                }.getOrDefault(System.currentTimeMillis())
+            }
+            settings.supportOpenCount = settings.supportOpenCount + 1
+        }
         runMigration(settings)
         if (settings.onboardingDone) {
             // Cheap and idempotent: it only re-arms the single next-event alarm, and it repairs the
@@ -81,6 +91,9 @@ class App : Application() {
      */
     fun onLanguageChanged() {
         for (activity in ArrayList(liveActivities)) runCatching { activity.recreate() }
+        // The launcher renders the widget with an Application context that carries no locale of its
+        // own, so a language switch leaves it in the old language until it is repainted.
+        runCatching { WidgetUpdater.updateAll(this) }
     }
 
     /**

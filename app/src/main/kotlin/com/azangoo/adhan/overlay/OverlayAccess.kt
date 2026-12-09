@@ -31,8 +31,10 @@ object OverlayAccess {
             .setData(android.net.Uri.parse("package:${context.packageName}"))
 
     /**
-     * USE_FULL_SCREEN_INTENT. Implicitly granted for an app targeting API 29, but Android 14 lets
-     * the user revoke it per app and the ROM may still refuse, so probe instead of assuming.
+     * USE_FULL_SCREEN_INTENT. Android 14 only grants it automatically to apps in the calling/alarm
+     * categories, makes it a per-app toggle the user can revoke, and a ROM may still refuse, so
+     * this probes the live state instead of assuming the manifest declaration is enough. Before
+     * API 34 there is no such toggle at all, so the answer is yes.
      */
     fun hasFullScreenIntentAccess(context: Context): Boolean {
         if (android.os.Build.VERSION.SDK_INT < 34) return true

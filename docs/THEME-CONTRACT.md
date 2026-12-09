@@ -132,7 +132,7 @@ The eight-style requirements and the measured colour values are specified in [`S
 | G6 | Choice survives restart | Device: force-stop, relaunch, and confirm the same style remains selected |
 | G7 | Style labels and picker text exist in both languages | `SkinContractTest.everyStyleHasATranslatedLabelInBothLanguages` |
 | G8 | Persian integrity | Zero Devanagari/CJK/Kana code points in `values-fa/strings.xml` |
-| G9 | Build and unit tests | `:app:assembleDebug` succeeds and `:app:testDebugUnitTest` is green. `assembleRelease` is **not** a gate: `lintVitalAnalyzeRelease` fails with `ExpiredTargetSdkVersion` deliberately (`targetSdk 29`). |
+| G9 | Build and unit tests | `:app:assembleDebug` succeeds and `:app:testDebugUnitTest` is green. `assembleRelease` also passes now: at `targetSdk 34` the old `ExpiredTargetSdkVersion` failure is gone and `lint.xml` no longer suppresses anything. |
 | G10 | Drawable resources resolve for every style | `SkinContractTest.everyStyleHasItsDrawables`; verify the packaged resources as part of the build check |
 
 `design/theme-lab.html` is retained as historical context for the earlier glass design; it is not the source for the current eight measured palettes.

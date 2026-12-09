@@ -209,7 +209,8 @@ Each is one `env:` line next to `recent`, each a thin collector call wrapped in 
   off USB, say so instead of installing anywhere else.
 - Never ask for or print a credential. The relay's `GH_TOKEN` lives in Cloudflare as a Worker
   secret; it expires **2027-01-04** and is not in this repository.
-- Keep the module's constraints: `minSdk 29`, `targetSdk 29`, classic views, no Compose, no
+- Keep the module's constraints: `minSdk 29`, `targetSdk 34` (raised from 29 for Bazaar's
+  32 floor; `minSdk 29` is what still covers Android 10 Go), classic views, no Compose, no
   Material Components, no new dependencies unless the user asks.
 - Report in plain Persian, one point per line, each with my own recommendation.
 - Do not commit unless the user asks. If asked, keep the calendar/design work separate from this

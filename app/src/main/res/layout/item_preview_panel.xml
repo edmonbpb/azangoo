@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The confirm panel the picker shows under a tapped row: a live card, one line of advice, and
+     Apply / Cancel. Nothing is written to settings until Apply is pressed. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="?attr/azRow"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_margin">
+
+    <TextView
+        android:id="@+id/preview_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_preview_title"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="@dimen/text_title" />
+
+    <!-- The preview card is injected here at runtime; minHeight keeps the panel from collapsing
+         for a frame while the card is being inflated. -->
+    <FrameLayout
+        android:id="@+id/preview_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="120dp" />
+
+    <TextView
+        android:id="@+id/preview_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/header_preview_hint"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_caption" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/button_apply"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:text="@string/widget_apply"
+            android:textColor="?attr/azToolbarInk"
+            android:textSize="@dimen/text_body" />
+
+        <Button
+            android:id="@+id/button_cancel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="?attr/azRow"
+            android:minHeight="@dimen/button_height"
+            android:text="@string/widget_cancel"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+</LinearLayout>

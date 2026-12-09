@@ -40,6 +40,8 @@ class AboutActivity : LocalizedActivity() {
         addRow(R.string.about_github_row) {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL))) }
         }
+        addRow(R.string.about_privacy_row) { startActivity(Intents.privacy(this)) }
+        addRow(R.string.about_licenses_row) { startActivity(Intents.licenses(this)) }
     }
 
     private fun addRow(titleRes: Int, onClick: () -> Unit) {

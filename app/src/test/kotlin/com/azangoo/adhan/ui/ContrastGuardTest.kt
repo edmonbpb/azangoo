@@ -470,7 +470,8 @@ class ContrastGuardTest {
             "activity_qibla.xml",
             "activity_report.xml",
             "activity_settings.xml",
-            "activity_theme_picker.xml"
+            "activity_theme_picker.xml",
+            "activity_widget_picker.xml"
         )
         private val GRADIENT_STOPS = listOf("android:startColor", "android:centerColor", "android:endColor")
         private val DECORATIVE_ATTRIBUTES =

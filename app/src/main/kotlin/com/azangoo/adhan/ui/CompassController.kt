@@ -143,7 +143,8 @@ class CompassController(
      * longer share a frame; without this the needle is off by the quarter turn the user rotated.
      */
     private fun rotateForScreen(degrees: Double): Double {
-        // The deprecated call is the only one that works down to API 26, and this app targets 29.
+        // The deprecated call is the only one that works at minSdk 29; the Display context API
+        // needs API 30.
         @Suppress("DEPRECATION")
         val rotation = windowManager.defaultDisplay.rotation
         return when (rotation) {

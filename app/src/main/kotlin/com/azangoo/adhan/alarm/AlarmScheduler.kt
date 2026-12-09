@@ -3,7 +3,6 @@ package com.azangoo.adhan.alarm
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.core.Prayer
 import com.azangoo.adhan.data.PrayerLog
@@ -11,6 +10,7 @@ import com.azangoo.adhan.data.PrayerOutcome
 import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.overlay.OverlayAccess
+import com.azangoo.adhan.widget.WidgetUpdater
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -23,8 +23,12 @@ import java.time.LocalDateTime
  *  - Only the *next* event is registered; the receiver re-arms the one after it. Five exact alarms
  *    per day cost wakelocks and, on Android 12+, eat the per-app exact-alarm allowance.
  *  - Each exact alarm is paired with an inexact safety-net alarm 90 s later. If the ROM drops or
- *    reorders the exact one, the net still fires, and [AlarmReceiver] de-duplicates by event id so
- *    the user never hears the Adhan twice.
+ *    reorders the exact one, the net still fires, and [AlarmReceiver] refuses a second delivery of
+ *    the same armed instant so the user never hears the Adhan twice.
+ *  - From API 31 the platform elongates any `setWindow` under 10 minutes, so the net can land up to
+ *    ~11.5 minutes late. That is why the de-duplication keys on the armed instant rather than on a
+ *    time window: a late net shares the exact alarm's key and is swallowed, while a re-arm (snooze,
+ *    city correction) carries a new instant and is allowed through.
  */
 object AlarmScheduler {
 
@@ -35,6 +39,10 @@ object AlarmScheduler {
     /** Cancel everything and re-arm from the current settings. Call after any change. */
     fun rescheduleAll(context: Context, reason: String = "manual") {
         val appContext = context.applicationContext
+        // Every caller of this method is a change the widget must reflect: a settings edit, a new
+        // city, a clock or timezone jump, boot, or onboarding finishing. Updating here, before the
+        // early return below, also repaints the "Not set" state on an install with no position.
+        runCatching { WidgetUpdater.updateAll(appContext) }
         cancelAll(appContext)
         val schedule = ScheduleRepository.get(appContext)
         val next = schedule.next(LocalDateTime.now(schedule.zone())) ?: run {
@@ -100,6 +108,9 @@ object AlarmScheduler {
         val appContext = context.applicationContext
         val schedule = ScheduleRepository.get(appContext)
         schedule.upcoming(from, 2).firstOrNull()?.let { scheduleEvent(appContext, it) }
+        // The prayer that just fired has moved past; the widget must show the next one now rather
+        // than waiting for a settings edit.
+        runCatching { WidgetUpdater.updateAll(appContext) }
     }
 
     fun cancelAll(context: Context) {
@@ -128,23 +139,13 @@ object AlarmScheduler {
         event: ScheduleRepository.Event,
         requestOffset: Int
     ): PendingIntent {
-        val intent = if (requestOffset == 0) {
-            // The net uses a distinct action so the receiver can tell the two paths apart.
-            Intent(context, AlarmReceiver::class.java).apply {
-                action = Intents.ACTION_PLAY
-                putExtra(Intents.EXTRA_PRAYER, event.prayer.name)
-                putExtra(Intents.EXTRA_EVENT_ID, event.id)
-                putExtra(Intents.EXTRA_LEAD_MINUTES, event.leadMinutes)
-                putExtra(Intents.EXTRA_REMINDER, event.reminder)
-                putExtra(Intents.EXTRA_DAY, event.day.toString())
-            }
-        } else {
-            Intents.alarm(context, event)
-        }
+        // Both the exact alarm and its net use this one builder, deliberately: the receiver's
+        // duplicate guard keys on the identical extras (event id plus armed instant), so any drift
+        // between the two would turn the net into a second playback. Only the request code differs.
         return PendingIntent.getBroadcast(
             context.applicationContext,
             event.id + requestOffset,
-            intent,
+            Intents.alarm(context, event),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }

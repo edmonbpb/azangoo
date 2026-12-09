@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One prayer cell in the strip: a faint fill with no stroke. Widget-only, so the translucent
+     white is a named colour rather than a ?attr token. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="10dp" />
+    <solid android:color="@color/widget_cell_fill" />
+</shape>

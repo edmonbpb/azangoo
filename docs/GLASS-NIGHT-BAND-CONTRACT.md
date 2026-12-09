@@ -127,4 +127,4 @@ red text, restore. Report which assertion fired.
 - Do not change `colorPrimary` or `azTextOnPrimary` at night.
 - Do not touch `values/colors.xml`, `MonthGridView`, `ArcGaugeView`, `ThemePickerActivity`,
   `Notifier`, or the nav-label alpha.
-- Do not run `assembleRelease` (targetSdk 29 by design).
+- `assembleRelease` now succeeds at targetSdk 34; it is no longer a deliberate failure.

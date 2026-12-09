@@ -6,16 +6,20 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Alarms and playback. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Mandatory from target 34 for AdhanService's mediaPlayback type. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Harmless on API 29, required from API 31; lets the app keep exact alarms on newer ROMs.
-         No USE_EXACT_ALARM: the platform only honours it when targeting 33+, and this app targets
-         29 by design (README §Why targetSdk 29), so declaring it would grant nothing. -->
+    <!-- SCHEDULE_EXACT_ALARM is the grant-based route the user can revoke. USE_EXACT_ALARM is the
+         API 33+ route: granted automatically and not revocable, which a call-to-prayer alarm
+         legitimately qualifies for as an alarm-clock use case. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Torch blink while the adhan plays; some ROMs grant torch access through CAMERA. -->
@@ -52,7 +56,7 @@
         android:largeHeap="false"
         android:supportsRtl="true"
         android:theme="@style/Theme.Azangoo"
-        tools:targetApi="29">
+        tools:targetApi="34">
 
         <!-- Cold-start entry point: the system splash theme draws the icon, then SplashActivity
              shows the artwork and fades into MainActivity. -->
@@ -145,10 +149,32 @@
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
+            android:name=".ui.WidgetPickerActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/widget_picker_title"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
             android:name=".ui.AboutActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
             android:exported="false"
             android:label="@string/section_about"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <!-- One screen for both long documents (privacy policy, sources and licences). The toolbar
+             title is set in code from the Intent extra, so there is no fixed android:label. -->
+        <activity
+            android:name=".ui.DocumentActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:parentActivityName=".ui.AboutActivity" />
+
+        <activity
+            android:name=".ui.DonateActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/donate_title"
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
@@ -202,6 +228,68 @@
 
         <receiver
             android:name=".alarm.NotificationActionReceiver"
+            android:exported="false" />
+
+        <!-- Home-screen next-prayer widget. Not exported: APPWIDGET_UPDATE is broadcast by the
+             system, which reaches a private receiver, so no other app can drive our repaint. -->
+        <receiver
+            android:name=".widget.NextPrayerWidgetProvider"
+            android:label="@string/widget_description"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_prayer_widget_info" />
+        </receiver>
+
+        <!-- The 4x1 bar. Same reasoning as the standard size: the style arrives through
+             WidgetPrefs by provider type, and the receiver stays private because only the system
+             sends APPWIDGET_UPDATE, by explicit component name. -->
+        <receiver
+            android:name=".widget.SlimPrayerWidgetProvider"
+            android:label="@string/widget_description"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_slim_info" />
+        </receiver>
+
+        <!-- The 2x2 square. -->
+        <receiver
+            android:name=".widget.SquarePrayerWidgetProvider"
+            android:label="@string/widget_description"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_square_info" />
+        </receiver>
+
+        <!-- The 4x3 full card. -->
+        <receiver
+            android:name=".widget.FullPrayerWidgetProvider"
+            android:label="@string/widget_description"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_full_info" />
+        </receiver>
+
+        <!-- The widget buttons. No intent filter and no meta-data: it is only ever started by an
+             explicit PendingIntent from our own RemoteViews, so it must not be reachable by action
+             name from outside the app. -->
+        <receiver
+            android:name=".widget.WidgetActionReceiver"
             android:exported="false" />
 
         <!-- Plays the Adhan with audio focus; the only component allowed to outlive the Activity. -->

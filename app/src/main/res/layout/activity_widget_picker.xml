@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The in-app widget gallery. Same skeleton as the appearance picker: a toolbar band, then one
+     scrolling container that the activity fills with section headers and style rows, and finally
+     the shared confirm panel from item_preview_panel.xml (inflated in code, bottom of the list).
+
+     The pin block sits above the list rather than inside it, because the activity empties and
+     rebuilds the container on every Apply; anything static has to live outside that container. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/azToolbarBand"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/button_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <Button
+            android:id="@+id/button_back"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:textSize="@dimen/text_body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/back"
+            android:textColor="?attr/azToolbarInk" />
+
+        <TextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/widget_picker_title"
+            android:textColor="?attr/azToolbarInk"
+            android:textSize="@dimen/text_title" />
+    </LinearLayout>
+
+    <!-- Shown only while none of the four sizes is on the home screen. The button inside it is
+         hidden as well when the launcher refuses a pin request, leaving the hint text alone. -->
+    <LinearLayout
+        android:id="@+id/pin_block"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_margin"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/text_pin_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_pin_hint"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="@dimen/text_caption" />
+
+        <Button
+            android:id="@+id/button_pin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/azButton"
+            android:minHeight="@dimen/button_height"
+            android:text="@string/widget_section"
+            android:textColor="?attr/azToolbarInk"
+            android:textSize="@dimen/text_body"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/picker_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

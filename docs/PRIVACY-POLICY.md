@@ -1,11 +1,17 @@
-# Azangoo privacy policy
+# azangoo privacy policy
 
-Applies to the Android app **Azangoo — آذان** (`com.azangoo.adhan`), version 2.1.0.
-Effective 2026-12-03. Contact: **sbedmon1@gmail.com**. There is no account system, so there
+Applies to the Android app **azangoo — اذان‌گو** (`com.azangoo.adhan`), version 2.1.2.
+Effective 2026-12-09. Contact: **sbedmon1@gmail.com**. There is no account system, so there
 is nothing to sign in to, and there is no website.
 
-The app has no accounts, no analytics, no advertising, no crash reporting and no
-third-party SDKs beyond AndroidX. Nearly everything it knows stays on the phone.
+The app has no accounts, no analytics, no advertising and no crash reporting. Three things can
+touch the internet, each only when the user starts it: the optional city lookup while typing, the
+Cafe Bazaar update check on tap, and the report form the user sends. It bundles one third-party
+component, the Cafe Bazaar in-app updater, used only when the user taps "Check for updates" on a
+phone that has Cafe Bazaar installed. Nearly everything it knows stays on the phone.
+
+> The in-app screen under **About › Privacy policy** loads `assets/privacy/privacy_*.txt`. That
+> asset is the single source of truth shown to users; keep this document and the asset in step.
 
 ## The short version
 
@@ -15,6 +21,8 @@ third-party SDKs beyond AndroidX. Nearly everything it knows stays on the phone.
 | A city name produced by reverse geocoding | app-private storage on this phone | only if this device's own geocoder is a network one |
 | The text you type into the city search box | `geocoding-api.open-meteo.com` over HTTPS | yes, only when you type 2+ characters and the bundled list has no match |
 | Prayer times, alarms, chosen sound, font, theme | app-private storage on this phone | no |
+| Update check on tap (via Cafe Bazaar) | nothing stored; the answer is shown and discarded | the installed package id only, and only when you tap Check for updates with Bazaar installed |
+| A report or suggestion you send from the report form | nothing stored on success | the text you typed, bug/suggestion flag, app version, phone model, Android version, and a short diagnostic block (see below), only when you tap send |
 | Usage analytics, advertising ID, crash reports | — | none exist |
 
 ## Location
@@ -44,9 +52,9 @@ or from coordinates typed by hand, and it never asks for location on first launc
 
 ## City search over the network
 
-This is the only network path in the app. It exists because the bundled list is
-Latin-only: a Persian speaker searching for a village spelled differently, or a town
-whose row is missing, would otherwise get an empty list.
+This is one of three network paths in the app (the others are the update check and the report
+form below). It exists because the bundled list is Latin-only: a Persian speaker searching for a
+village spelled differently, or a town whose row is missing, would otherwise get an empty list.
 
 - **What is sent.** One HTTPS `GET` to `geocoding-api.open-meteo.com`: the text you
   typed, `count=12`, `language=fa`, `format=json`. That is the whole request. No
@@ -63,6 +71,37 @@ whose row is missing, would otherwise get an empty list.
   app.
 - Open-Meteo is a separate service and applies its own privacy policy to the
   requests it receives.
+
+## Update check (Cafe Bazaar)
+
+The app bundles the Cafe Bazaar in-app updater. It runs only when you tap **Check for
+updates** on the settings screen, and only on a phone that has Cafe Bazaar installed; if
+the store is absent the row is not shown at all.
+
+- **What is sent.** Nothing from the app beyond the installed package id. The updater asks
+  the Cafe Bazaar app on the same phone whether a newer build of this package exists; that
+  answer travels through Bazaar's own SDK and its servers, not through code written here.
+- **What comes back.** The store's answer: either "you are on the newest version" or a
+  prompt to download and install the update through Bazaar.
+- **No tracking.** The app stores no result of this check and sends no device identifier,
+  no account and no location with it.
+- If a future version adds any other third-party component or network call, this policy and
+  the store's data-safety form are updated before that version ships.
+
+## Sending a report or suggestion
+
+The report form is optional and only runs when the user taps send.
+
+- **What is sent.** The text you typed, whether you marked it a bug or a suggestion, the app
+  version, your phone model and Android version, and a short diagnostic block about this app's
+  own state: the calculation method, your stored coordinates if any, the timezone, the chosen
+  recitation sound, the notification permission state, the last two days of this app's own
+  prayer log, and any prayer time that passed without an alert.
+- **Where it goes.** One HTTPS `POST` to a small relay run for this project. It is not an
+  analytics service and it holds no account for you.
+- **When it does not.** Nothing is sent when the form is empty. If there is no connection the
+  report is never retried in the background; the screen instead offers to hand the same text to
+  your email app.
 
 ## Alarms, notifications and the Adhan screen
 
@@ -110,7 +149,7 @@ under 13. It collects nothing from anyone, so it collects nothing from a child.
 ## Keeping and deleting data
 
 Everything the app stores is on the phone, in its private storage, and is removed
-when you uninstall the app or use Android settings → Apps → Azangoo → Storage →
+when you uninstall the app or use Android settings → Apps → azangoo → Storage →
 *Clear storage*. Because nothing is stored on a server, there is no server-side copy
 to delete and no deletion request to file. Settings → reset restores the defaults
 without uninstalling.

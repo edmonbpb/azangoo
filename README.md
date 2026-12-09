@@ -1,26 +1,28 @@
-# Azangoo — آذان for Android 10 Go Edition
+# azangoo — اذان‌گو for Android 10 Go Edition
 
 An offline-first call-to-prayer app for the lowest-spec devices: 1–2 GB RAM, Android 10 (Go),
-no Google Play Services, no accounts. Prayer times, location and alarms never leave the phone;
-the only network call is the optional city lookup in `CitySearchOnline`, which sends just the text
-typed into the search box. See [docs/PRIVACY-POLICY.md](docs/PRIVACY-POLICY.md) and
+no Google Play Services, no accounts. Prayer times, location and alarms never leave the phone.
+The app makes two network requests, both optional: the city lookup in `CitySearchOnline` (sends
+just the text typed into the search box, and only when the offline list has no match), and an
+in-app update check through Cafe Bazaar's own updater, which runs only when the user taps
+"Check for updates" on a phone with Cafe Bazaar installed. See
+[docs/PRIVACY-POLICY.md](docs/PRIVACY-POLICY.md) and
 [docs/DATA-SAFETY.md](docs/DATA-SAFETY.md).
 
-`minSdk 26 · targetSdk 29 · compileSdk 34 · Kotlin · Views (no Compose) · no Play Services`
+`minSdk 29 · targetSdk 34 · compileSdk 34 · Kotlin · Views (no Compose) · no Play Services`
 
-## Why targetSdk 29
+## Why targetSdk 34
 
-Targeting 29 is not an accident of the requested device, and it is load-bearing for two features:
+Targeting 29 was a deliberate trade: it kept the Android 10 background-activity start and the
+full-screen-intent channel the Adhan screen relies on, on the exact platform this app was built for.
+Bazaar's rule that `targetSdk` must be at least 32 ended that trade — a 29 build can no longer be
+published or updated there at all, so the app now targets 34.
 
-- **Background Activity starts.** Android 10 introduced them, and Android 12 tightened them again.
-  An app that *targets* 29 keeps the behaviour of the platform it was designed for, so the
-  full-screen Adhan path chosen here is the one that actually works on the target hardware.
-- **Full-screen intent access.** From Android 14 the user can revoke
-  `USE_FULL_SCREEN_INTENT` per app, but only for apps targeting 34+. Targeting 29 keeps that
-  channel available while [AdhanLaunchPlanner] still probes for it, because budget ROMs revoke it
-  themselves.
+`minSdk 29` is unchanged and is what keeps Android 10 Go support: the target only changes how newer
+platforms treat the app. On Android 14+ the user grants full-screen-intent access once, and the loud
+heads-up notification is the fallback when they do not; `AdhanLaunchPlanner` already handles both.
 
-`minSdk 26` means `java.time` is available natively, so the build skips core-library desugaring —
+`minSdk 29` means `java.time` is available natively, so the build skips core-library desugaring —
 roughly a megabyte not spent, on a device where that megabyte is the difference between keeping the
 prayer list in memory or not.
 
@@ -100,14 +102,12 @@ Without `-I` the build talks to `google()` and `mavenCentral()` as normal.
 Verified on an Android 10 (API 29) emulator with the app's process stopped and the screen asleep: an
 `AlarmReceiver` broadcast brought up `AdhanService`, requested exclusive audio focus, posted the
 `CATEGORY_ALARM` notification and ran `AdhanActivity` over the keyguard through its full-screen
-intent. Release APK: 3.59 MB, of which 1.44 MB is the bundled Adhan audio (six Ogg/Vorbis tracks,
-stored uncompressed) and 714 KB the city gazetteer. The per-track ownership and encoding notes are in
-`ASSETS.md` §1.6.
+intent. Release APK: 10.1 MB, of which ~7.0 MB is the 26 bundled Sibseiah recitations (MP3) and
+1.9 MB the city gazetteer. The per-track ownership and encoding notes are in `ASSETS.md` §1.6.
 
-`:app:testDebugUnitTest` is 197 tests, including a comparison against 47 rows of published timetables.
-`lintVitalRelease` reports one error, `ExpiredTargetSdkVersion`, which is the point of `## Why
-targetSdk 29` above rather than something to fix; the app is built for sideloading onto Android 10 Go
-handsets, not for Play.
+`:app:testDebugUnitTest` is 378 tests, including a comparison against 47 rows of published timetables.
+`lintVitalRelease` is clean; the `ExpiredTargetSdkVersion` error that used to sit here disappeared when
+the target moved to 34, and the ignore rule that silenced it was deleted with it.
 
 The same flows were re-checked on an LDPlayer 9 instance running Android 14 (API 34) as a
 forward-compatibility pass: install, timetable, full-screen Adhan with exclusive alarm audio focus,
@@ -120,15 +120,15 @@ the main screen never recorded onboarding, so nothing re-armed the alarm on the 
 competing locale mechanisms left the visible screen in the old language; every "open settings" link
 on the health screen was rejected for carrying a redundant `package:` data URI; the health rows
 wrapped their titles mid-word on a wide display; and the toolbar's back control was labelled
-"Cancel". Exact alarms still register with `window=0` on API 36 through the `compat` exemption that
-`targetSdk 29` buys, and the release APK installs and runs unmodified.
+"Cancel". Exact alarms still register with `window=0` on API 36, now through `USE_EXACT_ALARM` (granted
+automatically from API 33), and the release APK installs and runs unmodified.
 
 ## Free assets
 
 See [`ASSETS.md`](ASSETS.md) for provenance, licence and the exact commands used. In short:
 
-- `res/raw/adhan.ogg` — recording of the Adhan by Nasser al-Qatami, Public Domain Mark 1.0
-  (source read from the item's own metadata)
+- `res/raw/azan_sib_01..26.mp3` — the 26 Sibseiah recitations; per-track source and licence are
+  recorded in `ASSETS.md` §1.6
 - `res/raw/chime.ogg`, `beep.ogg` — synthesised for this project with ffmpeg
 - `assets/cities.csv` — 34 148 cities from GeoNames `cities15000` (CC-BY 4.0), with IANA zones and
   SRTM elevation where GeoNames had none

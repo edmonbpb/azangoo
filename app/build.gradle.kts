@@ -30,10 +30,11 @@ android {
         applicationId = "com.azangoo.adhan"
         // Android 10 Go (API 29+)
         minSdk = 29
-        // Targeting API 29 keeps the Android 10 behaviour this app is designed around.
-        targetSdk = 29
-        versionCode = 3
-        versionName = "2.1.1"
+        // Bazaar refuses releases below target 32, so the app targets 34; minSdk 29 above is what
+        // keeps Android 10 Go supported.
+        targetSdk = 34
+        versionCode = 4
+        versionName = "2.1.2"
         resourceConfigurations += listOf("en", "fa")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -46,7 +47,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName(if (keystorePropertiesFile.isFile) "release" else "debug")
+            // Bazaar rejects a package whose signature differs from the published one, and the first
+            // uploaded package can never be deleted. So a release signed with the debug key would
+            // burn the app id. signingConfig stays null here and the guard below fails the build;
+            // only release tasks are checked so debug builds are unaffected.
+            if (keystorePropertiesFile.isFile) signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -79,10 +84,34 @@ android {
 
     lint {
         // Errors fail the build. Before this, abortOnError = false hid 155 orphaned palette
-        // resources and six real mistakes; they are fixed, not silenced, and app/lint.xml carries
-        // the single deliberate exception (targetSdk 29, documented there).
+        // resources and six real mistakes; they are fixed, not silenced, and app/lint.xml is empty
+        // because the old ExpiredTargetSdkVersion exception went away with target 34.
         abortOnError = true
         disable += setOf("GradleDependency", "ObsoleteLintCustomCheck")
+    }
+}
+
+// A release build without the shared key would sign with the debug certificate, and Bazaar then
+// refuses the package forever (the first upload cannot be replaced). Fail loudly, but only when a
+// release assembly or bundle is actually requested, so `assembleDebug` and unit tests keep working.
+gradle.taskGraph.whenReady {
+    val wantsRelease = allTasks.any { task ->
+        task.project == project && task.name in setOf(
+            "assembleRelease",
+            "bundleRelease",
+            "packageRelease",
+            "packageReleaseBundle"
+        )
+    }
+    if (wantsRelease && !keystorePropertiesFile.isFile) {
+        throw GradleException(
+            "Release signing key missing: keystore.properties was not found at " +
+                "${keystorePropertiesFile.path}. A release build must be signed with the same key " +
+                "as the published package; refusing to fall back to the debug key. Restore " +
+                "keystore.properties (storeFile/storePassword/keyAlias/keyPassword) and rebuild. " +
+                "| کلید امضای انتشار پیدا نشد (keystore.properties). بستهٔ ریلیز باید با همان " +
+                "کلید نسخهٔ منتشرشده امضا شود؛ بیلد متوقف شد."
+        )
     }
 }
 
@@ -92,6 +121,8 @@ dependencies {
     implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
     // 1.0.1 is the newest release whose minCompileSdk is 31; 1.2.0 needs compileSdk 35.
     implementation("androidx.core:core-splashscreen:1.0.1")
+    // Bazaar's in-app updater. Ships as an AAR on JitPack; requires the Bazaar app on the device.
+    implementation("com.github.cafebazaar:bazaarUpdater:1.2.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20231013")

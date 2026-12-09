@@ -965,6 +965,14 @@
                     android:text="@string/pref_health" />
             </LinearLayout>
 
+            <!-- Last card on the times tab on purpose: the support ask never pushes a prayer time
+                 off the first screen. The controller shows or hides it. -->
+            <include
+                android:id="@+id/support_prompt_host"
+                layout="@layout/include_support_prompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
         </LinearLayout>
     </ScrollView>
 

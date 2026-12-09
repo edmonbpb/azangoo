@@ -1,0 +1,108 @@
+azangoo privacy policy
+
+This policy covers the Android app azangoo (com.azangoo.adhan). There is no account system, so there is nothing to sign in to, and there is no website. Questions: sbedmon1@gmail.com
+
+
+The short version
+
+Nearly everything this app knows stays on your phone. There are no accounts, no analytics, no advertising and no crash reporting. Only three things can touch the internet, and each of them has its own section below: the optional city lookup while typing, the update check you start yourself, and the report form you send yourself.
+
+
+What the app stores on your phone
+
+Coordinates, elevation, timezone, the city name and the time of the fix are written into the app's own private storage on this phone. They are used to calculate prayer times and they survive a restart. They are not uploaded anywhere, and the developer never sees them.
+
+The same is true for prayer times, alarms, your chosen recitation sound, the font and the theme: private storage on this phone, nothing sent out.
+
+
+What the app never collects
+
+No name, email address, phone number, contacts, calendar, messages, photos, files, health data or financial data. No advertising identifier, no analytics events, no crash reports, no device identifiers, no location history. There is no account and no purchase flow inside the app.
+
+
+Location
+
+Location is optional. The app works fully from the bundled city list or from coordinates you type by hand, and it never asks for location on first launch.
+
+What is read: with a location permission granted and the location mode set to GPS, the app asks Android for one fix - latitude, longitude, altitude and the device timezone. That is a single reading, not tracking.
+
+Where it goes: nowhere. It is stored locally as described above.
+
+Accuracy: the app asks for one fix, does not follow your movement, and stops listening after the first result or after about 25 seconds. Background location is never requested and never used.
+
+Reverse geocoding: the city name comes from Android's own geocoder, and only when that service is present on the phone. On many Android 10 Go builds it is absent, and the app uses the nearest row of its bundled city list instead. On phones where the system geocoder is a network service - for example a build with Google services - that system component, not this app, may send the coordinates to its provider to answer the lookup. Choosing a city from the list or typing coordinates by hand avoids it entirely.
+
+Turning it off: choose the city or manual location mode, or revoke the location permission in Android settings.
+
+
+The one request the app makes itself
+
+The bundled city list is large but Latin-only. A Persian speaker searching for a village spelled differently, or for a town whose row is missing, would get an empty result. To cover that gap the app can ask a public place-name service. This is the only request the app makes to the internet on its own, without you starting it.
+
+What is sent: one HTTPS request to geocoding-api.open-meteo.com carrying the text you typed, a result count, the language and a format flag. No device identifier, no advertising identifier, no account, no coordinates, no cookies and no app history.
+
+When: only after the offline search has already come back empty, and only for two characters or more. Picking a city from the bundled list or typing coordinates never touches the network.
+
+What comes back: up to a dozen rows - name, country, coordinates, elevation, timezone. A row is used only if you tap it, and from then on it is stored on the phone like any other city.
+
+If it fails: no network, a captive portal, a server error or a malformed answer all end in an empty list. The offline results stay on screen and a failed lookup never blocks the app.
+
+Open-Meteo is a separate service and applies its own privacy policy to the requests it receives.
+
+
+Checking for a new version
+
+On a phone with Cafe Bazaar installed, the app can ask the store whether a newer version exists. This happens only when you tap "Check for updates".
+
+The question goes to Cafe Bazaar's own updater component and its server, which tells the app the newest version number. No personal data is sent with it: no name, no account, no coordinates, no identifier of your phone. If Cafe Bazaar is not installed, the row is not shown at all. Installing an update is handed to Bazaar's own screen, so the download happens in the store, not in the app.
+
+
+Sending a report or suggestion
+
+The About screen has a form for telling us something is broken or suggesting a change. It only sends when you tap Send, and the text is yours to write or to leave.
+
+What is sent: the text you typed, whether you marked it as a bug or a suggestion, the app version, your phone model and Android version, and a short technical block about this app's own state - the calculation method, your stored coordinates if any, the timezone, the chosen recitation sound, the notification permission state, the last two days of this app's own prayer log and any prayer time that passed without an alert. That block exists so a problem can be understood without a back-and-forth.
+
+Where it goes: one HTTPS request to a small relay run for this project. It is not an analytics service and it holds no account for you. Nothing is sent anywhere when the form is empty, and if there is no connection the report is never retried behind your back - the screen offers to hand the same text to your email app instead.
+
+The form itself states in one line what it carries, so the choice is made with the facts in front of you.
+
+
+Alarms, notifications and the call to prayer
+
+All alarm work is local. The app schedules exact alarms with Android's alarm service, posts notifications through the system notification manager, and plays the call to prayer from audio bundled inside the app.
+
+Exact alarms keep a prayer alarm on time while the phone is idle. Android 12 and later lets you revoke that permission in system settings; the app then falls back to inexact alarms and tells you so. Nothing about the alarm is sent anywhere.
+
+Notifications are used only to show the prayer alert. If you deny them, the app skips the alert.
+
+The full-screen Adhan screen opens over the lock screen at prayer time, which is the point of a call to prayer. It shows the prayer name and the time, and nothing else.
+
+The next-prayer ticker is optional. Every feature works without it, and the app never pushes you to grant it.
+
+Ignoring battery optimisation is offered, not forced, so that an alarm is not delayed while the phone sleeps. Declining changes nothing else.
+
+
+Backup
+
+Android's own backup is enabled, and the app's preferences are included in it. That means the operating system - not this app and not the developer - may copy your settings, including the stored coordinates and city, into your own Android backup, encrypted with your account. The developer never receives that copy. To keep the data out of the backup, turn off backup in Android settings; the app keeps working.
+
+
+Children
+
+This is a prayer-time tool for a general audience and is not directed to children under 13. It collects nothing from anyone, so it collects nothing from a child.
+
+
+Keeping and deleting your data
+
+Everything the app stores is in its private storage on this phone, and it is removed when you uninstall the app or clear its storage in Android settings. Because nothing is held on a server, there is no server-side copy to delete and no deletion request to file. The app's own reset restores the defaults without uninstalling.
+
+
+Changes to this policy
+
+If a future version adds analytics, advertising, accounts or any new network call, this text and the store's data-safety form will be updated before that version ships.
+
+
+Contact
+
+Questions, or a request about your data: sbedmon1@gmail.com. Because no server holds your data, the answer will usually be that there is nothing to delete beyond what is already on your phone.

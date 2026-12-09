@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A simplified stand-in for the six real header arrangements: the point is that the user sees his
+     own live clock, date, city and method in the current skin colours before anything is applied.
+     The ink is ?attr/azToolbarInk because that is what every text in activity_main.xml's header box
+     uses on this same scrim; textColorPrimary would go dark in the light palettes. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_header_scrim"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_margin">
+
+    <TextView
+        android:id="@+id/preview_clock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="?attr/azToolbarInk"
+        android:textSize="@dimen/text_headline"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/preview_jalali"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="?attr/azToolbarInk"
+        android:textSize="@dimen/text_body" />
+
+    <TextView
+        android:id="@+id/preview_location"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="?attr/azToolbarInk"
+        android:textSize="@dimen/text_caption" />
+
+    <TextView
+        android:id="@+id/preview_method"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="?attr/azToolbarInk"
+        android:textSize="@dimen/text_caption" />
+</LinearLayout>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Azangoo</string>
+    <string name="app_name">azangoo</string>
 
     <!-- prayers -->
     <string name="fajr">Fajr</string>
@@ -214,7 +214,7 @@
     <string name="onboarding_location_subtitle">Choose your city, or let us detect it from your location, so prayer times match your local mosque.</string>
     <string name="onboarding_use_my_location">Use my current location</string>
     <string name="onboarding_location_finding">Finding location…</string>
-    <string name="onboarding_location_permission_blocked">Location access is turned off for Azangoo. Turn it on in the app\u2019s settings, or pick your city by hand below.</string>
+    <string name="onboarding_location_permission_blocked">Location access is turned off for azangoo. Turn it on in the app\u2019s settings, or pick your city by hand below.</string>
     <string name="onboarding_country_label">Country</string>
     <string name="onboarding_city_label">City</string>
     <string name="onboarding_choose_country">Search a country…</string>
@@ -227,7 +227,7 @@
     <string name="onboarding_permissions_subtitle">A few permissions help the call to prayer arrive reliably. You can change them later in Adhan health check.</string>
     <string name="onboarding_perm_enable">Enable</string>
     <string name="onboarding_perm_open">Settings</string>
-    <string name="onboarding_open_settings_manually">The settings screen could not open. Find Azangoo under Settings › Apps and open it from there.</string>
+    <string name="onboarding_open_settings_manually">The settings screen could not open. Find azangoo under Settings › Apps and open it from there.</string>
     <string name="onboarding_perm_granted">Granted</string>
     <string name="onboarding_perm_missing">Needed — the Adhan may not appear</string>
     <string name="onboarding_perm_location_optional">Off (optional)</string>
@@ -240,7 +240,7 @@
     <string name="onboarding_clock_ok">The phone clock matches your city.</string>
     <string name="onboarding_clock_skip">Not now, take me forward</string>
     <string name="onboarding_welcome_title">Welcome</string>
-    <string name="onboarding_welcome_message">Azangoo is ready to call you to prayer.</string>
+    <string name="onboarding_welcome_message">azangoo is ready to call you to prayer.</string>
     <string name="onboarding_welcome_greeting">%1$s\n%2$s</string>
     <!-- Shown when a ROM refuses to auto-open the notification permission, so the user must do it by hand. -->
     <string name="onboarding_notif_manual_title">Open app alerts manually</string>
@@ -269,15 +269,20 @@
 
     <!-- the Android 10 workaround, in the user's words -->
     <string name="overlay_explained">Android 10 stopped apps from drawing over other apps in the background, so this app never depends on that permission for the Adhan itself. The call is played by a foreground service, and the screen is opened with a full-screen alarm alert, both of which the system allows. “Display over other apps” is only used for the small ticker above, and the Adhan works completely without it.</string>
-    <string name="app_license">Azangoo · Version 2.1.1\nFree &amp; open-source software (MIT License)</string>
+    <string name="app_license">azangoo · Version 2.1.2\nFree &amp; open-source software (MIT License)</string>
 
     <!-- About screen. app_license above keeps a literal version for the settings row, so the About
          screen cannot reuse it: its version line comes from BuildConfig and would contradict it. -->
-    <string name="about_row_title">About Azangoo</string>
+    <string name="about_row_title">About azangoo</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_license">Free &amp; open-source software, released under the MIT License. Prayer times are calculated on your own phone, with no account and no ads.</string>
     <string name="about_report_row">Send a report or suggestion</string>
     <string name="about_github_row">Source code on GitHub</string>
+    <string name="about_privacy_row">Privacy policy</string>
+    <string name="about_licenses_row">Sources and licenses</string>
+    <string name="privacy_title">Privacy policy</string>
+    <string name="licenses_title">Sources and licenses</string>
+    <string name="document_load_failed">This document could not be loaded.</string>
     <string name="about_made_with">Made for anyone who wants to hear the Adhan on time.</string>
 
     <!-- overlay ticker -->
@@ -640,7 +645,7 @@
     <string name="report_send_email">Send as email</string>
     <string name="report_no_mail_app">No email app is set up on this device.</string>
     <string name="report_interrupted">The screen restarted during the send. Your text is still here, so send it again.</string>
-    <string name="report_mail_subject">Azangoo report: %1$s</string>
+    <string name="report_mail_subject">azangoo report: %1$s</string>
     <string name="report_privacy">Your report carries the app version, your phone model, and this app\'s prayer log for the last 48 hours. Nothing else is collected.</string>
     <string name="support_email">sbedmon1@gmail.com</string>
 
@@ -685,4 +690,78 @@
     <string name="sound_azan_sib_24">Mohammad-Abdolwahhab Tantawi</string>
     <string name="sound_azan_sib_25">Morteza Sadat Fatemi</string>
     <string name="sound_azan_sib_26">Karim Mansouri</string>
+
+    <!-- support and donation -->
+    <string name="section_support">Support azangoo</string>
+    <string name="donate_row">Support the app</string>
+    <string name="report_row">Report a problem</string>
+    <string name="donate_title">Support azangoo</string>
+    <string name="donate_intro">azangoo is free and free of ads. If it helps you, a small support keeps it that way.</string>
+    <string name="donate_bottom_note">If a donation is not possible, telling a friend about the app helps just as much.</string>
+    <string name="donate_offline">You are offline. Support needs a connection; everything else keeps working.</string>
+    <string name="donate_thanks">Thank you for your support.</string>
+    <string name="donate_not_connected">The payment channel is not connected yet.</string>
+    <string name="donate_amount_50">50,000 Toman</string>
+    <string name="donate_amount_100">100,000 Toman</string>
+    <string name="donate_amount_hint">Choosing an amount is not connected to a payment yet.</string>
+    <string name="support_report_copied">The technical report was copied to the clipboard.</string>
+    <string name="support_report_sent">The report was copied. Paste it into the support chat and send it.</string>
+    <string name="support_prompt_stage1_title">Are you happy with azangoo?</string>
+    <string name="support_prompt_yes">Yes, I am happy</string>
+    <string name="support_prompt_no">No, I have a problem</string>
+    <string name="support_prompt_stage2_title">Would you like to support azangoo?</string>
+    <string name="support_prompt_stage2_body">Your support keeps azangoo free and without ads.</string>
+    <string name="support_prompt_donate">I will support</string>
+    <string name="support_prompt_later">Not now</string>
+    <string name="support_prompt_never">Do not show again</string>
+    <string name="debug_support_preview_row">Preview the support card</string>
+    <string name="debug_support_preview_hint">Debug only. Shows the two-step support card on the main screen regardless of the waiting period.</string>
+
+    <!-- app update -->
+    <string name="section_update">Updates</string>
+    <string name="update_row">Check for updates</string>
+    <string name="update_none">You are on the newest version.</string>
+    <string name="update_unavailable">Could not get an update answer from Bazaar. Try again in a moment.</string>
+    <string name="update_available_title">New version available</string>
+    <string name="update_available_body">A newer version of azangoo is on Bazaar. Download and install it now?</string>
+    <string name="update_downloaded_title">Update ready to install</string>
+    <string name="update_downloaded_body">The new version is already downloaded by Bazaar. Continue with the install?</string>
+    <string name="update_now">Download and install</string>
+    <string name="update_install">Install</string>
+    <string name="update_failed">The update did not start. Try again from Bazaar.</string>
+
+    <!-- home-screen widget -->
+    <string name="widget_description">Next prayer and today\'s date</string>
+    <string name="widget_open_hint">Tap to open</string>
+    <string name="widget_section">Home-screen widget</string>
+    <string name="widget_picker_title">Home-screen widget</string>
+    <string name="widget_picker_hint">Tap a style to see it here, then apply.</string>
+    <string name="widget_preview_title">Preview</string>
+    <string name="widget_apply">Apply</string>
+    <string name="widget_cancel">Cancel</string>
+    <string name="widget_active">Active</string>
+    <string name="widget_mute_once">Silence this adhan</string>
+    <string name="widget_muted_once">This adhan is silenced</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_test_adhan">Adhan test</string>
+    <string name="widget_prayer_log">Prayer log</string>
+    <string name="widget_progress">%1$d%% until %2$s</string>
+    <string name="widget_following">Next: %1$s · %2$s</string>
+    <string name="widget_previous">Earlier</string>
+    <string name="widget_next">Next prayer</string>
+    <string name="widget_qibla">Qibla</string>
+    <string name="widget_pin_hint">Add it from your home screen\'s widget list</string>
+    <string name="widget_style_d01">Calm</string>
+    <string name="widget_style_d02">Full day</string>
+    <string name="widget_style_d03">Slim bar</string>
+    <string name="widget_style_d04">Square</string>
+    <string name="widget_style_d05">High contrast</string>
+    <string name="widget_style_d06">Glass</string>
+    <string name="widget_style_d07">Calendar</string>
+    <string name="widget_style_d08">Timeline</string>
+    <string name="widget_style_d09">Controls</string>
+    <string name="widget_style_d10">Paper</string>
+    <string name="widget_style_d11">Two prayers</string>
+    <string name="widget_style_d12">Complete</string>
+    <string name="header_preview_hint">See it here first, then apply.</string>
 </resources>

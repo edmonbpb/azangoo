@@ -1,0 +1,58 @@
+منابع و مجوزهای اذان‌گو
+
+این برنامه نرم‌افزار آزاد و متن‌باز است و با مجوز MIT منتشر می‌شود. کد منبع آن: https://github.com/edmonbpb/azangoo
+
+بخشی از مطالب آن هم از دیگران است و در ادامه هر مورد با مجوز خودش آمده.
+
+
+۱. فهرست شهرها - GeoNames
+
+فهرست شهرهای همراهِ برنامه از پایگاه جغرافیایی GeoNames گرفته شده است.
+
+پایگاه جغرافیایی GeoNames (https://www.geonames.org)، مجوز: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). داده‌ها «همان‌گونه که هستند» و بدون هیچ ضمانت یا ادعایی دربارهٔ دقت، به‌روز بودن یا کامل بودن ارائه می‌شوند.
+
+
+۲. قلم‌های همراه - مجوز SIL Open Font License نسخهٔ ۱.۱
+
+پنج قلم فارسی همراه برنامه است تا متن روی گوشی‌هایی که قلم فارسی خودشان ضعیف است درست شکل بگیرد. هر پنج قلم کار سابر رستیکردار است و با مجوز SIL Open Font License نسخهٔ ۱.۱ منتشر شده‌اند.
+
+وزیرمتن - https://github.com/rastikerdar/vazirmatn
+ساحل - https://github.com/rastikerdar/sahel-font
+شبنم - https://github.com/rastikerdar/shabnam-font
+صمیم - https://github.com/rastikerdar/samim-font
+گندم - https://github.com/rastikerdar/gandom-font
+
+اطلاعیهٔ لازم:
+
+Copyright (c) 2015–2016, Saber Rastikerdar (saber.rastikerdar@gmail.com).
+Copyright 2015 The Vazirmatn Project Authors.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+
+متن کامل مجوز هر یک از این پنج قلم همراه برنامه است، در پوشهٔ assets، با نام‌های OFL-Vazirmatn.txt، OFL-sahel.txt، OFL-shabnam.txt، OFL-samim.txt و OFL-gandom.txt. خودِ فایل‌های قلم بدون تغییر همراه برنامه می‌روند.
+
+
+۳. تلاوت‌ها
+
+صدای اذانِ همراه برنامه را صاحب پروژه برای انتشار همراه آن در اختیار پروژه گذاشته است. کلِ برنامه با مجوز MIT منتشر می‌شود و در اینجا ادعای شرط انتساب جداگانه‌ای برای این صداها نمی‌شود.
+
+
+۴. مجوز خودِ این برنامه - MIT
+
+Copyright (c) 2026 azangoo contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+۵. بخش‌های پلتفرم
+
+برنامه روی AndroidX و کتابخانهٔ استاندارد کاتلین ساخته شده که مجوز Apache License 2.0 دارند. روی گوشی‌ای که کافه‌بازار نصب دارد، بررسی اختیاری به‌روزرسانی از بخش به‌روزرسانی خودِ کافه‌بازار استفاده می‌کند و فقط وقتی اجرا می‌شود که روی «بررسی به‌روزرسانی» بزنید.
+
+
+متن کامل مجوزها
+
+متن کامل SIL Open Font License برای هر پنج قلم در پوشهٔ licences داخل assets همراه برنامه است. متن MIT در بالا کامل آمده. دادهٔ GeoNames با مجوز Creative Commons Attribution 4.0 استفاده می‌شود که پیوندش بالاست.

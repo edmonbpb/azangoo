@@ -140,4 +140,5 @@ Report the exact assertion text.
 - No change to `drawable/bg_button_skeuo.xml` (the light ramp is correct and device-verified).
 - No new theme attribute, no Kotlin code change.
 - Do not touch the other seven appearances.
-- `assembleRelease` is not a gate in this repository (targetSdk 29 by design); do not run it.
+- `assembleRelease` is not a gate in this repository; at targetSdk 34 it passes anyway, since the
+  old `ExpiredTargetSdkVersion` failure is gone.

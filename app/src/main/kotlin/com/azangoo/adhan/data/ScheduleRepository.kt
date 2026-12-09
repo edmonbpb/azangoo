@@ -59,6 +59,16 @@ class ScheduleRepository private constructor(context: Context) {
         val epochMillis: Long
             get() = at.atZone(zone).toInstant().toEpochMilli()
 
+        /**
+         * The prayer's own instant. A reminder fires [leadMinutes] before it, so it adds that back;
+         * the one-shot mute is keyed on this so silencing an adhan also silences its reminder.
+         */
+        val prayerAt: LocalDateTime
+            get() = if (reminder) at.plusMinutes(leadMinutes.toLong()) else at
+
+        val prayerEpochMillis: Long
+            get() = prayerAt.atZone(zone).toInstant().toEpochMilli()
+
         val id: Int
             get() = (prayer.name + day + leadMinutes + (if (reminder) "r" else "a")).hashCode()
     }

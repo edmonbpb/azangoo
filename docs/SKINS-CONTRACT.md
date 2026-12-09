@@ -411,7 +411,7 @@ No ids, no sizes, no structure, no text change beyond these:
 | G6 | choice survives restart | device: force-stop, relaunch, same style |
 | G7 | strings in both languages | `StringParityTest` green |
 | G8 | Persian integrity | zero Devanagari/CJK/Kana code points in `values-fa/strings.xml` |
-| G9 | build | `:app:assembleDebug` SUCCESSFUL and `:app:testDebugUnitTest` green. `assembleRelease` is **not** a gate: it fails `lintVitalAnalyzeRelease` with `ExpiredTargetSdkVersion`, deliberately (targetSdk 29) |
+| G9 | build | `:app:assembleDebug` SUCCESSFUL and `:app:testDebugUnitTest` green. `assembleRelease` also passes: `ExpiredTargetSdkVersion` is gone at targetSdk 34 |
 | G10 | drawables resolve | the built APK's `resources.arsc` lists every `bg_*_<style>` name used by a theme |
 
 ## 9. Contrast script

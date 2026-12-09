@@ -206,4 +206,35 @@
          repeated in values-night. splash_accent is the loading ring's gold. -->
     <color name="splash_background">#0B0E14</color>
     <color name="splash_accent">#D4AF37</color>
+
+    <!-- Home-screen widget. Dedicated names: a RemoteViews layout cannot read ?attr/ tokens, and the
+         widget keeps the brand teal in every in-app skin. -->
+    <color name="widget_bg_top">#0E6E63</color>
+    <color name="widget_bg_bottom">#084A43</color>
+    <color name="widget_ink">#F2EFE6</color>
+    <color name="widget_accent">#D9B45C</color>
+    <color name="widget_ink_soft">#D8E4E0</color>
+
+    <!-- Widget suite, light column. Widget-only: a RemoteViews layout is inflated by the launcher,
+         with no theme of ours attached, so it cannot read ?attr tokens. -->
+    <color name="widget_box_fill">#2A0B3B36</color>
+    <color name="widget_button_fill">#22F2EFE6</color>
+    <color name="widget_button_border">#40F2EFE6</color>
+    <color name="widget_cell_fill">#1AF2EFE6</color>
+    <color name="widget_cell_next_fill">#33D9B45C</color>
+    <color name="widget_progress_track">#33F2EFE6</color>
+
+    <!-- Glass and paper skins, light. Paper is opaque on purpose: it is the daylight-only skin. -->
+    <color name="widget_glass_fill">#B00A2A26</color>
+    <color name="widget_glass_border">#55D9B45C</color>
+    <color name="widget_paper_bg">#F6F1E6</color>
+    <color name="widget_paper_ink">#1D3430</color>
+    <color name="widget_paper_soft">#5A6E69</color>
+    <color name="widget_paper_border">#D9C9A3</color>
+    <color name="widget_paper_accent">#0E6E63</color>
+
+    <!-- High-contrast skin: near-black fill, white ink, gold hairline. Same in both columns. -->
+    <color name="widget_hc_bg">#0A0D0C</color>
+    <color name="widget_hc_ink">#FFFFFF</color>
+    <color name="widget_hc_accent">#F4D06F</color>
 </resources>

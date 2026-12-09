@@ -72,6 +72,7 @@ class MainActivity : LocalizedActivity() {
     private var activeTab = TAB_TIMES
     private var qiblaPanel: QiblaPanelController? = null
     private var settingsPanel: SettingsPanelController? = null
+    private var supportPrompt: SupportPromptController? = null
     private val askSettingsLocation = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
@@ -133,6 +134,7 @@ class MainActivity : LocalizedActivity() {
             binding.monthGrid.visibility =
                 if (binding.monthGrid.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
+        supportPrompt = SupportPromptController(this, binding.supportPromptHost.root)
         selectTab(activeTab, initial = true, savedInstanceState = savedInstanceState)
         handleDebugQiblaIntent(intent)
     }
@@ -192,6 +194,9 @@ class MainActivity : LocalizedActivity() {
             renderAll(force = true)
             renderHealth()
             renderClockNotice()
+            // Coming back to the times tab is the moment the card is allowed to appear, so the
+            // eligibility rules are re-read here rather than only on resume.
+            supportPrompt?.refresh()
         }
 
         if (isQibla) {
@@ -230,6 +235,7 @@ class MainActivity : LocalizedActivity() {
             qiblaPanel?.onResume()
         }
         settingsPanel?.onResume()
+        supportPrompt?.refresh()
         if (settings.locationMode == SettingsStore.MODE_GPS &&
             LocationController.hasPermission(this) && !settings.hasCoordinates
         ) {

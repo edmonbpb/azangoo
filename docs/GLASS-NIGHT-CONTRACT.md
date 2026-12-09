@@ -140,4 +140,5 @@ the ticker. The ticker is verified by measurement only.
   Contrast rules section instead, saying the night check covered ink only and missed `colorPrimary`
   as text, with the measured 2.68 : 1.
 - Do not change the nav-label alpha.
-- `assembleRelease` is not a gate here (targetSdk 29 by design).
+- `assembleRelease` was not a gate here while the app targeted 29; at targetSdk 34 the
+  `ExpiredTargetSdkVersion` failure is gone, so it now passes on its own.

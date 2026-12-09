@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The big time readout's inset panel. Widget-only: a translucent teal-tinted fill under the
+     gold hairline, spelled out as a named colour because no theme reaches the launcher. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="14dp" />
+    <solid android:color="@color/widget_box_fill" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/widget_accent" />
+</shape>
