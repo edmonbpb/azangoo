@@ -96,8 +96,9 @@ class WidgetPickerActivity : LocalizedActivity() {
             )
         }
         counterSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, counterLabels)
-        counterSpinner.setSelection(counterItems.indexOf(WidgetPrefs.counterStyle(this)).coerceAtLeast(0), false)
-        counterSpinner.onItemSelectedListener = simpleSelectListener { pos ->
+        val initialCounterPos = counterItems.indexOf(WidgetPrefs.counterStyle(this)).coerceAtLeast(0)
+        counterSpinner.setSelection(initialCounterPos, false)
+        counterSpinner.onItemSelectedListener = simpleSelectListener(initialCounterPos) { pos ->
             WidgetPrefs.setCounterStyle(this, counterItems[pos])
             onCustomizationChanged()
         }
@@ -128,8 +129,9 @@ class WidgetPickerActivity : LocalizedActivity() {
         )
         val textSpinner = panel.findViewById<Spinner>(R.id.spinner_text_color)
         textSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, textChoices.map { it.second })
-        textSpinner.setSelection(textChoices.indexOfFirst { it.first == WidgetPrefs.textColor(this) }.coerceAtLeast(0), false)
-        textSpinner.onItemSelectedListener = simpleSelectListener { pos ->
+        val initialTextPos = textChoices.indexOfFirst { it.first == WidgetPrefs.textColor(this) }.coerceAtLeast(0)
+        textSpinner.setSelection(initialTextPos, false)
+        textSpinner.onItemSelectedListener = simpleSelectListener(initialTextPos) { pos ->
             WidgetPrefs.setTextColor(this, textChoices[pos].first)
             onCustomizationChanged()
         }
@@ -142,8 +144,9 @@ class WidgetPickerActivity : LocalizedActivity() {
         )
         val accentSpinner = panel.findViewById<Spinner>(R.id.spinner_accent_color)
         accentSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, accentChoices.map { it.second })
-        accentSpinner.setSelection(accentChoices.indexOfFirst { it.first == WidgetPrefs.accentColor(this) }.coerceAtLeast(0), false)
-        accentSpinner.onItemSelectedListener = simpleSelectListener { pos ->
+        val initialAccentPos = accentChoices.indexOfFirst { it.first == WidgetPrefs.accentColor(this) }.coerceAtLeast(0)
+        accentSpinner.setSelection(initialAccentPos, false)
+        accentSpinner.onItemSelectedListener = simpleSelectListener(initialAccentPos) { pos ->
             WidgetPrefs.setAccentColor(this, accentChoices[pos].first)
             onCustomizationChanged()
         }
@@ -174,13 +177,11 @@ class WidgetPickerActivity : LocalizedActivity() {
         }
     }
 
-    private fun simpleSelectListener(onSelect: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
-        private var initialized = false
+    private fun simpleSelectListener(initialPos: Int, onSelect: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
+        private var lastPos = initialPos
         override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-            if (!initialized) {
-                initialized = true
-                return
-            }
+            if (position == lastPos) return
+            lastPos = position
             onSelect(position)
         }
         override fun onNothingSelected(parent: AdapterView<*>?) = Unit
@@ -287,7 +288,7 @@ class WidgetPickerActivity : LocalizedActivity() {
         }
         host.removeAllViews()
         if (rendered != null) {
-            val applied = runCatching { rendered.apply(this, host) }.getOrElse { failure ->
+            val applied = runCatching { rendered.apply(applicationContext, host) }.getOrElse { failure ->
                 Log.w(TAG, "could not apply the preview for ${style.key}", failure)
                 null
             }
