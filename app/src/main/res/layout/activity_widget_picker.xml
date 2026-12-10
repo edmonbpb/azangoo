@@ -65,7 +65,9 @@
             android:layout_marginTop="8dp"
             android:background="?attr/azButton"
             android:minHeight="@dimen/button_height"
-            android:text="@string/widget_section"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/widget_pin_add"
             android:textColor="?attr/azToolbarInk"
             android:textSize="@dimen/text_body"
             android:visibility="gone" />

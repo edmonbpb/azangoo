@@ -55,9 +55,15 @@ class WidgetActionReceiver : BroadcastReceiver() {
     }
 
     private fun previewAdhan(appContext: Context) {
+        if (AdhanService.Playing.active) {
+            AdhanService.stop(appContext)
+            WidgetUpdater.updateAll(appContext)
+            return
+        }
         val schedule = ScheduleRepository.get(appContext)
         val next = runCatching { schedule.countdown(LocalDateTime.now(schedule.zone())) }.getOrNull()
             ?: return
         runCatching { AdhanService.start(appContext, next.prayer, next.prayer.name.hashCode()) }
+        WidgetUpdater.updateAll(appContext)
     }
 }

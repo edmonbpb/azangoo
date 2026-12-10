@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two prayers (d11). Launcher-inflated: framework views plus plain @color / @drawable only, never
-     a ?attr token. Date and city on the first line, then two equal boxes: the earlier prayer in the
-     dim cell and the coming prayer in the highlighted one. Every text view wraps its own height and
-     names its own colour. -->
+<!-- Two prayers (d11). Side-by-side previous and next prayer boxes; next box shows the actual
+     prayer name (not generic "Next prayer") plus tomorrow pill when applicable. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -41,7 +39,7 @@
             android:text="@string/app_name" />
     </LinearLayout>
 
-    <!-- Two equal boxes: the earlier prayer dim, the coming prayer highlighted. -->
+    <!-- Two equal boxes: earlier prayer dim, coming prayer highlighted with its name. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -59,13 +57,26 @@
             android:background="@drawable/widget_cell">
 
             <TextView
-                android:id="@+id/widget_prev_label"
+                android:id="@+id/widget_prev_kicker"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:textSize="10sp"
+                android:textSize="9sp"
+                android:textColor="@color/widget_ink_soft"
+                android:text="@string/widget_previous" />
+
+            <TextView
+                android:id="@+id/widget_prev_label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textStyle="bold"
+                android:textSize="12sp"
                 android:textColor="@color/widget_ink_soft"
                 android:text="@string/widget_previous" />
 
@@ -78,7 +89,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textStyle="bold"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textColor="@color/widget_ink_soft" />
         </LinearLayout>
 
@@ -92,17 +103,52 @@
             android:padding="8dp"
             android:background="@drawable/widget_cell_next">
 
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/widget_kicker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="9sp"
+                    android:textColor="@color/widget_ink_soft"
+                    android:text="@string/widget_next" />
+
+                <TextView
+                    android:id="@+id/widget_next_day"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:background="@drawable/widget_tomorrow_pill"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="8sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/widget_accent"
+                    android:text="@string/next_day_tomorrow"
+                    android:visibility="gone" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/widget_next_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
                 android:gravity="center"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textStyle="bold"
-                android:textSize="10sp"
+                android:textSize="13sp"
                 android:textColor="@color/widget_ink"
-                android:text="@string/widget_next" />
+                android:text="@string/none" />
 
             <TextView
                 android:id="@+id/widget_next_time"
@@ -113,7 +159,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textStyle="bold"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textColor="@color/widget_accent" />
         </LinearLayout>
     </LinearLayout>

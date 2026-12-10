@@ -1161,6 +1161,7 @@ class SettingsPanelController(
             if (AppCompatDelegate.getDefaultNightMode() == previousMode) {
                 (activity.application as App).onSkinChanged()
             }
+            repaintWidget()
         }
     }
 

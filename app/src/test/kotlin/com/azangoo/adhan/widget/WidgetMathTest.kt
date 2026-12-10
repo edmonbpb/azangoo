@@ -109,22 +109,41 @@ class WidgetMathTest {
     // --- strip ---
 
     @Test
-    fun theStripIsFiveCellsInCalendarOrder() {
-        val cells = WidgetMath.strip(times(), enabled, Prayer.DHUHR, at(7))
+    fun theStripIsFiveDailyPrayersInCalendarOrderIncludingAsr() {
+        val cells = WidgetMath.strip(times(), enabled, Prayer.ASR, at(13))
         assertEquals(
             listOf(
-                Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.MAGHRIB, Prayer.ISHA
+                Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA
             ),
             cells.map { it.prayer }
         )
+        assertEquals(SlotState.PAST, cells.first { it.prayer == Prayer.FAJR }.state)
+        assertEquals(SlotState.PAST, cells.first { it.prayer == Prayer.DHUHR }.state)
+        assertEquals(SlotState.NEXT, cells.first { it.prayer == Prayer.ASR }.state)
+        assertEquals(SlotState.UPCOMING, cells.first { it.prayer == Prayer.MAGHRIB }.state)
+        assertEquals(SlotState.UPCOMING, cells.first { it.prayer == Prayer.ISHA }.state)
+    }
+
+    @Test
+    fun theFullStripIncludesSunriseAsSixCells() {
+        val cells = WidgetMath.fullStrip(times(), enabled, Prayer.DHUHR, at(7))
+        assertEquals(
+            listOf(
+                Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA
+            ),
+            cells.map { it.prayer }
+        )
+        assertEquals(SlotState.PAST, cells.first { it.prayer == Prayer.FAJR }.state)
+        assertEquals(SlotState.PAST, cells.first { it.prayer == Prayer.SUNRISE }.state)
+        assertEquals(SlotState.NEXT, cells.first { it.prayer == Prayer.DHUHR }.state)
     }
 
     @Test
     fun aCellIsPastWhenItsMomentHasArrivedAndNextWhenItIsTheNextPrayer() {
         val cells = WidgetMath.strip(times(), enabled, Prayer.DHUHR, at(7))
         assertEquals(SlotState.PAST, cells.first { it.prayer == Prayer.FAJR }.state)
-        assertEquals(SlotState.PAST, cells.first { it.prayer == Prayer.SUNRISE }.state)
         assertEquals(SlotState.NEXT, cells.first { it.prayer == Prayer.DHUHR }.state)
+        assertEquals(SlotState.UPCOMING, cells.first { it.prayer == Prayer.ASR }.state)
         assertEquals(SlotState.UPCOMING, cells.first { it.prayer == Prayer.MAGHRIB }.state)
         assertEquals(SlotState.UPCOMING, cells.first { it.prayer == Prayer.ISHA }.state)
     }

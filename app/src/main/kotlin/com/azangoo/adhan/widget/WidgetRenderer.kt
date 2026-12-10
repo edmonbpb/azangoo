@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
+import com.azangoo.adhan.alarm.AdhanService
 import com.azangoo.adhan.core.HijriDate
 import com.azangoo.adhan.core.HijriText
 import com.azangoo.adhan.core.JalaliDate
@@ -45,18 +46,40 @@ object WidgetRenderer {
     private const val RC_TEST = 0x62
     private const val RC_REFRESH = 0x63
 
-    /** The five strip cells, in [WidgetMath]'s order and in the order both layouts draw them. */
-    private val STRIP_PRAYERS = listOf(
-        Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.MAGHRIB, Prayer.ISHA
+    /** Five daily prayers shown in d02's single-row strip. */
+    private val STRIP5_PRAYERS = WidgetMath.DAILY_FIVE
+
+    private val STRIP5_BOX_IDS = intArrayOf(
+        R.id.cell_fajr_box, R.id.cell_dhuhr_box, R.id.cell_asr_box,
+        R.id.cell_maghrib_box, R.id.cell_isha_box
     )
 
-    private val STRIP_CELL_IDS = intArrayOf(
-        R.id.cell_fajr, R.id.cell_sunrise, R.id.cell_dhuhr, R.id.cell_maghrib, R.id.cell_isha
+    private val STRIP5_CELL_IDS = intArrayOf(
+        R.id.cell_fajr, R.id.cell_dhuhr, R.id.cell_asr,
+        R.id.cell_maghrib, R.id.cell_isha
     )
 
-    private val STRIP_LABEL_IDS = intArrayOf(
-        R.id.cell_fajr_label, R.id.cell_sunrise_label, R.id.cell_dhuhr_label,
+    private val STRIP5_LABEL_IDS = intArrayOf(
+        R.id.cell_fajr_label, R.id.cell_dhuhr_label, R.id.cell_asr_label,
         R.id.cell_maghrib_label, R.id.cell_isha_label
+    )
+
+    /** Six daily slots shown in d12's 3x2 grid. */
+    private val STRIP6_PRAYERS = WidgetMath.FULL_SIX
+
+    private val STRIP6_BOX_IDS = intArrayOf(
+        R.id.cell_fajr_box, R.id.cell_sunrise_box, R.id.cell_dhuhr_box,
+        R.id.cell_asr_box, R.id.cell_maghrib_box, R.id.cell_isha_box
+    )
+
+    private val STRIP6_CELL_IDS = intArrayOf(
+        R.id.cell_fajr, R.id.cell_sunrise, R.id.cell_dhuhr,
+        R.id.cell_asr, R.id.cell_maghrib, R.id.cell_isha
+    )
+
+    private val STRIP6_LABEL_IDS = intArrayOf(
+        R.id.cell_fajr_label, R.id.cell_sunrise_label, R.id.cell_dhuhr_label,
+        R.id.cell_asr_label, R.id.cell_maghrib_label, R.id.cell_isha_label
     )
 
     fun styleLayout(style: WidgetStyle): Int = when (style) {
@@ -117,8 +140,16 @@ object WidgetRenderer {
         }
     }
 
+    private class StripEntry(
+        val label: String,
+        val time: String,
+        val compactTime: String,
+        val state: SlotState
+    )
+
     /** One snapshot per repaint; every field below is read at most once from settings or the maths. */
     private class WidgetData(
+        val locale: Locale,
         val dateFull: String,
         val dateShort: String,
         val city: String,
@@ -135,13 +166,11 @@ object WidgetRenderer {
         val weekday: String,
         val dayNumber: String,
         val monthYear: String,
-        /** Five (label, time) pairs in [WidgetMath] order; a prayer with no time for the day keeps its label and an empty time. */
-        val strip: List<Pair<String, String>>,
+        val strip5: List<StripEntry>,
+        val strip6: List<StripEntry>,
         val progress: Int,
         val nextMuted: Boolean,
-        /** The next prayer's name hash, or 0 when there is no next prayer; the broadcast buttons carry it. */
         val nextEventId: Int,
-        /** The next prayer's own instant, so the mute button silences the one the card is showing. */
         val nextMuteAt: Long
     )
 
@@ -169,17 +198,11 @@ object WidgetRenderer {
             yearText = yearText
         )
         val weekday = ui.getString(WEEKDAY_RES[PersianCalendarText.weekdayIndex(today.dayOfWeek)])
-        // Short line for the cramped headers, full line - with the Hijri date when it is switched on -
-        // for the roomier card. Both name the same day, so they can never disagree.
         val dateShort = "$weekday · $jalaliLine"
         val hijri = if (settings.showHijri) hijriLine(ui, today, settings, locale) else null
         val dateFull = if (hijri != null) "$dateShort · $hijri" else dateShort
 
-        // Nothing is calculated against coordinates the user has not given yet: at 0,0 the answer
-        // would be a real-looking time for the Gulf of Guinea.
         val enabled = settings.enabledPrayers
-        // A repaint asks for today and possibly tomorrow (the rolled-over strip, the following
-        // prayer); on a Go device each of those is a full solar solve, so each day is kept once.
         val timesByDay = HashMap<LocalDate, PrayerTimes>()
         fun timesOf(date: LocalDate): PrayerTimes =
             timesByDay.getOrPut(date) { schedule.timesFor(date) }
@@ -187,28 +210,37 @@ object WidgetRenderer {
         val dayTimes = if (configured) timesOf(today) else null
         val next = if (configured) schedule.countdown(now) else null
 
-        val prev = dayTimes?.let { times ->
-            Prayer.entries
-                .mapNotNull { prayer ->
-                    times.timeOf(prayer)?.takeIf { !it.isAfter(now) }?.let { prayer to it }
-                }
-                .maxByOrNull { it.second }
-        }
+        // Look back to yesterday when between midnight and Fajr so progress and previous-prayer
+        // anchors use yesterday's Isha instead of showing 0% / empty.
+        val prev = if (configured) {
+            dayTimes?.let { prevIn(it, now) } ?: prevIn(timesOf(today.minusDays(1)), now)
+        } else null
+
         val following = next?.let { followingAfter(schedule, timesByDay, it.at, enabled) }
 
-        // After the last prayer the strip rolls to the day the next prayer belongs to, so the card
-        // shows tomorrow's times rather than five cells that are all in the past.
         val stripDay = next?.at?.toLocalDate() ?: today
         val stripTimes = if (configured) timesOf(stripDay) else null
-        val cells = stripTimes
+        val cells5ByPrayer = stripTimes
             ?.let { WidgetMath.strip(it, enabled, next?.prayer, now) }
             .orEmpty()
-        val cellByPrayer = cells.associateBy { it.prayer }
-        val strip = STRIP_PRAYERS.map { prayer ->
-            val at = cellByPrayer[prayer]?.at
-            ui.getString(labelRes(prayer)) to
-                (at?.let { TimeFormat.civil(it, hour12, locale) } ?: "")
-        }
+            .associateBy { it.prayer }
+        val cells6ByPrayer = stripTimes
+            ?.let { WidgetMath.fullStrip(it, enabled, next?.prayer, now) }
+            .orEmpty()
+            .associateBy { it.prayer }
+
+        fun buildEntries(order: List<Prayer>, map: Map<Prayer, StripCell>): List<StripEntry> =
+            order.map { prayer ->
+                val cell = map[prayer]
+                val full = cell?.at?.let { TimeFormat.civil(it, hour12, locale) } ?: ""
+                val compact = if (hour12 && full.contains(' ')) full.substringBefore(' ') else full
+                StripEntry(
+                    label = ui.getString(labelRes(prayer)),
+                    time = full,
+                    compactTime = compact,
+                    state = cell?.state ?: SlotState.UPCOMING
+                )
+            }
 
         val progress = WidgetMath.percent(prev?.second, next?.at, now)
         val mutedAt = settings.mutedPrayerEpochMillis
@@ -218,11 +250,11 @@ object WidgetRenderer {
         val nextLabel = when {
             !configured -> ui.getString(R.string.none)
             next != null -> ui.getString(labelRes(next.prayer))
-            // Every prayer switched off leaves no next event at all, which is not an empty slot.
             else -> ui.getString(R.string.all_prayers_disabled)
         }
 
         return WidgetData(
+            locale = locale,
             dateFull = dateFull,
             dateShort = dateShort,
             city = schedule.positionLabel(ui),
@@ -238,9 +270,9 @@ object WidgetRenderer {
             followingTime = following?.let { TimeFormat.civil(it.second, hour12, locale) },
             weekday = weekday,
             dayNumber = dayText,
-            // Month then year in this one line: the day sits in the big badge above it.
             monthYear = "${PersianCalendarText.monthName(monthNames, jalali.month)} $yearText",
-            strip = strip,
+            strip5 = buildEntries(STRIP5_PRAYERS, cells5ByPrayer),
+            strip6 = buildEntries(STRIP6_PRAYERS, cells6ByPrayer),
             progress = progress,
             nextMuted = nextMuted,
             nextEventId = next?.let { it.prayer.name.hashCode() } ?: 0,
@@ -248,13 +280,13 @@ object WidgetRenderer {
         )
     }
 
-    /**
-     * The next enabled prayer strictly after [after], looking one day ahead; null when there is none.
-     *
-     * Reads each day through [cache], which is the same map the strip filled, so a day solved for one
-     * line is never solved again for the other. Each solve is a full solar calculation, and this runs
-     * inside the launcher's repaint path.
-     */
+    private fun prevIn(times: PrayerTimes, now: LocalDateTime): Pair<Prayer, LocalDateTime>? =
+        Prayer.entries
+            .mapNotNull { prayer ->
+                times.timeOf(prayer)?.takeIf { !it.isAfter(now) }?.let { prayer to it }
+            }
+            .maxByOrNull { it.second }
+
     private fun followingAfter(
         schedule: ScheduleRepository,
         cache: MutableMap<LocalDate, PrayerTimes>,
@@ -273,7 +305,6 @@ object WidgetRenderer {
         return null
     }
 
-    /** The Hijri line, from the calibrated table when it is present and the arithmetic otherwise. */
     private fun hijriLine(
         ui: Context,
         today: LocalDate,
@@ -291,7 +322,6 @@ object WidgetRenderer {
         )
     }
 
-    /** The line under the prayer: where the position came from, or why there is no time yet. */
     private fun captionLine(ui: Context, data: WidgetData): String = when {
         !data.configured ->
             "${ui.getString(R.string.not_set)} · ${ui.getString(R.string.widget_pin_hint)}"
@@ -300,26 +330,44 @@ object WidgetRenderer {
         else -> data.city
     }
 
-    private fun muteLabel(ui: Context, data: WidgetData): String =
-        if (data.nextMuted) ui.getString(R.string.widget_muted_once)
-        else ui.getString(R.string.widget_mute_once)
-
     /**
-     * Hides the mute chip when there is no upcoming adhan to silence, and otherwise writes the
-     * current state of that one adhan onto it.
+     * Fills the mute toggle button using concise action labels (`shortLabel = true`) on cramped
+     * chips or full labels on dedicated full-width buttons, and highlights the active muted chip.
      */
-    private fun fillMute(ui: Context, views: RemoteViews, data: WidgetData) {
-        // An empty time is the one signal for "there is no next prayer" (unconfigured, or every
-        // prayer switched off), and there is nothing for a mute chip to silence then.
+    private fun fillMute(
+        ui: Context,
+        views: RemoteViews,
+        data: WidgetData,
+        shortLabel: Boolean = true,
+        highContrast: Boolean = false
+    ) {
         if (data.nextTime.isEmpty()) {
             views.setViewVisibility(R.id.button_mute, View.GONE)
-        } else {
-            views.setViewVisibility(R.id.button_mute, View.VISIBLE)
-            views.setTextViewText(R.id.button_mute, muteLabel(ui, data))
+            return
         }
+        views.setViewVisibility(R.id.button_mute, View.VISIBLE)
+        val label = when {
+            data.nextMuted && shortLabel -> ui.getString(R.string.widget_unmute_short)
+            !data.nextMuted && shortLabel -> ui.getString(R.string.widget_mute_short)
+            data.nextMuted -> ui.getString(R.string.widget_muted_once)
+            else -> ui.getString(R.string.widget_mute_once)
+        }
+        views.setTextViewText(R.id.button_mute, label)
+        val bgRes = when {
+            highContrast -> R.drawable.widget_chip_contrast
+            data.nextMuted -> R.drawable.widget_chip_active
+            else -> R.drawable.widget_chip
+        }
+        views.setInt(R.id.button_mute, "setBackgroundResource", bgRes)
+        val textColor = when {
+            highContrast && data.nextMuted -> ui.getColor(R.color.widget_hc_accent)
+            highContrast -> ui.getColor(R.color.widget_hc_ink)
+            data.nextMuted -> ui.getColor(R.color.widget_accent)
+            else -> ui.getColor(R.color.widget_ink)
+        }
+        views.setTextColor(R.id.button_mute, textColor)
     }
 
-    /** The next-prayer marker under the prayer name; hidden when the prayer is still today. */
     private fun fillTomorrow(ui: Context, views: RemoteViews, data: WidgetData) {
         if (data.nextTomorrow) {
             views.setViewVisibility(R.id.widget_next_day, View.VISIBLE)
@@ -329,7 +377,6 @@ object WidgetRenderer {
         }
     }
 
-    /** "Next: Fajr · 04:29", or an empty hidden line when no following prayer could be found. */
     private fun fillFollowing(ui: Context, views: RemoteViews, data: WidgetData) {
         val label = data.followingLabel
         val time = data.followingTime
@@ -345,27 +392,75 @@ object WidgetRenderer {
         }
     }
 
-    /** Writes the five strip cells: name above time, in the order both strip layouts declare them. */
-    private fun fillStrip(views: RemoteViews, data: WidgetData) {
-        data.strip.forEachIndexed { index, (label, time) ->
-            if (index >= STRIP_CELL_IDS.size) return@forEachIndexed
-            views.setTextViewText(STRIP_LABEL_IDS[index], label)
-            views.setTextViewText(STRIP_CELL_IDS[index], time)
+    /** Populates the 5-column strip (d02) with compact 12h times and highlights the NEXT cell. */
+    private fun fillStrip5(ui: Context, views: RemoteViews, data: WidgetData) {
+        val ink = ui.getColor(R.color.widget_ink)
+        val soft = ui.getColor(R.color.widget_ink_soft)
+        val accent = ui.getColor(R.color.widget_accent)
+        data.strip5.forEachIndexed { index, entry ->
+            if (index >= STRIP5_CELL_IDS.size) return@forEachIndexed
+            views.setTextViewText(STRIP5_LABEL_IDS[index], entry.label)
+            views.setTextViewText(STRIP5_CELL_IDS[index], entry.compactTime)
+            when (entry.state) {
+                SlotState.NEXT -> {
+                    views.setInt(STRIP5_BOX_IDS[index], "setBackgroundResource", R.drawable.widget_cell_next)
+                    views.setTextColor(STRIP5_LABEL_IDS[index], ink)
+                    views.setTextColor(STRIP5_CELL_IDS[index], accent)
+                }
+                SlotState.PAST -> {
+                    views.setInt(STRIP5_BOX_IDS[index], "setBackgroundResource", R.drawable.widget_cell)
+                    views.setTextColor(STRIP5_LABEL_IDS[index], soft)
+                    views.setTextColor(STRIP5_CELL_IDS[index], soft)
+                }
+                SlotState.UPCOMING -> {
+                    views.setInt(STRIP5_BOX_IDS[index], "setBackgroundResource", R.drawable.widget_cell)
+                    views.setTextColor(STRIP5_LABEL_IDS[index], soft)
+                    views.setTextColor(STRIP5_CELL_IDS[index], ink)
+                }
+            }
+        }
+    }
+
+    /** Populates the 6-cell 3x2 grid (d12) with full times and highlights the NEXT cell. */
+    private fun fillStrip6(ui: Context, views: RemoteViews, data: WidgetData) {
+        val ink = ui.getColor(R.color.widget_ink)
+        val soft = ui.getColor(R.color.widget_ink_soft)
+        val accent = ui.getColor(R.color.widget_accent)
+        data.strip6.forEachIndexed { index, entry ->
+            if (index >= STRIP6_CELL_IDS.size) return@forEachIndexed
+            views.setTextViewText(STRIP6_LABEL_IDS[index], entry.label)
+            views.setTextViewText(STRIP6_CELL_IDS[index], entry.time)
+            when (entry.state) {
+                SlotState.NEXT -> {
+                    views.setInt(STRIP6_BOX_IDS[index], "setBackgroundResource", R.drawable.widget_cell_next)
+                    views.setTextColor(STRIP6_LABEL_IDS[index], ink)
+                    views.setTextColor(STRIP6_CELL_IDS[index], accent)
+                }
+                SlotState.PAST -> {
+                    views.setInt(STRIP6_BOX_IDS[index], "setBackgroundResource", R.drawable.widget_cell)
+                    views.setTextColor(STRIP6_LABEL_IDS[index], soft)
+                    views.setTextColor(STRIP6_CELL_IDS[index], soft)
+                }
+                SlotState.UPCOMING -> {
+                    views.setInt(STRIP6_BOX_IDS[index], "setBackgroundResource", R.drawable.widget_cell)
+                    views.setTextColor(STRIP6_LABEL_IDS[index], soft)
+                    views.setTextColor(STRIP6_CELL_IDS[index], ink)
+                }
+            }
         }
     }
 
     private fun fillProgress(ui: Context, views: RemoteViews, data: WidgetData) {
         views.setProgressBar(R.id.widget_progress, 100, data.progress, false)
-        // With no upcoming time there is nothing to count towards, so the line names that instead of
-        // trailing off after "until".
-        val until = data.nextTime.ifEmpty { ui.getString(R.string.not_set) }
+        val pctUnit = if (TimeFormat.usesArabicIndicDigits(data.locale)) "٪" else "%"
+        val pctText = TimeFormat.number(data.progress, data.locale) + pctUnit
+        val target = if (data.nextTime.isEmpty()) ui.getString(R.string.not_set) else data.nextLabel
         views.setTextViewText(
             R.id.widget_progress_text,
-            ui.getString(R.string.widget_progress, data.progress, until)
+            ui.getString(R.string.widget_progress, pctText, target)
         )
     }
 
-    /** The intent to open a screen; constant request code keeps one PendingIntent per button. */
     private fun setClick(
         context: Context,
         views: RemoteViews,
@@ -384,7 +479,6 @@ object WidgetRenderer {
         )
     }
 
-    /** A button that must not open a screen: an explicit broadcast to our own receiver. */
     private fun setAction(
         context: Context,
         views: RemoteViews,
@@ -414,10 +508,6 @@ object WidgetRenderer {
         Prayer.ISHA -> R.string.isha
     }
 
-    /**
-     * `R.string.weekday_1` ... `weekday_7`, Saturday first - the order
-     * [PersianCalendarText.weekdayIndex] answers in.
-     */
     private val WEEKDAY_RES = intArrayOf(
         R.string.weekday_1, R.string.weekday_2, R.string.weekday_3, R.string.weekday_4,
         R.string.weekday_5, R.string.weekday_6, R.string.weekday_7
@@ -439,7 +529,7 @@ object WidgetRenderer {
 
     // ---- one filler per style, each touching only the ids its own layout declares -----------------
 
-    /** d01: date, city, "next prayer" kicker, the prayer with its time, a status line, two chips. */
+    /** d01: date, city, kicker + tomorrow badge, prayer, sound status, time box, qibla + mute. */
     private fun fillD01(
         appContext: Context,
         ui: Context,
@@ -451,17 +541,25 @@ object WidgetRenderer {
         views.setTextViewText(R.id.widget_kicker, ui.getString(R.string.widget_next))
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
-        // The status line only ever reports the one thing it can know without asking the network:
-        // whether this adhan has been silenced. Otherwise it is empty, and hidden rather than
-        // guessed at - an offline flag would need a connectivity check this renderer must not make.
-        if (data.nextMuted) {
-            views.setViewVisibility(R.id.widget_status, View.VISIBLE)
-            views.setTextViewText(R.id.widget_status, ui.getString(R.string.widget_muted_once))
-        } else {
-            views.setTextViewText(R.id.widget_status, "")
-            views.setViewVisibility(R.id.widget_status, View.GONE)
+        fillTomorrow(ui, views, data)
+        when {
+            data.nextTime.isEmpty() -> {
+                views.setViewVisibility(R.id.widget_status, View.VISIBLE)
+                views.setTextViewText(R.id.widget_status, captionLine(ui, data))
+                views.setTextColor(R.id.widget_status, ui.getColor(R.color.widget_ink_soft))
+            }
+            data.nextMuted -> {
+                views.setViewVisibility(R.id.widget_status, View.VISIBLE)
+                views.setTextViewText(R.id.widget_status, ui.getString(R.string.widget_muted_once))
+                views.setTextColor(R.id.widget_status, ui.getColor(R.color.widget_accent))
+            }
+            else -> {
+                views.setViewVisibility(R.id.widget_status, View.VISIBLE)
+                views.setTextViewText(R.id.widget_status, ui.getString(R.string.widget_sound_active))
+                views.setTextColor(R.id.widget_status, ui.getColor(R.color.widget_ink_soft))
+            }
         }
-        fillMute(ui, views, data)
+        fillMute(ui, views, data, shortLabel = true)
         setClick(appContext, views, R.id.button_qibla, RC_QIBLA, Intents.qibla(ui))
         setAction(
             appContext, views, R.id.button_mute, RC_MUTE,
@@ -469,7 +567,7 @@ object WidgetRenderer {
         )
     }
 
-    /** d02: header with the next prayer, tomorrow marker, qibla chip, then the five-cell strip. */
+    /** d02: header with next prayer, tomorrow pill, qibla chip, then the 5-prayer strip. */
     private fun fillD02(
         appContext: Context,
         ui: Context,
@@ -481,7 +579,7 @@ object WidgetRenderer {
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
         fillTomorrow(ui, views, data)
-        fillStrip(views, data)
+        fillStrip5(ui, views, data)
         setClick(appContext, views, R.id.button_qibla, RC_QIBLA, Intents.qibla(ui))
     }
 
@@ -498,20 +596,21 @@ object WidgetRenderer {
         setClick(appContext, views, R.id.button_qibla, RC_QIBLA, Intents.qibla(ui))
     }
 
-    /** d04: the 2x2 square - kicker, prayer, time, caption. No buttons, so no context is needed. */
+    /** d04: the 2x2 square - date, kicker, tomorrow pill, prayer, inset time, caption. */
     private fun fillD04(
         ui: Context,
         views: RemoteViews,
         data: WidgetData
     ) {
+        views.setTextViewText(R.id.widget_date, data.dateShort)
         views.setTextViewText(R.id.widget_kicker, ui.getString(R.string.widget_next))
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
-        views.setTextViewText(R.id.widget_caption, captionLine(ui, data))
+        views.setTextViewText(R.id.widget_caption, data.city)
+        fillTomorrow(ui, views, data)
     }
 
-    /** d05: high contrast - prayer, time, date, mute chip. The date line is full width, so the
-     *  Hijri date rides along with the Jalali one instead of being cut to a short header. */
+    /** d05: high contrast - prayer + tomorrow pill, time, date, city, high-contrast mute chip. */
     private fun fillD05(
         appContext: Context,
         ui: Context,
@@ -521,26 +620,43 @@ object WidgetRenderer {
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
         views.setTextViewText(R.id.widget_date, data.dateFull)
-        fillMute(ui, views, data)
+        views.setTextViewText(R.id.widget_city, data.city)
+        fillTomorrow(ui, views, data)
+        if (data.nextTime.isEmpty()) {
+            views.setViewVisibility(R.id.widget_status, View.VISIBLE)
+            views.setTextViewText(R.id.widget_status, captionLine(ui, data))
+        } else {
+            views.setTextViewText(R.id.widget_status, "")
+            views.setViewVisibility(R.id.widget_status, View.GONE)
+        }
+        fillMute(ui, views, data, shortLabel = false, highContrast = true)
         setAction(
             appContext, views, R.id.button_mute, RC_MUTE,
             Intents.ACTION_WIDGET_TOGGLE_MUTE, data.nextEventId, data.nextMuteAt
         )
     }
 
-    /** d06: glass - prayer, time, caption, the countdown bar and its percentage line. */
+    /** d06: glass - date, city, prayer + tomorrow pill, time, horizontal progress bar & prev anchor. */
     private fun fillD06(
         ui: Context,
         views: RemoteViews,
         data: WidgetData
     ) {
+        views.setTextViewText(R.id.widget_date, data.dateShort)
+        views.setTextViewText(R.id.widget_city, data.city)
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
-        views.setTextViewText(R.id.widget_caption, captionLine(ui, data))
+        fillTomorrow(ui, views, data)
         fillProgress(ui, views, data)
+        val anchor = if (data.prevLabel != null && data.prevTime != null) {
+            ui.getString(R.string.widget_progress_from, data.prevLabel, data.prevTime)
+        } else {
+            captionLine(ui, data)
+        }
+        views.setTextViewText(R.id.widget_caption, anchor)
     }
 
-    /** d07: calendar badge on the start edge, prayer and the following one on the end edge. */
+    /** d07: calendar badge on start edge, city + hijri + prayer + tomorrow pill + following on end. */
     private fun fillD07(
         ui: Context,
         views: RemoteViews,
@@ -549,6 +665,10 @@ object WidgetRenderer {
         views.setTextViewText(R.id.widget_weekday, data.weekday)
         views.setTextViewText(R.id.widget_day_number, data.dayNumber)
         views.setTextViewText(R.id.widget_month_year, data.monthYear)
+        views.setTextViewText(
+            R.id.widget_city,
+            if (data.configured) data.city else captionLine(ui, data)
+        )
         if (data.hijri == null) {
             views.setTextViewText(R.id.widget_hijri, "")
             views.setViewVisibility(R.id.widget_hijri, View.GONE)
@@ -558,18 +678,10 @@ object WidgetRenderer {
         }
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
+        fillTomorrow(ui, views, data)
         fillFollowing(ui, views, data)
     }
 
-    /**
-     * The chip captions that never change - Qibla, Prayer log, Refresh, Adhan test.
-     *
-     * The layout files carry them as `@string/` references, and a widget layout is inflated in the
-     * launcher's process, so those references resolve against the launcher's language, not the one
-     * picked inside the app. Writing them through [ui] here is what keeps a Persian widget from
-     * showing English chips. Only the ids the style actually declares are touched, because a
-     * RemoteViews action on an id its layout lacks fails at apply time.
-     */
     private fun fillCaptions(ui: Context, views: RemoteViews, style: WidgetStyle) {
         when (style) {
             WidgetStyle.DEMO_1, WidgetStyle.DEMO_2, WidgetStyle.DEMO_3, WidgetStyle.DEMO_10 ->
@@ -578,7 +690,6 @@ object WidgetRenderer {
                 views.setTextViewText(R.id.button_refresh, ui.getString(R.string.widget_refresh))
             WidgetStyle.DEMO_9 -> {
                 views.setTextViewText(R.id.button_qibla, ui.getString(R.string.widget_qibla))
-                views.setTextViewText(R.id.button_test, ui.getString(R.string.widget_test_adhan))
                 views.setTextViewText(R.id.button_log, ui.getString(R.string.widget_prayer_log))
             }
             WidgetStyle.DEMO_12 -> {
@@ -590,7 +701,7 @@ object WidgetRenderer {
         }
     }
 
-    /** d08: timeline - previous time, countdown bar, next time, percentage, refresh chip. */
+    /** d08: timeline - previous prayer label + time, horizontal countdown bar, next time, refresh. */
     private fun fillD08(
         appContext: Context,
         ui: Context,
@@ -599,8 +710,13 @@ object WidgetRenderer {
     ) {
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
-        views.setTextViewText(R.id.widget_caption, captionLine(ui, data))
-        views.setTextViewText(R.id.widget_prev_time, data.prevTime.orEmpty())
+        views.setTextViewText(R.id.widget_caption, "${data.dateShort} · ${captionLine(ui, data)}")
+        views.setTextViewText(
+            R.id.widget_prev_label,
+            data.prevLabel ?: ui.getString(R.string.widget_previous)
+        )
+        views.setTextViewText(R.id.widget_prev_time, data.prevTime ?: "—")
+        fillTomorrow(ui, views, data)
         fillProgress(ui, views, data)
         setAction(
             appContext, views, R.id.button_refresh, RC_REFRESH,
@@ -608,7 +724,7 @@ object WidgetRenderer {
         )
     }
 
-    /** d09: the button panel - prayer and time over qibla, mute, test and log chips. */
+    /** d09: button panel - prayer + tomorrow + city + time over qibla, mute, test/stop, log. */
     private fun fillD09(
         appContext: Context,
         ui: Context,
@@ -616,8 +732,21 @@ object WidgetRenderer {
         data: WidgetData
     ) {
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
+        views.setTextViewText(R.id.widget_city, data.city)
         views.setTextViewText(R.id.widget_time, data.nextTime)
-        fillMute(ui, views, data)
+        fillTomorrow(ui, views, data)
+        fillMute(ui, views, data, shortLabel = true)
+        val testLabel = if (AdhanService.Playing.active) {
+            ui.getString(R.string.widget_stop_test)
+        } else {
+            ui.getString(R.string.widget_test_adhan)
+        }
+        views.setTextViewText(R.id.button_test, testLabel)
+        views.setInt(
+            R.id.button_test,
+            "setBackgroundResource",
+            if (AdhanService.Playing.active) R.drawable.widget_chip_active else R.drawable.widget_chip
+        )
         setClick(appContext, views, R.id.button_qibla, RC_QIBLA, Intents.qibla(ui))
         setClick(appContext, views, R.id.button_log, RC_LOG, Intents.prayerLog(ui))
         setAction(
@@ -630,7 +759,7 @@ object WidgetRenderer {
         )
     }
 
-    /** d10: paper - date, city, kicker, prayer, time, following prayer, qibla chip. */
+    /** d10: paper - date, city, kicker + tomorrow pill, prayer, time, following prayer, paper chip. */
     private fun fillD10(
         appContext: Context,
         ui: Context,
@@ -642,11 +771,12 @@ object WidgetRenderer {
         views.setTextViewText(R.id.widget_kicker, ui.getString(R.string.widget_next))
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
+        fillTomorrow(ui, views, data)
         fillFollowing(ui, views, data)
         setClick(appContext, views, R.id.button_qibla, RC_QIBLA, Intents.qibla(ui))
     }
 
-    /** d11: the compact dual card - the earlier prayer on one side, the next one on the other. */
+    /** d11: dual card - earlier prayer name + time vs next prayer's actual name + time. */
     private fun fillD11(
         ui: Context,
         views: RemoteViews,
@@ -654,24 +784,19 @@ object WidgetRenderer {
     ) {
         views.setTextViewText(R.id.widget_date, data.dateShort)
         views.setTextViewText(R.id.widget_city, data.city)
-        // Before there is any earlier prayer (a fresh day, or no coordinates yet) the cell keeps a
-        // label but no time, which reads as "nothing earlier" instead of a time from the wrong day.
+        views.setTextViewText(R.id.widget_prev_kicker, ui.getString(R.string.widget_previous))
         views.setTextViewText(
             R.id.widget_prev_label,
             data.prevLabel ?: ui.getString(R.string.widget_previous)
         )
-        views.setTextViewText(R.id.widget_prev_time, data.prevTime.orEmpty())
-        views.setTextViewText(
-            R.id.widget_next_label,
-            // No next prayer at all (never set up, or every prayer switched off) has no cell of its
-            // own here, so the reason takes the header of the cell that would have held the time.
-            if (data.configured && !data.allDisabled) ui.getString(R.string.widget_next)
-            else data.nextLabel
-        )
+        views.setTextViewText(R.id.widget_prev_time, data.prevTime ?: "—")
+        views.setTextViewText(R.id.widget_kicker, ui.getString(R.string.widget_next))
+        fillTomorrow(ui, views, data)
+        views.setTextViewText(R.id.widget_next_label, data.nextLabel)
         views.setTextViewText(R.id.widget_next_time, data.nextTime)
     }
 
-    /** d12: the full 4x3 - header, the five-cell strip, and qibla, mute and log chips. */
+    /** d12: full 4x3 - header + 3x2 six-slot grid + balanced qibla, mute and log chips. */
     private fun fillD12(
         appContext: Context,
         ui: Context,
@@ -680,11 +805,12 @@ object WidgetRenderer {
     ) {
         views.setTextViewText(R.id.widget_date, data.dateShort)
         views.setTextViewText(R.id.widget_city, data.city)
+        views.setTextViewText(R.id.widget_kicker, ui.getString(R.string.widget_next))
         views.setTextViewText(R.id.widget_prayer, data.nextLabel)
         views.setTextViewText(R.id.widget_time, data.nextTime)
         fillTomorrow(ui, views, data)
-        fillStrip(views, data)
-        fillMute(ui, views, data)
+        fillStrip6(ui, views, data)
+        fillMute(ui, views, data, shortLabel = true)
         setClick(appContext, views, R.id.button_qibla, RC_QIBLA, Intents.qibla(ui))
         setClick(appContext, views, R.id.button_log, RC_LOG, Intents.prayerLog(ui))
         setAction(

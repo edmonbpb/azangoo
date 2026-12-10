@@ -12,18 +12,39 @@ data class StripCell(val prayer: Prayer, val at: LocalDateTime, val state: SlotS
 /** The arithmetic behind the widgets, kept free of Android so a JVM test can pin it. */
 object WidgetMath {
 
-    /** The five strip cells, in the order the layouts draw them. */
-    private val STRIP_ORDER = listOf(
-        Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.MAGHRIB, Prayer.ISHA
+    /** The five daily prayers in chronological order, for the 4x2 horizontal strip. */
+    val DAILY_FIVE = listOf(
+        Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA
     )
 
-    /** Five cells in [STRIP_ORDER]; a prayer with no time for the day is dropped, not shown empty. */
+    /** All six solar/prayer slots in chronological order, for the roomy 4x3 grid. */
+    val FULL_SIX = listOf(
+        Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA
+    )
+
+    /** Five daily prayer cells in [DAILY_FIVE] order; missing high-latitude slots are skipped. */
     fun strip(
         times: PrayerTimes,
         enabled: Set<Prayer>,
         next: Prayer?,
         now: LocalDateTime
-    ): List<StripCell> = STRIP_ORDER.mapNotNull { prayer ->
+    ): List<StripCell> = buildStrip(DAILY_FIVE, times, enabled, next, now)
+
+    /** All six slots in [FULL_SIX] order for the 4x3 widget. */
+    fun fullStrip(
+        times: PrayerTimes,
+        enabled: Set<Prayer>,
+        next: Prayer?,
+        now: LocalDateTime
+    ): List<StripCell> = buildStrip(FULL_SIX, times, enabled, next, now)
+
+    private fun buildStrip(
+        order: List<Prayer>,
+        times: PrayerTimes,
+        enabled: Set<Prayer>,
+        next: Prayer?,
+        now: LocalDateTime
+    ): List<StripCell> = order.mapNotNull { prayer ->
         val at = times.timeOf(prayer) ?: return@mapNotNull null
         // Past wins at the exact boundary: the adhan for that moment has already begun.
         val state = when {

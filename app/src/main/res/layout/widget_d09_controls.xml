@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Controls (d09). Launcher-inflated: framework views plus plain @color / @drawable only, never a
-     ?attr token. A compact header line carries the prayer and its time; the rest of the card is a
-     2x2 grid of chips. Every text view wraps its own height and names its own colour. -->
+<!-- Controls (d09). Compact header with prayer, tomorrow pill, city and time; 2x2 grid of
+     concise single-line action chips including toggleable Test / Stop test. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -10,7 +9,7 @@
     android:padding="12dp"
     android:background="@drawable/widget_bg_teal">
 
-    <!-- Compact header: prayer on the start edge, time on the end edge. -->
+    <!-- Compact header: prayer + tomorrow pill + city on start edge, time on end edge. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -19,15 +18,42 @@
 
         <TextView
             android:id="@+id/widget_prayer"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:ellipsize="end"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textColor="@color/widget_ink"
             android:text="@string/none" />
+
+        <TextView
+            android:id="@+id/widget_next_day"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp"
+            android:background="@drawable/widget_tomorrow_pill"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_accent"
+            android:text="@string/next_day_tomorrow"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/widget_city"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="11sp"
+            android:textColor="@color/widget_ink_soft"
+            android:text="@string/app_name" />
 
         <TextView
             android:id="@+id/widget_time"
@@ -37,11 +63,11 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:textStyle="bold"
-            android:textSize="22sp"
+            android:textSize="20sp"
             android:textColor="@color/widget_accent" />
     </LinearLayout>
 
-    <!-- 2x2 chip grid: Qibla and Mute on the top row, Test and Log under them. -->
+    <!-- 2x2 chip grid: Qibla and Mute on top row, Test and Log below. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -61,7 +87,11 @@
                 android:layout_weight="1"
                 android:layout_height="match_parent"
                 android:minWidth="0dp"
-                android:minHeight="36dp"
+                android:minHeight="34dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:gravity="center"
                 android:background="@drawable/widget_chip"
                 android:textAllCaps="false"
@@ -76,13 +106,17 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:minWidth="0dp"
-                android:minHeight="36dp"
+                android:minHeight="34dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:gravity="center"
                 android:background="@drawable/widget_chip"
                 android:textAllCaps="false"
                 android:textSize="12sp"
                 android:textColor="@color/widget_ink"
-                android:text="@string/widget_mute_once" />
+                android:text="@string/widget_mute_short" />
         </LinearLayout>
 
         <LinearLayout
@@ -98,7 +132,11 @@
                 android:layout_weight="1"
                 android:layout_height="match_parent"
                 android:minWidth="0dp"
-                android:minHeight="36dp"
+                android:minHeight="34dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:gravity="center"
                 android:background="@drawable/widget_chip"
                 android:textAllCaps="false"
@@ -113,7 +151,11 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="6dp"
                 android:minWidth="0dp"
-                android:minHeight="36dp"
+                android:minHeight="34dp"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:gravity="center"
                 android:background="@drawable/widget_chip"
                 android:textAllCaps="false"

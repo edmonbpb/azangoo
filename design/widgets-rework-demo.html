@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>اذان‌گو (Azangoo) · بررسی عیب‌ها و دموی بهبود ۱۲ ویجت صفحهٔ اصلی</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --page-bg: #080d12;
+    --panel: #101821;
+    --panel-2: #15202b;
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #eef3f7;
+    --muted: #98a7b6;
+    --gold: #d9b45c;
+    --teal: #0e6e63;
+    --bad-bg: rgba(220, 68, 55, 0.14);
+    --bad-border: rgba(242, 139, 130, 0.38);
+    --bad-ink: #ffb4ab;
+    --ok-bg: rgba(46, 175, 114, 0.14);
+    --ok-border: rgba(129, 230, 178, 0.36);
+    --ok-ink: #9be8bd;
+    --warn-ink: #f4d06f;
+
+    /* Android Widget Tokens - Light (Day) */
+    --w-bg-top: #0E6E63;
+    --w-bg-bottom: #084A43;
+    --w-ink: #F2EFE6;
+    --w-accent: #D9B45C;
+    --w-ink-soft: #D8E4E0;
+    --w-box-fill: rgba(11, 59, 54, 0.16);
+    --w-btn-fill: rgba(242, 239, 230, 0.13);
+    --w-btn-border: rgba(242, 239, 230, 0.25);
+    --w-cell-fill: rgba(242, 239, 230, 0.10);
+    --w-cell-next: rgba(217, 180, 92, 0.22);
+    --w-track: rgba(242, 239, 230, 0.20);
+    --w-glass-fill: rgba(10, 42, 38, 0.72);
+    --w-glass-border: rgba(217, 180, 92, 0.36);
+    --w-paper-bg: #F6F1E6;
+    --w-paper-ink: #1D3430;
+    --w-paper-soft: #5A6E69;
+    --w-paper-border: #D9C9A3;
+    --w-paper-accent: #0E6E63;
+    --w-paper-chip-bg: rgba(29, 52, 48, 0.08);
+    --w-hc-bg: #0A0D0C;
+    --w-hc-ink: #FFFFFF;
+    --w-hc-accent: #F4D06F;
+    --w-hc-chip-bg: rgba(244, 208, 111, 0.14);
+    --launcher-wallpaper: linear-gradient(135deg, #d7e3df 0%, #c6d5d9 50%, #dfd7c8 100%);
+  }
+
+  body.night {
+    --w-bg-top: #1B2C29;
+    --w-bg-bottom: #0E1413;
+    --w-ink: #E8E6DE;
+    --w-accent: #D9B45C;
+    --w-ink-soft: #9DAFAA;
+    --w-cell-fill: rgba(255, 255, 255, 0.10);
+    --w-track: rgba(255, 255, 255, 0.20);
+    --w-glass-fill: rgba(18, 26, 25, 0.82);
+    --w-glass-border: rgba(217, 180, 92, 0.42);
+    --w-paper-bg: #1F1D19;
+    --w-paper-ink: #F2ECE0;
+    --w-paper-soft: #B2A998;
+    --w-paper-border: #4A4335;
+    --w-paper-accent: #D9B45C;
+    --w-paper-chip-bg: rgba(242, 236, 224, 0.10);
+    --launcher-wallpaper: linear-gradient(135deg, #0b1417 0%, #111c24 55%, #0c1018 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    background:
+      radial-gradient(circle at 18% 0%, rgba(14, 110, 99, 0.20) 0%, transparent 42%),
+      radial-gradient(circle at 82% 0%, rgba(217, 180, 92, 0.10) 0%, transparent 38%),
+      var(--page-bg);
+    color: var(--text);
+    padding: 24px 16px 72px;
+    line-height: 1.65;
+  }
+
+  .wrap { max-width: 1380px; margin: 0 auto; }
+
+  .hero {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(217, 180, 92, 0.14);
+    border: 1px solid rgba(217, 180, 92, 0.36);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .hero h1 { font-size: 22px; font-weight: 800; color: #fff; }
+  .hero p { font-size: 13.5px; color: var(--muted); max-width: 820px; margin-top: 6px; }
+
+  .stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    min-width: 120px;
+    text-align: center;
+  }
+  .stat strong { display: block; font-size: 19px; color: var(--gold); }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+
+  /* Controls toolbar */
+  .toolbar {
+    position: sticky;
+    top: 10px;
+    z-index: 50;
+    background: rgba(16, 24, 33, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(217, 180, 92, 0.25);
+    border-radius: 18px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .seg {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .seg:hover { color: #fff; border-color: rgba(255, 255, 255, 0.25); }
+  .seg.active {
+    background: rgba(217, 180, 92, 0.20);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  /* Summary audit cards */
+  .audit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .audit-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .audit-card h3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--bad-ink);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .audit-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .audit-card code {
+    font-family: Consolas, monospace;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: #dbe7f3;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  /* Widget comparison list */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .compare-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .compare-card.hidden { display: none; }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .code-badge {
+    background: rgba(217, 180, 92, 0.16);
+    border: 1px solid rgba(217, 180, 92, 0.35);
+    color: var(--gold);
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 8px;
+    direction: ltr;
+  }
+  .size-badge {
+    background: rgba(56, 211, 176, 0.12);
+    border: 1px solid rgba(56, 211, 176, 0.30);
+    color: #7ee8d0;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 8px;
+  }
+  .card-title { font-size: 16.5px; font-weight: 800; color: #fff; }
+  .file-name {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    direction: ltr;
+  }
+
+  .issues-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .box-bad, .box-ok {
+    border-radius: 12px;
+    padding: 10px 13px;
+    font-size: 12.2px;
+  }
+  .box-bad { background: var(--bad-bg); border: 1px solid var(--bad-border); }
+  .box-ok { background: var(--ok-bg); border: 1px solid var(--ok-border); }
+  .box-bad strong { color: var(--bad-ink); display: block; margin-bottom: 4px; font-size: 12.5px; }
+  .box-ok strong { color: var(--ok-ink); display: block; margin-bottom: 4px; font-size: 12.5px; }
+  .box-bad ul, .box-ok ul { padding-right: 16px; color: #dce4ec; }
+  .box-bad li, .box-ok li { margin-bottom: 2px; }
+
+  .stage-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .stage-pair.only-after .col-before { display: none; }
+  .stage-pair.only-before .col-after { display: none; }
+
+  .stage-col {
+    background: var(--launcher-wallpaper);
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-height: 195px;
+    justify-content: center;
+    position: relative;
+  }
+  .stage-tag {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .stage-tag.bad { background: #4a1f1d; color: #ffb4ab; border: 1px solid #8c3d39; }
+  .stage-tag.good { background: #133c29; color: #9be8bd; border: 1px solid #2b7a55; }
+
+  /* ================== ANDROID WIDGET SHELLS ================== */
+  .aw {
+    width: 312px;
+    border-radius: 20px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+  }
+  .aw.s4x2 { height: 146px; }
+  .aw.s4x1 { height: 58px; }
+  .aw.s4x1.bug-cramped { padding: 12px; height: 54px; }
+  .aw.s4x1.fixed-slim { padding: 7px 12px; height: 60px; }
+  .aw.s2x2 { width: 152px; height: 152px; }
+  .aw.s2x2.bug-stretched { width: 312px; height: 146px; }
+  .aw.s4x3 { height: 224px; }
+
+  .bg-teal {
+    background: linear-gradient(180deg, var(--w-bg-top) 0%, var(--w-bg-bottom) 100%);
+    border: 1px solid var(--w-accent);
+    color: var(--w-ink);
+  }
+  .bg-glass {
+    background: var(--w-glass-fill);
+    border: 1px solid var(--w-glass-border);
+    backdrop-filter: blur(10px);
+    color: var(--w-ink);
+  }
+  .bg-paper {
+    background: var(--w-paper-bg);
+    border: 1px solid var(--w-paper-border);
+    color: var(--w-paper-ink);
+  }
+  .bg-contrast {
+    background: var(--w-hc-bg);
+    border: 2px solid var(--w-hc-accent);
+    border-radius: 18px;
+    color: var(--w-hc-ink);
+  }
+
+  .w-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--w-ink-soft);
+  }
+  .w-top .w-date {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+  .w-top .w-city {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .w-kicker {
+    font-size: 10px;
+    color: var(--w-ink-soft);
+    line-height: 1.2;
+  }
+  .w-prayer {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--w-ink);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .w-time {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--w-accent);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .w-status {
+    font-size: 11px;
+    color: var(--w-ink-soft);
+    margin-top: 2px;
+  }
+
+  .w-time-box {
+    background: var(--w-box-fill);
+    border: 1px solid var(--w-accent);
+    border-radius: 14px;
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .w-chip {
+    background: var(--w-btn-fill);
+    border: 1px solid var(--w-btn-border);
+    color: var(--w-ink);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.2;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .w-chip:hover { filter: brightness(1.12); }
+  .w-chip:active { transform: scale(0.97); }
+  .w-chip.muted-active {
+    background: rgba(217, 180, 92, 0.24);
+    border-color: var(--w-accent);
+    color: var(--w-accent);
+  }
+  .w-chip-paper-fixed {
+    background: var(--w-paper-chip-bg);
+    border: 1px solid var(--w-paper-border);
+    color: var(--w-paper-ink);
+  }
+  .w-chip-hc-fixed {
+    background: var(--w-hc-chip-bg);
+    border: 1.5px solid var(--w-hc-accent);
+    color: var(--w-hc-ink);
+    font-weight: 700;
+  }
+
+  .w-tomorrow-pill {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    background: rgba(217, 180, 92, 0.22);
+    border: 1px solid rgba(217, 180, 92, 0.55);
+    color: var(--w-accent);
+    padding: 0px 6px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Strip cells */
+  .w-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+  .w-strip.six {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .w-strip-grid3x2 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+  }
+  .w-cell {
+    background: var(--w-cell-fill);
+    border-radius: 10px;
+    padding: 5px 3px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+  .w-cell.is-next {
+    background: var(--w-cell-next);
+    border: 1px solid var(--w-accent);
+  }
+  .w-cell.is-past {
+    opacity: 0.62;
+  }
+  .w-cell .lbl {
+    font-size: 10px;
+    color: var(--w-ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .w-cell.is-next .lbl { color: var(--w-ink); font-weight: 700; }
+  .w-cell .val {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--w-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .w-cell.is-next .val { color: var(--w-accent); }
+
+  /* Progress bars: broken vs fixed */
+  .w-pbar-broken {
+    width: 100%;
+    height: 6px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .spinner-bug {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--w-track);
+    border-top-color: var(--w-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .w-pbar {
+    width: 100%;
+    height: 6px;
+    border-radius: 4px;
+    background: var(--w-track);
+    overflow: hidden;
+  }
+  .w-pbar-fill {
+    height: 100%;
+    background: var(--w-accent);
+    border-radius: 4px;
+    transition: width 0.25s ease;
+  }
+
+  /* Bug simulation markers */
+  .ellip {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bug-wrap-2line {
+    font-size: 10.5px !important;
+    line-height: 1.15 !important;
+    padding: 3px 5px !important;
+  }
+
+  /* Picker preview mock */
+  .picker-phone {
+    width: 312px;
+    background: #141c24;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px;
+    overflow: hidden;
+    color: #eef2f6;
+    font-size: 12.5px;
+  }
+  .picker-bar {
+    background: #0E6E63;
+    color: #F2EFE6;
+    padding: 9px 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .picker-sec {
+    padding: 7px 12px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #82c7ba;
+  }
+  .picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .mini-empty {
+    width: 44px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.14);
+    flex-shrink: 0;
+  }
+  .mini-wire {
+    width: 48px;
+    height: 34px;
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border: 1px solid rgba(217, 180, 92, 0.5);
+    background: linear-gradient(180deg, #0E6E63, #084A43);
+  }
+  .mini-wire.paper { background: #F6F1E6; border-color: #D9C9A3; }
+  .mini-wire.hc { background: #0A0D0C; border-color: #F4D06F; }
+  .mini-wire.glass { background: rgba(10,42,38,0.8); }
+  .mini-line { height: 3px; border-radius: 2px; background: rgba(242,239,230,0.65); }
+  .mini-line.gold { background: #D9B45C; width: 45%; }
+  .mini-wire.paper .mini-line { background: rgba(29,52,48,0.5); }
+  .mini-wire.paper .mini-line.gold { background: #0E6E63; }
+
+  .toast-sim {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #132c28;
+    border: 1px solid var(--gold);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 100;
+  }
+  .toast-sim.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="pill-tag">بررسی کد و رابط کاربری ویجت‌های اذان‌گو (azangoo v2.1)</div>
+        <h1>گزارش عیب‌ها + دموی تعاملی اصلاح ۱۲ ویجت و گالری انتخاب</h1>
+        <p>
+          تمام فایل‌های <code>WidgetRenderer.kt</code>، <code>WidgetMath.kt</code>، <code>WidgetActionReceiver.kt</code>،
+          <code>WidgetPickerActivity.kt</code>، دوازده لایهٔ <code>widget_d01..d12.xml</code> و <code>res/drawable/widget_*.xml</code> بررسی شدند.
+          در این صفحه نسخهٔ <strong>فعلی (با باگ‌های واقعی)</strong> در کنار <strong>نسخهٔ پیشنهادیِ بهبودیافته</strong> به‌صورت زنده قابل آزمایش است.
+          هیچ فایل اصلی پروژه هنوز تغییر نکرده است.
+        </p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>۱۲ + ۱</strong><span>ویجت + گالری</span></div>
+        <div class="stat"><strong>۱۶</strong><span>ایراد فنی و UI</span></div>
+        <div class="stat"><strong>۷</strong><span>باگِ بحرانیِ منطق</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global interactive controls -->
+  <div class="toolbar">
+    <div class="ctrl-group">
+      <span class="ctrl-label">نمایش:</span>
+      <button class="seg active" data-view="both" onclick="setView('both', this)">مقایسه قبل / بعد</button>
+      <button class="seg" data-view="after" onclick="setView('after', this)">فقط بهبودیافته</button>
+      <button class="seg" data-view="before" onclick="setView('before', this)">فقط فعلی</button>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="ctrl-label">تم:</span>
+      <button class="seg active" data-theme="day" onclick="setTheme('day', this)">روز (Day)</button>
+      <button class="seg" data-theme="night" onclick="setTheme('night', this)">شب (Night)</button>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="ctrl-label">سناریو:</span>
+      <button class="seg active" data-scene="asr" onclick="setScene('asr', this)">بین ظهر و عصر (عصر بعدی)</button>
+      <button class="seg" data-scene="tomorrow" onclick="setScene('tomorrow', this)">پس از عشاء (صبح فردا)</button>
+      <button class="seg" data-scene="midnight" onclick="setScene('midnight', this)">۰۳:۰۰ بامداد (قبل فجر)</button>
+      <button class="seg" data-scene="h12" onclick="setScene('h12', this)">ساعت ۱۲ ساعته</button>
+    </div>
+
+    <div class="ctrl-group">
+      <span class="ctrl-label">فیلتر:</span>
+      <button class="seg active" data-filter="all" onclick="setFilter('all', this)">همه</button>
+      <button class="seg" data-filter="4x2" onclick="setFilter('4x2', this)">۴×۲</button>
+      <button class="seg" data-filter="4x1" onclick="setFilter('4x1', this)">۴×۱</button>
+      <button class="seg" data-filter="2x2" onclick="setFilter('2x2', this)">۲×۲</button>
+      <button class="seg" data-filter="4x3" onclick="setFilter('4x3', this)">۴×۳</button>
+      <button class="seg" data-filter="picker" onclick="setFilter('picker', this)">گالری</button>
+    </div>
+  </div>
+
+  <!-- Top Critical Bug Summary -->
+  <div class="audit-grid">
+    <div class="audit-card">
+      <h3>۱. خرابی کامل نوار پیشرفت (d06 و d08)</h3>
+      <p>
+        در <code>widget_d06_glass.xml</code> و <code>widget_d08_timeline.xml</code>، <code>ProgressBar</code> بدون
+        <code>Widget.ProgressBar.Horizontal</code> و با <code>indeterminateOnly=true</code> است (به‌صورت دایره چرخان نامعین رندر می‌شود).
+        همچنین در <code>widget_progress.xml</code> تگ <code>&lt;clip&gt;</code> نیست، پس نوار همیشه ۱۰۰٪ پُر می‌ماند.
+      </p>
+    </div>
+    <div class="audit-card">
+      <h3>۲. حذف نماز «عصر» و بی‌استفاده ماندن هایلایت (d02 و d12)</h3>
+      <p>
+        پیش‌فرض <code>SettingsStore</code> نماز <b>عصر</b> را فعال و <b>عشاء</b> را غیرفعال می‌گذارد، اما <code>STRIP_PRAYERS</code>
+        فقط ۵ وقت بدون عصر را دارد! همچنین <code>WidgetRenderer.fillStrip</code> وضعیت <code>SlotState.NEXT</code> و
+        فایل <code>widget_cell_next.xml</code> را اصلاً اعمال نمی‌کند.
+      </p>
+    </div>
+    <div class="audit-card">
+      <h3>۳. باگ نمایش نام در ویجت دو وقت (d11)</h3>
+      <p>
+        در <code>WidgetRenderer.fillD11</code> (خط ۶۶۸)، کارت سمت راست به‌جای نام نماز بعدی (<code>data.nextLabel</code> مثل «مغرب»)،
+        رشتهٔ ثابت <b>«نمازِ بعدی»</b> را می‌نویسد! کاربر ساعت را می‌بیند ولی نمی‌داند ساعتِ کدام نماز است.
+      </p>
+    </div>
+    <div class="audit-card">
+      <h3>۴. شکست محاسبهٔ قبلی و درصد بین ۰۰:۰۰ تا فجر</h3>
+      <p>
+        در <code>WidgetRenderer.data()</code>، <code>prev</code> فقط در <code>dayTimes</code> (امروز) جست‌وجو می‌شود؛ بنابراین بین نیمه‌شب تا اذان صبح
+        مقدار قبلی <code>null</code> است، درصد در <code>d06/d08</code> به <code>0%</code> قفل می‌شود و در <code>d11</code> باکس قبلی خالی می‌ماند.
+      </p>
+    </div>
+  </div>
+
+  <div class="cards" id="cardsRoot"></div>
+</div>
+
+<div class="toast-sim" id="toastSim"></div>
+
+<script>
+const STATE = {
+  view: 'both',
+  theme: 'day',
+  scene: 'asr',
+  filter: 'all',
+  muted: false,
+  testingAdhan: false
+};
+
+const SCENES = {
+  asr: {
+    nowLabel: '۱۴:۱۰',
+    dateShort: 'پنج‌شنبه · ۱۹ آذر ۱۴۰۵',
+    dateFull: 'پنج‌شنبه · ۱۹ آذر ۱۴۰۵ · ۱۹ جمادی‌الثانی ۱۴۴۸',
+    weekday: 'پنج‌شنبه',
+    dayNum: '۱۹',
+    monthYear: 'آذر ۱۴۰۵',
+    hijri: '۱۹ جمادی‌الثانی ۱۴۴۸',
+    city: 'تهران',
+    nextLabel: 'عصر',
+    nextTime24: '۱۵:۱۱',
+    nextTime12: '۳:۱۱ ب.ظ',
+    nextTomorrow: false,
+    prevLabel: 'ظهر',
+    prevTime24: '۱۲:۰۳',
+    prevTime12: '۱۲:۰۳ ب.ظ',
+    followingLabel: 'مغرب',
+    followingTime24: '۱۷:۱۵',
+    followingTime12: '۵:۱۵ ب.ظ',
+    progress: 68,
+    stripTimes24: { fajr:'۰۵:۲۱', sunrise:'۰۶:۵۱', dhuhr:'۱۲:۰۳', asr:'۱۵:۱۱', maghrib:'۱۷:۱۵', isha:'۱۸:۲۰' },
+    stripTimes12: { fajr:'۵:۲۱ ق.ظ', sunrise:'۶:۵۱ ق.ظ', dhuhr:'۱۲:۰۳ ب.ظ', asr:'۳:۱۱ ب.ظ', maghrib:'۵:۱۵ ب.ظ', isha:'۶:۲۰ ب.ظ' },
+    stripCompact12: { fajr:'۵:۲۱', sunrise:'۶:۵۱', dhuhr:'۱۲:۰۳', asr:'۳:۱۱', maghrib:'۵:۱۵', isha:'۶:۲۰' },
+    pastKeys: ['fajr', 'sunrise', 'dhuhr'],
+    nextKey: 'asr'
+  },
+  tomorrow: {
+    nowLabel: '۲۱:۰۰',
+    dateShort: 'پنج‌شنبه · ۱۹ آذر ۱۴۰۵',
+    dateFull: 'پنج‌شنبه · ۱۹ آذر ۱۴۰۵ · ۱۹ جمادی‌الثانی ۱۴۴۸',
+    weekday: 'پنج‌شنبه',
+    dayNum: '۱۹',
+    monthYear: 'آذر ۱۴۰۵',
+    hijri: '۱۹ جمادی‌الثانی ۱۴۴۸',
+    city: 'تهران',
+    nextLabel: 'صبح',
+    nextTime24: '۰۵:۲۲',
+    nextTime12: '۵:۲۲ ق.ظ',
+    nextTomorrow: true,
+    prevLabel: 'عشاء',
+    prevTime24: '۱۸:۲۰',
+    prevTime12: '۶:۲۰ ب.ظ',
+    followingLabel: 'ظهر',
+    followingTime24: '۱۲:۰۳',
+    followingTime12: '۱۲:۰۳ ب.ظ',
+    progress: 24,
+    stripTimes24: { fajr:'۰۵:۲۲', sunrise:'۰۶:۵۲', dhuhr:'۱۲:۰۳', asr:'۱۵:۱۱', maghrib:'۱۷:۱۵', isha:'۱۸:۲۰' },
+    stripTimes12: { fajr:'۵:۲۲ ق.ظ', sunrise:'۶:۵۲ ق.ظ', dhuhr:'۱۲:۰۳ ب.ظ', asr:'۳:۱۱ ب.ظ', maghrib:'۵:۱۵ ب.ظ', isha:'۶:۲۰ ب.ظ' },
+    stripCompact12: { fajr:'۵:۲۲', sunrise:'۶:۵۲', dhuhr:'۱۲:۰۳', asr:'۳:۱۱', maghrib:'۵:۱۵', isha:'۶:۲۰' },
+    pastKeys: [],
+    nextKey: 'fajr'
+  },
+  midnight: {
+    nowLabel: '۰۳:۰۰',
+    dateShort: 'جمعه · ۲۰ آذر ۱۴۰۵',
+    dateFull: 'جمعه · ۲۰ آذر ۱۴۰۵ · ۲۰ جمادی‌الثانی ۱۴۴۸',
+    weekday: 'جمعه',
+    dayNum: '۲۰',
+    monthYear: 'آذر ۱۴۰۵',
+    hijri: '۲۰ جمادی‌الثانی ۱۴۴۸',
+    city: 'تهران',
+    nextLabel: 'صبح',
+    nextTime24: '۰۵:۲۲',
+    nextTime12: '۵:۲۲ ق.ظ',
+    nextTomorrow: false,
+    prevLabel: 'عشاء (دیروز)',
+    prevTime24: '۱۸:۲۰',
+    prevTime12: '۶:۲۰ ب.ظ',
+    prevBrokenNull: true,
+    followingLabel: 'ظهر',
+    followingTime24: '۱۲:۰۳',
+    followingTime12: '۱۲:۰۳ ب.ظ',
+    progress: 78,
+    stripTimes24: { fajr:'۰۵:۲۲', sunrise:'۰۶:۵۲', dhuhr:'۱۲:۰۳', asr:'۱۵:۱۱', maghrib:'۱۷:۱۵', isha:'۱۸:۲۰' },
+    stripTimes12: { fajr:'۵:۲۲ ق.ظ', sunrise:'۶:۵۲ ق.ظ', dhuhr:'۱۲:۰۳ ب.ظ', asr:'۳:۱۱ ب.ظ', maghrib:'۵:۱۵ ب.ظ', isha:'۶:۲۰ ب.ظ' },
+    stripCompact12: { fajr:'۵:۲۲', sunrise:'۶:۵۲', dhuhr:'۱۲:۰۳', asr:'۳:۱۱', maghrib:'۵:۱۵', isha:'۶:۲۰' },
+    pastKeys: [],
+    nextKey: 'fajr'
+  },
+  h12: {
+    nowLabel: '۳:۴۰ ب.ظ',
+    is12h: true,
+    dateShort: 'پنج‌شنبه · ۱۹ آذر ۱۴۰۵',
+    dateFull: 'پنج‌شنبه · ۱۹ آذر ۱۴۰۵ · ۱۹ جمادی‌الثانی ۱۴۴۸',
+    weekday: 'پنج‌شنبه',
+    dayNum: '۱۹',
+    monthYear: 'آذر ۱۴۰۵',
+    hijri: '۱۹ جمادی‌الثانی ۱۴۴۸',
+    city: 'تهران',
+    nextLabel: 'مغرب',
+    nextTime24: '۱۷:۱۵',
+    nextTime12: '۵:۱۵ ب.ظ',
+    nextTomorrow: false,
+    prevLabel: 'عصر',
+    prevTime24: '۱۵:۱۱',
+    prevTime12: '۳:۱۱ ب.ظ',
+    followingLabel: 'عشاء',
+    followingTime24: '۱۸:۲۰',
+    followingTime12: '۶:۲۰ ب.ظ',
+    progress: 72,
+    stripTimes24: { fajr:'۰۵:۲۱', sunrise:'۰۶:۵۱', dhuhr:'۱۲:۰۳', asr:'۱۵:۱۱', maghrib:'۱۷:۱۵', isha:'۱۸:۲۰' },
+    stripTimes12: { fajr:'۵:۲۱ ق.ظ', sunrise:'۶:۵۱ ق.ظ', dhuhr:'۱۲:۰۳ ب.ظ', asr:'۳:۱۱ ب.ظ', maghrib:'۵:۱۵ ب.ظ', isha:'۶:۲۰ ب.ظ' },
+    stripCompact12: { fajr:'۵:۲۱', sunrise:'۶:۵۱', dhuhr:'۱۲:۰۳', asr:'۳:۱۱', maghrib:'۵:۱۵', isha:'۶:۲۰' },
+    pastKeys: ['fajr', 'sunrise', 'dhuhr', 'asr'],
+    nextKey: 'maghrib'
+  }
+};
+
+function toFaDigits(n) {
+  return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastSim');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function toggleMute() {
+  STATE.muted = !STATE.muted;
+  renderAll();
+  showToast(STATE.muted ? 'این اذان برای یک نوبت بی‌صدا شد' : 'بی‌صدایی لغو شد؛ صدای اذان فعال است');
+}
+
+function toggleTestAdhan() {
+  STATE.testingAdhan = !STATE.testingAdhan;
+  renderAll();
+  showToast(STATE.testingAdhan ? 'پخش آزمایشی اذان شروع شد' : 'پخش آزمایشی متوقف شد');
+}
+
+function setView(v, btn) {
+  STATE.view = v;
+  activateSeg(btn);
+  renderAll();
+}
+function setTheme(t, btn) {
+  STATE.theme = t;
+  document.body.classList.toggle('night', t === 'night');
+  activateSeg(btn);
+}
+function setScene(s, btn) {
+  STATE.scene = s;
+  activateSeg(btn);
+  renderAll();
+}
+function setFilter(f, btn) {
+  STATE.filter = f;
+  activateSeg(btn);
+  renderAll();
+}
+function activateSeg(btn) {
+  btn.parentElement.querySelectorAll('.seg').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function getData() {
+  const s = SCENES[STATE.scene];
+  const is12 = !!s.is12h;
+  return {
+    ...s,
+    nextTime: is12 ? s.nextTime12 : s.nextTime24,
+    prevTimeBroken: s.prevBrokenNull ? '' : (is12 ? s.prevTime12 : s.prevTime24),
+    prevLabelBroken: s.prevBrokenNull ? 'قبلی' : s.prevLabel,
+    prevTimeFixed: is12 ? s.prevTime12 : s.prevTime24,
+    followingTime: is12 ? s.followingTime12 : s.followingTime24,
+    progressBroken: s.prevBrokenNull ? 0 : s.progress,
+    stripRaw: is12 ? s.stripTimes12 : s.stripTimes24,
+    stripFixed: is12 ? s.stripCompact12 : s.stripTimes24
+  };
+}
+
+const WIDGETS = [
+  {
+    id: 'd01',
+    size: '4x2',
+    title: 'd01 · آرام (Calm)',
+    file: 'widget_d01_calm.xml + WidgetRenderer.fillD01',
+    bugs: [
+      'در حالت بی‌صدا، هم متن وضعیت («این اذان بی‌صدا شده») و هم متن دکمه دقیقاً تکراری هستند.',
+      'برچسب «فردا» (widget_next_day) در این طرح وجود ندارد؛ بعد از عشاء کاربر متوجه نمی‌شود نماز صبح فرداست.',
+      'وقتی نماز بعدی نباشد، دکمهٔ بی‌صدا مخفی می‌شود و دکمهٔ قبله‌نما کشیده و نامتعادل می‌ماند.'
+    ],
+    fixes: [
+      'تفکیک کامل وضعیت («صدای اذان فعال» / «این اذان بی‌صدا شده») از متن کنشی دکمه («بی‌صدا کردن» / «لغو بی‌صدا»).',
+      'افزودن برچسب «فردا» کنار عنوان نماز بعدی هنگام عبور از عشاء.',
+      'چینش متعادل باکس ساعت در حالت ۱۲ ساعته و فونت خوانا.'
+    ],
+    renderBefore(d) {
+      const muteTxt = STATE.muted ? 'این اذان بی‌صدا شده' : 'این اذان را بی‌صدا کن';
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="flex:1;min-width:0;">
+              <div class="w-kicker">نمازِ بعدی</div>
+              <div class="w-prayer">${d.nextLabel}</div>
+              ${STATE.muted ? `<div class="w-status">این اذان بی‌صدا شده</div>` : ''}
+            </div>
+            <div class="w-time-box"><div class="w-time" style="font-size:23px">${d.nextTime}</div></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="w-chip" style="flex:1">قبله‌نما</button>
+            <button class="w-chip" style="flex:1;font-size:10.5px" onclick="toggleMute()">${muteTxt}</button>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      const muteBtn = STATE.muted ? 'لغو بی‌صدا' : 'بی‌صدا کردن';
+      const statusTxt = STATE.muted ? 'این اذان بی‌صدا شده' : 'صدای اذان فعال است';
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="flex:1;min-width:0;">
+              <div class="w-kicker">نمازِ بعدی ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}</div>
+              <div class="w-prayer">${d.nextLabel}</div>
+              <div class="w-status" style="color:${STATE.muted ? 'var(--w-accent)' : 'var(--w-ink-soft)'}">${statusTxt}</div>
+            </div>
+            <div class="w-time-box"><div class="w-time" style="font-size:${d.is12h ? '19px' : '24px'}">${d.nextTime}</div></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="w-chip" style="flex:1" onclick="showToast('باز کردن قبله‌نما')">قبله‌نما</button>
+            <button class="w-chip ${STATE.muted ? 'muted-active' : ''}" style="flex:1" onclick="toggleMute()">${muteBtn}</button>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd02',
+    size: '4x2',
+    title: 'd02 · تمامِ روز (Full day Strip)',
+    file: 'widget_d02_strip.xml + WidgetMath.strip + WidgetRenderer.fillStrip',
+    bugs: [
+      'نماز «عصر» از آرایهٔ STRIP_PRAYERS جا افتاده؛ با این‌که عصر به‌طور پیش‌فرض فعال است!',
+      'کد fillStrip هیچ‌وقت widget_cell_next.xml را روی خانهٔ نماز بعدی اعمال نمی‌کند و گذشته‌ها کمرنگ نمی‌شوند.',
+      'در حالت ۱۲ ساعته، زمان ۵ ستونی (مثلاً «۵:۲۱ ق.ظ») داخل ستون ۳۴dp با «...» بریده می‌شود.',
+      'قرار گرفتن دکمهٔ قبله‌نما در همان سطرِ نام نماز و ساعت، فضای نام نماز را تنگ می‌کند.'
+    ],
+    fixes: [
+      'جایگزینی ۵ نماز اصلی (صبح، ظهر، عصر، مغرب، عشاء) در نوار، تا عصر هرگز گم نشود و همهٔ نمازهای یومیه حاضر باشند.',
+      'اعمال واقعی پس‌زمینهٔ طلایی (widget_cell_next) روی خانهٔ بعدی و کمرنگ‌کردن اوقات گذشته (SlotState.PAST).',
+      'نمایش ساعت فشرده در سلول‌ها در حالت ۱۲ ساعته برای جلوگیری کامل از بریدگی.'
+    ],
+    renderBefore(d) {
+      const cols = [
+        { k:'fajr', l:'صبح' }, { k:'sunrise', l:'طلوع' }, { k:'dhuhr', l:'ظهر' }, { k:'maghrib', l:'مغرب' }, { k:'isha', l:'عشاء' }
+      ];
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div style="flex:1;min-width:0;">
+              <div class="w-prayer ellip" style="font-size:15px">${d.nextLabel}</div>
+              ${d.nextTomorrow ? '<div class="w-kicker">فردا</div>' : ''}
+            </div>
+            <div class="w-time" style="font-size:18px">${d.nextTime}</div>
+            <button class="w-chip" style="min-height:30px;padding:4px 8px;font-size:11px">قبله‌نما</button>
+          </div>
+          <div class="w-strip">
+            ${cols.map(c => `<div class="w-cell"><span class="lbl">${c.l}</span><span class="val">${d.stripRaw[c.k]}</span></div>`).join('')}
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      const cols = [
+        { k:'fajr', l:'صبح' }, { k:'dhuhr', l:'ظهر' }, { k:'asr', l:'عصر' }, { k:'maghrib', l:'مغرب' }, { k:'isha', l:'عشاء' }
+      ];
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;">
+              <span class="w-prayer" style="font-size:15.5px">${d.nextLabel}</span>
+              ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}
+            </div>
+            <div class="w-time" style="font-size:${d.is12h ? '16px' : '19px'}">${d.nextTime}</div>
+            <button class="w-chip" style="min-height:28px;padding:3px 9px;font-size:11px" onclick="showToast('باز کردن قبله‌نما')">قبله‌نما</button>
+          </div>
+          <div class="w-strip">
+            ${cols.map(c => {
+              const cls = c.k === d.nextKey ? 'is-next' : (d.pastKeys.includes(c.k) ? 'is-past' : '');
+              return `<div class="w-cell ${cls}"><span class="lbl">${c.l}</span><span class="val">${d.stripFixed[c.k]}</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd03',
+    size: '4x1',
+    title: 'd03 · نوارِ باریک (Slim bar)',
+    file: 'widget_d03_slim.xml + WidgetRenderer.fillD03',
+    bugs: [
+      'در اندازهٔ ۴×۱ (حداقل ارتفاع ۴۰dp)، padding="12dp" از بالا و پایین ۲۴dp را می‌بلعد و دکمهٔ با minHeight="40dp" دچار بریدگی عمودی می‌شود.',
+      'چسبیدن ساعت ۲۴sp و دکمه بدون حاشیهٔ مناسب باعث شلوغی در حالت ۱۲ ساعته می‌شود.'
+    ],
+    fixes: [
+      'کاهش padding عمودی به ۶dp و کاهش minHeight دکمه به ۳۲dp برای جاگیری تمیز و بدون بریدگی در ردیف ۴×۱.',
+      'نمایش برچسب کوچک «فردا» کنار زیرنویس شهر با تفکیک بصری بهتر و تراز دقیق ساعت.'
+    ],
+    renderBefore(d) {
+      return `
+        <div class="aw s4x1 bug-cramped bg-teal">
+          <div style="display:flex;align-items:center;gap:6px;height:100%;">
+            <div style="flex:1;min-width:0;">
+              <div class="w-prayer" style="font-size:14px">${d.nextLabel}</div>
+              <div class="w-kicker ellip">${d.city}${d.nextTomorrow ? ' · فردا' : ''}</div>
+            </div>
+            <div class="w-time" style="font-size:21px">${d.nextTime}</div>
+            <button class="w-chip" style="min-height:36px;padding:4px 8px">قبله‌نما</button>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      return `
+        <div class="aw s4x1 fixed-slim bg-teal">
+          <div style="display:flex;align-items:center;gap:8px;height:100%;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:4px;">
+                <span class="w-prayer" style="font-size:14.5px">${d.nextLabel}</span>
+                ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}
+              </div>
+              <div class="w-kicker ellip">${d.city}</div>
+            </div>
+            <div class="w-time" style="font-size:${d.is12h ? '17px' : '22px'}">${d.nextTime}</div>
+            <button class="w-chip" style="min-height:30px;padding:3px 10px;font-size:11px" onclick="showToast('باز کردن قبله‌نما')">قبله‌نما</button>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd04',
+    size: '2x2',
+    title: 'd04 · مربعی (Square 2×2)',
+    file: 'widget_d04_square.xml + WidgetPickerActivity.kt',
+    bugs: [
+      'در عرض ۱۱۰dp (با کسر ۲۴dp حاشیه = ۸۶dp)، ساعت ۲۸sp در فرمت ۱۲ ساعته («۵:۱۵ ب.ظ») بریده می‌شود.',
+      'تاریخ شمسی یا نشانگر متمایز «فردا» ندارد و سلسله‌مراتب وسط‌چین بدون کادر ساعت کمی تخت است.',
+      'در گالری انتخاب (WidgetPickerActivity) عرض پیش‌نمایش MATCH_PARENT گذاشته شده و مربع ۲×۲ را به‌صورت مستطیل پهن نشان می‌دهد!'
+    ],
+    fixes: [
+      'تنظیم کادر ظریف برای ساعت (یا کاهش ایمن در ۱۲ ساعته) برای جلوگیری از سرریز در ۲×۲.',
+      'افزودن یک خط تاریخ کوتاه در بالا و چیپ «فردا» در زمان نیاز.',
+      'اصلاح اندازهٔ پیش‌نمایش مربع در گالری به نسبت ۱:۱ واقعی.'
+    ],
+    renderBefore(d) {
+      return `
+        <div class="aw s2x2 bg-teal" style="align-items:center;justify-content:center;text-align:center;">
+          <div class="w-kicker">نمازِ بعدی</div>
+          <div class="w-prayer" style="font-size:16px;margin-top:2px">${d.nextLabel}</div>
+          <div class="w-time ellip" style="font-size:26px;margin-top:4px;max-width:100%">${d.nextTime}</div>
+          <div class="w-kicker" style="margin-top:4px">${d.city}${d.nextTomorrow ? ' · فردا' : ''}</div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      return `
+        <div class="aw s2x2 bg-teal" style="align-items:center;justify-content:space-between;text-align:center;">
+          <div class="w-kicker ellip" style="width:100%">${d.weekday} · ${d.dayNum} آذر</div>
+          <div style="width:100%">
+            <div class="w-kicker">نمازِ بعدی ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}</div>
+            <div class="w-prayer" style="font-size:16px;margin-top:2px">${d.nextLabel}</div>
+          </div>
+          <div class="w-time-box" style="width:100%;padding:6px 8px">
+            <div class="w-time" style="font-size:${d.is12h ? '19px' : '24px'}">${d.nextTime}</div>
+          </div>
+          <div class="w-kicker ellip" style="width:100%">${d.city}</div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd05',
+    size: '4x2',
+    title: 'd05 · کنتراستِ بالا (High Contrast)',
+    file: 'widget_d05_contrast.xml + WidgetRenderer.fillD05',
+    bugs: [
+      'دکمهٔ بی‌صدا از widget_chip معمولی و کم‌کنتراست استفاده می‌کند که با ایدهٔ کنتراست بالا (مناسب سالمندان/کم‌بینایان) هم‌خوان نیست.',
+      'نام شهر و برچسب «فردا» اصلاً در این ویجت نمایش داده نمی‌شوند.',
+      'اگر نمازها خاموش شوند، دکمه ناپدید شده و نیمهٔ پایینی کارت کاملاً خالی می‌ماند.'
+    ],
+    fixes: [
+      'ساخت drawable اختصاصی widget_chip_contrast با کادر طلایی پررنگ و پس‌زمینهٔ پُرکنتراست.',
+      'نمایش نام شهر و برچسب واضح «فردا» کنار تاریخ.',
+      'برچسب روشنِ وضعیت + عمل دکمه («بی‌صدا کردن این اذان» / «لغو بی‌صدایی»).'
+    ],
+    renderBefore(d) {
+      const muteTxt = STATE.muted ? 'این اذان بی‌صدا شده' : 'این اذان را بی‌صدا کن';
+      return `
+        <div class="aw s4x2 bg-contrast">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="w-prayer" style="color:var(--w-hc-ink);font-size:18px">${d.nextLabel}</div>
+              <div class="w-time" style="color:var(--w-hc-accent);font-size:24px">${d.nextTime}</div>
+            </div>
+            <div class="ellip" style="font-size:11.5px;color:var(--w-hc-ink);margin-top:3px">${d.dateFull}</div>
+          </div>
+          <button class="w-chip" style="width:100%;color:var(--w-hc-ink);font-weight:700" onclick="toggleMute()">${muteTxt}</button>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      const muteTxt = STATE.muted ? 'بی‌صدا شد (برای لغو بزنید)' : 'بی‌صدا کردن این اذان';
+      return `
+        <div class="aw s4x2 bg-contrast">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <span class="w-prayer" style="color:var(--w-hc-ink);font-size:18px">${d.nextLabel}</span>
+                ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}
+              </div>
+              <div class="w-time" style="color:var(--w-hc-accent);font-size:${d.is12h ? '20px' : '25px'}">${d.nextTime}</div>
+            </div>
+            <div class="ellip" style="font-size:11.5px;color:var(--w-hc-ink);opacity:0.88;margin-top:3px">${d.city} · ${d.dateShort}</div>
+          </div>
+          <button class="w-chip w-chip-hc-fixed ${STATE.muted ? 'muted-active' : ''}" style="width:100%" onclick="toggleMute()">${muteTxt}</button>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd06',
+    size: '4x2',
+    title: 'd06 · شیشه‌ای (Glass)',
+    file: 'widget_d06_glass.xml + widget_progress.xml',
+    bugs: [
+      'باگ بحرانی: ProgressBar بدون style افقی و بدون <clip> به‌جای نوار پیشرفت، یک اسپینر دایره‌ای خراب نشان می‌دهد!',
+      'در متن پیشرفت، `%%` کاراکتر انگلیسی % و رقم لاتین در فارسی می‌اندازد (`37% تا ۱۷:۲۰`).',
+      'بین نیمه‌شب تا صبح (ساعت ۰۳:۰۰) درصد روی 0% گیر می‌کند و هدر تاریخ ندارد.'
+    ],
+    fixes: [
+      'اصلاح ProgressBar به استایل افقی + افزودن <clip> در widget_progress.xml برای نمایش دقیق پیشرفت.',
+      'استفاده از TimeFormat.number و علامت «٪» فارسی برای یکدستی کامل ارقام.',
+      'محاسبهٔ نماز قبلی از دیروز هنگام نبود نماز امروز (در سناریو «۰۳:۰۰ بامداد» تفاوت را ببینید) + افزودن تاریخ کوتاه.'
+    ],
+    renderBefore(d) {
+      return `
+        <div class="aw s4x2 bg-glass">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="w-prayer">${d.nextLabel}</div>
+              <div class="w-time">${d.nextTime}</div>
+            </div>
+            <div class="w-kicker" style="margin-top:2px">${d.city}${d.nextTomorrow ? ' · فردا' : ''}</div>
+          </div>
+          <div>
+            <div class="w-pbar-broken" title="ProgressBar بدون style افقی به‌صورت اسپینر نامعین رندر می‌شود"><div class="spinner-bug"></div></div>
+            <div class="w-kicker" style="margin-top:5px;direction:rtl">${d.progressBroken}% تا ${d.nextTime}</div>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      return `
+        <div class="aw s4x2 bg-glass">
+          <div>
+            <div class="w-top" style="margin-bottom:4px"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="w-prayer">${d.nextLabel}</span>
+                ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}
+              </div>
+              <div class="w-time" style="font-size:${d.is12h ? '20px' : '24px'}">${d.nextTime}</div>
+            </div>
+          </div>
+          <div>
+            <div class="w-pbar"><div class="w-pbar-fill" style="width:${d.progress}%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:5px;" class="w-kicker">
+              <span>${toFaDigits(d.progress)}٪ تا ${d.nextLabel}</span>
+              <span>از ${d.prevLabel} (${d.prevTimeFixed})</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd07',
+    size: '4x2',
+    title: 'd07 · تقویم (Calendar)',
+    file: 'widget_d07_calendar.xml + WidgetRenderer.fillD07',
+    bugs: [
+      'نام شهر و وضعیت «تنظیم نشده» اصلاً در این ویجت نمایش داده نمی‌شود.',
+      'کارت تاریخ عرض ثابت (minWidth) ندارد و در روزهای تک‌رقمی بیش از حد باریک می‌شود.',
+      'اگر نمایش تاریخ هجری در تنظیمات خاموش باشد، بالای ستون سمت چپ خالی می‌ماند.'
+    ],
+    fixes: [
+      'اضافه‌کردن minWidth="78dp" و نوار سرصفحهٔ ملایم برای روز هفته تا شکل برگ تقویم حفظ شود.',
+      'نمایش نام شهر (یا خطای تنظیم‌نشده) کنار/جایگزین هجری + چیپ «فردا» هنگام نماز صبح روز بعد.'
+    ],
+    renderBefore(d) {
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div style="display:flex;align-items:center;gap:10px;height:100%;">
+            <div style="background:var(--w-cell-fill);border-radius:12px;padding:10px;text-align:center;flex-shrink:0">
+              <div class="w-kicker">${d.weekday}</div>
+              <div style="font-size:24px;font-weight:800;line-height:1.15">${d.dayNum}</div>
+              <div class="w-kicker">${d.monthYear}</div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="w-kicker ellip">${d.hijri}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                <span class="w-prayer" style="font-size:16px">${d.nextLabel}</span>
+                <span class="w-time" style="font-size:20px">${d.nextTime}</span>
+              </div>
+              <div class="w-kicker ellip" style="margin-top:3px">بعدی: ${d.followingLabel} · ${d.followingTime}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div style="display:flex;align-items:center;gap:11px;height:100%;">
+            <div style="min-width:80px;background:var(--w-cell-fill);border:1px solid rgba(217,180,92,0.35);border-radius:14px;overflow:hidden;text-align:center;flex-shrink:0">
+              <div style="background:rgba(217,180,92,0.20);padding:3px 6px;font-size:10px;font-weight:700;color:var(--w-accent)">${d.weekday}</div>
+              <div style="padding:5px 8px 7px;">
+                <div style="font-size:25px;font-weight:800;line-height:1.1;color:var(--w-ink)">${d.dayNum}</div>
+                <div class="w-kicker" style="margin-top:1px">${d.monthYear}</div>
+              </div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="w-kicker ellip">${d.city} · ${d.hijri}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;gap:6px;">
+                <span class="w-prayer" style="font-size:16px">${d.nextLabel} ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}</span>
+                <span class="w-time" style="font-size:${d.is12h ? '17px' : '21px'}">${d.nextTime}</span>
+              </div>
+              <div class="w-kicker ellip" style="margin-top:4px">بعدی: ${d.followingLabel} · ${d.followingTime}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd08',
+    size: '4x2',
+    title: 'd08 · خطِ زمان (Timeline)',
+    file: 'widget_d08_timeline.xml + widget_progress.xml',
+    bugs: [
+      'همان‌نداشتن style افقی و <clip> باعث خراب‌بودن کامل ProgressBar می‌شود.',
+      'زمان قبلی (widget_prev_time) بدون نام نماز قبلی نمایش داده می‌شود و قبل از فجر کاملاً خالی است.',
+      'درصد پیشرفت با رقم/علامت انگلیسی رندر می‌شود و دکمهٔ Refresh بازخورد بصری ندارد.'
+    ],
+    fixes: [
+      'نوار پیشرفت واقعی افقی با کپسول‌های زمانِ مبدأ (با نام نماز قبلی) و مقصد.',
+      'محاسبهٔ دقیق از عشاءِ دیروز در بامداد + ارقام و درصد یکدست فارسی.',
+      'دکمهٔ تازه‌سازی تمیز با برچسب واضح و تعاملی.'
+    ],
+    renderBefore(d) {
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="w-prayer" style="font-size:15px">${d.nextLabel}</div>
+              <div class="w-kicker">${d.city}${d.nextTomorrow ? ' · فردا' : ''}</div>
+            </div>
+            <button class="w-chip" style="min-height:32px">تازه‌سازی</button>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="w-kicker" style="min-width:26px">${d.prevTimeBroken}</span>
+              <div class="w-pbar-broken" style="flex:1"><div class="spinner-bug"></div></div>
+              <span class="w-time" style="font-size:17px">${d.nextTime}</span>
+            </div>
+            <div class="w-kicker" style="margin-top:4px">${d.progressBroken}% تا ${d.nextTime}</div>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="w-prayer" style="font-size:15.5px">${d.nextLabel}</span>
+                ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}
+              </div>
+              <div class="w-kicker ellip">${d.dateShort} · ${d.city}</div>
+            </div>
+            <button class="w-chip" style="min-height:30px;padding:4px 10px;font-size:11px" onclick="showToast('زمان‌ها و نوار پیشرفت بروزرسانی شد')">↻ تازه‌سازی</button>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="text-align:center">
+                <div style="font-size:9.5px;color:var(--w-ink-soft)">${d.prevLabel}</div>
+                <div style="font-size:11.5px;font-weight:700;color:var(--w-ink)">${d.prevTimeFixed}</div>
+              </div>
+              <div class="w-pbar" style="flex:1"><div class="w-pbar-fill" style="width:${d.progress}%"></div></div>
+              <div style="text-align:center">
+                <div style="font-size:9.5px;color:var(--w-ink-soft)">${d.nextLabel}</div>
+                <div class="w-time" style="font-size:${d.is12h ? '14px' : '16px'}">${d.nextTime}</div>
+              </div>
+            </div>
+            <div class="w-kicker" style="margin-top:4px">${toFaDigits(d.progress)}٪ زمانِ این بازه سپری شده</div>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd09',
+    size: '4x2',
+    title: 'd09 · دکمه‌ها (Controls)',
+    file: 'widget_d09_controls.xml + WidgetActionReceiver.kt',
+    bugs: [
+      'متن «این اذان را بی‌صدا کن» (۲۱ کاراکتر) در خانهٔ نصف‌عرض ۲×۲ به‌صورت دو تا سه خط فشرده یا بریده می‌شود.',
+      'تاریخ، نام شهر و نشانگر «فردا» در هدر وجود ندارد.',
+      'دکمهٔ «تستِ اذان» سرویس پخش را شروع می‌کند اما امکان قطع آن از روی خود ویجت وجود ندارد!'
+    ],
+    fixes: [
+      'کوتاه و یک‌خطی‌سازی برچسب دکمه‌ها («بی‌صدا» / «بی‌صدا شد» و «تست اذان» / «توقف تست»).',
+      'افزودن نام شهر و برچسب «فردا» در هدر با حفظ فضای کافی برای شبکهٔ ۲×۲ دکمه‌ها.',
+      'قابلیت توقف پخش آزمایشی با همان دکمه در WidgetActionReceiver.'
+    ],
+    renderBefore(d) {
+      const muteTxt = STATE.muted ? 'این اذان بی‌صدا شده' : 'این اذان را بی‌صدا کن';
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="w-prayer" style="font-size:15.5px">${d.nextLabel}</span>
+            <span class="w-time" style="font-size:20px">${d.nextTime}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;">
+            <button class="w-chip" style="min-height:32px">قبله‌نما</button>
+            <button class="w-chip bug-wrap-2line" style="min-height:32px" onclick="toggleMute()">${muteTxt}</button>
+            <button class="w-chip" style="min-height:32px">تستِ اذان</button>
+            <button class="w-chip" style="min-height:32px">گزارشِ نماز</button>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      const muteTxt = STATE.muted ? 'لغو بی‌صدا' : 'بی‌صدا';
+      const testTxt = STATE.testingAdhan ? 'توقف تست' : 'تستِ اذان';
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div style="min-width:0;display:flex;align-items:center;gap:5px;">
+              <span class="w-prayer" style="font-size:15px">${d.nextLabel}</span>
+              ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}
+              <span class="w-kicker ellip">· ${d.city}</span>
+            </div>
+            <span class="w-time" style="font-size:${d.is12h ? '16px' : '19px'}">${d.nextTime}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+            <button class="w-chip" style="min-height:33px" onclick="showToast('باز کردن قبله‌نما')">قبله‌نما</button>
+            <button class="w-chip ${STATE.muted ? 'muted-active' : ''}" style="min-height:33px" onclick="toggleMute()">${muteTxt}</button>
+            <button class="w-chip ${STATE.testingAdhan ? 'muted-active' : ''}" style="min-height:33px" onclick="toggleTestAdhan()">${testTxt}</button>
+            <button class="w-chip" style="min-height:33px" onclick="showToast('باز کردن گزارش نماز')">گزارشِ نماز</button>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd10',
+    size: '4x2',
+    title: 'd10 · کاغذی (Paper)',
+    file: 'widget_d10_paper.xml + drawable/widget_chip.xml',
+    bugs: [
+      'باگ دیداری مهم: دکمهٔ «قبله‌نما» از widget_chip مشترک (سفیدِ شفاف) روی کاغذ کرم روشن (#F6F1E6) استفاده می‌کند و کادر و پس‌زمینه‌اش در روز نامرئی است!',
+      'در صورت نبود نماز بعدی یا فردابودن، هیچ برچسب «فردا» روی نماز بعدی نشان داده نمی‌شود.'
+    ],
+    fixes: [
+      'تعریف widget_chip_paper.xml با رنگ کادر @color/widget_paper_border و فیل ملایم خوانا در روز و شب.',
+      'افزودن برچسب «فردا» کنار تیتر و بهبود کنتراست جزئیات.'
+    ],
+    renderBefore(d) {
+      return `
+        <div class="aw s4x2 bg-paper">
+          <div class="w-top" style="color:var(--w-paper-soft)"><span class="w-date">${d.dateShort}</span><span>${d.city}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="w-kicker" style="color:var(--w-paper-soft)">نمازِ بعدی</div>
+              <div class="w-prayer" style="color:var(--w-paper-ink)">${d.nextLabel}</div>
+            </div>
+            <div class="w-time" style="color:var(--w-paper-accent)">${d.nextTime}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="w-kicker" style="color:var(--w-paper-soft)">بعدی: ${d.followingLabel} · ${d.followingTime}</span>
+            <button class="w-chip" style="color:var(--w-paper-ink);min-height:30px">قبله‌نما</button>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      return `
+        <div class="aw s4x2 bg-paper">
+          <div class="w-top" style="color:var(--w-paper-soft)"><span class="w-date">${d.dateShort}</span><span>${d.city}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="w-kicker" style="color:var(--w-paper-soft)">نمازِ بعدی ${d.nextTomorrow ? '<span class="w-tomorrow-pill" style="color:var(--w-paper-accent);border-color:var(--w-paper-accent)">فردا</span>' : ''}</div>
+              <div class="w-prayer" style="color:var(--w-paper-ink)">${d.nextLabel}</div>
+            </div>
+            <div class="w-time" style="color:var(--w-paper-accent);font-size:${d.is12h ? '20px' : '25px'}">${d.nextTime}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="w-kicker" style="color:var(--w-paper-soft)">بعدی: ${d.followingLabel} · ${d.followingTime}</span>
+            <button class="w-chip w-chip-paper-fixed" style="min-height:30px" onclick="showToast('باز کردن قبله‌نما')">قبله‌نما</button>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd11',
+    size: '4x2',
+    title: 'd11 · دو وقت (Dual)',
+    file: 'widget_d11_dual.xml + WidgetRenderer.fillD11',
+    bugs: [
+      'باگ مستقیم در کد: fillD11 در باکس سمت چپ/بعدی به‌جای نام نماز بعدی (data.nextLabel مثل «مغرب»)، عبارت کلی «نمازِ بعدی» را می‌نویسد!',
+      'بین نیمه‌شب تا فجر (۰۳:۰۰)، باکس قبلی خالی است و فقط «قبلی» بدون ساعت نشان داده می‌شود.',
+      'هنگامی‌که نماز بعدی برای فرداست، برچسب «فردا» روی باکس بعدی دیده نمی‌شود.'
+    ],
+    fixes: [
+      'نمایش نام واقعی نماز بعدی (مثل «مغرب» یا «عصر») همراه با کیکر کوچک «نمازِ بعدی» و نشان «فردا».',
+      'بازگشت به عشاءِ دیروز در بازهٔ نیمه‌شب تا اذان صبح، تا هر دو کارت همیشه زمان دقیق داشته باشند.'
+    ],
+    renderBefore(d) {
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;gap:6px;flex:1;margin-top:6px;">
+            <div class="w-cell" style="flex:1;padding:8px">
+              <span class="lbl">${d.prevLabelBroken}</span>
+              <span class="val" style="font-size:15px;color:var(--w-ink-soft)">${d.prevTimeBroken}</span>
+            </div>
+            <div class="w-cell is-next" style="flex:1;padding:8px">
+              <span class="lbl" style="font-weight:700">نمازِ بعدی</span>
+              <span class="val" style="font-size:19px">${d.nextTime}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      return `
+        <div class="aw s4x2 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;gap:7px;flex:1;margin-top:6px;">
+            <div class="w-cell" style="flex:1;padding:6px 8px">
+              <span class="lbl">قبلی · ${d.prevLabel}</span>
+              <span class="val" style="font-size:${d.is12h ? '14px' : '16px'};color:var(--w-ink-soft)">${d.prevTimeFixed}</span>
+            </div>
+            <div class="w-cell is-next" style="flex:1;padding:6px 8px">
+              <span class="lbl">بعدی ${d.nextTomorrow ? '· فردا' : ''} · <b style="color:var(--w-ink)">${d.nextLabel}</b></span>
+              <span class="val" style="font-size:${d.is12h ? '16px' : '20px'}">${d.nextTime}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'd12',
+    size: '4x3',
+    title: 'd12 · کامل (Complete 4×3)',
+    file: 'widget_d12_full.xml + WidgetRenderer.fillD12',
+    bugs: [
+      'همان‌نداشتن نماز «عصر» و نبودِ هایلایت خانهٔ فعال مثل d02.',
+      'سه دکمهٔ پایین با وزن برابر (layout_weight="1") هستند، در حالی‌که متن دکمهٔ وسط ۲۱ حرف («این اذان را بی‌صدا کن») است و ۲ تا ۳ خطی می‌شود یا می‌بُرد!',
+      'با وجود فضای بزرگ ۴×۳، نوار اوقات مثل ویجت ۴×۲ در یک ردیف فشرده چپانده شده و ساعت‌های ۱۲ ساعته سرریز می‌کنند.'
+    ],
+    fixes: [
+      'چینش ۳×۲ برای هر ۶ وقت روز (صبح، طلوع، ظهر، عصر، مغرب، عشاء) در فضای ۴×۳ — بدون حتی یک بریدگی در حالت ۱۲ ساعته!',
+      'هایلایت طلایی خانهٔ بعدی و کمرنگ‌شدن خانه‌های گذشته.',
+      'یک‌خطی‌شدن تمیز دکمه‌های پایین با برچسب متعادل («قبله‌نما»، «بی‌صدا»/«لغو بی‌صدا»، «گزارشِ نماز»).'
+    ],
+    renderBefore(d) {
+      const cols = [
+        { k:'fajr', l:'صبح' }, { k:'sunrise', l:'طلوع' }, { k:'dhuhr', l:'ظهر' }, { k:'maghrib', l:'مغرب' }, { k:'isha', l:'عشاء' }
+      ];
+      const muteTxt = STATE.muted ? 'این اذان بی‌صدا شده' : 'این اذان را بی‌صدا کن';
+      return `
+        <div class="aw s4x3 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="w-prayer" style="font-size:18px">${d.nextLabel}</div>
+              ${d.nextTomorrow ? '<div class="w-kicker">فردا</div>' : ''}
+            </div>
+            <div class="w-time">${d.nextTime}</div>
+          </div>
+          <div class="w-strip">
+            ${cols.map(c => `<div class="w-cell"><span class="lbl">${c.l}</span><span class="val">${d.stripRaw[c.k]}</span></div>`).join('')}
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="w-chip" style="flex:1">قبله‌نما</button>
+            <button class="w-chip bug-wrap-2line" style="flex:1" onclick="toggleMute()">${muteTxt}</button>
+            <button class="w-chip" style="flex:1">گزارشِ نماز</button>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter(d) {
+      const cols = [
+        { k:'fajr', l:'صبح' }, { k:'sunrise', l:'طلوع' }, { k:'dhuhr', l:'ظهر' },
+        { k:'asr', l:'عصر' }, { k:'maghrib', l:'مغرب' }, { k:'isha', l:'عشاء' }
+      ];
+      const muteTxt = STATE.muted ? 'لغو بی‌صدا' : 'بی‌صدا';
+      return `
+        <div class="aw s4x3 bg-teal">
+          <div class="w-top"><span class="w-date">${d.dateShort}</span><span class="w-city">${d.city}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="w-kicker">نمازِ بعدی ${d.nextTomorrow ? '<span class="w-tomorrow-pill">فردا</span>' : ''}</div>
+              <div class="w-prayer" style="font-size:18px">${d.nextLabel}</div>
+            </div>
+            <div class="w-time" style="font-size:${d.is12h ? '21px' : '26px'}">${d.nextTime}</div>
+          </div>
+          <div class="w-strip-grid3x2">
+            ${cols.map(c => {
+              const cls = c.k === d.nextKey ? 'is-next' : (d.pastKeys.includes(c.k) ? 'is-past' : '');
+              return `<div class="w-cell ${cls}" style="padding:5px 4px"><span class="lbl">${c.l}</span><span class="val">${d.stripRaw[c.k]}</span></div>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="w-chip" style="flex:1" onclick="showToast('باز کردن قبله‌نما')">قبله‌نما</button>
+            <button class="w-chip ${STATE.muted ? 'muted-active' : ''}" style="flex:1" onclick="toggleMute()">${muteTxt}</button>
+            <button class="w-chip" style="flex:1" onclick="showToast('باز کردن گزارش نماز')">گزارشِ نماز</button>
+          </div>
+        </div>
+      `;
+    }
+  },
+  {
+    id: 'picker',
+    size: 'picker',
+    title: 'گالری انتخاب ویجت (WidgetPickerActivity)',
+    file: 'WidgetPickerActivity.kt + item_widget_style.xml',
+    bugs: [
+      'مینی‌باکس پیش‌نمایش در تمام ۱۲ ردیف (widget_mini_preview) یک مربع کاملاً خالی بدون هیچ طرحی است.',
+      'تیتر بخش‌های ۴×۱، ۲×۲ و ۴×۳ دقیقاً تکرار نام تک‌ردیف داخلشان است و ابعاد گرید (مثلاً ۲×۲ یا ۴×۳) را نشان نمی‌دهد.',
+      'پیش‌نمایش ویجت مربعی (d04) در پنل پایین با عرض MATCH_PARENT کشیده و مستطیلی نشان داده می‌شود!',
+      'دکمهٔ سنجاق (button_pin) برچسب اشتباه «ویجتِ صفحهٔ اصلی» دارد و فقط ۴×۲ را پین می‌کند.'
+    ],
+    fixes: [
+      'رسم مینی‌آیکونِ متمایز متناسب با هر سبک (کاغذی، شیشه‌ای، کنتراست، تقویم، نوار ۵تایی...) در ردیف‌ها.',
+      'نمایش اندازهٔ دقیق در سرصفحهٔ بخش‌ها («نوار باریک · ۴×۱»، «مربعی · ۲×۲»، «کامل · ۴×۳»).',
+      'حفظ نسبت ۱:۱ واقعی برای پیش‌نمایش مربع ۲×۲ در پنل تایید و اتصال دکمهٔ سنجاق به همان سایز پیش‌نمایش‌شده.'
+    ],
+    renderBefore() {
+      return `
+        <div class="picker-phone">
+          <div class="picker-bar"><span>ویجتِ صفحهٔ اصلی</span><span style="font-size:11px;opacity:.8">بازگشت</span></div>
+          <div class="picker-sec">ویجتِ صفحهٔ اصلی</div>
+          <div class="picker-row"><div class="mini-empty"></div><span style="flex:1">آرام</span><span style="color:#4fc3b2">✓</span></div>
+          <div class="picker-row"><div class="mini-empty"></div><span style="flex:1">کاغذی</span></div>
+          <div class="picker-sec">مربعی</div>
+          <div class="picker-row"><div class="mini-empty"></div><span style="flex:1">مربعی</span></div>
+          <div style="padding:10px 12px;background:rgba(255,255,255,0.03)">
+            <div style="font-size:11px;color:#9aa;margin-bottom:6px">پیش‌نمایش مربعی (کشیده و مستطیلی!)</div>
+            <div class="aw s2x2 bug-stretched bg-teal" style="width:100%;height:88px;align-items:center;justify-content:center">
+              <span style="font-size:13px;font-weight:700">مغرب · ۱۷:۱۵</span>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+    renderAfter() {
+      return `
+        <div class="picker-phone">
+          <div class="picker-bar"><span>ویجتِ صفحهٔ اصلی</span><span style="font-size:11px;opacity:.8">بازگشت</span></div>
+          <div class="picker-sec">استاندارد (۴×۲)</div>
+          <div class="picker-row"><div class="mini-wire"><div class="mini-line"></div><div class="mini-line gold"></div><div class="mini-line"></div></div><span style="flex:1">آرام</span><span style="color:#4fc3b2">✓</span></div>
+          <div class="picker-row"><div class="mini-wire paper"><div class="mini-line"></div><div class="mini-line gold"></div><div class="mini-line"></div></div><span style="flex:1">کاغذی</span></div>
+          <div class="picker-sec">مربعی (۲×۲)</div>
+          <div class="picker-row"><div class="mini-wire hc" style="width:34px;height:34px;margin-left:7px;margin-right:7px"><div class="mini-line"></div><div class="mini-line gold"></div></div><span style="flex:1">مربعی</span></div>
+          <div style="padding:10px 12px;background:rgba(255,255,255,0.03);display:flex;flex-direction:column;align-items:center;">
+            <div style="font-size:11px;color:#9be8bd;margin-bottom:6px;align-self:flex-start">پیش‌نمایش با تناسب واقعی ۱:۱</div>
+            <div class="aw s2x2 bg-teal" style="width:118px;height:118px;align-items:center;justify-content:center;text-align:center">
+              <div class="w-kicker">نمازِ بعدی</div>
+              <div class="w-prayer" style="font-size:14px">مغرب</div>
+              <div class="w-time" style="font-size:20px">۱۷:۱۵</div>
+            </div>
+            <div style="display:flex;gap:8px;width:100%;margin-top:8px;">
+              <button class="w-chip" style="flex:1;background:#0E6E63;border-color:#4fc3b2" onclick="showToast('طرح اعمال و ویجت ۲×۲ آمادهٔ سنجاق شد')">اعمال و افزودن</button>
+              <button class="w-chip" style="flex:1">انصراف</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+];
+
+function renderAll() {
+  const d = getData();
+  const root = document.getElementById('cardsRoot');
+  root.innerHTML = WIDGETS.map(w => {
+    const visible = STATE.filter === 'all' || STATE.filter === w.size;
+    const pairCls = STATE.view === 'after' ? 'only-after' : (STATE.view === 'before' ? 'only-before' : '');
+    return `
+      <article class="compare-card ${visible ? '' : 'hidden'}">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="code-badge">${w.id.toUpperCase()}</span>
+            <span class="size-badge">${w.size === 'picker' ? 'Gallery UI' : w.size}</span>
+            <h2 class="card-title">${w.title}</h2>
+          </div>
+          <span class="file-name">${w.file}</span>
+        </div>
+
+        <div class="issues-row">
+          <div class="box-bad">
+            <strong>عیب‌های یافت‌شده در نسخهٔ فعلی</strong>
+            <ul>${w.bugs.map(b => `<li>${b}</li>`).join('')}</ul>
+          </div>
+          <div class="box-ok">
+            <strong>اصلاحات پیشنهادی در دمو</strong>
+            <ul>${w.fixes.map(f => `<li>${f}</li>`).join('')}</ul>
+          </div>
+        </div>
+
+        <div class="stage-pair ${pairCls}">
+          <div class="stage-col col-before">
+            <span class="stage-tag bad">قبل · نسخهٔ فعلی</span>
+            ${w.renderBefore(d)}
+          </div>
+          <div class="stage-col col-after">
+            <span class="stage-tag good">بعد · نسخهٔ بهبودیافته</span>
+            ${w.renderAfter(d)}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>

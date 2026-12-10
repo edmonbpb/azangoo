@@ -309,6 +309,7 @@ class AdhanService : Service() {
         Playing.publish(prayer, playing, totalSeconds)
         // The ticker shows "now playing" while the call is up, then returns to the countdown.
         if (OverlayService.isRunning) OverlayService.refresh()
+        runCatching { com.azangoo.adhan.widget.WidgetUpdater.updateAll(applicationContext) }
         runCatching {
             androidx.localbroadcastmanager.content.LocalBroadcastManager
                 .getInstance(applicationContext)

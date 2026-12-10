@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glass (d06). Launcher-inflated: framework views plus plain @color / @drawable only, never a
-     ?attr token. The bar takes its height from here and declares no text size; the two labels under
-     it wrap their own height and name their colour. -->
+<!-- Glass (d06). Uses horizontal ProgressBar style + indeterminateOnly="false" so Android renders
+     the real clipped progress bar instead of a spinning circle. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -10,7 +9,7 @@
     android:padding="12dp"
     android:background="@drawable/widget_bg_glass">
 
-    <!-- Prayer on the start edge, time on the end edge. -->
+    <!-- Date + city top bar. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -18,9 +17,39 @@
         android:gravity="center_vertical">
 
         <TextView
-            android:id="@+id/widget_prayer"
+            android:id="@+id/widget_date"
             android:layout_width="0dp"
             android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="11sp"
+            android:textColor="@color/widget_ink_soft"
+            android:text="@string/app_name" />
+
+        <TextView
+            android:id="@+id/widget_city"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="11sp"
+            android:textColor="@color/widget_ink_soft"
+            android:text="@string/app_name" />
+    </LinearLayout>
+
+    <!-- Prayer + tomorrow pill on the start edge, time on the end edge. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/widget_prayer"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:ellipsize="end"
@@ -30,29 +59,38 @@
             android:text="@string/none" />
 
         <TextView
-            android:id="@+id/widget_time"
+            android:id="@+id/widget_next_day"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:background="@drawable/widget_tomorrow_pill"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_accent"
+            android:text="@string/next_day_tomorrow"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/widget_time"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:gravity="end"
             android:maxLines="1"
             android:ellipsize="end"
             android:textStyle="bold"
-            android:textSize="26sp"
+            android:textSize="23sp"
             android:textColor="@color/widget_accent" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_caption"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="11sp"
-        android:textColor="@color/widget_ink_soft"
-        android:text="@string/not_set" />
-
-    <!-- Countdown bar, pinned above the labels. -->
+    <!-- Horizontal progress bar + percentage and previous prayer anchor. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -62,21 +100,43 @@
 
         <ProgressBar
             android:id="@+id/widget_progress"
+            style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="match_parent"
             android:layout_height="6dp"
+            android:indeterminate="false"
+            android:indeterminateOnly="false"
             android:max="100"
             android:progress="0"
             android:progressDrawable="@drawable/widget_progress" />
 
-        <TextView
-            android:id="@+id/widget_progress_text"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="10sp"
-            android:textColor="@color/widget_ink_soft"
-            android:text="@string/app_name" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/widget_progress_text"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="10sp"
+                android:textColor="@color/widget_ink_soft"
+                android:text="@string/app_name" />
+
+            <TextView
+                android:id="@+id/widget_caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="10sp"
+                android:textColor="@color/widget_ink_soft"
+                android:text="@string/not_set" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

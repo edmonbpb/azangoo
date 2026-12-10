@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- High contrast (d05). Launcher-inflated, so the near-black card, the white ink and the gold
-     accent are named @color resources; a ?attr token would not resolve in that process. Text wraps
-     its own height and names its own colour. -->
+<!-- High contrast (d05). Near-black card, crisp white/gold ink, dedicated high-contrast chip,
+     city + tomorrow indicator. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -10,7 +9,7 @@
     android:padding="12dp"
     android:background="@drawable/widget_bg_contrast">
 
-    <!-- Prayer on the start edge, time on the end edge. -->
+    <!-- Prayer + tomorrow pill on the start edge, time on the end edge. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -19,8 +18,7 @@
 
         <TextView
             android:id="@+id/widget_prayer"
-            android:layout_width="0dp"
-            android:layout_weight="1"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:ellipsize="end"
@@ -30,29 +28,69 @@
             android:text="@string/none" />
 
         <TextView
+            android:id="@+id/widget_next_day"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:background="@drawable/widget_tomorrow_pill"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_hc_accent"
+            android:text="@string/next_day_tomorrow"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/widget_time"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:gravity="end"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textStyle="bold"
+            android:textSize="23sp"
+            android:textColor="@color/widget_hc_accent" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/widget_date"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="12sp"
+            android:textColor="@color/widget_hc_ink"
+            android:text="@string/app_name" />
+
+        <TextView
+            android:id="@+id/widget_city"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:maxLines="1"
             android:ellipsize="end"
+            android:textSize="12sp"
             android:textStyle="bold"
-            android:textSize="26sp"
-            android:textColor="@color/widget_hc_accent" />
+            android:textColor="@color/widget_hc_accent"
+            android:text="@string/app_name" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_date"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="12sp"
-        android:textColor="@color/widget_hc_ink"
-        android:text="@string/app_name" />
-
-    <!-- One full-width bold mute button, sitting above the bottom edge. -->
+    <!-- Full-width high-contrast mute button (or status caption when no prayer is active). -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -60,13 +98,26 @@
         android:orientation="vertical"
         android:gravity="bottom">
 
+        <TextView
+            android:id="@+id/widget_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="12sp"
+            android:textColor="@color/widget_hc_ink"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/button_mute"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="40dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:gravity="center"
-            android:background="@drawable/widget_chip"
+            android:background="@drawable/widget_chip_contrast"
             android:textStyle="bold"
             android:textAllCaps="false"
             android:textSize="13sp"

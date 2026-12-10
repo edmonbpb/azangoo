@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,21 +28,16 @@ import com.azangoo.adhan.widget.WidgetUpdater
 /**
  * The in-app gallery for the home-screen widget.
  *
- * Same contract as the appearance picker, for the same reason: a row that writes on the first tap
- * makes every one of twelve looks a guess. A tap only opens the preview, and only Apply inside it
- * stores the choice. The style is stored per size, not per placed widget id, so Apply repaints
- * every placed widget of that size at once.
- *
- * Rows are built by hand rather than by a RecyclerView: nine rows plus three single choices do not
- * repay an adapter, and the list is rebuilt as a whole after every Apply so the check mark moves.
+ * A row tap only opens the live preview inside `item_preview_panel`, and Apply persists the style
+ * for that widget size and repaints every placed widget of that size.
  */
 class WidgetPickerActivity : LocalizedActivity() {
 
     private lateinit var binding: ActivityWidgetPickerBinding
 
-    /** The style shown in the open panel but not yet written; null while the panel is closed. */
     private var pending: WidgetStyle? = null
     private var previewPanel: View? = null
+    private var lastAppliedProvider: WidgetProvider = WidgetProvider.STANDARD
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,16 +51,12 @@ class WidgetPickerActivity : LocalizedActivity() {
 
     override fun onResume() {
         super.onResume()
-        // The hint belongs to the state of the home screen, which can change while this screen is
-        // open; it is re-derived on every return rather than cached at create time.
         updatePinBlock()
     }
 
     private fun build() {
         val container: LinearLayout = binding.pickerContainer
         container.removeAllViews()
-        // removeAllViews drops the panel too, so the stale reference and the pending choice go with
-        // it: the buttons that could have applied it no longer exist.
         previewPanel = null
         pending = null
 
@@ -73,8 +65,6 @@ class WidgetPickerActivity : LocalizedActivity() {
         hint.findViewById<TextView>(R.id.setting_text).setText(R.string.widget_picker_hint)
         container.addView(hint)
 
-        // Every size gets its own section: the choice is stored per size, so a single flat list of
-        // twelve would suggest one setting where there are four.
         addSection(container, WidgetProvider.STANDARD, WidgetStyle.STANDARD_CHOICES)
         for (provider in listOf(WidgetProvider.SLIM, WidgetProvider.SQUARE, WidgetProvider.FULL)) {
             addSection(container, provider, WidgetStyle.forProvider(provider))
@@ -90,6 +80,7 @@ class WidgetPickerActivity : LocalizedActivity() {
         for (style in styles) {
             val row = LayoutInflater.from(this)
                 .inflate(R.layout.item_widget_style, container, false)
+            bindMiniThumbnail(row, style)
             row.findViewById<TextView>(R.id.widget_style_name).setText(labelRes(style))
             row.findViewById<ImageView>(R.id.widget_style_check).visibility =
                 if (style == active) View.VISIBLE else View.INVISIBLE
@@ -98,18 +89,50 @@ class WidgetPickerActivity : LocalizedActivity() {
         }
     }
 
-    /**
-     * Renders the real widget into the shared panel, without writing anything.
-     *
-     * The panel is the same `item_preview_panel` the appearance picker uses, so the cost of a second
-     * preview surface is not paid twice. `WidgetRenderer` answers a RemoteViews, and `RemoteViews`
-     * applies it into any live ViewGroup, which is enough to see the actual layout with today's
-     * real strings rather than a drawing of it.
-     */
+    private fun bindMiniThumbnail(row: View, style: WidgetStyle) {
+        val box = row.findViewById<View>(R.id.widget_mini_preview)
+        val topLine = row.findViewById<View>(R.id.widget_mini_line_top)
+        val accentLine = row.findViewById<View>(R.id.widget_mini_line_accent)
+        val bottomLine = row.findViewById<View>(R.id.widget_mini_line_bottom)
+
+        val bgRes = when (style) {
+            WidgetStyle.DEMO_5 -> R.drawable.widget_bg_contrast
+            WidgetStyle.DEMO_6 -> R.drawable.widget_bg_glass
+            WidgetStyle.DEMO_10 -> R.drawable.widget_bg_paper
+            else -> R.drawable.widget_bg_teal
+        }
+        box.setBackgroundResource(bgRes)
+
+        val softColor = when (style) {
+            WidgetStyle.DEMO_5 -> getColor(R.color.widget_hc_ink)
+            WidgetStyle.DEMO_10 -> getColor(R.color.widget_paper_soft)
+            else -> getColor(R.color.widget_ink_soft)
+        }
+        val accentColor = when (style) {
+            WidgetStyle.DEMO_5 -> getColor(R.color.widget_hc_accent)
+            WidgetStyle.DEMO_10 -> getColor(R.color.widget_paper_accent)
+            else -> getColor(R.color.widget_accent)
+        }
+        topLine.setBackgroundColor(softColor)
+        bottomLine.setBackgroundColor(softColor)
+        accentLine.setBackgroundColor(accentColor)
+
+        val lp = box.layoutParams
+        lp.width = dp(when (style.provider) {
+            WidgetProvider.SQUARE -> 36
+            else -> 52
+        })
+        box.minimumHeight = dp(when (style.provider) {
+            WidgetProvider.SLIM -> 20
+            WidgetProvider.SQUARE -> 36
+            WidgetProvider.FULL -> 44
+            WidgetProvider.STANDARD -> 34
+        })
+        box.layoutParams = lp
+        bottomLine.visibility = if (style.provider == WidgetProvider.SLIM) View.GONE else View.VISIBLE
+    }
+
     private fun showPreview(style: WidgetStyle) {
-        // Even the style already in force opens the preview: three of the four sections hold a
-        // single row, so refusing the active one would leave those previews unreachable. Applying
-        // it again is a no-op write of the value it already has.
         pending = style
         val container: LinearLayout = binding.pickerContainer
         val panel = previewPanel ?: LayoutInflater.from(this)
@@ -135,22 +158,23 @@ class WidgetPickerActivity : LocalizedActivity() {
                 null
             }
             if (applied != null) {
-                // The widget roots are match_parent/height, so applied against a wrap_content host
-                // they would measure to nothing. The box is sized to the real widget's aspect instead,
-                // which also keeps a 4x1 bar from being drawn as tall as the full card.
-                host.addView(
-                    applied,
-                    FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        previewHeightPx(style.provider)
-                    )
+                // Keep square (2x2) truly 1:1 instead of stretching it to full width.
+                val widthPx = if (style.provider == WidgetProvider.SQUARE) {
+                    previewHeightPx(WidgetProvider.SQUARE)
+                } else {
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                }
+                val params = FrameLayout.LayoutParams(
+                    widthPx,
+                    previewHeightPx(style.provider),
+                    Gravity.CENTER_HORIZONTAL
                 )
+                host.addView(applied, params)
             }
         }
 
         val title = getString(R.string.widget_preview_title) + " · " + getString(labelRes(style))
         panel.findViewById<TextView>(R.id.preview_title).text = title
-        // The panel is appended under a long list, so bring it into view once it has been laid out.
         panel.post {
             (container.parent as? ScrollView)?.smoothScrollTo(0, panel.top)
         }
@@ -158,11 +182,10 @@ class WidgetPickerActivity : LocalizedActivity() {
 
     private fun applyPending() {
         val style = pending ?: return
+        lastAppliedProvider = style.provider
         WidgetPrefs.setStyle(this, style.provider, style)
         WidgetUpdater.updateAll(this)
         closePreview()
-        // The check mark follows the stored value, so the list is rebuilt from the store rather than
-        // patched in place: one source of truth for what is active.
         build()
         updatePinBlock()
     }
@@ -173,14 +196,6 @@ class WidgetPickerActivity : LocalizedActivity() {
         pending = null
     }
 
-    /**
-     * Shows the pin hint while none of the four sizes is on the home screen.
-     *
-     * The launcher may refuse to place a widget on request (many third-party launchers do), so the
-     * button is offered only when the system says it is supported, and the hint text stands alone
-     * otherwise. Nothing here may crash the gallery: a launcher that answers oddly only costs the
-     * button.
-     */
     private fun updatePinBlock() {
         val placed = runCatching { placedWidgetCount() }.getOrElse { failure ->
             Log.w(TAG, "could not read the placed widgets", failure)
@@ -197,10 +212,15 @@ class WidgetPickerActivity : LocalizedActivity() {
         binding.buttonPin.setOnClickListener { requestPin() }
     }
 
-    /** Pins the standard size, the one that carries the date and the next prayer. */
     private fun requestPin() {
         val manager = AppWidgetManager.getInstance(this)
-        val target = ComponentName(this, NextPrayerWidgetProvider::class.java)
+        val providerClass = when (lastAppliedProvider) {
+            WidgetProvider.STANDARD -> NextPrayerWidgetProvider::class.java
+            WidgetProvider.SLIM -> SlimPrayerWidgetProvider::class.java
+            WidgetProvider.SQUARE -> SquarePrayerWidgetProvider::class.java
+            WidgetProvider.FULL -> FullPrayerWidgetProvider::class.java
+        }
+        val target = ComponentName(this, providerClass)
         runCatching { manager.requestPinAppWidget(target, null, null) }
             .onFailure { Log.w(TAG, "the launcher refused the pin request", it) }
     }
@@ -210,33 +230,23 @@ class WidgetPickerActivity : LocalizedActivity() {
         return PROVIDERS.sumOf { manager.getAppWidgetIds(ComponentName(this, it)).size }
     }
 
-    /**
-     * An approximate box, in dp, matching the size the widget is meant for. The preview is a still
-     * picture, so a slightly wrong aspect costs nothing; a collapsed one would show nothing at all.
-     */
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun previewHeightPx(provider: WidgetProvider): Int {
-        val dp = when (provider) {
-            WidgetProvider.STANDARD -> 130
-            WidgetProvider.SLIM -> 64
-            WidgetProvider.SQUARE -> 130
-            WidgetProvider.FULL -> 200
+        val dpVal = when (provider) {
+            WidgetProvider.STANDARD -> 144
+            WidgetProvider.SLIM -> 60
+            WidgetProvider.SQUARE -> 148
+            WidgetProvider.FULL -> 216
         }
-        return (dp * resources.displayMetrics.density).toInt()
+        return dp(dpVal)
     }
 
-    /**
-     * The four section headings.
-     *
-     * There is no size-specific wording in the string table and this screen may not add keys, so the
-     * standard group borrows the section name the settings row already uses and the three
-     * single-choice sizes borrow the name of the one style they contain - which is exactly the word
-     * printed on the row inside them.
-     */
     private fun sectionLabelRes(provider: WidgetProvider): Int = when (provider) {
-        WidgetProvider.STANDARD -> R.string.widget_section
-        WidgetProvider.SLIM -> R.string.widget_style_d03
-        WidgetProvider.SQUARE -> R.string.widget_style_d04
-        WidgetProvider.FULL -> R.string.widget_style_d12
+        WidgetProvider.STANDARD -> R.string.widget_size_standard
+        WidgetProvider.SLIM -> R.string.widget_size_slim
+        WidgetProvider.SQUARE -> R.string.widget_size_square
+        WidgetProvider.FULL -> R.string.widget_size_full
     }
 
     private fun labelRes(style: WidgetStyle): Int = when (style) {
@@ -257,7 +267,6 @@ class WidgetPickerActivity : LocalizedActivity() {
     private companion object {
         private const val TAG = "WidgetPickerActivity"
 
-        /** Every size this app places, so the hint knows when one of them is already on the screen. */
         private val PROVIDERS = listOf(
             NextPrayerWidgetProvider::class.java,
             SlimPrayerWidgetProvider::class.java,

@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ProgressBar track and bar for the countdown. Height comes from the layout, not from here;
-     widget-only, so both colours are named resources rather than theme attributes. -->
+     <clip> is mandatory so Android's horizontal ProgressBar scales the fill to 0..100 instead of
+     drawing it permanently at 100%. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
+    <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="4dp" />
             <solid android:color="@color/widget_progress_track" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
-        <shape android:shape="rectangle">
-            <corners android:radius="4dp" />
-            <solid android:color="@color/widget_accent" />
-        </shape>
+        <clip
+            android:clipOrientation="horizontal"
+            android:gravity="start">
+            <shape android:shape="rectangle">
+                <corners android:radius="4dp" />
+                <solid android:color="@color/widget_accent" />
+            </shape>
+        </clip>
     </item>
 </layer-list>

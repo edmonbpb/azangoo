@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Timeline (d08). Launcher-inflated: framework views plus plain @color / @drawable only, never a
-     ?attr token. The header carries the prayer, its caption and the refresh chip; the row under it
-     runs from the previous time through the countdown bar to the next time, with the percentage
-     caption below. The bar takes a fixed 6dp and declares no text size. -->
+<!-- Timeline (d08). Named previous prayer anchor, horizontal ProgressBar with <clip>, next prayer
+     anchor, and refresh chip. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -11,7 +9,7 @@
     android:padding="12dp"
     android:background="@drawable/widget_bg_teal">
 
-    <!-- Header: prayer over its caption, then the refresh chip on the end edge. -->
+    <!-- Header: prayer + tomorrow pill over caption, refresh chip on end edge. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -24,16 +22,39 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_prayer"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:textColor="@color/widget_ink"
-                android:text="@string/none" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/widget_prayer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:textColor="@color/widget_ink"
+                    android:text="@string/none" />
+
+                <TextView
+                    android:id="@+id/widget_next_day"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:background="@drawable/widget_tomorrow_pill"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/widget_accent"
+                    android:text="@string/next_day_tomorrow"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/widget_caption"
@@ -52,18 +73,20 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:minWidth="0dp"
-            android:minHeight="36dp"
+            android:minHeight="32dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:gravity="center"
             android:background="@drawable/widget_chip"
             android:textAllCaps="false"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textColor="@color/widget_ink"
             android:text="@string/widget_refresh" />
     </LinearLayout>
 
-    <!-- Previous time, countdown bar, next time, pinned above the bottom edge. -->
+    <!-- Previous anchor (label + time), horizontal progress bar, next time. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -77,22 +100,43 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/widget_prev_time"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textSize="11sp"
-                android:textColor="@color/widget_ink_soft" />
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
+
+                <TextView
+                    android:id="@+id/widget_prev_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="9sp"
+                    android:textColor="@color/widget_ink_soft"
+                    android:text="@string/widget_previous" />
+
+                <TextView
+                    android:id="@+id/widget_prev_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textStyle="bold"
+                    android:textSize="12sp"
+                    android:textColor="@color/widget_ink" />
+            </LinearLayout>
 
             <ProgressBar
                 android:id="@+id/widget_progress"
+                style="@android:style/Widget.ProgressBar.Horizontal"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="6dp"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
+                android:indeterminate="false"
+                android:indeterminateOnly="false"
                 android:max="100"
                 android:progress="0"
                 android:progressDrawable="@drawable/widget_progress" />
@@ -104,7 +148,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textStyle="bold"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textColor="@color/widget_accent" />
         </LinearLayout>
 

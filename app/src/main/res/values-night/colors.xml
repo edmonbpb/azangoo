@@ -190,9 +190,12 @@
     <color name="widget_paper_soft">#B2A998</color>
     <color name="widget_paper_border">#4A4335</color>
     <color name="widget_paper_accent">#D9B45C</color>
+    <color name="widget_paper_chip_fill">#1AF2ECE0</color>
 
     <!-- High-contrast skin is already dark; declared here too so night never falls back on light. -->
     <color name="widget_hc_bg">#0A0D0C</color>
     <color name="widget_hc_ink">#FFFFFF</color>
     <color name="widget_hc_accent">#F4D06F</color>
+    <color name="widget_hc_chip_fill">#24F4D06F</color>
+    <color name="widget_calendar_head_fill">#33D9B45C</color>
 </resources>
