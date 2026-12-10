@@ -70,6 +70,11 @@ object Intents {
     const val ACTION_WIDGET_TOGGLE_MUTE = "com.azangoo.adhan.action.WIDGET_TOGGLE_MUTE"
     const val ACTION_WIDGET_REFRESH = "com.azangoo.adhan.action.WIDGET_REFRESH"
     const val ACTION_WIDGET_TEST_ADHAN = "com.azangoo.adhan.action.WIDGET_TEST_ADHAN"
+    const val ACTION_WIDGET_ZIKR_INC = "com.azangoo.adhan.action.WIDGET_ZIKR_INC"
+    const val ACTION_WIDGET_ZIKR_RESET = "com.azangoo.adhan.action.WIDGET_ZIKR_RESET"
+    const val ACTION_WIDGET_TAQIB_INC = "com.azangoo.adhan.action.WIDGET_TAQIB_INC"
+    const val ACTION_WIDGET_TAQIB_RESET = "com.azangoo.adhan.action.WIDGET_TAQIB_RESET"
+    const val ACTION_WIDGET_TAQIB_NEXT = "com.azangoo.adhan.action.WIDGET_TAQIB_NEXT"
 
     fun refreshPosition(context: Context): Intent =
         Intent(context, AlarmReceiver::class.java).apply {

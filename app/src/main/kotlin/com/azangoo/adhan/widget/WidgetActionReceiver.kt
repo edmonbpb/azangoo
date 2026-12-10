@@ -25,7 +25,38 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 toggleMute(appContext, intent.getLongExtra(Intents.EXTRA_PRAYER_AT, 0L))
             Intents.ACTION_WIDGET_REFRESH -> WidgetUpdater.updateAll(appContext)
             Intents.ACTION_WIDGET_TEST_ADHAN -> previewAdhan(appContext)
+            Intents.ACTION_WIDGET_ZIKR_INC -> {
+                WidgetPrefs.incrementZikrCount(appContext)
+                WidgetUpdater.updateAll(appContext)
+            }
+            Intents.ACTION_WIDGET_ZIKR_RESET -> {
+                WidgetPrefs.resetZikrCount(appContext)
+                WidgetUpdater.updateAll(appContext)
+            }
+            Intents.ACTION_WIDGET_TAQIB_INC -> {
+                val prayer = currentTaqibPrayer(appContext)
+                val target = ReligiousCalendar.taqibForPrayer(prayer).targetCount
+                WidgetPrefs.incrementTaqibCount(appContext, target)
+                WidgetUpdater.updateAll(appContext)
+            }
+            Intents.ACTION_WIDGET_TAQIB_RESET -> {
+                WidgetPrefs.resetTaqibCount(appContext)
+                WidgetUpdater.updateAll(appContext)
+            }
+            Intents.ACTION_WIDGET_TAQIB_NEXT -> {
+                val prayer = currentTaqibPrayer(appContext)
+                WidgetPrefs.cycleTaqibPrayer(appContext, prayer)
+                WidgetUpdater.updateAll(appContext)
+            }
         }
+    }
+
+    private fun currentTaqibPrayer(appContext: Context): com.azangoo.adhan.core.Prayer {
+        val schedule = ScheduleRepository.get(appContext)
+        val now = LocalDateTime.now(schedule.zone())
+        val next = runCatching { schedule.countdown(now)?.prayer }.getOrNull()
+        val fallback = if (next != null && next in WidgetMath.DAILY_FIVE) next else com.azangoo.adhan.core.Prayer.FAJR
+        return WidgetPrefs.selectedTaqibPrayer(appContext, fallback)
     }
 
     /**

@@ -761,17 +761,62 @@
     <string name="widget_size_slim">Slim bar (4×1)</string>
     <string name="widget_size_square">Square (2×2)</string>
     <string name="widget_size_full">Complete (4×3)</string>
-    <string name="widget_style_d01">Calm</string>
-    <string name="widget_style_d02">Full day</string>
-    <string name="widget_style_d03">Slim bar</string>
-    <string name="widget_style_d04">Square</string>
-    <string name="widget_style_d05">High contrast</string>
-    <string name="widget_style_d06">Glass</string>
-    <string name="widget_style_d07">Calendar</string>
-    <string name="widget_style_d08">Timeline</string>
-    <string name="widget_style_d09">Controls</string>
-    <string name="widget_style_d10">Paper</string>
-    <string name="widget_style_d11">Two prayers</string>
-    <string name="widget_style_d12">Complete</string>
+    <string name="widget_style_d01">Teal Classic (Calendar + Zikr)</string>
+    <string name="widget_style_d02">Weekly Calendar &amp; Occasions</string>
+    <string name="widget_style_d03">Slim Bar (Clock + Zikr)</string>
+    <string name="widget_style_d04">Square (Clock + Zikr)</string>
+    <string name="widget_style_d05">AMOLED Night</string>
+    <string name="widget_style_d06">Glass Light</string>
+    <string name="widget_style_d07">Kashi Turquoise</string>
+    <string name="widget_style_d08">Timeline &amp; 5 Prayers</string>
+    <string name="widget_style_d09">Prayer Ta\'qibat &amp; Counter</string>
+    <string name="widget_style_d10">Warm Paper</string>
+    <string name="widget_style_d11">Celestial Indigo</string>
+    <string name="widget_style_d12">Comprehensive Spiritual (4×3)</string>
     <string name="header_preview_hint">See it here first, then apply.</string>
+
+    <string-array name="widget_weekdays_short">
+        <item>Sat</item>
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+    </string-array>
+
+    <string name="widget_no_occasion">No special occasion recorded today</string>
+    <string name="widget_nearest_today">Religious occasion today: %1$s</string>
+    <string name="widget_nearest_tomorrow">1 day until %1$s</string>
+    <string name="widget_nearest_days">%2$s days until %1$s</string>
+    <string name="widget_zikr_day_fmt">Zikr of %1$s</string>
+    <string name="widget_zikr_hint_start">👆 Count + | 0</string>
+    <string name="widget_zikr_tap">+ Tap count</string>
+    <string name="widget_zikr_plus">+ Count</string>
+    <string name="widget_taqib_meta_fmt">%1$s Ta\'qib · %2$s× recommended</string>
+
+    <string name="widget_customizer_title">Widget customization</string>
+    <string name="widget_cust_counter_style">Zikr counter model</string>
+    <string name="widget_counter_smart">Smart pill (First-tap hint)</string>
+    <string name="widget_counter_circle">Circular ring (+1)</string>
+    <string name="widget_counter_thumb">Large thumb tap pad</string>
+    <string name="widget_counter_explicit">Explicit + button &amp; bar</string>
+    <string name="widget_cust_font_size">Font size (%1$d%%)</string>
+    <string name="widget_cust_font_color">Font color</string>
+    <string name="widget_cust_accent_color">Accent color</string>
+    <string name="widget_cust_color_default">Default</string>
+    <string name="widget_cust_color_white">White</string>
+    <string name="widget_cust_color_cream">Cream</string>
+    <string name="widget_cust_color_dark">Dark teal</string>
+    <string name="widget_cust_color_gold">Gold</string>
+    <string name="widget_cust_color_teal">Turquoise</string>
+    <string name="widget_cust_color_indigo">Indigo</string>
+    <string name="widget_cust_show_clock">Show clock</string>
+    <string name="widget_cust_show_subdates">Show Hijri &amp; Gregorian dates</string>
+    <string name="widget_cust_show_occasions">Show Shamsi &amp; Hijri occasions</string>
+    <string name="widget_cust_show_nearest">Show nearest religious occasion</string>
+    <string name="widget_cust_show_zikr">Show daily Zikr &amp; counter</string>
+    <string name="widget_cust_show_ayah">Show daily Ayah / Hadith</string>
+    <string name="widget_cust_show_prayer">Show next prayer</string>
+    <string name="widget_cust_reset">Reset customizations</string>
 </resources>

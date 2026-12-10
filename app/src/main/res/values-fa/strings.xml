@@ -723,17 +723,62 @@
     <string name="widget_size_slim">نوارِ باریک (۴×۱)</string>
     <string name="widget_size_square">مربعی (۲×۲)</string>
     <string name="widget_size_full">کامل (۴×۳)</string>
-    <string name="widget_style_d01">آرام</string>
-    <string name="widget_style_d02">تمامِ روز</string>
-    <string name="widget_style_d03">نوارِ باریک</string>
-    <string name="widget_style_d04">مربعی</string>
-    <string name="widget_style_d05">کنتراستِ بالا</string>
-    <string name="widget_style_d06">شیشه‌ای</string>
-    <string name="widget_style_d07">تقویم</string>
-    <string name="widget_style_d08">خطِ زمان</string>
-    <string name="widget_style_d09">دکمه‌ها</string>
-    <string name="widget_style_d10">کاغذی</string>
-    <string name="widget_style_d11">دو وقت</string>
-    <string name="widget_style_d12">کامل</string>
+    <string name="widget_style_d01">سبزآبی کلاسیک (تقویم و ذکر)</string>
+    <string name="widget_style_d02">تقویم هفتگی و مناسبت‌ها</string>
+    <string name="widget_style_d03">نوار باریک (ساعت و ذکر)</string>
+    <string name="widget_style_d04">مربعی (ساعت و ذکر)</string>
+    <string name="widget_style_d05">شبانه امولد (AMOLED)</string>
+    <string name="widget_style_d06">شیشه‌ای روشن</string>
+    <string name="widget_style_d07">کاشی فیروزه‌ای</string>
+    <string name="widget_style_d08">خط زمان و ۵ نوبت نماز</string>
+    <string name="widget_style_d09">تعقیبات و ذکر هر نوبت نماز</string>
+    <string name="widget_style_d10">کاغذی سنتی</string>
+    <string name="widget_style_d11">آسمان شب</string>
+    <string name="widget_style_d12">جامع معنوی (۴×۳)</string>
     <string name="header_preview_hint">اول همین‌جا ببین، بعد اعمال کن.</string>
+
+    <string-array name="widget_weekdays_short">
+        <item>ش</item>
+        <item>ی</item>
+        <item>د</item>
+        <item>س</item>
+        <item>چ</item>
+        <item>پ</item>
+        <item>ج</item>
+    </string-array>
+
+    <string name="widget_no_occasion">مناسبت خاصی برای امروز ثبت نشده است</string>
+    <string name="widget_nearest_today">مناسبت مذهبی امروز: %1$s</string>
+    <string name="widget_nearest_tomorrow">فردا (۱ روز مانده) تا %1$s</string>
+    <string name="widget_nearest_days">%2$s روز مانده تا %1$s</string>
+    <string name="widget_zikr_day_fmt">ذکر روز %1$s</string>
+    <string name="widget_zikr_hint_start">👆 بشمار + | ۰</string>
+    <string name="widget_zikr_tap">+ لمس شمارش</string>
+    <string name="widget_zikr_plus">+ شمارش</string>
+    <string name="widget_taqib_meta_fmt">تعقیب نماز %1$s · %2$s مرتبه</string>
+
+    <string name="widget_customizer_title">شخصی‌سازی زنده ویجت‌ها</string>
+    <string name="widget_cust_counter_style">مدل دکمه شمارنده ذکر</string>
+    <string name="widget_counter_smart">کپسول هوشمند (راهنمای اولین لمس)</string>
+    <string name="widget_counter_circle">دایره برجسته (+۱)</string>
+    <string name="widget_counter_thumb">پد لمسی بزرگ (مناسب شست)</string>
+    <string name="widget_counter_explicit">دکمه صریح + و نوار پیشرفت</string>
+    <string name="widget_cust_font_size">اندازه فونت (%1$d%%)</string>
+    <string name="widget_cust_font_color">رنگ فونت</string>
+    <string name="widget_cust_accent_color">رنگ تاکید</string>
+    <string name="widget_cust_color_default">پیش‌فرض تم</string>
+    <string name="widget_cust_color_white">سفید</string>
+    <string name="widget_cust_color_cream">کرم</string>
+    <string name="widget_cust_color_dark">سبزآبی تیره</string>
+    <string name="widget_cust_color_gold">طلایی</string>
+    <string name="widget_cust_color_teal">فیروزه‌ای</string>
+    <string name="widget_cust_color_indigo">نیلی</string>
+    <string name="widget_cust_show_clock">نمایش ساعت</string>
+    <string name="widget_cust_show_subdates">نمایش تاریخ قمری و میلادی</string>
+    <string name="widget_cust_show_occasions">نمایش مناسبت شمسی و قمری</string>
+    <string name="widget_cust_show_nearest">نمایش نزدیک‌ترین مناسبت مذهبی</string>
+    <string name="widget_cust_show_zikr">نمایش ذکر روز و شمارنده</string>
+    <string name="widget_cust_show_ayah">نمایش آیه/حدیث روز</string>
+    <string name="widget_cust_show_prayer">نمایش نوبت نماز بعدی</string>
+    <string name="widget_cust_reset">بازنشانی تنظیمات</string>
 </resources>

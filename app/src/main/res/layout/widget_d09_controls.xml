@@ -1,167 +1,153 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Controls (d09). Compact header with prayer, tomorrow pill, city and time; 2x2 grid of
-     concise single-line action chips including toggleable Test / Stop test. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
-    android:background="@drawable/widget_bg_teal">
+    android:padding="10dp"
+    android:background="@drawable/widget_bg_kashi">
 
-    <!-- Compact header: prayer + tomorrow pill + city on start edge, time on end edge. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/widget_prayer"
+        <TextClock
+            android:id="@+id/widget_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:ellipsize="end"
+            android:fontFamily="@font/vazir"
+            android:format12Hour="hh:mm"
+            android:format24Hour="HH:mm"
+            android:textSize="16sp"
             android:textStyle="bold"
-            android:textSize="15sp"
-            android:textColor="@color/widget_ink"
-            android:text="@string/none" />
+            android:textColor="@color/widget_kashi_accent" />
 
         <TextView
-            android:id="@+id/widget_next_day"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:paddingStart="5dp"
-            android:paddingEnd="5dp"
-            android:background="@drawable/widget_tomorrow_pill"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="9sp"
-            android:textStyle="bold"
-            android:textColor="@color/widget_accent"
-            android:text="@string/next_day_tomorrow"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/widget_city"
+            android:id="@+id/widget_date"
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/vazir"
             android:maxLines="1"
             android:ellipsize="end"
-            android:textSize="11sp"
-            android:textColor="@color/widget_ink_soft"
-            android:text="@string/app_name" />
+            android:textSize="10.5sp"
+            android:textColor="@color/widget_ink" />
 
-        <TextView
-            android:id="@+id/widget_time"
+        <Button
+            android:id="@+id/button_taqib_next"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:maxLines="1"
-            android:ellipsize="end"
+            android:minWidth="0dp"
+            android:minHeight="26dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:fontFamily="@font/vazir"
+            android:background="@drawable/widget_chip"
+            android:textAllCaps="false"
+            android:textSize="10sp"
             android:textStyle="bold"
-            android:textSize="20sp"
-            android:textColor="@color/widget_accent" />
+            android:textColor="@color/widget_ink" />
     </LinearLayout>
 
-    <!-- 2x2 chip grid: Qibla and Mute on top row, Test and Log below. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="6dp"
-        android:orientation="vertical">
+        android:layout_marginTop="5dp"
+        android:padding="8dp"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:background="@drawable/widget_pill_soft">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/widget_taqib_meta"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/vazir"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="9sp"
+            android:textColor="@color/widget_kashi_accent" />
 
-            <Button
-                android:id="@+id/button_qibla"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="match_parent"
-                android:minWidth="0dp"
-                android:minHeight="34dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:background="@drawable/widget_chip"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="@color/widget_ink"
-                android:text="@string/widget_qibla" />
-
-            <Button
-                android:id="@+id/button_mute"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:minWidth="0dp"
-                android:minHeight="34dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:background="@drawable/widget_chip"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="@color/widget_ink"
-                android:text="@string/widget_mute_short" />
-        </LinearLayout>
-
-        <LinearLayout
+        <TextView
+            android:id="@+id/widget_taqib_arabic"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/vazir"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_ink" />
+
+        <TextView
+            android:id="@+id/widget_taqib_fa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:fontFamily="@font/vazir"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="9.5sp"
+            android:textColor="@color/widget_ink_soft" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/button_taqib_count"
+            android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:minHeight="28dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:fontFamily="@font/vazir"
+            android:background="@drawable/widget_counter_pill"
+            android:textAllCaps="false"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_ink" />
 
-            <Button
-                android:id="@+id/button_test"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="match_parent"
-                android:minWidth="0dp"
-                android:minHeight="34dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:background="@drawable/widget_chip"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="@color/widget_ink"
-                android:text="@string/widget_test_adhan" />
+        <Button
+            android:id="@+id/button_taqib_reset"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:minWidth="0dp"
+            android:minHeight="28dp"
+            android:paddingStart="9dp"
+            android:paddingEnd="9dp"
+            android:fontFamily="@font/vazir"
+            android:background="@drawable/widget_chip"
+            android:textAllCaps="false"
+            android:textSize="10sp"
+            android:textColor="@color/widget_ink_soft"
+            android:text="↺" />
 
-            <Button
-                android:id="@+id/button_log"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:minWidth="0dp"
-                android:minHeight="34dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:background="@drawable/widget_chip"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="@color/widget_ink"
-                android:text="@string/widget_prayer_log" />
-        </LinearLayout>
+        <Button
+            android:id="@+id/button_qibla"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:minWidth="0dp"
+            android:minHeight="28dp"
+            android:paddingStart="9dp"
+            android:paddingEnd="9dp"
+            android:fontFamily="@font/vazir"
+            android:background="@drawable/widget_chip"
+            android:textAllCaps="false"
+            android:textSize="10sp"
+            android:textColor="@color/widget_ink" />
     </LinearLayout>
 </LinearLayout>

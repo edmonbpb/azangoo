@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_margin">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_customizer_title"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="@dimen/text_title"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/widget_cust_counter_style"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_caption" />
+
+    <Spinner
+        android:id="@+id/spinner_counter_style"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="44dp" />
+
+    <TextView
+        android:id="@+id/label_font_size"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_caption" />
+
+    <SeekBar
+        android:id="@+id/seek_font_size"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="8" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/widget_cust_font_color"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_caption" />
+
+    <Spinner
+        android:id="@+id/spinner_text_color"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="42dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/widget_cust_accent_color"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="@dimen/text_caption" />
+
+    <Spinner
+        android:id="@+id/spinner_accent_color"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:minHeight="42dp" />
+
+    <CheckBox
+        android:id="@+id/check_show_clock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/widget_cust_show_clock" />
+
+    <CheckBox
+        android:id="@+id/check_show_subdates"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_cust_show_subdates" />
+
+    <CheckBox
+        android:id="@+id/check_show_occasions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_cust_show_occasions" />
+
+    <CheckBox
+        android:id="@+id/check_show_nearest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_cust_show_nearest" />
+
+    <CheckBox
+        android:id="@+id/check_show_zikr"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_cust_show_zikr" />
+
+    <CheckBox
+        android:id="@+id/check_show_ayah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_cust_show_ayah" />
+
+    <CheckBox
+        android:id="@+id/check_show_prayer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_cust_show_prayer" />
+
+    <Button
+        android:id="@+id/button_reset_cust"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="?attr/azButton"
+        android:minHeight="@dimen/button_height"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:text="@string/widget_cust_reset"
+        android:textColor="?attr/azToolbarInk"
+        android:textSize="@dimen/text_body" />
+</LinearLayout>

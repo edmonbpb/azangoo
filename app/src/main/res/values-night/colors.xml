@@ -198,4 +198,18 @@
     <color name="widget_hc_accent">#F4D06F</color>
     <color name="widget_hc_chip_fill">#24F4D06F</color>
     <color name="widget_calendar_head_fill">#33D9B45C</color>
+
+    <!-- New widget skins (night column) -->
+    <color name="widget_kashi_top">#094B49</color>
+    <color name="widget_kashi_bottom">#072A36</color>
+    <color name="widget_kashi_accent">#E8A33D</color>
+    <color name="widget_celestial_top">#24205B</color>
+    <color name="widget_celestial_bottom">#100E2C</color>
+    <color name="widget_celestial_accent">#A79BFF</color>
+    <color name="widget_amoled_bg">#0B100F</color>
+    <color name="widget_amoled_border">#223230</color>
+    <color name="widget_amoled_accent">#5EEAD4</color>
+    <color name="widget_pill_soft_fill">#1CFFFFFF</color>
+    <color name="widget_counter_circle_fill">#FFFFFF</color>
+    <color name="widget_counter_thumb_fill">#1F2E2C</color>
 </resources>

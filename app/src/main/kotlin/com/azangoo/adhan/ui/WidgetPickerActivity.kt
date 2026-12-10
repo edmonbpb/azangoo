@@ -2,16 +2,23 @@ package com.azangoo.adhan.ui
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.TextView
 import com.azangoo.adhan.R
 import com.azangoo.adhan.databinding.ActivityWidgetPickerBinding
@@ -24,12 +31,11 @@ import com.azangoo.adhan.widget.WidgetProvider
 import com.azangoo.adhan.widget.WidgetRenderer
 import com.azangoo.adhan.widget.WidgetStyle
 import com.azangoo.adhan.widget.WidgetUpdater
+import com.azangoo.adhan.widget.ZikrCounterStyle
+import kotlin.math.roundToInt
 
 /**
- * The in-app gallery for the home-screen widget.
- *
- * A row tap only opens the live preview inside `item_preview_panel`, and Apply persists the style
- * for that widget size and repaints every placed widget of that size.
+ * The in-app gallery and live customizer for the home-screen widgets.
  */
 class WidgetPickerActivity : LocalizedActivity() {
 
@@ -65,10 +71,124 @@ class WidgetPickerActivity : LocalizedActivity() {
         hint.findViewById<TextView>(R.id.setting_text).setText(R.string.widget_picker_hint)
         container.addView(hint)
 
+        addCustomizerPanel(container)
+
         addSection(container, WidgetProvider.STANDARD, WidgetStyle.STANDARD_CHOICES)
         for (provider in listOf(WidgetProvider.SLIM, WidgetProvider.SQUARE, WidgetProvider.FULL)) {
             addSection(container, provider, WidgetStyle.forProvider(provider))
         }
+    }
+
+    private fun addCustomizerPanel(container: LinearLayout) {
+        val panel = LayoutInflater.from(this)
+            .inflate(R.layout.item_widget_customizer, container, false)
+
+        val counterSpinner = panel.findViewById<Spinner>(R.id.spinner_counter_style)
+        val counterItems = ZikrCounterStyle.entries
+        val counterLabels = counterItems.map {
+            getString(
+                when (it) {
+                    ZikrCounterStyle.SMART_PILL -> R.string.widget_counter_smart
+                    ZikrCounterStyle.CIRCLE -> R.string.widget_counter_circle
+                    ZikrCounterStyle.THUMB_PAD -> R.string.widget_counter_thumb
+                    ZikrCounterStyle.EXPLICIT_BAR -> R.string.widget_counter_explicit
+                }
+            )
+        }
+        counterSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, counterLabels)
+        counterSpinner.setSelection(counterItems.indexOf(WidgetPrefs.counterStyle(this)).coerceAtLeast(0), false)
+        counterSpinner.onItemSelectedListener = simpleSelectListener { pos ->
+            WidgetPrefs.setCounterStyle(this, counterItems[pos])
+            onCustomizationChanged()
+        }
+
+        val sizeLabel = panel.findViewById<TextView>(R.id.label_font_size)
+        val sizeSeek = panel.findViewById<SeekBar>(R.id.seek_font_size)
+        val currentScale = WidgetPrefs.fontScale(this)
+        sizeSeek.progress = ((currentScale - 0.85f) / 0.05f).roundToInt().coerceIn(0, 8)
+        sizeLabel.text = getString(R.string.widget_cust_font_size, (currentScale * 100).roundToInt())
+        sizeSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                val scale = 0.85f + progress * 0.05f
+                WidgetPrefs.setFontScale(this@WidgetPickerActivity, scale)
+                sizeLabel.text = getString(R.string.widget_cust_font_size, (scale * 100).roundToInt())
+                onCustomizationChanged()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+        })
+
+        val textChoices = listOf(
+            0 to getString(R.string.widget_cust_color_default),
+            Color.WHITE to getString(R.string.widget_cust_color_white),
+            Color.parseColor("#F2EFE6") to getString(R.string.widget_cust_color_cream),
+            Color.parseColor("#15242A") to getString(R.string.widget_cust_color_dark),
+            Color.parseColor("#D9B45C") to getString(R.string.widget_cust_color_gold)
+        )
+        val textSpinner = panel.findViewById<Spinner>(R.id.spinner_text_color)
+        textSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, textChoices.map { it.second })
+        textSpinner.setSelection(textChoices.indexOfFirst { it.first == WidgetPrefs.textColor(this) }.coerceAtLeast(0), false)
+        textSpinner.onItemSelectedListener = simpleSelectListener { pos ->
+            WidgetPrefs.setTextColor(this, textChoices[pos].first)
+            onCustomizationChanged()
+        }
+
+        val accentChoices = listOf(
+            0 to getString(R.string.widget_cust_color_default),
+            Color.parseColor("#D9B45C") to getString(R.string.widget_cust_color_gold),
+            Color.parseColor("#5EEAD4") to getString(R.string.widget_cust_color_teal),
+            Color.parseColor("#A79BFF") to getString(R.string.widget_cust_color_indigo)
+        )
+        val accentSpinner = panel.findViewById<Spinner>(R.id.spinner_accent_color)
+        accentSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, accentChoices.map { it.second })
+        accentSpinner.setSelection(accentChoices.indexOfFirst { it.first == WidgetPrefs.accentColor(this) }.coerceAtLeast(0), false)
+        accentSpinner.onItemSelectedListener = simpleSelectListener { pos ->
+            WidgetPrefs.setAccentColor(this, accentChoices[pos].first)
+            onCustomizationChanged()
+        }
+
+        bindCheck(panel, R.id.check_show_clock, WidgetPrefs.showClock(this)) { WidgetPrefs.setShowClock(this, it) }
+        bindCheck(panel, R.id.check_show_subdates, WidgetPrefs.showSubDates(this)) { WidgetPrefs.setShowSubDates(this, it) }
+        bindCheck(panel, R.id.check_show_occasions, WidgetPrefs.showOccasions(this)) { WidgetPrefs.setShowOccasions(this, it) }
+        bindCheck(panel, R.id.check_show_nearest, WidgetPrefs.showNearest(this)) { WidgetPrefs.setShowNearest(this, it) }
+        bindCheck(panel, R.id.check_show_zikr, WidgetPrefs.showZikr(this)) { WidgetPrefs.setShowZikr(this, it) }
+        bindCheck(panel, R.id.check_show_ayah, WidgetPrefs.showAyah(this)) { WidgetPrefs.setShowAyah(this, it) }
+        bindCheck(panel, R.id.check_show_prayer, WidgetPrefs.showNextPrayer(this)) { WidgetPrefs.setShowNextPrayer(this, it) }
+
+        panel.findViewById<Button>(R.id.button_reset_cust).setOnClickListener {
+            WidgetPrefs.resetCustomizations(this)
+            WidgetUpdater.updateAll(this)
+            build()
+        }
+
+        container.addView(panel)
+    }
+
+    private fun bindCheck(root: View, id: Int, initial: Boolean, setter: (Boolean) -> Unit) {
+        val cb = root.findViewById<CheckBox>(id)
+        cb.isChecked = initial
+        cb.setOnCheckedChangeListener { _, isChecked ->
+            setter(isChecked)
+            onCustomizationChanged()
+        }
+    }
+
+    private fun simpleSelectListener(onSelect: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
+        private var initialized = false
+        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+            if (!initialized) {
+                initialized = true
+                return
+            }
+            onSelect(position)
+        }
+        override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+    }
+
+    private fun onCustomizationChanged() {
+        WidgetUpdater.updateAll(this)
+        pending?.let { renderPreviewIntoPanel(it) }
     }
 
     private fun addSection(container: LinearLayout, provider: WidgetProvider, styles: List<WidgetStyle>) {
@@ -96,21 +216,25 @@ class WidgetPickerActivity : LocalizedActivity() {
         val bottomLine = row.findViewById<View>(R.id.widget_mini_line_bottom)
 
         val bgRes = when (style) {
-            WidgetStyle.DEMO_5 -> R.drawable.widget_bg_contrast
+            WidgetStyle.DEMO_3, WidgetStyle.DEMO_5 -> R.drawable.widget_bg_amoled
             WidgetStyle.DEMO_6 -> R.drawable.widget_bg_glass
+            WidgetStyle.DEMO_7, WidgetStyle.DEMO_9 -> R.drawable.widget_bg_kashi
             WidgetStyle.DEMO_10 -> R.drawable.widget_bg_paper
+            WidgetStyle.DEMO_11 -> R.drawable.widget_bg_celestial
             else -> R.drawable.widget_bg_teal
         }
         box.setBackgroundResource(bgRes)
 
         val softColor = when (style) {
-            WidgetStyle.DEMO_5 -> getColor(R.color.widget_hc_ink)
+            WidgetStyle.DEMO_3, WidgetStyle.DEMO_5 -> getColor(R.color.widget_hc_ink)
             WidgetStyle.DEMO_10 -> getColor(R.color.widget_paper_soft)
             else -> getColor(R.color.widget_ink_soft)
         }
         val accentColor = when (style) {
-            WidgetStyle.DEMO_5 -> getColor(R.color.widget_hc_accent)
+            WidgetStyle.DEMO_3, WidgetStyle.DEMO_5 -> getColor(R.color.widget_amoled_accent)
+            WidgetStyle.DEMO_7, WidgetStyle.DEMO_9 -> getColor(R.color.widget_kashi_accent)
             WidgetStyle.DEMO_10 -> getColor(R.color.widget_paper_accent)
+            WidgetStyle.DEMO_11 -> getColor(R.color.widget_celestial_accent)
             else -> getColor(R.color.widget_accent)
         }
         topLine.setBackgroundColor(softColor)
@@ -118,16 +242,15 @@ class WidgetPickerActivity : LocalizedActivity() {
         accentLine.setBackgroundColor(accentColor)
 
         val lp = box.layoutParams
-        lp.width = dp(when (style.provider) {
-            WidgetProvider.SQUARE -> 36
-            else -> 52
-        })
-        box.minimumHeight = dp(when (style.provider) {
-            WidgetProvider.SLIM -> 20
-            WidgetProvider.SQUARE -> 36
-            WidgetProvider.FULL -> 44
-            WidgetProvider.STANDARD -> 34
-        })
+        lp.width = dp(if (style.provider == WidgetProvider.SQUARE) 36 else 52)
+        box.minimumHeight = dp(
+            when (style.provider) {
+                WidgetProvider.SLIM -> 20
+                WidgetProvider.SQUARE -> 36
+                WidgetProvider.FULL -> 44
+                WidgetProvider.STANDARD -> 34
+            }
+        )
         box.layoutParams = lp
         bottomLine.visibility = if (style.provider == WidgetProvider.SLIM) View.GONE else View.VISIBLE
     }
@@ -146,6 +269,17 @@ class WidgetPickerActivity : LocalizedActivity() {
                     .setOnClickListener { applyPending() }
             }
 
+        renderPreviewIntoPanel(style)
+
+        val title = getString(R.string.widget_preview_title) + " · " + getString(labelRes(style))
+        panel.findViewById<TextView>(R.id.preview_title).text = title
+        panel.post {
+            (container.parent as? ScrollView)?.smoothScrollTo(0, panel.top)
+        }
+    }
+
+    private fun renderPreviewIntoPanel(style: WidgetStyle) {
+        val panel = previewPanel ?: return
         val host = panel.findViewById<ViewGroup>(R.id.preview_host)
         val rendered = runCatching { WidgetRenderer.render(this, style) }.getOrElse { failure ->
             Log.w(TAG, "could not render the preview for ${style.key}", failure)
@@ -158,7 +292,6 @@ class WidgetPickerActivity : LocalizedActivity() {
                 null
             }
             if (applied != null) {
-                // Keep square (2x2) truly 1:1 instead of stretching it to full width.
                 val widthPx = if (style.provider == WidgetProvider.SQUARE) {
                     previewHeightPx(WidgetProvider.SQUARE)
                 } else {
@@ -171,12 +304,6 @@ class WidgetPickerActivity : LocalizedActivity() {
                 )
                 host.addView(applied, params)
             }
-        }
-
-        val title = getString(R.string.widget_preview_title) + " · " + getString(labelRes(style))
-        panel.findViewById<TextView>(R.id.preview_title).text = title
-        panel.post {
-            (container.parent as? ScrollView)?.smoothScrollTo(0, panel.top)
         }
     }
 
@@ -234,10 +361,10 @@ class WidgetPickerActivity : LocalizedActivity() {
 
     private fun previewHeightPx(provider: WidgetProvider): Int {
         val dpVal = when (provider) {
-            WidgetProvider.STANDARD -> 144
-            WidgetProvider.SLIM -> 60
-            WidgetProvider.SQUARE -> 148
-            WidgetProvider.FULL -> 216
+            WidgetProvider.STANDARD -> 170
+            WidgetProvider.SLIM -> 64
+            WidgetProvider.SQUARE -> 156
+            WidgetProvider.FULL -> 276
         }
         return dp(dpVal)
     }

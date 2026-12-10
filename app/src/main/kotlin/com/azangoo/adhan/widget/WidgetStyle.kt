@@ -8,6 +8,19 @@ enum class WidgetProvider(val prefKey: String) {
     FULL("full")
 }
 
+/** Four selectable visual UX models for the Zikr tap counter. */
+enum class ZikrCounterStyle(val prefKey: String) {
+    SMART_PILL("smart_pill"),
+    CIRCLE("circle"),
+    THUMB_PAD("thumb_pad"),
+    EXPLICIT_BAR("explicit_bar");
+
+    companion object {
+        fun fromKey(key: String?): ZikrCounterStyle =
+            entries.firstOrNull { it.prefKey == key } ?: SMART_PILL
+    }
+}
+
 /**
  * One visual style per layout. Deliberately free of `R` and of every provider class so this file
  * compiles before any layout or receiver exists.

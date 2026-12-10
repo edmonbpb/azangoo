@@ -1,71 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Slim bar (d03). Compact 4x1 vertical padding so button and text never clip at 40dp minHeight. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp"
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp"
     android:gravity="center_vertical"
-    android:background="@drawable/widget_bg_teal">
+    android:background="@drawable/widget_bg_amoled">
+
+    <TextClock
+        android:id="@+id/widget_clock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/vazir"
+        android:format12Hour="hh:mm"
+        android:format24Hour="HH:mm"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/widget_amoled_accent" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:orientation="vertical">
 
         <TextView
-            android:id="@+id/widget_prayer"
+            android:id="@+id/widget_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/vazir"
             android:maxLines="1"
             android:ellipsize="end"
+            android:textSize="10.5sp"
             android:textStyle="bold"
-            android:textSize="14sp"
-            android:textColor="@color/widget_ink"
-            android:text="@string/none" />
+            android:textColor="@color/widget_hc_ink" />
 
         <TextView
             android:id="@+id/widget_caption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/vazir"
             android:maxLines="1"
             android:ellipsize="end"
-            android:textSize="10sp"
-            android:textColor="@color/widget_ink_soft"
-            android:text="@string/not_set" />
+            android:textSize="9.5sp"
+            android:textColor="@color/widget_ink_soft" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_time"
+    <LinearLayout
+        android:id="@+id/widget_prayer_box"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textStyle="bold"
-        android:textSize="20sp"
-        android:textColor="@color/widget_accent" />
+        android:layout_marginStart="6dp"
+        android:orientation="vertical"
+        android:gravity="end">
+        <TextView
+            android:id="@+id/widget_prayer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/vazir"
+            android:textSize="10sp"
+            android:textColor="@color/widget_ink_soft" />
+        <TextView
+            android:id="@+id/widget_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/vazir"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="@color/widget_hc_accent" />
+    </LinearLayout>
 
     <Button
-        android:id="@+id/button_qibla"
+        android:id="@+id/button_zikr_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="6dp"
         android:minWidth="0dp"
-        android:minHeight="32dp"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:background="@drawable/widget_chip"
+        android:minHeight="28dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:fontFamily="@font/vazir"
+        android:background="@drawable/widget_counter_pill"
         android:textAllCaps="false"
-        android:textSize="11sp"
-        android:textColor="@color/widget_ink"
-        android:text="@string/widget_qibla" />
+        android:textSize="9.5sp"
+        android:textStyle="bold"
+        android:textColor="@color/widget_hc_ink" />
 </LinearLayout>

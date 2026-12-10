@@ -1,155 +1,240 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Calendar (d07). Fixed-minWidth calendar tile with tinted weekday header band, city + hijri
-     context line, next prayer with tomorrow badge, and following prayer. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
-    android:padding="12dp"
-    android:gravity="center_vertical"
-    android:background="@drawable/widget_bg_teal">
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:background="@drawable/widget_bg_kashi">
 
-    <!-- Calendar badge: tinted weekday header, big day number, month-year. -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minWidth="80dp"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:background="@drawable/widget_cell_next">
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/widget_weekday"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:background="@drawable/widget_calendar_head"
-            android:gravity="center"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:textColor="@color/widget_accent"
-            android:text="@string/weekday_1" />
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/widget_day_number"
+            <TextView
+                android:id="@+id/widget_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/vazir"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/widget_ink" />
+
+            <TextView
+                android:id="@+id/widget_subdates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/vazir"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="9.5sp"
+                android:textColor="@color/widget_ink_soft" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:gravity="center"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textStyle="bold"
-            android:textSize="25sp"
-            android:textColor="@color/widget_ink" />
+            android:layout_marginStart="8dp"
+            android:orientation="vertical"
+            android:gravity="end">
 
-        <TextView
-            android:id="@+id/widget_month_year"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="6dp"
-            android:gravity="center"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="10sp"
-            android:textColor="@color/widget_ink_soft"
-            android:text="@string/app_name" />
+            <TextClock
+                android:id="@+id/widget_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/vazir"
+                android:format12Hour="hh:mm"
+                android:format24Hour="HH:mm"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="@color/widget_kashi_accent" />
+
+            <TextView
+                android:id="@+id/widget_city"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/vazir"
+                android:maxLines="1"
+                android:textSize="9sp"
+                android:textColor="@color/widget_ink_soft" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- End column: city + Hijri, prayer + tomorrow pill beside time, following prayer. -->
     <LinearLayout
-        android:layout_width="0dp"
-        android:layout_weight="1"
+        android:id="@+id/widget_week_strip"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:orientation="vertical">
+        android:layout_marginTop="5dp"
+        android:orientation="horizontal">
+        <LinearLayout android:id="@+id/week_day_0_box" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginEnd="2dp" android:background="@drawable/widget_cell">
+            <TextView android:id="@+id/week_day_0_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="8.5sp" android:textColor="@color/widget_ink_soft" />
+            <TextView android:id="@+id/week_day_0_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="10sp" android:textStyle="bold" android:textColor="@color/widget_ink" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/week_day_1_box" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginEnd="2dp" android:background="@drawable/widget_cell">
+            <TextView android:id="@+id/week_day_1_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="8.5sp" android:textColor="@color/widget_ink_soft" />
+            <TextView android:id="@+id/week_day_1_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="10sp" android:textStyle="bold" android:textColor="@color/widget_ink" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/week_day_2_box" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginEnd="2dp" android:background="@drawable/widget_cell">
+            <TextView android:id="@+id/week_day_2_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="8.5sp" android:textColor="@color/widget_ink_soft" />
+            <TextView android:id="@+id/week_day_2_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="10sp" android:textStyle="bold" android:textColor="@color/widget_ink" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/week_day_3_box" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginEnd="2dp" android:background="@drawable/widget_cell">
+            <TextView android:id="@+id/week_day_3_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="8.5sp" android:textColor="@color/widget_ink_soft" />
+            <TextView android:id="@+id/week_day_3_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="10sp" android:textStyle="bold" android:textColor="@color/widget_ink" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/week_day_4_box" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginEnd="2dp" android:background="@drawable/widget_cell">
+            <TextView android:id="@+id/week_day_4_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="8.5sp" android:textColor="@color/widget_ink_soft" />
+            <TextView android:id="@+id/week_day_4_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="10sp" android:textStyle="bold" android:textColor="@color/widget_ink" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/week_day_5_box" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginEnd="2dp" android:background="@drawable/widget_cell">
+            <TextView android:id="@+id/week_day_5_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="8.5sp" android:textColor="@color/widget_ink_soft" />
+            <TextView android:id="@+id/week_day_5_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="10sp" android:textStyle="bold" android:textColor="@color/widget_ink" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/week_day_6_box" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/widget_cell">
+            <TextView android:id="@+id/week_day_6_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="8.5sp" android:textColor="@color/widget_ink_soft" />
+            <TextView android:id="@+id/week_day_6_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:textSize="10sp" android:textStyle="bold" android:textColor="@color/widget_ink" />
+        </LinearLayout>
+    </LinearLayout>
 
-        <TextView
-            android:id="@+id/widget_city"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="11sp"
-            android:textColor="@color/widget_ink_soft"
-            android:text="@string/app_name" />
-
-        <TextView
-            android:id="@+id/widget_hijri"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="11sp"
-            android:textColor="@color/widget_ink_soft" />
+    <LinearLayout
+        android:id="@+id/widget_zikr_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:orientation="vertical"
+        android:background="@drawable/widget_pill_soft">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/widget_zikr_day"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/vazir"
+                    android:maxLines="1"
+                    android:textSize="8.5sp"
+                    android:textColor="@color/widget_ink_soft" />
+                <TextView
+                    android:id="@+id/widget_zikr_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/vazir"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/widget_ink" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/button_zikr_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:minWidth="0dp"
+                android:minHeight="28dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:fontFamily="@font/vazir"
+                android:background="@drawable/widget_counter_pill"
+                android:textAllCaps="false"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="@color/widget_ink" />
+
+            <Button
+                android:id="@+id/button_zikr_reset"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:minWidth="0dp"
+                android:minHeight="28dp"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:fontFamily="@font/vazir"
+                android:background="@drawable/widget_chip"
+                android:textAllCaps="false"
+                android:textSize="10sp"
+                android:textColor="@color/widget_ink_soft"
+                android:text="↺" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/zikr_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:layout_marginTop="4dp"
+            android:max="100"
+            android:progressDrawable="@drawable/widget_progress"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/widget_nearest"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/vazir"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="9.5sp"
+            android:textColor="@color/widget_kashi_accent" />
+
+        <LinearLayout
+            android:id="@+id/widget_prayer_box"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
             <TextView
                 android:id="@+id/widget_prayer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:ellipsize="end"
+                android:fontFamily="@font/vazir"
+                android:textSize="10.5sp"
                 android:textStyle="bold"
-                android:textSize="16sp"
-                android:textColor="@color/widget_ink"
-                android:text="@string/none" />
-
-            <TextView
-                android:id="@+id/widget_next_day"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:paddingStart="5dp"
-                android:paddingEnd="5dp"
-                android:background="@drawable/widget_tomorrow_pill"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:textColor="@color/widget_accent"
-                android:text="@string/next_day_tomorrow"
-                android:visibility="gone" />
-
+                android:textColor="@color/widget_ink" />
             <TextView
                 android:id="@+id/widget_time"
-                android:layout_width="0dp"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:gravity="end"
-                android:maxLines="1"
-                android:ellipsize="end"
+                android:layout_marginStart="4dp"
+                android:fontFamily="@font/vazir"
+                android:textSize="11.5sp"
                 android:textStyle="bold"
-                android:textSize="20sp"
-                android:textColor="@color/widget_accent" />
+                android:textColor="@color/widget_kashi_accent" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/widget_following"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="10sp"
-            android:textColor="@color/widget_ink_soft"
-            android:text="@string/app_name" />
     </LinearLayout>
 </LinearLayout>

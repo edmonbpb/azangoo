@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اذان‌گو — گالری ویجت‌های موبایل و شخصی‌سازی زنده</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Lalezar&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --w-font: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+      --w-scale: 1;
+      --w-accent: #C8A24A;
+      --w-custom-ink: ;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+      background: #E5E1D5;
+      color: #15242A;
+      padding: 28px 16px 48px;
+      line-height: 1.55;
+    }
+
+    .page {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* =========================================
+       LIVE CUSTOMIZER TOOLBAR
+       ========================================= */
+    .customizer {
+      background: #FFFFFF;
+      border: 1px solid #D8D3C6;
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: 0 10px 28px rgba(15, 35, 32, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cust-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cust-header h1 { font-size: 20px; font-weight: 700; }
+    .cust-header p { font-size: 12px; color: #5E6E72; }
+
+    .btn-reset {
+      background: #F5F2EA;
+      border: 1px solid #D8D3C6;
+      color: #15242A;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #E7F2F0; border-color: #0E6E63; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .ctrl-group label {
+      font-weight: 600;
+      color: #41535A;
+    }
+
+    .ctrl-group select,
+    .ctrl-group input[type="text"] {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #CFD8D6;
+      background: #FAF9F6;
+      color: #15242A;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FAF9F6;
+      border: 1px solid #CFD8D6;
+      border-radius: 10px;
+      padding: 4px 10px;
+      height: 36px;
+    }
+
+    .color-row input[type="color"] {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+    }
+
+    .range-row input[type="range"] { flex: 1; accent-color: #0E6E63; }
+
+    .toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 8px;
+      border-top: 1px solid #EFECE3;
+      font-size: 12px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      background: #F5F2EA;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .toggle-chip input { accent-color: #0E6E63; cursor: pointer; }
+
+    /* =========================================
+       MOBILE WIDGETS GALLERY
+       ========================================= */
+    .widgets-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .widget-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .widget-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #41535A;
+      padding-right: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Base Mobile Widget (4x2 style) */
+    .m-widget {
+      font-family: var(--w-font);
+      border-radius: 28px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 32px rgba(8, 28, 25, 0.16);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease;
+    }
+
+    .m-widget:hover { transform: translateY(-2px); }
+
+    .mw-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .mw-date-main {
+      font-size: calc(13px * var(--w-scale));
+      font-weight: 700;
+    }
+
+    .mw-date-sub {
+      font-size: calc(11px * var(--w-scale));
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .mw-clock {
+      font-size: calc(25px * var(--w-scale));
+      font-weight: 700;
+      direction: ltr;
+      line-height: 1.05;
+      letter-spacing: 0.3px;
+    }
+
+    .mw-city {
+      font-size: calc(10px * var(--w-scale));
+      opacity: 0.8;
+      text-align: left;
+      margin-top: 2px;
+    }
+
+    .mw-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .mw-day {
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 11px;
+      padding: 6px 2px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      font-size: calc(10px * var(--w-scale));
+      transition: all 0.15s ease;
+    }
+
+    .mw-day strong { font-size: calc(12px * var(--w-scale)); }
+
+    .mw-box {
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: calc(11.5px * var(--w-scale));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mw-occ {
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: calc(11.5px * var(--w-scale));
+      line-height: 1.5;
+    }
+
+    .mw-badge {
+      font-size: calc(11px * var(--w-scale));
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Custom text color override when user picks a color */
+    body.custom-ink .m-widget,
+    body.custom-ink .m-widget .mw-day:not(.selected) {
+      color: var(--w-custom-ink) !important;
+    }
+
+    /* THEME 1: Teal Classic */
+    .t-teal {
+      background: linear-gradient(155deg, #102A27 0%, #084A43 100%);
+      color: #FFFFFF;
+    }
+    .t-teal .mw-day { background: rgba(255, 255, 255, 0.11); color: #E2F1EE; }
+    .t-teal .mw-day.selected { background: var(--w-accent); color: #15242A; font-weight: 700; }
+    .t-teal .mw-occ { background: rgba(255, 255, 255, 0.10); }
+    .t-teal .mw-box { background: rgba(200, 162, 74, 0.22); border: 1px solid rgba(200, 162, 74, 0.45); }
+    .t-teal .mw-badge { background: var(--w-accent); color: #15242A; }
+
+    /* THEME 2: Glass Light */
+    .t-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(231, 242, 240, 0.90) 100%);
+      color: #15242A;
+      border: 1px solid rgba(14, 110, 99, 0.18);
+    }
+    .t-glass .mw-clock { color: #0E6E63; }
+    .t-glass .mw-day { background: rgba(14, 110, 99, 0.08); color: #15242A; }
+    .t-glass .mw-day.selected { background: #0E6E63; color: #FFFFFF; }
+    .t-glass .mw-occ { background: #FFFFFF; border: 1px solid #DCE4E2; }
+    .t-glass .mw-box { background: #E7F2F0; border: 1px solid #C2DFDA; }
+    .t-glass .mw-badge { background: #0E6E63; color: #FFFFFF; }
+
+    /* THEME 3: AMOLED Night */
+    .t-amoled {
+      background: #0B100F;
+      color: #E8E6DE;
+      border: 1px solid #223230;
+    }
+    .t-amoled .mw-clock { color: #5EEAD4; }
+    .t-amoled .mw-day { background: #16201E; color: #BFD0CC; }
+    .t-amoled .mw-day.selected { background: #5EEAD4; color: #0B100F; font-weight: 700; }
+    .t-amoled .mw-occ { background: #141D1B; border: 1px solid #223230; }
+    .t-amoled .mw-box { background: #162421; border: 1px solid rgba(200, 162, 74, 0.4); }
+    .t-amoled .mw-badge { background: var(--w-accent); color: #0B100F; }
+
+    /* THEME 4: Warm Paper */
+    .t-paper {
+      background: #FAF7F0;
+      color: #15242A;
+      border: 1.5px solid #D9D2C5;
+    }
+    .t-paper .mw-clock { color: #084A43; }
+    .t-paper .mw-day { background: #EFECE3; color: #3D4B4E; }
+    .t-paper .mw-day.selected { background: #15242A; color: #FAF7F0; }
+    .t-paper .mw-occ { background: #FFFFFF; border: 1px solid #E5DFD3; }
+    .t-paper .mw-box { background: #F0EAE0; border: 1px solid #D9CEBA; }
+    .t-paper .mw-badge { background: #15242A; color: #FAF7F0; }
+
+    /* THEME 5: Kashi Turquoise */
+    .t-kashi {
+      background: linear-gradient(155deg, #0B5D5A 0%, #0A3A4A 100%);
+      color: #F4EFE2;
+    }
+    .t-kashi .mw-day { background: rgba(244, 239, 226, 0.12); color: #F4EFE2; }
+    .t-kashi .mw-day.selected { background: #E8A33D; color: #17211F; font-weight: 700; }
+    .t-kashi .mw-occ { background: rgba(10, 58, 74, 0.55); border: 1px solid rgba(244, 239, 226, 0.16); }
+    .t-kashi .mw-box { background: rgba(232, 163, 61, 0.20); border: 1px solid rgba(232, 163, 61, 0.48); }
+    .t-kashi .mw-badge { background: #E8A33D; color: #17211F; }
+
+    /* THEME 6: Indigo Celestial */
+    .t-celestial {
+      background: linear-gradient(155deg, #2E2A72 0%, #16143D 100%);
+      color: #F2F3FF;
+    }
+    .t-celestial .mw-clock { color: #A79BFF; }
+    .t-celestial .mw-day { background: rgba(255, 255, 255, 0.10); color: #E2E4FA; }
+    .t-celestial .mw-day.selected { background: #A79BFF; color: #16143D; font-weight: 700; }
+    .t-celestial .mw-occ { background: rgba(255, 255, 255, 0.08); }
+    .t-celestial .mw-box { background: rgba(167, 155, 255, 0.18); border: 1px solid rgba(167, 155, 255, 0.40); }
+    .t-celestial .mw-badge { background: #A79BFF; color: #16143D; }
+
+    .hidden { display: none !important; }
+
+    /* =========================================
+       FEATURED SPIRITUAL MOBILE WIDGET DEMO
+       ========================================= */
+    .featured-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .zikr-bar {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .t-paper .zikr-bar,
+    .t-glass .zikr-bar {
+      background: #FFFFFF;
+      border: 1px solid #DCE4E2;
+    }
+
+    .zikr-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .zikr-day-lbl {
+      font-size: calc(10px * var(--w-scale));
+      opacity: 0.8;
+      font-weight: 600;
+    }
+
+    .zikr-arabic {
+      font-size: calc(12.5px * var(--w-scale));
+      font-weight: 700;
+    }
+
+    .tasbih-btn {
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', 'Vazirmatn', sans-serif;
+      font-size: calc(12px * var(--w-scale));
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--w-accent);
+      color: #15242A;
+      white-space: nowrap;
+      transition: transform 0.1s ease;
+    }
+
+    .tasbih-btn:active { transform: scale(0.94); }
+
+    .ayah-box {
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: calc(11.5px * var(--w-scale));
+      line-height: 1.6;
+      border-right: 3px solid var(--w-accent);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .t-paper .ayah-box,
+    .t-glass .ayah-box {
+      background: #F5F2EA;
+    }
+
+    .meta-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-info-pill {
+      font-size: calc(10.5px * var(--w-scale));
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-weight: 500;
+    }
+
+    .t-paper .mini-info-pill,
+    .t-glass .mini-info-pill {
+      background: #E7F2F0;
+      color: #084A43;
+    }
+
+    /* Prayer Turn Ta'qibat Widget */
+    .prayer-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .prayer-tab {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+      font-family: inherit;
+      font-size: calc(11px * var(--w-scale));
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .prayer-tab.active {
+      background: var(--w-accent);
+      color: #15242A !important;
+      border-color: var(--w-accent);
+    }
+
+    .taqib-card {
+      background: rgba(255, 255, 255, 0.10);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .taqib-arabic {
+      font-size: calc(13.5px * var(--w-scale));
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .taqib-fa {
+      font-size: calc(11px * var(--w-scale));
+      opacity: 0.86;
+      line-height: 1.5;
+    }
+
+    .taqib-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reset-mini {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: calc(11px * var(--w-scale));
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* =========================================
+       UX AFFORDANCE DEMOS (Zikr Counter Styles)
+       ========================================= */
+    .ux-showcase {
+      background: #FFFFFF;
+      border: 1px solid #D8D3C6;
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: 0 10px 28px rgba(15, 35, 32, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ux-head h2 { font-size: 17px; font-weight: 700; color: #15242A; }
+    .ux-head p { font-size: 12px; color: #5E6E72; margin-top: 2px; }
+
+    .ux-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .ux-card {
+      font-family: var(--w-font);
+      border-radius: 22px;
+      padding: 16px;
+      background: linear-gradient(155deg, #102A27 0%, #084A43 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 22px rgba(8, 74, 67, 0.14);
+    }
+
+    .ux-card.light {
+      background: #FAF7F0;
+      color: #15242A;
+      border: 1.5px solid #D9D2C5;
+    }
+
+    .ux-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Model 1: Circular Ring Button */
+    .ux1-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ux1-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: inherit;
+      color: #15242A;
+      background: conic-gradient(var(--w-accent) var(--pct, 0%), rgba(255,255,255,0.22) 0);
+      padding: 4px;
+      transition: transform 0.1s ease;
+    }
+
+    .ux1-circle:active { transform: scale(0.93); }
+
+    .ux1-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .ux1-plus { font-size: 13px; font-weight: 800; color: #0E6E63; }
+    .ux1-num { font-size: 10px; font-weight: 700; color: #5E6E72; }
+
+    /* Model 2: Smart First-Tap Pill */
+    .ux2-pill {
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: inherit;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: calc(12px * var(--w-scale));
+      font-weight: 700;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      transition: transform 0.1s ease;
+    }
+
+    .ux2-pill:active { transform: scale(0.94); }
+    .ux2-pill .ux2-fill {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--w-accent);
+      opacity: 0.32;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .ux2-pill > span { position: relative; z-index: 1; }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 162, 74, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(200, 162, 74, 0); }
+    }
+    .ux2-pill.hint-pulse {
+      border-color: var(--w-accent);
+      animation: softPulse 2s infinite;
+    }
+
+    /* Model 3: Split Thumb Tap Zone */
+    .ux3-split {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .ux3-zikr-box {
+      background: #FFFFFF;
+      border: 1px solid #E5DFD3;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .ux3-tap-zone {
+      border: 1.5px solid #0E6E63;
+      background: #E7F2F0;
+      color: #084A43;
+      border-radius: 14px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 #0E6E63;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .ux3-tap-zone:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0E6E63;
+    }
+
+    /* Model 4: Explicit + Button + Progress Bar */
+    .ux4-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .ux4-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ux4-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--w-accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .ux4-plus-btn {
+      border: none;
+      background: var(--w-accent);
+      color: #15242A;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .ux4-plus-btn:active { transform: scale(0.94); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Live Customizer -->
+    <section class="customizer" aria-label="تنظیمات شخصی‌سازی ویجت‌ها">
+      <div class="cust-header">
+        <div>
+          <h1>اذان‌گو — گالری ویجت‌های موبایل با شخصی‌سازی زنده</h1>
+          <p>فونت، اندازه، رنگ، نام شهر و بخش‌های نمایش‌داده‌شده را تغییر دهید و هم‌زمان روی هر ۶ دموی ویجت موبایل ببینید.</p>
+        </div>
+        <button class="btn-reset" id="resetBtn" type="button">بازنشانی تنظیمات</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-group">
+          <label for="fontSelect">نوع فونت</label>
+          <select id="fontSelect">
+            <option value="'Vazirmatn', 'Inter', Tahoma, sans-serif">وزیرمتن (Vazirmatn)</option>
+            <option value="Tahoma, sans-serif">تاهوما (Tahoma)</option>
+            <option value="'Lalezar', 'Vazirmatn', sans-serif">لاله‌زار (Lalezar)</option>
+            <option value="system-ui, -apple-system, sans-serif">فونت پیش‌فرض سیستم</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="sizeRange">اندازه فونت (<span id="sizeVal">100%</span>)</label>
+          <div class="range-row">
+            <input type="range" id="sizeRange" min="0.85" max="1.25" step="0.05" value="1" />
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="inkColor">رنگ فونت (اختیاری)</label>
+          <div class="color-row">
+            <input type="color" id="inkColor" value="#FFFFFF" />
+            <span id="inkLabel" style="font-size:11px;color:#5E6E72;">پیش‌فرض هر تم</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="accentColor">رنگ تاکید (Accent)</label>
+          <div class="color-row">
+            <input type="color" id="accentColor" value="#C8A24A" />
+            <span id="accentLabel" style="font-size:11px;color:#5E6E72;">#C8A24A</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="cityInput">نام شهر</label>
+          <input type="text" id="cityInput" value="تهران" placeholder="مثلاً تهران یا مشهد" />
+        </div>
+      </div>
+
+      <div class="toggles-row">
+        <label class="toggle-chip"><input type="checkbox" id="showClock" checked /> نمایش ساعت</label>
+        <label class="toggle-chip"><input type="checkbox" id="showSubDates" checked /> نمایش تاریخ قمری و میلادی</label>
+        <label class="toggle-chip"><input type="checkbox" id="showOccasions" checked /> نمایش مناسبت شمسی و قمری</label>
+        <label class="toggle-chip"><input type="checkbox" id="showNearest" checked /> نمایش نزدیک‌ترین مناسبت مذهبی</label>
+        <label class="toggle-chip"><input type="checkbox" id="showNextPrayer" checked /> نمایش نوبت نماز بعدی</label>
+        <label class="toggle-chip"><input type="checkbox" id="showZikr" checked /> ذکر روز + تسبیح‌شمار</label>
+        <label class="toggle-chip"><input type="checkbox" id="showAyah" checked /> آیه/حدیث روز</label>
+      </div>
+    </section>
+
+    <!-- UX Affordance Visual Demos for Zikr Counting -->
+    <section class="ux-showcase" aria-label="نمونه‌های بصری دکمه شمارش ذکر">
+      <div class="ux-head">
+        <h2>۴ نمونه بصری واضح و راحت برای «شمارنده لمسی ذکر روز»</h2>
+        <p>روی هرکدام از دکمه‌های زیر کلیک کنید تا ببینید کدام مدل برای کاربرِ ویجت موبایل قابل فهم‌تر و راحت‌تر است.</p>
+      </div>
+
+      <div class="ux-grid">
+        <!-- Model 1: Circular Progress Ring +1 -->
+        <div class="ux-card">
+          <div class="ux-badge"><span>مدل ۱ — دایره برجسته با نوار پیشرفت</span><span>تسبیح‌شمار حلقه‌ای</span></div>
+          <div class="ux1-row">
+            <div class="zikr-text-wrap">
+              <span class="zikr-day-lbl" data-zikr-day>ذکر روز</span>
+              <span class="zikr-arabic" data-zikr-text>--</span>
+              <span style="font-size:10.5px;opacity:0.78;">برای شمارش، دایره را لمس کنید</span>
+            </div>
+            <button class="ux1-circle" id="ux1Btn" type="button" aria-label="افزودن یک ذکر">
+              <div class="ux1-inner">
+                <span class="ux1-plus">+۱</span>
+                <span class="ux1-num" id="ux1Num">۰/۱۰۰</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Model 2: Smart First-Tap Hint Pill -->
+        <div class="ux-card">
+          <div class="ux-badge"><span>مدل ۲ — راهنمای هوشمند قبل از اولین لمس</span><span>ناپدید شدن راهنما پس از شروع</span></div>
+          <div class="ux1-row">
+            <div class="zikr-text-wrap">
+              <span class="zikr-day-lbl" data-zikr-day>ذکر روز</span>
+              <span class="zikr-arabic" data-zikr-text>--</span>
+            </div>
+            <button class="ux2-pill hint-pulse" id="ux2Btn" type="button">
+              <span class="ux2-fill" id="ux2Fill"></span>
+              <span id="ux2Text">👆 بشمار + | ۰</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Model 3: Split Large Thumb Tap Zone -->
+        <div class="ux-card light">
+          <div class="ux-badge"><span>مدل ۳ — پد لمسی بزرگ برای شست دست</span><span>فشار سه‌بعدی (Tactile)</span></div>
+          <div class="ux3-split">
+            <div class="ux3-zikr-box">
+              <span class="zikr-day-lbl" data-zikr-day>ذکر روز</span>
+              <span class="zikr-arabic" data-zikr-text>--</span>
+            </div>
+            <button class="ux3-tap-zone" id="ux3Btn" type="button">
+              <span style="font-size:12px;font-weight:800;">+ لمس شمارش</span>
+              <span style="font-size:13px;font-weight:700;" id="ux3Num">۰ / ۱۰۰</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Model 4: Explicit + Button + Progress Bar -->
+        <div class="ux-card">
+          <div class="ux-badge"><span>مدل ۴ — دکمه صریح «+» به همراه نوار پیشرفت</span><span>ساده‌ترین برای همه سنین</span></div>
+          <div class="zikr-text-wrap">
+            <span class="zikr-day-lbl" data-zikr-day>ذکر روز</span>
+            <span class="zikr-arabic" data-zikr-text>--</span>
+          </div>
+          <div class="ux4-controls">
+            <button class="ux4-plus-btn" id="ux4Btn" type="button">+ شمارش</button>
+            <div class="ux4-track"><div class="ux4-fill" id="ux4Fill"></div></div>
+            <span style="font-size:12px;font-weight:700;min-width:52px;text-align:left;" id="ux4Num">۰ / ۱۰۰</span>
+            <button class="reset-mini" id="ux4Reset" type="button" title="صفر کردن">↺</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Spiritual & Daily Micro-Features Demos -->
+    <section class="featured-section" aria-label="دموی ویژه امکانات معنوی و روزانه">
+      <div class="widget-wrap">
+        <div class="widget-label"><span>دموی ویژه ۱ — ویجت جامع معنوی (سبزآبی)</span><span>4×3 موبایل</span></div>
+        <article class="m-widget t-teal" id="spiritualWidget1">
+          <div class="mw-top">
+            <div>
+              <div class="mw-date-main" data-shamsi>--</div>
+              <div class="mw-date-sub" data-subdates>--</div>
+            </div>
+            <div>
+              <div class="mw-clock" data-clock>--:--</div>
+              <div class="mw-city" data-city>تهران</div>
+            </div>
+          </div>
+
+          <div class="mw-week" data-week></div>
+
+          <!-- Daily Zikr + Tap Counter -->
+          <div class="zikr-bar" data-zikr-wrap>
+            <div class="zikr-text-wrap">
+              <span class="zikr-day-lbl" data-zikr-day>ذکر روز</span>
+              <span class="zikr-arabic" data-zikr-text>--</span>
+            </div>
+            <button class="tasbih-btn" type="button" data-tasbih-btn title="برای شمارش لمس کنید">۰ / ۱۰۰</button>
+          </div>
+
+          <!-- Ayah / Hadith of the Day -->
+          <div class="ayah-box" data-ayah-wrap>
+            <div data-ayah-text>--</div>
+          </div>
+
+          <!-- Moon / Fasting / Midnight / Solar Delta -->
+          <div class="meta-pills-row">
+            <span class="mini-info-pill" data-moon-pill>🌙 --</span>
+            <span class="mini-info-pill">🕛 نیمه‌شب شرعی: ۲۳:۱۶</span>
+            <span class="mini-info-pill">☀️ طول روز: ۹ ساعت و ۵۰ دقیقه</span>
+          </div>
+
+          <!-- Prayer-time Dua -->
+          <div class="mw-occ" data-occasions>--</div>
+        </article>
+      </div>
+
+      <div class="widget-wrap">
+        <div class="widget-label"><span>دموی ویژه ۲ — ویجت جامع معنوی (کاغذی روشن)</span><span>4×3 موبایل</span></div>
+        <article class="m-widget t-paper" id="spiritualWidget2">
+          <div class="mw-top">
+            <div>
+              <div class="mw-date-main" data-shamsi>--</div>
+              <div class="mw-date-sub" data-subdates>--</div>
+            </div>
+            <div>
+              <div class="mw-clock" data-clock>--:--</div>
+              <div class="mw-city" data-city>تهران</div>
+            </div>
+          </div>
+
+          <div class="mw-week" data-week></div>
+
+          <div class="zikr-bar" data-zikr-wrap>
+            <div class="zikr-text-wrap">
+              <span class="zikr-day-lbl" data-zikr-day>ذکر روز</span>
+              <span class="zikr-arabic" data-zikr-text>--</span>
+            </div>
+            <button class="tasbih-btn" type="button" data-tasbih-btn title="برای شمارش لمس کنید">۰ / ۱۰۰</button>
+          </div>
+
+          <div class="ayah-box" data-ayah-wrap>
+            <div data-ayah-text>--</div>
+          </div>
+
+          <div class="meta-pills-row">
+            <span class="mini-info-pill" data-moon-pill>🌙 --</span>
+            <span class="mini-info-pill" data-dua-pill>🤲 --</span>
+          </div>
+
+          <div class="mw-box" data-nearest-box>
+            <span data-nearest-title>--</span>
+            <span class="mw-badge" data-nearest-badge>--</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Featured Demo 3: Prayer-Time Zikr & Smart Counter -->
+      <div class="widget-wrap">
+        <div class="widget-label"><span>دموی ویژه ۳ — ویجت تعقیبات و ذکر هر نوبت نماز</span><span>4×3 موبایل</span></div>
+        <article class="m-widget t-kashi" id="prayerZikrWidget">
+          <div class="mw-top">
+            <div>
+              <div class="mw-date-main" data-shamsi>--</div>
+              <div class="mw-date-sub" data-subdates>--</div>
+            </div>
+            <div>
+              <div class="mw-clock" data-clock>--:--</div>
+              <div class="mw-city" data-city>تهران</div>
+            </div>
+          </div>
+
+          <div class="prayer-tabs" id="taqibTabs"></div>
+
+          <div class="taqib-card">
+            <div style="font-size:calc(10.5px * var(--w-scale));opacity:0.85;" id="taqibMeta">--</div>
+            <div class="taqib-arabic" id="taqibArabic">--</div>
+            <div class="taqib-fa" id="taqibFa">--</div>
+          </div>
+
+          <div class="taqib-footer">
+            <button class="tasbih-btn" id="taqibCounterBtn" type="button" style="flex:1;">۰ / ۳</button>
+            <button class="reset-mini" id="taqibResetBtn" type="button">↺ صفر</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6 Mobile Widget Demos -->
+    <section class="widgets-gallery" id="gallery"></section>
+  </div>
+
+  <script>
+    const WEEKDAYS_FA = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+    const WEEKDAYS_SHORT = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+
+    const DAILY_ZIKR = [
+      'یا رَبَّ الْعالَمینَ',
+      'یا ذَاالْجَلالِ وَ الْإِکْرامِ',
+      'یا قاضِیَ الْحاجاتِ',
+      'یا أَرْحَمَ الرّاحِمینَ',
+      'یا حَیُّ یا قَیُّومُ',
+      'لا إلهَ إلّا اللهُ المَلِکُ الحَقُّ المُبینُ',
+      'اللّهُمَّ صَلِّ عَلی مُحَمَّدٍ وَ آلِ مُحَمَّدٍ'
+    ];
+
+    const DAILY_AYAHS = [
+      '«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ» — سوره رعد، آیه ۲۸',
+      '«إِنَّ مَعَ الْعُسْرِ يُسْرًا» — سوره شرح، آیه ۶',
+      '«وَتَوَكَّلْ عَلَى اللَّهِ وَكَفَىٰ بِاللَّهِ وَكِيلًا» — سوره احزاب، آیه ۳',
+      '«فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي» — سوره بقره، آیه ۱۵۲',
+      '«رَبِّ زِدْنِي عِلْمًا» — سوره طه، آیه ۱۱۴',
+      '«وَأَحْسِنُوا إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ» — سوره بقره، آیه ۱۹۵',
+      '«إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ» — سوره عنکبوت، آیه ۴۵'
+    ];
+
+    let tasbihCount = 0;
+
+    const THEMES = [
+      { id: 't-teal', title: 'دمو ۱ — سبزآبی کلاسیک', size: '4×2' },
+      { id: 't-glass', title: 'دمو ۲ — شیشه‌ای روشن', size: '4×2' },
+      { id: 't-amoled', title: 'دمو ۳ — شبانه امولد (AMOLED)', size: '4×2' },
+      { id: 't-paper', title: 'دمو ۴ — کاغذی سنتی (Paper)', size: '4×2' },
+      { id: 't-kashi', title: 'دمو ۵ — کاشی فیروزه‌ای', size: '4×2' },
+      { id: 't-celestial', title: 'دمو ۶ — آسمان شب (Celestial)', size: '4×2' },
+    ];
+
+    const SHAMSI_OCCASIONS = {
+      '1-1': 'جشن نوروز و آغاز سال نو',
+      '1-12': 'روز جمهوری اسلامی ایران',
+      '1-13': 'روز طبیعت',
+      '9-16': 'روز دانشجو',
+      '9-19': 'روز حقوق بشر و کرامت انسانی',
+      '9-20': 'روز پژوهش و فناوری',
+      '9-30': 'شب یلدا',
+      '11-22': 'پیروزی انقلاب اسلامی',
+    };
+
+    const HIJRI_OCCASIONS = [
+      { m: 1, d: 1, title: 'آغاز ماه محرم' },
+      { m: 1, d: 9, title: 'تاسوعای حسینی' },
+      { m: 1, d: 10, title: 'عاشورای حسینی' },
+      { m: 2, d: 20, title: 'اربعین حسینی' },
+      { m: 2, d: 28, title: 'رحلت پیامبر اکرم (ص)' },
+      { m: 3, d: 17, title: 'ولادت پیامبر اکرم (ص)' },
+      { m: 6, d: 3, title: 'شهادت حضرت فاطمه (س)' },
+      { m: 6, d: 20, title: 'ولادت حضرت فاطمه (س)' },
+      { m: 7, d: 1, title: 'ولادت امام باقر (ع)' },
+      { m: 7, d: 3, title: 'شهادت امام هادی (ع)' },
+      { m: 7, d: 10, title: 'ولادت امام جواد (ع)' },
+      { m: 7, d: 13, title: 'ولادت حضرت علی (ع)' },
+      { m: 7, d: 15, title: 'وفات حضرت زینب (س)' },
+      { m: 7, d: 25, title: 'شهادت امام کاظم (ع)' },
+      { m: 7, d: 27, title: 'مبعث پیامبر اکرم (ص)' },
+      { m: 8, d: 3, title: 'ولادت امام حسین (ع)' },
+      { m: 8, d: 15, title: 'نیمه شعبان' },
+      { m: 9, d: 1, title: 'آغاز ماه رمضان' },
+      { m: 9, d: 21, title: 'شهادت حضرت علی (ع)' },
+      { m: 10, d: 1, title: 'عید سعید فطر' },
+      { m: 12, d: 10, title: 'عید سعید قربان' },
+      { m: 12, d: 18, title: 'عید سعید غدیر خم' },
+    ];
+
+    function getNumericParts(date, calendar) {
+      const fmt = new Intl.DateTimeFormat(`en-u-ca-${calendar}`, { day: 'numeric', month: 'numeric', year: 'numeric' });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type === 'day' || p.type === 'month' || p.type === 'year') parts[p.type] = parseInt(p.value, 10);
+      }
+      return parts;
+    }
+
+    function findHijriOccasion(hParts) {
+      return HIJRI_OCCASIONS.find((o) => o.m === hParts.month && o.d === hParts.day) || null;
+    }
+
+    function findNearestReligious(fromDate) {
+      for (let offset = 0; offset <= 360; offset++) {
+        const d = new Date(fromDate.getTime() + offset * 86400000);
+        const occ = findHijriOccasion(getNumericParts(d, 'islamic-umalqura'));
+        if (occ) return { ...occ, daysLeft: offset };
+      }
+      return null;
+    }
+
+    const today = new Date();
+    const satOffset = (today.getDay() + 1) % 7;
+    const weekStart = new Date(today.getTime() - satOffset * 86400000);
+
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(weekStart.getTime() + i * 86400000);
+      const sp = getNumericParts(d, 'persian');
+      const hp = getNumericParts(d, 'islamic-umalqura');
+      return {
+        index: i,
+        date: d,
+        shamsiDayFa: new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric' }).format(d),
+        sOcc: SHAMSI_OCCASIONS[`${sp.month}-${sp.day}`] || null,
+        hOcc: findHijriOccasion(hp),
+      };
+    });
+
+    let selectedIdx = satOffset;
+
+    function buildGallery() {
+      const gallery = document.getElementById('gallery');
+      gallery.innerHTML = '';
+      THEMES.forEach((t) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'widget-wrap';
+        wrap.innerHTML = `
+          <div class="widget-label"><span>${t.title}</span><span>${t.size}</span></div>
+          <article class="m-widget ${t.id}">
+            <div class="mw-top">
+              <div>
+                <div class="mw-date-main" data-shamsi>--</div>
+                <div class="mw-date-sub" data-subdates>--</div>
+              </div>
+              <div data-clock-wrap>
+                <div class="mw-clock" data-clock>--:--</div>
+                <div class="mw-city" data-city>تهران</div>
+              </div>
+            </div>
+            <div class="mw-week" data-week></div>
+            <div class="mw-occ" data-occasions>--</div>
+            <div class="mw-box" data-nearest-box>
+              <span data-nearest-title>--</span>
+              <span class="mw-badge" data-nearest-badge>--</span>
+            </div>
+            <div class="mw-box" data-prayer-box style="padding:7px 12px;">
+              <span data-prayer-label>نماز بعدی: --</span>
+              <span class="mw-badge" data-prayer-rem>--</span>
+            </div>
+          </article>
+        `;
+        gallery.appendChild(wrap);
+      });
+    }
+
+    function renderData() {
+      const wd = weekDays[selectedIdx];
+      const shamsi = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(wd.date);
+      const hijri = new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(wd.date);
+      const greg = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).format(wd.date);
+
+      document.querySelectorAll('[data-shamsi]').forEach((el) => el.textContent = shamsi);
+      document.querySelectorAll('[data-subdates]').forEach((el) => el.textContent = `قمری: ${hijri} • ${greg}`);
+
+      const occParts = [
+        wd.sOcc ? `شمسی: ${wd.sOcc}` : null,
+        wd.hOcc ? `قمری: ${wd.hOcc.title}` : null,
+      ].filter(Boolean);
+      const occText = occParts.length ? occParts.join(' | ') : 'مناسبت خاصی برای این روز ثبت نشده است';
+      document.querySelectorAll('[data-occasions]').forEach((el) => el.textContent = occText);
+
+      const nearest = findNearestReligious(wd.date);
+      if (nearest) {
+        const dTxt = nearest.daysLeft === 0 ? 'امروز' : nearest.daysLeft === 1 ? '۱ روز مانده' : `${nearest.daysLeft.toLocaleString('fa-IR')} روز مانده`;
+        document.querySelectorAll('[data-nearest-title]').forEach((el) => el.textContent = `نزدیک‌ترین مناسبت: ${nearest.title}`);
+        document.querySelectorAll('[data-nearest-badge]').forEach((el) => el.textContent = dTxt);
+      }
+
+      document.querySelectorAll('[data-week]').forEach((container) => {
+        container.innerHTML = '';
+        weekDays.forEach((d) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `mw-day${d.index === selectedIdx ? ' selected' : ''}`;
+          btn.innerHTML = `<span>${WEEKDAYS_SHORT[d.index]}</span><strong>${d.shamsiDayFa}</strong>`;
+          btn.addEventListener('click', () => { selectedIdx = d.index; renderData(); });
+          container.appendChild(btn);
+        });
+      });
+
+      // Daily Zikr, Ayah, Moon/Fasting alert
+      const hp = getNumericParts(wd.date, 'islamic-umalqura');
+      document.querySelectorAll('[data-zikr-day]').forEach((el) => el.textContent = `ذکر روز ${WEEKDAYS_FA[wd.index]}`);
+      document.querySelectorAll('[data-zikr-text]').forEach((el) => el.textContent = DAILY_ZIKR[wd.index]);
+      document.querySelectorAll('[data-ayah-text]').forEach((el) => el.textContent = DAILY_AYAHS[wd.index]);
+
+      let moonText = '🌙 روز عادی ماه قمری';
+      if (hp.day >= 13 && hp.day <= 15) moonText = '🌕 ایام بیض (روزه مستحبی)';
+      else if (wd.index === 2 || wd.index === 5) moonText = '🌙 روزه مستحبی دوشنبه/پنجشنبه';
+      else if (hp.day === 1) moonText = '🌒 هلال اول ماه قمری';
+      document.querySelectorAll('[data-moon-pill]').forEach((el) => el.textContent = moonText);
+    }
+
+    function updateClockAndPrayer() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      document.querySelectorAll('[data-clock]').forEach((el) => el.textContent = timeStr);
+
+      const prayers = [
+        { name: 'صبح', time: '05:24', sec: 5 * 3600 + 24 * 60 },
+        { name: 'ظهر', time: '12:04', sec: 12 * 3600 + 4 * 60 },
+        { name: 'عصر', time: '15:18', sec: 15 * 3600 + 18 * 60 },
+        { name: 'مغرب', time: '17:42', sec: 17 * 3600 + 42 * 60 },
+        { name: 'عشا', time: '19:08', sec: 19 * 3600 + 8 * 60 },
+      ];
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const next = prayers.find((p) => p.sec > nowSec) || { name: 'صبح فردا', time: '05:24', sec: prayers[0].sec + 86400 };
+      const diff = next.sec - nowSec;
+      const rh = Math.floor(diff / 3600);
+      const rm = Math.floor((diff % 3600) / 60);
+      document.querySelectorAll('[data-prayer-label]').forEach((el) => el.textContent = `نماز بعدی: ${next.name} (${next.time})`);
+      document.querySelectorAll('[data-prayer-rem]').forEach((el) => el.textContent = `${pad(rh)}:${pad(rm)} مانده`);
+
+      const hr = now.getHours();
+      let duaTxt = '🤲 تعقیبات: استغفار و صلوات';
+      if (hr < 8) duaTxt = '🤲 ذکر صبح: اَللّهُمَّ بِکَ أَصْبَحْنا';
+      else if (hr < 15) duaTxt = '🤲 ذکر ظهر: أَسْتَغْفِرُ اللهَ رَبِّی';
+      else if (hr < 19) duaTxt = '🤲 ذکر عصر/مغرب: سُبْحانَ اللهِ وَ بِحَمْدِهِ';
+      else duaTxt = '🤲 ذکر شب: یا مُقَلِّبَ الْقُلُوبِ';
+      document.querySelectorAll('[data-dua-pill]').forEach((el) => el.textContent = duaTxt);
+    }
+
+    // Interactive Tasbih Tap Counter (synced across featured widgets)
+    document.querySelectorAll('[data-tasbih-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tasbihCount = (tasbihCount + 1) % 101;
+        const txt = `${tasbihCount.toLocaleString('fa-IR')} / ۱۰۰`;
+        document.querySelectorAll('[data-tasbih-btn]').forEach((b) => b.textContent = txt);
+      });
+    });
+
+    // Prayer-Time Ta'qibat & Smart Counter Widget
+    const PRAYER_TAQIBAT = [
+      {
+        id: 'fajr',
+        label: 'صبح',
+        target: 10,
+        meta: 'تعقیب نماز صبح • ۱۰ مرتبه (حفظ از بلاها)',
+        arabic: 'سُبْحَانَ اللّٰهِ الْعَظِيمِ وَبِحَمْدِهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ الْعَلِيِّ الْعَظِيمِ',
+        fa: 'پاک و منزه است خداوند بزرگ و ستایش از آنِ اوست، و هیچ نیرویی جز به یاری خداوند بزرگ نیست.'
+      },
+      {
+        id: 'dhuhr',
+        label: 'ظهر',
+        target: 3,
+        meta: 'تعقیب نماز ظهر • شکر نعمت و استغفار',
+        arabic: 'اَللّٰهُمَّ مَا بِنَا مِنْ نِعْمَةٍ فَمِنْكَ، لَا إِلٰهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ',
+        fa: 'خدایا هر نعمتی داریم از توست، معبودی جز تو نیست، از تو آمرزش می‌خواهم و به سویت بازمی‌گردم.'
+      },
+      {
+        id: 'asr',
+        label: 'عصر',
+        target: 70,
+        meta: 'تعقیب نماز عصر • ۷۰ مرتبه استغفار',
+        arabic: 'أَسْتَغْفِرُ اللّٰهَ رَبِّي وَأَتُوبُ إِلَيْهِ',
+        fa: 'از پروردگارم آمرزش می‌خواهم و به سوی او توبه می‌کنم.'
+      },
+      {
+        id: 'maghrib',
+        label: 'مغرب',
+        target: 3,
+        meta: 'تعقیب نماز مغرب • ۳ مرتبه (ایمنی و حاجت)',
+        arabic: 'مَا شَاءَ اللّٰهُ كَانَ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ الْعَلِيِّ الْعَظِيمِ',
+        fa: 'آنچه خدا بخواهد همان می‌شود، هیچ توان و نیرویی جز از سوی خداوند بلندمرتبه و بزرگ نیست.'
+      },
+      {
+        id: 'isha',
+        label: 'عشا',
+        target: 3,
+        meta: 'تعقیب نماز عشا • دعای رزق و گشایش',
+        arabic: 'اَللّٰهُمَّ إِنَّهُ لَيْسَ لِي عِلْمٌ بِمَوْضِعِ رِزْقِي، وَإِنَّمَا أَطْلُبُهُ بِخَطَرَاتٍ تَخْطُرُ عَلَىٰ قَلْبِي',
+        fa: 'خدایا من جای روزی خود را نمی‌دانم و تنها با آنچه به دلم می‌گذرد در پی آنم.'
+      }
+    ];
+
+    const nowHr = new Date().getHours();
+    let selectedPrayerId = nowHr < 11 ? 'fajr' : nowHr < 15 ? 'dhuhr' : nowHr < 17 ? 'asr' : nowHr < 19 ? 'maghrib' : 'isha';
+    let taqibCount = 0;
+
+    function renderTaqibWidget() {
+      const tabsEl = document.getElementById('taqibTabs');
+      tabsEl.innerHTML = '';
+      const activeItem = PRAYER_TAQIBAT.find((p) => p.id === selectedPrayerId) || PRAYER_TAQIBAT[0];
+
+      PRAYER_TAQIBAT.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `prayer-tab${p.id === selectedPrayerId ? ' active' : ''}`;
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          selectedPrayerId = p.id;
+          taqibCount = 0;
+          renderTaqibWidget();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      document.getElementById('taqibMeta').textContent = activeItem.meta;
+      document.getElementById('taqibArabic').textContent = activeItem.arabic;
+      document.getElementById('taqibFa').textContent = activeItem.fa;
+      updateTaqibCounterText(activeItem.target);
+    }
+
+    function updateTaqibCounterText(target) {
+      const cBtn = document.getElementById('taqibCounterBtn');
+      const doneMark = taqibCount >= target ? ' ✓ تکمیل شد' : '';
+      cBtn.textContent = `${taqibCount.toLocaleString('fa-IR')} / ${target.toLocaleString('fa-IR')}${doneMark}`;
+    }
+
+    document.getElementById('taqibCounterBtn').addEventListener('click', () => {
+      const activeItem = PRAYER_TAQIBAT.find((p) => p.id === selectedPrayerId) || PRAYER_TAQIBAT[0];
+      if (taqibCount < activeItem.target) taqibCount += 1;
+      else taqibCount = 0;
+      updateTaqibCounterText(activeItem.target);
+    });
+
+    document.getElementById('taqibResetBtn').addEventListener('click', () => {
+      const activeItem = PRAYER_TAQIBAT.find((p) => p.id === selectedPrayerId) || PRAYER_TAQIBAT[0];
+      taqibCount = 0;
+      updateTaqibCounterText(activeItem.target);
+    });
+
+    renderTaqibWidget();
+
+    // Interactive UX Affordance Zikr Counters (Models 1-4)
+    const uxCounts = { m1: 0, m2: 0, m3: 0, m4: 0 };
+
+    document.getElementById('ux1Btn').addEventListener('click', () => {
+      uxCounts.m1 = (uxCounts.m1 + 1) % 101;
+      document.getElementById('ux1Num').textContent = `${uxCounts.m1.toLocaleString('fa-IR')}/۱۰۰`;
+      document.getElementById('ux1Btn').style.setProperty('--pct', `${uxCounts.m1}%`);
+    });
+
+    document.getElementById('ux2Btn').addEventListener('click', () => {
+      uxCounts.m2 = (uxCounts.m2 + 1) % 101;
+      const btn = document.getElementById('ux2Btn');
+      const txt = document.getElementById('ux2Text');
+      document.getElementById('ux2Fill').style.width = `${uxCounts.m2}%`;
+      if (uxCounts.m2 === 0) {
+        btn.classList.add('hint-pulse');
+        txt.textContent = '👆 بشمار + | ۰';
+      } else {
+        btn.classList.remove('hint-pulse');
+        txt.textContent = `+  |  ${uxCounts.m2.toLocaleString('fa-IR')} / ۱۰۰`;
+      }
+    });
+
+    document.getElementById('ux3Btn').addEventListener('click', () => {
+      uxCounts.m3 = (uxCounts.m3 + 1) % 101;
+      document.getElementById('ux3Num').textContent = `${uxCounts.m3.toLocaleString('fa-IR')} / ۱۰۰`;
+    });
+
+    const updateUx4 = () => {
+      document.getElementById('ux4Num').textContent = `${uxCounts.m4.toLocaleString('fa-IR')} / ۱۰۰`;
+      document.getElementById('ux4Fill').style.width = `${uxCounts.m4}%`;
+    };
+    document.getElementById('ux4Btn').addEventListener('click', () => {
+      uxCounts.m4 = (uxCounts.m4 + 1) % 101;
+      updateUx4();
+    });
+    document.getElementById('ux4Reset').addEventListener('click', () => {
+      uxCounts.m4 = 0;
+      updateUx4();
+    });
+
+    // Customizer bindings
+    const rootStyle = document.documentElement.style;
+    const fontSelect = document.getElementById('fontSelect');
+    const sizeRange = document.getElementById('sizeRange');
+    const sizeVal = document.getElementById('sizeVal');
+    const inkColor = document.getElementById('inkColor');
+    const inkLabel = document.getElementById('inkLabel');
+    const accentColor = document.getElementById('accentColor');
+    const accentLabel = document.getElementById('accentLabel');
+    const cityInput = document.getElementById('cityInput');
+
+    fontSelect.addEventListener('change', () => rootStyle.setProperty('--w-font', fontSelect.value));
+    sizeRange.addEventListener('input', () => {
+      rootStyle.setProperty('--w-scale', sizeRange.value);
+      sizeVal.textContent = `${Math.round(sizeRange.value * 100)}%`;
+    });
+    inkColor.addEventListener('input', () => {
+      document.body.classList.add('custom-ink');
+      rootStyle.setProperty('--w-custom-ink', inkColor.value);
+      inkLabel.textContent = inkColor.value.toUpperCase();
+    });
+    accentColor.addEventListener('input', () => {
+      rootStyle.setProperty('--w-accent', accentColor.value);
+      accentLabel.textContent = accentColor.value.toUpperCase();
+    });
+    cityInput.addEventListener('input', () => {
+      const val = cityInput.value.trim() || 'تهران';
+      document.querySelectorAll('[data-city]').forEach((el) => el.textContent = val);
+    });
+
+    const bindToggle = (id, selector) => {
+      const cb = document.getElementById(id);
+      cb.addEventListener('change', () => {
+        document.querySelectorAll(selector).forEach((el) => el.classList.toggle('hidden', !cb.checked));
+      });
+    };
+    bindToggle('showClock', '[data-clock]');
+    bindToggle('showSubDates', '[data-subdates]');
+    bindToggle('showOccasions', '[data-occasions]');
+    bindToggle('showNearest', '[data-nearest-box]');
+    bindToggle('showNextPrayer', '[data-prayer-box]');
+    bindToggle('showZikr', '[data-zikr-wrap]');
+    bindToggle('showAyah', '[data-ayah-wrap]');
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      fontSelect.selectedIndex = 0;
+      rootStyle.setProperty('--w-font', fontSelect.value);
+      sizeRange.value = 1;
+      rootStyle.setProperty('--w-scale', 1);
+      sizeVal.textContent = '100%';
+      document.body.classList.remove('custom-ink');
+      inkLabel.textContent = 'پیش‌فرض هر تم';
+      accentColor.value = '#C8A24A';
+      rootStyle.setProperty('--w-accent', '#C8A24A');
+      accentLabel.textContent = '#C8A24A';
+      cityInput.value = 'تهران';
+      document.querySelectorAll('[data-city]').forEach((el) => el.textContent = 'تهران');
+      ['showClock', 'showSubDates', 'showOccasions', 'showNearest', 'showNextPrayer', 'showZikr', 'showAyah'].forEach((id) => {
+        const cb = document.getElementById(id);
+        cb.checked = true;
+        cb.dispatchEvent(new Event('change'));
+      });
+    });
+
+    buildGallery();
+    renderData();
+    updateClockAndPrayer();
+    setInterval(updateClockAndPrayer, 1000);
+  </script>
+</body>
+</html>
