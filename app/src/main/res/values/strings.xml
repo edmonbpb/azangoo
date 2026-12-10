@@ -99,7 +99,15 @@
     <string name="section_adhan_screen">Adhan screen</string>
     <string name="section_overlay">Ticker over other apps</string>
     <string name="section_display">Display</string>
+    <!-- Two diagnoses, not settings: they used to be the last rows of the display block. -->
+    <string name="section_diagnostics">Diagnostics &amp; reports</string>
     <string name="section_about">About</string>
+
+    <!-- settings: search and category summaries -->
+    <string name="settings_search_hint">Search settings…</string>
+    <string name="settings_search_clear">Clear search</string>
+    <string name="settings_search_empty">No setting matches this phrase.</string>
+    <string name="settings_summary_prayers">%1$d of %2$d prayers on</string>
 
     <!-- settings: rows -->
     <string name="pref_position">City</string>
@@ -735,7 +743,7 @@
     <string name="widget_open_hint">Tap to open</string>
     <string name="widget_section">Home-screen widget</string>
     <string name="widget_picker_title">Home-screen widget</string>
-    <string name="widget_picker_hint">Tap a style to see it here, then apply.</string>
+    <string name="widget_picker_hint">Pick a size, tap a style to preview it, then apply. Every style is available in both sizes.</string>
     <string name="widget_preview_title">Preview</string>
     <string name="widget_apply">Apply</string>
     <string name="widget_cancel">Cancel</string>
@@ -763,8 +771,8 @@
     <string name="widget_size_full">Complete (4×3)</string>
     <string name="widget_style_d01">Teal Classic (Calendar + Zikr)</string>
     <string name="widget_style_d02">Weekly Calendar &amp; Occasions</string>
-    <string name="widget_style_d03">Slim Bar (Clock + Zikr)</string>
-    <string name="widget_style_d04">Square (Clock + Zikr)</string>
+    <string name="widget_style_d03">Minimal Dark (Clock + Zikr)</string>
+    <string name="widget_style_d04">Teal Square (Clock + Zikr)</string>
     <string name="widget_style_d05">AMOLED Night</string>
     <string name="widget_style_d06">Glass Light</string>
     <string name="widget_style_d07">Kashi Turquoise</string>
@@ -772,7 +780,7 @@
     <string name="widget_style_d09">Prayer Ta\'qibat &amp; Counter</string>
     <string name="widget_style_d10">Warm Paper</string>
     <string name="widget_style_d11">Celestial Indigo</string>
-    <string name="widget_style_d12">Comprehensive Spiritual (4×3)</string>
+    <string name="widget_style_d12">Comprehensive Spiritual</string>
     <string name="header_preview_hint">See it here first, then apply.</string>
 
     <string-array name="widget_weekdays_short">
@@ -789,6 +797,7 @@
     <string name="widget_nearest_today">Religious occasion today: %1$s</string>
     <string name="widget_nearest_tomorrow">1 day until %1$s</string>
     <string name="widget_nearest_days">%2$s days until %1$s</string>
+    <string name="widget_until_fmt">%1$s left</string>
     <string name="widget_zikr_day_fmt">Zikr of %1$s</string>
     <string name="widget_zikr_hint_start">👆 Count + | 0</string>
     <string name="widget_zikr_tap">+ Tap count</string>

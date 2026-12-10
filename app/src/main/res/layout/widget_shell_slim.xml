@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One shell for every 4x1 style: the skin in the styles, the renderer only swaps colours, the
+     background and the text. Nothing here is per-demo, so adding a style never means adding a
+     layout. Colours are neutral defaults; WidgetRenderer overrides them from the chosen skin.
+     The ribbon is an ImageView, not a View: RemoteViews only inflates classes annotated
+     @RemoteView, and a plain View is rejected outright at inflate time in the launcher. -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -11,6 +17,15 @@
     android:gravity="center_vertical"
     android:background="@drawable/widget_bg_amoled">
 
+    <ImageView
+        android:id="@+id/widget_ribbon"
+        android:layout_width="3dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="8dp"
+        android:background="@color/widget_ink"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+
     <TextClock
         android:id="@+id/widget_clock"
         android:layout_width="wrap_content"
@@ -20,7 +35,7 @@
         android:format24Hour="HH:mm"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:textColor="@color/widget_amoled_accent" />
+        android:textColor="@color/widget_ink" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -38,7 +53,7 @@
             android:ellipsize="end"
             android:textSize="10.5sp"
             android:textStyle="bold"
-            android:textColor="@color/widget_hc_ink" />
+            android:textColor="@color/widget_ink" />
 
         <TextView
             android:id="@+id/widget_caption"
@@ -48,7 +63,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:textSize="9.5sp"
-            android:textColor="@color/widget_ink_soft" />
+            android:textColor="@color/widget_ink" />
     </LinearLayout>
 
     <LinearLayout
@@ -63,8 +78,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/vazir"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:textSize="10sp"
-            android:textColor="@color/widget_ink_soft" />
+            android:textColor="@color/widget_ink" />
         <TextView
             android:id="@+id/widget_time"
             android:layout_width="wrap_content"
@@ -72,7 +89,7 @@
             android:fontFamily="@font/vazir"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="@color/widget_hc_accent" />
+            android:textColor="@color/widget_ink" />
     </LinearLayout>
 
     <Button
@@ -89,5 +106,5 @@
         android:textAllCaps="false"
         android:textSize="9.5sp"
         android:textStyle="bold"
-        android:textColor="@color/widget_hc_ink" />
+        android:textColor="@color/widget_ink" />
 </LinearLayout>

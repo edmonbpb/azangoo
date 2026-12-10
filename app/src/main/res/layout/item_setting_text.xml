@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A hint under a row. No card: it belongs to the row above it, so it only carries the muted ink
+     and the page margin, with a slightly looser line box for two-line Persian sentences. -->
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/setting_text"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:lineSpacingMultiplier="1.15"
-    android:padding="@dimen/screen_margin"
+    android:paddingStart="@dimen/screen_margin"
+    android:paddingTop="4dp"
+    android:paddingEnd="@dimen/screen_margin"
+    android:paddingBottom="4dp"
     android:textColor="?android:attr/textColorSecondary"
     android:textSize="@dimen/text_caption" />

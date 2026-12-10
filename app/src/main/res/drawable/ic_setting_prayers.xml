@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayers category: a clock face, because the rows under it are per-prayer times and toggles.
+     Two paths so the ring uses evenOdd and the hands stay solid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M12,3a9,9 0 1 0 0,18a9,9 0 0 0 0,-18zM12,5.25a6.75,6.75 0 1 1 0,13.5a6.75,6.75 0 0 1 0,-13.5z" />
+
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M11.1,7h1.8v5.5l3.4,2 -0.9,1.6 -4.3,-2.6z" />
+</vector>

@@ -1,11 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The settings body: a search bar that is built once and never rebuilt (so focus and the keyboard
+     survive typing) above the scrolling row list, with the "nothing found" state on top of it.
+     Both activities that include this pass layout_height=0dp + layout_weight=1, so the root fills
+     whatever box the include is given. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/settings_container"
+        android:id="@+id/settings_search_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical" />
-</ScrollView>
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/bg_settings_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <ImageView
+            android:id="@+id/settings_search_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_search"
+            app:tint="?android:attr/textColorSecondary" />
+
+        <EditText
+            android:id="@+id/settings_search"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/settings_search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textColorHint="?android:attr/textColorHint"
+            android:textSize="@dimen/text_body" />
+
+        <ImageView
+            android:id="@+id/settings_search_clear"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings_search_clear"
+            android:padding="6dp"
+            android:src="@drawable/ic_close"
+            android:visibility="gone"
+            app:tint="?android:attr/textColorSecondary" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/settings_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:id="@+id/settings_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="16dp" />
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/settings_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/settings_empty_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/settings_search_empty"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="@dimen/text_body" />
+
+            <!-- azButton is an outline in every skin with no fill, so the label has to be primary
+                 ink: azToolbarInk is the text-on-band colour and would vanish on the page. -->
+            <Button
+                android:id="@+id/settings_empty_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="?attr/azButton"
+                android:minHeight="@dimen/button_height"
+                android:text="@string/settings_search_clear"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="@dimen/text_body" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

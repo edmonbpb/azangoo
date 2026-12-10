@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accordion header band. Muted so it reads as a control above the brighter rows, which share the
+     card surface. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/azRowPressed">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azSurfaceMuted" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</ripple>

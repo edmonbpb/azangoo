@@ -80,7 +80,15 @@
     <string name="section_adhan_screen">صفحه اذان</string>
     <string name="section_overlay">نوار اطلاعات بالای برنامه‌ها</string>
     <string name="section_display">نمایش</string>
+    <!-- دو بخش تشخیصی، نه تنظیم: پیش‌تر دو سطر آخر بخش نمایش بودند. -->
+    <string name="section_diagnostics">عیب‌یابی و گزارش‌ها</string>
     <string name="section_about">درباره</string>
+
+    <!-- settings: search and category summaries -->
+    <string name="settings_search_hint">جستجو در تنظیمات…</string>
+    <string name="settings_search_clear">پاک کردن جستجو</string>
+    <string name="settings_search_empty">گزینه‌ای با این عبارت پیدا نشد.</string>
+    <string name="settings_summary_prayers">%1$d از %2$d وعده فعال</string>
 
     <!-- settings: rows -->
     <string name="pref_position">شهر</string>
@@ -697,7 +705,7 @@
     <string name="widget_open_hint">برای باز کردن، لمس کنید</string>
     <string name="widget_section">ویجتِ صفحهٔ اصلی</string>
     <string name="widget_picker_title">ویجتِ صفحهٔ اصلی</string>
-    <string name="widget_picker_hint">روی هر طرح بزن تا همین‌جا ببینی‌اش، بعد اعمال کن.</string>
+    <string name="widget_picker_hint">اندازه را انتخاب کنید، برای پیش‌نمایش روی یک سبک بزنید و سپس اعمال کنید. همه سبک‌ها در هر دو اندازه موجودند.</string>
     <string name="widget_preview_title">پیش‌نمایش</string>
     <string name="widget_apply">اعمال</string>
     <string name="widget_cancel">انصراف</string>
@@ -725,8 +733,8 @@
     <string name="widget_size_full">کامل (۴×۳)</string>
     <string name="widget_style_d01">سبزآبی کلاسیک (تقویم و ذکر)</string>
     <string name="widget_style_d02">تقویم هفتگی و مناسبت‌ها</string>
-    <string name="widget_style_d03">نوار باریک (ساعت و ذکر)</string>
-    <string name="widget_style_d04">مربعی (ساعت و ذکر)</string>
+    <string name="widget_style_d03">مینیمال تیره (ساعت و ذکر)</string>
+    <string name="widget_style_d04">مربعی فیروزه‌ای (ساعت و ذکر)</string>
     <string name="widget_style_d05">شبانه امولد (AMOLED)</string>
     <string name="widget_style_d06">شیشه‌ای روشن</string>
     <string name="widget_style_d07">کاشی فیروزه‌ای</string>
@@ -734,7 +742,7 @@
     <string name="widget_style_d09">تعقیبات و ذکر هر نوبت نماز</string>
     <string name="widget_style_d10">کاغذی سنتی</string>
     <string name="widget_style_d11">آسمان شب</string>
-    <string name="widget_style_d12">جامع معنوی (۴×۳)</string>
+    <string name="widget_style_d12">معنوی جامع</string>
     <string name="header_preview_hint">اول همین‌جا ببین، بعد اعمال کن.</string>
 
     <string-array name="widget_weekdays_short">
@@ -751,6 +759,7 @@
     <string name="widget_nearest_today">مناسبت مذهبی امروز: %1$s</string>
     <string name="widget_nearest_tomorrow">فردا (۱ روز مانده) تا %1$s</string>
     <string name="widget_nearest_days">%2$s روز مانده تا %1$s</string>
+    <string name="widget_until_fmt">%1$s دیگر</string>
     <string name="widget_zikr_day_fmt">ذکر روز %1$s</string>
     <string name="widget_zikr_hint_start">👆 بشمار + | ۰</string>
     <string name="widget_zikr_tap">+ لمس شمارش</string>

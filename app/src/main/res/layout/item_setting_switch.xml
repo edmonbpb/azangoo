@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A switch row. setting_value carries long place and status text, so it must keep wrapping: no
+     maxLines and no ellipsize here, and LocationControlsTest parses that fact. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/azRow"
+    android:layout_marginStart="12dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="12dp"
+    android:background="@drawable/bg_settings_card"
     android:elevation="?attr/azRowElevation"
     android:gravity="center_vertical"
     android:minHeight="@dimen/row_height"
     android:orientation="horizontal"
-    android:padding="@dimen/screen_margin">
+    android:padding="14dp">
 
     <TextView
         android:id="@+id/setting_title"

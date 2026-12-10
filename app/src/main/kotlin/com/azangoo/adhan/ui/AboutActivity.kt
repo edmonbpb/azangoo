@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.TextView
 import com.azangoo.adhan.BuildConfig
 import com.azangoo.adhan.Intents
@@ -48,7 +49,9 @@ class AboutActivity : LocalizedActivity() {
         val view = LayoutInflater.from(this)
             .inflate(R.layout.item_setting_value, binding.aboutRows, false)
         view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
-        view.findViewById<TextView>(R.id.setting_value).text = ""
+        // Every row here is a doorway with no value of its own. The value view is a pill now, so an
+        // empty string would draw as an empty capsule; hiding it leaves a plain row.
+        view.findViewById<TextView>(R.id.setting_value).visibility = View.GONE
         view.setOnClickListener { onClick() }
         binding.aboutRows.addView(view)
     }

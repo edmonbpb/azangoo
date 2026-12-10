@@ -30,6 +30,12 @@ object WidgetPrefs {
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+    /**
+     * The style chosen for [provider]. Anything we cannot resolve - no stored value, or a key kept
+     * from an older build that had more sizes - falls back to this provider's default instead of
+     * throwing, so an update never leaves a widget blank. Keys for sizes that no longer exist
+     * ("standard", "full") simply stop being read.
+     */
     fun styleFor(context: Context, provider: WidgetProvider): WidgetStyle {
         val stored = prefs(context).getString(provider.prefKey, null)
         return WidgetStyle.fromKey(stored) ?: WidgetStyle.defaultFor(provider)

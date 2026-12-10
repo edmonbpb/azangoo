@@ -9,14 +9,17 @@ import android.widget.RemoteViews
 /**
  * Pushes the chosen style to every placed widget.
  *
+ * There are exactly two sizes now - the 4x1 bar and the 2x2 square - so the loop below visits two
+ * providers, each with its own persisted style per size.
+ *
  * Deliberately holds no rendering of its own: the drawing lives in [WidgetRenderer], and this file
  * only works out which provider a size belongs to and which ids are placed. Nothing repaints on a
  * timer - the alarm layer calls [updateAll] whenever it re-arms, which is every moment the answer
  * could have changed.
  *
- * The four provider classes are named as strings rather than referenced as types, so this file
- * compiles in the same wave the providers are written in. A typo in a name costs one widget size a
- * repaint, logged; it cannot fail the build.
+ * The provider classes are named as strings rather than referenced as types, so this file compiles
+ * in the same wave the providers are written in. A typo in a name costs one widget size a repaint,
+ * logged; it cannot fail the build.
  */
 object WidgetUpdater {
 
@@ -34,26 +37,18 @@ object WidgetUpdater {
                 val component = ComponentName(appContext.packageName, classNameFor(provider))
                 val ids = manager.getAppWidgetIds(component)
                 if (ids.isEmpty()) return@runCatching
-                val style = WidgetPrefs.styleFor(appContext, provider)
-                manager.updateAppWidget(ids, WidgetRenderer.render(appContext, style))
+                manager.updateAppWidget(ids, buildViews(appContext, provider))
             }.onFailure { Log.w(TAG, "could not repaint the ${provider.prefKey} widgets", it) }
         }
     }
 
-    /**
-     * The standard size, for the provider that predates the gallery. Never throws: a failure shows
-     * the plain card rather than taking the launcher down with it.
-     */
-    fun buildViews(context: Context): RemoteViews {
+    /** One placed widget of [provider]'s size, drawn by the renderer with that size's style. */
+    fun buildViews(context: Context, provider: WidgetProvider): RemoteViews {
         val appContext = context.applicationContext
-        return buildViews(appContext, WidgetPrefs.styleFor(appContext, WidgetProvider.STANDARD))
+        return WidgetRenderer.render(appContext, WidgetPrefs.styleFor(appContext, provider), provider)
     }
 
-    /** One placed widget of [style]'s size, drawn by the renderer. */
-    fun buildViews(context: Context, style: WidgetStyle): RemoteViews =
-        WidgetRenderer.render(context.applicationContext, style)
-
-    /** The plain card, kept for callers that want a card without asking for a style. */
+    /** The slim shell with only the app name, for callers that want a card without asking for a style. */
     fun buildFallback(context: Context): RemoteViews =
         WidgetRenderer.fallback(context.applicationContext)
 
@@ -62,9 +57,7 @@ object WidgetUpdater {
      * referencing them by type here would make the two files compile in one order or not at all.
      */
     private fun classNameFor(provider: WidgetProvider): String = when (provider) {
-        WidgetProvider.STANDARD -> "com.azangoo.adhan.widget.NextPrayerWidgetProvider"
         WidgetProvider.SLIM -> "com.azangoo.adhan.widget.SlimPrayerWidgetProvider"
         WidgetProvider.SQUARE -> "com.azangoo.adhan.widget.SquarePrayerWidgetProvider"
-        WidgetProvider.FULL -> "com.azangoo.adhan.widget.FullPrayerWidgetProvider"
     }
 }

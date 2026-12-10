@@ -3,15 +3,16 @@
      already re-arms on boot, clock change, city change and each adhan. A periodic wake-up would only
      burn battery to redraw text that had not changed.
 
-     initialLayout is the plain fallback card the launcher paints before our first push, or if the
-     renderer fails; the real 2x2 layout is drawn by WidgetRenderer, not by this attribute. -->
+     resizeMode is none on purpose: we ship exactly two sizes, this 2x2 square and a 4x1 bar, so a
+     stretched widget would have no layout to fall back on. initialLayout is the square's real shell;
+     the launcher paints it with its XML defaults until our first push. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:initialLayout="@layout/widget_next_prayer"
+    android:initialLayout="@layout/widget_shell_square"
     android:minWidth="110dp"
     android:minHeight="110dp"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:resizeMode="horizontal|vertical"
+    android:resizeMode="none"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
     android:description="@string/widget_description" />

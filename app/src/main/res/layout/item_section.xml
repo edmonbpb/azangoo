@@ -1,14 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The 18sp title needs more than 38dp at the largest text step for Vazir, Sahel, Samim and Gandom,
-     so a fixed box clips the Persian descenders. Grow with the text, keep 38dp as the minimum. -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/section_title"
+<!-- A category header. The theme and widget pickers inflate this layout as well and set only
+     section_title, so the icon, subtitle and chevron default to gone and the row has to look
+     finished without them. The chevron is rotated by the controller, never by this file. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
+    android:layout_marginStart="@dimen/screen_margin"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="@dimen/screen_margin"
+    android:background="@drawable/bg_settings_header"
     android:gravity="center_vertical"
-    android:minHeight="@dimen/section_height"
-    android:paddingStart="@dimen/screen_margin"
-    android:paddingEnd="@dimen/screen_margin"
-    android:textColor="?attr/colorPrimary"
-    android:textSize="@dimen/text_title" />
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <ImageView
+        android:id="@+id/section_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="12dp"
+        android:contentDescription="@null"
+        android:visibility="gone"
+        app:tint="?attr/colorPrimary" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/section_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/section_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="@dimen/text_caption"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/section_chevron"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_chevron"
+        android:visibility="gone"
+        app:tint="?android:attr/textColorSecondary" />
+</LinearLayout>

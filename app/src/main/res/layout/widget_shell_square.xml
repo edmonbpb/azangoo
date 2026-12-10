@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One shell for every 2x2 style: the skin supplies colours and the background, the renderer fills
+     the texts. Colours here are neutral defaults and are overwritten at repaint time.
+     The ribbon is an ImageView, not a View: RemoteViews only inflates classes annotated
+     @RemoteView, and a plain View is rejected outright at inflate time in the launcher. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -7,6 +11,15 @@
     android:padding="10dp"
     android:gravity="center_horizontal"
     android:background="@drawable/widget_bg_teal">
+
+    <ImageView
+        android:id="@+id/widget_ribbon"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginBottom="6dp"
+        android:background="@color/widget_ink"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
 
     <TextClock
         android:id="@+id/widget_clock"
@@ -17,7 +30,7 @@
         android:format24Hour="HH:mm"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/widget_accent" />
+        android:textColor="@color/widget_ink" />
 
     <TextView
         android:id="@+id/widget_date"
@@ -41,7 +54,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:textSize="9sp"
-        android:textColor="@color/widget_ink_soft" />
+        android:textColor="@color/widget_ink" />
 
     <LinearLayout
         android:id="@+id/widget_prayer_box"
@@ -55,6 +68,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/vazir"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:textSize="11sp"
             android:textStyle="bold"
             android:textColor="@color/widget_ink" />
@@ -66,7 +81,7 @@
             android:fontFamily="@font/vazir"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="@color/widget_accent" />
+            android:textColor="@color/widget_ink" />
     </LinearLayout>
 
     <Button

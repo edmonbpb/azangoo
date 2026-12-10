@@ -22,8 +22,6 @@ import android.widget.Spinner
 import android.widget.TextView
 import com.azangoo.adhan.R
 import com.azangoo.adhan.databinding.ActivityWidgetPickerBinding
-import com.azangoo.adhan.widget.FullPrayerWidgetProvider
-import com.azangoo.adhan.widget.NextPrayerWidgetProvider
 import com.azangoo.adhan.widget.SlimPrayerWidgetProvider
 import com.azangoo.adhan.widget.SquarePrayerWidgetProvider
 import com.azangoo.adhan.widget.WidgetPrefs
@@ -43,7 +41,8 @@ class WidgetPickerActivity : LocalizedActivity() {
 
     private var pending: WidgetStyle? = null
     private var previewPanel: View? = null
-    private var lastAppliedProvider: WidgetProvider = WidgetProvider.STANDARD
+    private var lastAppliedProvider: WidgetProvider = WidgetProvider.SLIM
+    private var selectedProvider: WidgetProvider = WidgetProvider.SLIM
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +51,31 @@ class WidgetPickerActivity : LocalizedActivity() {
         binding.buttonBack.setOnClickListener { finish() }
         binding.toolbarTitle.setText(R.string.widget_picker_title)
         binding.pinBlock.visibility = View.GONE
+        binding.buttonSizeSlim.setOnClickListener { selectSize(WidgetProvider.SLIM) }
+        binding.buttonSizeSquare.setOnClickListener { selectSize(WidgetProvider.SQUARE) }
+        refreshSizeButtons()
         build()
+    }
+
+    /** One gallery for both sizes: the switch only re-labels the list and the previews. */
+    private fun selectSize(provider: WidgetProvider) {
+        if (provider == selectedProvider) return
+        selectedProvider = provider
+        refreshSizeButtons()
+        closePreview()
+        build()
+    }
+
+    /**
+     * The selected size is shown at full opacity and the other one is faded but still tappable.
+     * Colours stay in the theme, so this works in light and dark without a second button style.
+     */
+    private fun refreshSizeButtons() {
+        val slimSelected = selectedProvider == WidgetProvider.SLIM
+        binding.buttonSizeSlim.isSelected = slimSelected
+        binding.buttonSizeSlim.alpha = if (slimSelected) 1.0f else 0.55f
+        binding.buttonSizeSquare.isSelected = !slimSelected
+        binding.buttonSizeSquare.alpha = if (slimSelected) 0.55f else 1.0f
     }
 
     override fun onResume() {
@@ -73,10 +96,7 @@ class WidgetPickerActivity : LocalizedActivity() {
 
         addCustomizerPanel(container)
 
-        addSection(container, WidgetProvider.STANDARD, WidgetStyle.STANDARD_CHOICES)
-        for (provider in listOf(WidgetProvider.SLIM, WidgetProvider.SQUARE, WidgetProvider.FULL)) {
-            addSection(container, provider, WidgetStyle.forProvider(provider))
-        }
+        addSection(container, selectedProvider, WidgetStyle.ALL)
     }
 
     private fun addCustomizerPanel(container: LinearLayout) {
@@ -156,7 +176,6 @@ class WidgetPickerActivity : LocalizedActivity() {
         bindCheck(panel, R.id.check_show_occasions, WidgetPrefs.showOccasions(this)) { WidgetPrefs.setShowOccasions(this, it) }
         bindCheck(panel, R.id.check_show_nearest, WidgetPrefs.showNearest(this)) { WidgetPrefs.setShowNearest(this, it) }
         bindCheck(panel, R.id.check_show_zikr, WidgetPrefs.showZikr(this)) { WidgetPrefs.setShowZikr(this, it) }
-        bindCheck(panel, R.id.check_show_ayah, WidgetPrefs.showAyah(this)) { WidgetPrefs.setShowAyah(this, it) }
         bindCheck(panel, R.id.check_show_prayer, WidgetPrefs.showNextPrayer(this)) { WidgetPrefs.setShowNextPrayer(this, it) }
 
         panel.findViewById<Button>(R.id.button_reset_cust).setOnClickListener {
@@ -243,17 +262,10 @@ class WidgetPickerActivity : LocalizedActivity() {
         accentLine.setBackgroundColor(accentColor)
 
         val lp = box.layoutParams
-        lp.width = dp(if (style.provider == WidgetProvider.SQUARE) 36 else 52)
-        box.minimumHeight = dp(
-            when (style.provider) {
-                WidgetProvider.SLIM -> 20
-                WidgetProvider.SQUARE -> 36
-                WidgetProvider.FULL -> 44
-                WidgetProvider.STANDARD -> 34
-            }
-        )
+        lp.width = dp(if (selectedProvider == WidgetProvider.SQUARE) 36 else 52)
+        box.minimumHeight = dp(if (selectedProvider == WidgetProvider.SQUARE) 36 else 20)
         box.layoutParams = lp
-        bottomLine.visibility = if (style.provider == WidgetProvider.SLIM) View.GONE else View.VISIBLE
+        bottomLine.visibility = if (selectedProvider == WidgetProvider.SLIM) View.GONE else View.VISIBLE
     }
 
     private fun showPreview(style: WidgetStyle) {
@@ -282,7 +294,7 @@ class WidgetPickerActivity : LocalizedActivity() {
     private fun renderPreviewIntoPanel(style: WidgetStyle) {
         val panel = previewPanel ?: return
         val host = panel.findViewById<ViewGroup>(R.id.preview_host)
-        val rendered = runCatching { WidgetRenderer.render(this, style) }.getOrElse { failure ->
+        val rendered = runCatching { WidgetRenderer.render(this, style, selectedProvider) }.getOrElse { failure ->
             Log.w(TAG, "could not render the preview for ${style.key}", failure)
             null
         }
@@ -293,14 +305,14 @@ class WidgetPickerActivity : LocalizedActivity() {
                 null
             }
             if (applied != null) {
-                val widthPx = if (style.provider == WidgetProvider.SQUARE) {
+                val widthPx = if (selectedProvider == WidgetProvider.SQUARE) {
                     previewHeightPx(WidgetProvider.SQUARE)
                 } else {
                     ViewGroup.LayoutParams.MATCH_PARENT
                 }
                 val params = FrameLayout.LayoutParams(
                     widthPx,
-                    previewHeightPx(style.provider),
+                    previewHeightPx(selectedProvider),
                     Gravity.CENTER_HORIZONTAL
                 )
                 host.addView(applied, params)
@@ -310,8 +322,8 @@ class WidgetPickerActivity : LocalizedActivity() {
 
     private fun applyPending() {
         val style = pending ?: return
-        lastAppliedProvider = style.provider
-        WidgetPrefs.setStyle(this, style.provider, style)
+        lastAppliedProvider = selectedProvider
+        WidgetPrefs.setStyle(this, selectedProvider, style)
         WidgetUpdater.updateAll(this)
         closePreview()
         build()
@@ -343,10 +355,8 @@ class WidgetPickerActivity : LocalizedActivity() {
     private fun requestPin() {
         val manager = AppWidgetManager.getInstance(this)
         val providerClass = when (lastAppliedProvider) {
-            WidgetProvider.STANDARD -> NextPrayerWidgetProvider::class.java
             WidgetProvider.SLIM -> SlimPrayerWidgetProvider::class.java
             WidgetProvider.SQUARE -> SquarePrayerWidgetProvider::class.java
-            WidgetProvider.FULL -> FullPrayerWidgetProvider::class.java
         }
         val target = ComponentName(this, providerClass)
         runCatching { manager.requestPinAppWidget(target, null, null) }
@@ -362,19 +372,15 @@ class WidgetPickerActivity : LocalizedActivity() {
 
     private fun previewHeightPx(provider: WidgetProvider): Int {
         val dpVal = when (provider) {
-            WidgetProvider.STANDARD -> 170
             WidgetProvider.SLIM -> 64
             WidgetProvider.SQUARE -> 156
-            WidgetProvider.FULL -> 276
         }
         return dp(dpVal)
     }
 
     private fun sectionLabelRes(provider: WidgetProvider): Int = when (provider) {
-        WidgetProvider.STANDARD -> R.string.widget_size_standard
         WidgetProvider.SLIM -> R.string.widget_size_slim
         WidgetProvider.SQUARE -> R.string.widget_size_square
-        WidgetProvider.FULL -> R.string.widget_size_full
     }
 
     private fun labelRes(style: WidgetStyle): Int = when (style) {
@@ -396,10 +402,8 @@ class WidgetPickerActivity : LocalizedActivity() {
         private const val TAG = "WidgetPickerActivity"
 
         private val PROVIDERS = listOf(
-            NextPrayerWidgetProvider::class.java,
             SlimPrayerWidgetProvider::class.java,
-            SquarePrayerWidgetProvider::class.java,
-            FullPrayerWidgetProvider::class.java
+            SquarePrayerWidgetProvider::class.java
         )
     }
 }

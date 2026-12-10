@@ -16,12 +16,16 @@ import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CompoundButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ProgressBar
@@ -65,12 +69,16 @@ import com.azangoo.adhan.overlay.OverlayAccess
 import com.azangoo.adhan.overlay.OverlayService
 
 /**
- * Every preference the app has, in one scrolling list built from two row layouts.
+ * Every preference the app has, in one scrolling list of collapsible categories.
  *
  * Hand-built instead of `androidx.preference` on purpose: the preference framework keeps its own
  * fragment back stack and a RecyclerView adapter alive for the life of the screen, and this app's
  * settings are a fixed list of about twenty switches. A 1 GB device gets the same result from
  * inflated rows for a fraction of the retained heap.
+ *
+ * A category is a header plus a body that stays closed until it is tapped, and the search field
+ * filters those same painted rows instead of building a second list: a hit has to be able to show
+ * the row in place, around the value it currently holds.
  *
  * Each control writes straight through [SettingsStore] and then re-arms the alarms, so a change
  * cannot sit in the UI without reaching the scheduler.
@@ -84,6 +92,18 @@ class SettingsPanelController(
     private val settings = SettingsStore.get(activity)
     private val player = AdhanPlayer(activity)
     private var initialized = false
+
+    /**
+     * The open categories, by stable id.
+     *
+     * A rebuild runs after almost every toggle, and it removes every view in the container. The set
+     * lives here, not in the views, so flipping a switch inside «صدا» cannot close it; the saved
+     * instance state carries it across a rotation for the same reason.
+     */
+    private val expanded = LinkedHashSet<String>()
+
+    /** The live search text. Held out of the field so a rebuild cannot clear what was typed. */
+    private var searchQuery = ""
 
     /** Per-prayer patrol that needs the torch on this prayertime; set when a flash row is toggled on. */
     private var flashTargetPrayer: Prayer? = null
@@ -125,8 +145,10 @@ class SettingsPanelController(
         initialized = true
         restoreLocationState(savedInstanceState)
         restoreSoundPickerState(savedInstanceState)
+        restoreSearchState(savedInstanceState)
         registerSoundPicker()
         registerFlashPermission()
+        wireSearch()
         build()
         resumeLocationFixIfNeeded()
     }
@@ -156,6 +178,8 @@ class SettingsPanelController(
         outState.putLong(STATE_LOCATION_PERMISSION_REQUEST_ID, locationPermissionRequestId)
         outState.putString(STATE_SOUND_TARGET_PRAYER, soundTargetPrayer?.name)
         outState.putBoolean(STATE_SOUND_USES_DOCUMENT, soundUsesDocument)
+        outState.putString(STATE_SEARCH_QUERY, searchQuery)
+        outState.putStringArrayList(STATE_EXPANDED, ArrayList(expanded))
     }
 
     private fun restoreLocationState(savedInstanceState: Bundle?) {
@@ -176,6 +200,17 @@ class SettingsPanelController(
         soundTargetPrayer = savedInstanceState?.getString(STATE_SOUND_TARGET_PRAYER)
             ?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
         soundUsesDocument = savedInstanceState?.getBoolean(STATE_SOUND_USES_DOCUMENT, false) ?: false
+    }
+
+    /**
+     * The search is a view of the same list, not a screen of its own, so a rotation has to bring back
+     * both halves: what was typed and which categories were open before typing.
+     */
+    private fun restoreSearchState(savedInstanceState: Bundle?) {
+        if (savedInstanceState == null) return
+        searchQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "").orEmpty()
+        expanded.clear()
+        savedInstanceState.getStringArrayList(STATE_EXPANDED)?.let { expanded.addAll(it) }
     }
 
     private fun resumeLocationFixIfNeeded() {
@@ -224,14 +259,117 @@ class SettingsPanelController(
         updateCheckInFlight = false
     }
 
+    // ---- search ---------------------------------------------------------------------------------
+
+    /**
+     * Hooks the field the include inflated once.
+     *
+     * The bar is never re-inflated and [build] is never called from here: typing filters the views
+     * that already exist, so the caret, the keyboard and the scroll position all survive a keystroke.
+     */
+    private fun wireSearch() {
+        binding.settingsSearch.setText(searchQuery)
+        binding.settingsSearch.setSelection(binding.settingsSearch.text.length)
+        binding.settingsSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                searchQuery = s?.toString().orEmpty()
+                binding.settingsSearchClear.visibility =
+                    if (searchQuery.isBlank()) View.GONE else View.VISIBLE
+                applyFilter()
+            }
+        })
+        binding.settingsSearchClear.setOnClickListener { clearSearch() }
+        binding.settingsEmptyClear.setOnClickListener { clearSearch() }
+        binding.settingsSearchClear.visibility =
+            if (searchQuery.isBlank()) View.GONE else View.VISIBLE
+    }
+
+    /** Both clear buttons: empty the field and fall back to the accordion the user left open. */
+    private fun clearSearch() {
+        binding.settingsSearch.setText("")
+        // An already empty field fires no watcher, so the accordion is restored explicitly.
+        searchQuery = ""
+        binding.settingsSearchClear.visibility = View.GONE
+        applyFilter()
+    }
+
+    /**
+     * Paints the search result over the rows [build] already laid out.
+     *
+     * No query: the accordion, with exactly the bodies in [expanded] open. With a query: a category
+     * is shown when its own title matches or one of its rows does, and every shown category is forced
+     * open. Forcing open must not write to [expanded], or clearing the field would leave every
+     * category stuck open.
+     */
+    private fun applyFilter() {
+        if (SettingsSearch.normalize(searchQuery).isEmpty()) {
+            for (header in headers) {
+                val open = header.category.id in expanded
+                header.view.visibility = View.VISIBLE
+                header.body.visibility = if (open) View.VISIBLE else View.GONE
+                header.chevron.rotation = if (open) OPEN_ROTATION else CLOSED_ROTATION
+            }
+            for (row in rowEntries) {
+                row.view.visibility = View.VISIBLE
+                paintTitle(row, prefixed = false)
+            }
+            binding.settingsScroll.visibility = View.VISIBLE
+            binding.settingsEmpty.visibility = View.GONE
+            return
+        }
+
+        val rowsByCategory = rowEntries.groupBy { it.category }
+        var anyMatch = false
+        for (header in headers) {
+            val rows = rowsByCategory[header.category].orEmpty()
+            val titleMatches = SettingsSearch.matches(searchQuery, activity.getString(header.category.titleRes))
+            val matching = rows.filter { SettingsSearch.matches(searchQuery, it.haystack) }
+            val visible = titleMatches || matching.isNotEmpty()
+            header.view.visibility = if (visible) View.VISIBLE else View.GONE
+            header.body.visibility = if (visible) View.VISIBLE else View.GONE
+            header.chevron.rotation = OPEN_ROTATION
+            for (row in rows) {
+                val shown = titleMatches || row in matching
+                row.view.visibility = if (shown) View.VISIBLE else View.GONE
+                // Five prayers share one row title, so a hit has to say which prayer it belongs to.
+                paintTitle(row, prefixed = shown && row.prayerName != null)
+            }
+            if (visible) anyMatch = true
+        }
+        binding.settingsScroll.visibility = if (anyMatch) View.VISIBLE else View.GONE
+        binding.settingsEmpty.visibility = if (anyMatch) View.GONE else View.VISIBLE
+    }
+
+    private fun paintTitle(row: RowEntry, prefixed: Boolean) {
+        val view = row.titleView ?: return
+        val prayer = row.prayerName
+        view.text = if (prefixed && prayer != null) prayer + SEPARATOR + row.baseTitle else row.baseTitle
+    }
+
+    private fun onHeaderClick(category: SettingsCategory, body: LinearLayout, chevron: ImageView) {
+        // A tap means "show me this section", which is already true while a query is on screen;
+        // toggling here would remember an open state the user never chose.
+        if (SettingsSearch.normalize(searchQuery).isNotEmpty()) return
+        if (!expanded.remove(category.id)) expanded.add(category.id)
+        val open = category.id in expanded
+        body.visibility = if (open) View.VISIBLE else View.GONE
+        chevron.rotation = if (open) OPEN_ROTATION else CLOSED_ROTATION
+    }
+
     private fun build() {
         if (activity.isFinishing || activity.isDestroyed) return
         val root: LinearLayout = binding.settingsContainer
         root.removeAllViews()
+        headers.clear()
+        rowEntries.clear()
+        currentCategory = null
+        currentBody = null
         shownOverlayGranted = OverlayAccess.canDrawOverlays(activity)
         shownLaunchMode = modeFromPreference()
 
-        section(R.string.section_location)
+        category(SettingsCategory.LOCATION)
         val positionLabel = ScheduleRepository.get(activity).positionLabel(activity)
         shownPositionLabel = positionLabel
         valueRow(
@@ -241,7 +379,9 @@ class SettingsPanelController(
         switchRow(
             R.string.pref_use_gps,
             settings.locationMode == SettingsStore.MODE_GPS,
-            value = locationStatus ?: ScheduleRepository.get(activity).positionLabel(activity)
+            value = locationStatus ?: ScheduleRepository.get(activity).positionLabel(activity),
+            // The Persian row already spells out GPS; the keyword lets a Latin query reach it too.
+            keywords = listOf("gps")
         ) { on ->
             if (on) {
                 settings.locationMode = SettingsStore.MODE_GPS
@@ -272,65 +412,104 @@ class SettingsPanelController(
             }
         }
 
-        section(R.string.section_calculation)
+        category(SettingsCategory.CALCULATION)
         valueRow(R.string.pref_method, activity.getString(CalculationMethod.labelRes(settings.methodId))) {
             pickMethod()
         }
-        valueRow(R.string.pref_asr, asrLabel()) { pickAsr() }
-        stepperRow(R.string.pref_imsak, settings.imsakMinutes, 0, 30, 5) {
+        valueRow(R.string.pref_asr, asrLabel(), keywords = listOf("madhhab", "مذهب")) { pickAsr() }
+        stepperRow(
+            R.string.pref_imsak, settings.imsakMinutes, 0, 30, 5,
+            keywords = listOf("imsak", "امساک")
+        ) {
             settings.imsakMinutes = it
             rearm()
         }
 
-        section(R.string.section_prayers)
+        category(SettingsCategory.PRAYERS)
         for (prayer in Prayer.alarmOrder) {
             switchRow(prayerLabel(prayer), settings.isEnabled(prayer)) { on ->
                 settings.setEnabled(prayer, on)
                 rearm()
+                // The category header counts the enabled prayers, so it repaints with the new count.
+                rebuildSoon()
             }
             valueRow(
                 R.string.pref_reminder_before,
                 reminderLabel(prayer),
-                indent = true
+                indent = true,
+                prayer = prayer,
+                keywords = listOf("reminder", "یادآوری")
             ) { pickReminder(prayer) }
-            valueRow(R.string.pref_sound, soundLabel(prayer), indent = true) {
+            valueRow(
+                R.string.pref_sound,
+                soundLabel(prayer),
+                indent = true,
+                prayer = prayer,
+                keywords = listOf("adhan", "اذان")
+            ) {
                 pickSound(prayer)
             }
             // Per-prayer alerts (locked decisions): no global vibrate switch, these are per prayer.
             switchRow(
                 R.string.pref_vibrate,
                 settings.vibrateFor(prayer),
-                indent = true
+                indent = true,
+                prayer = prayer,
+                keywords = listOf("vibration", "لرزش")
             ) { on ->
                 settings.setVibrateFor(prayer, on)
                 rebuildSoon()
             }
             if (settings.vibrateFor(prayer)) {
-                valueRow(R.string.vibrate_pattern, vibratePatternLabel(settings.vibratePatternFor(prayer)), indent = true) {
+                valueRow(
+                    R.string.vibrate_pattern,
+                    vibratePatternLabel(settings.vibratePatternFor(prayer)),
+                    indent = true,
+                    prayer = prayer,
+                    keywords = listOf("vibration", "لرزش")
+                ) {
                     pickVibratePattern(prayer)
                 }
             }
-            switchRow(R.string.flash, settings.flashFor(prayer), indent = true) { on ->
+            switchRow(
+                R.string.flash,
+                settings.flashFor(prayer),
+                indent = true,
+                prayer = prayer,
+                keywords = listOf("flash", "torch", "فلاش", "مشعل")
+            ) { on ->
                 toggleFlash(prayer, on)
             }
             // "Silent + vibrate" is set here (outside the mini-player). Once active the prayer row
             // already shows it via soundLabel, so this action only makes sense while it is off.
             if (!settings.soundFor(prayer).isVibrateOnly) {
-                valueRow(R.string.sound_vibrate_only, null, indent = true) {
+                valueRow(
+                    R.string.sound_vibrate_only,
+                    null,
+                    indent = true,
+                    prayer = prayer,
+                    keywords = listOf("silent", "بی‌صدا")
+                ) {
                     toggleVibrateOnly(prayer)
                 }
             }
         }
 
-        section(R.string.section_sound)
+        category(SettingsCategory.SOUND)
         // An action row, not a preference: the value slot stays empty so the row reads as a button
         // instead of showing the "â€”" that a missing value would print.
         valueRow(R.string.pref_stop_preview, "") { player.stopPreview() }
         sliderRow(R.string.pref_volume, settings.volume)
-        switchRow(R.string.pref_vibrate, settings.vibrate) { settings.vibrate = it }
+        switchRow(R.string.pref_vibrate, settings.vibrate, keywords = listOf("vibration")) {
+            settings.vibrate = it
+        }
         // Always play on the phone's speaker even with a headset plugged in; the description under
         // it explains the trade-off so flipping it on is an informed choice.
-        switchRow(R.string.always_use_speaker, settings.alwaysUseSpeaker) {
+        switchRow(
+            R.string.always_use_speaker,
+            settings.alwaysUseSpeaker,
+            keywords = listOf("speaker", "بلندگو")
+        ) {
             settings.alwaysUseSpeaker = it
         }
         textRow(R.string.always_use_speaker_desc)
@@ -339,7 +518,7 @@ class SettingsPanelController(
             rearm()
         }
 
-        section(R.string.section_adhan_screen)
+        category(SettingsCategory.ADHAN_SCREEN)
         valueRow(R.string.pref_launch_mode, launchModeLabel()) { pickLaunchMode() }
         switchRow(R.string.pref_auto_dismiss, settings.autoDismissAdhanScreen) {
             settings.autoDismissAdhanScreen = it
@@ -351,8 +530,12 @@ class SettingsPanelController(
             activity.startActivity(Intents.adhanScreen(activity, Prayer.FAJR, AdhanActivity.PREVIEW_EVENT))
         }
 
-        section(R.string.section_overlay)
-        switchRow(R.string.pref_overlay_ticker, settings.overlayTickerEnabled) { on ->
+        category(SettingsCategory.OVERLAY)
+        switchRow(
+            R.string.pref_overlay_ticker,
+            settings.overlayTickerEnabled,
+            keywords = listOf("overlay", "ticker")
+        ) { on ->
             settings.overlayTickerEnabled = on
             if (on && !OverlayAccess.canDrawOverlays(activity)) {
                 runCatching { activity.startActivity(OverlayAccess.requestOverlayIntent(activity)) }
@@ -361,50 +544,100 @@ class SettingsPanelController(
         }
         textRow(R.string.overlay_explained)
 
-        section(R.string.section_display)
+        category(SettingsCategory.DISPLAY)
         // Both of these change text the home-screen widget draws, and neither touches the alarm
         // schedule, so they repaint the widget directly instead of going through rearm().
-        switchRow(R.string.pref_24h, settings.display24Hour) {
+        switchRow(
+            R.string.pref_24h,
+            settings.display24Hour,
+            keywords = listOf("clock", "ساعت")
+        ) {
             settings.display24Hour = it
             repaintWidget()
         }
-        switchRow(R.string.pref_show_hijri, settings.showHijri) {
+        switchRow(
+            R.string.pref_show_hijri,
+            settings.showHijri,
+            keywords = listOf("hijri", "قمری")
+        ) {
             settings.showHijri = it
             repaintWidget()
         }
-        switchRow(R.string.pref_show_extras, settings.showSunriseAndImsak) {
+        switchRow(
+            R.string.pref_show_extras,
+            settings.showSunriseAndImsak,
+            keywords = listOf("sunrise", "طلوع")
+        ) {
             settings.showSunriseAndImsak = it
         }
-        valueRow(R.string.pref_language, languageLabel()) { pickLanguage() }
-        valueRow(R.string.section_style, styleLabel()) { activity.startActivity(Intents.themePicker(activity)) }
+        valueRow(R.string.pref_language, languageLabel(), keywords = listOf("language", "زبان")) { pickLanguage() }
+        valueRow(
+            R.string.section_style,
+            styleLabel(),
+            keywords = listOf("skin", "style", "پوسته", "تم")
+        ) { activity.startActivity(Intents.themePicker(activity)) }
         // The composition choice lives on its own screen with a preview, so this row is a doorway
         // rather than a dialog: picking a layout blind, from a list of three words, told the user
         // nothing about what they were choosing.
-        valueRow(R.string.section_layout, layoutLabel()) { activity.startActivity(Intents.themePicker(activity)) }
+        valueRow(
+            R.string.section_layout,
+            layoutLabel(),
+            keywords = listOf("layout", "چیدمان")
+        ) { activity.startActivity(Intents.themePicker(activity)) }
         // The widget gallery is a doorway for the same reason the two rows above are: the choice is
         // one of twelve looks, and a name alone does not say what they look like.
-        valueRow(R.string.widget_section, "") {
+        valueRow(
+            R.string.widget_section, "",
+            keywords = listOf("widget", "ویجت")
+        ) {
             activity.startActivity(Intent(activity, WidgetPickerActivity::class.java))
         }
-        textRow(R.string.skin_applied_hint)
-        valueRow(R.string.pref_theme, themeLabel()) { pickTheme() }
+        textRow(R.string.skin_applied_hint, keywords = listOf("skin", "پوسته"))
+        valueRow(
+            R.string.pref_theme,
+            themeLabel(),
+            keywords = listOf("theme", "dark", "light", "تم", "تیره", "روشن")
+        ) { pickTheme() }
         // The font rows come last in the section: they change every screen at once, so they read
         // as the final word on how the app looks rather than as one more line of options.
-        valueRow(R.string.pref_font_family, fontFamilyLabel()) { pickFontFamily() }
-        valueRow(R.string.pref_font_size, fontSizeLabel()) { pickFontSize() }
+        valueRow(
+            R.string.pref_font_family,
+            fontFamilyLabel(),
+            keywords = listOf("font", "typeface", "فونت")
+        ) { pickFontFamily() }
+        valueRow(
+            R.string.pref_font_size,
+            fontSizeLabel(),
+            keywords = listOf("font", "text size", "فونت", "اندازه")
+        ) { pickFontSize() }
 
-        valueRow(R.string.pref_health, "") { activity.startActivity(Intents.permissionHealth(activity)) }
-        valueRow(R.string.prayer_log_row, "") { activity.startActivity(Intents.prayerLog(activity)) }
+        // Two diagnoses, not settings: they open a report and belong with the support rows rather
+        // than under Display, where they used to sit at the bottom of the look-and-feel list.
+        category(SettingsCategory.DIAGNOSTICS)
+        valueRow(
+            R.string.pref_health, "",
+            keywords = listOf("permission", "block", "مجوز", "دسترسی")
+        ) { activity.startActivity(Intents.permissionHealth(activity)) }
+        valueRow(
+            R.string.prayer_log_row, "",
+            keywords = listOf("log", "گزارش", "سابقه")
+        ) { activity.startActivity(Intents.prayerLog(activity)) }
 
         // Support sits after the everyday settings and before About: it is an ask, not an option, so
         // it must not push the switches the user came for further down the list. A release build with
         // the heart-switch off drops the whole block, rows and section header together.
         if (FeatureFlags.supportVisible(BuildConfig.DEBUG)) {
-            section(R.string.section_support)
+            category(SettingsCategory.SUPPORT)
             // Both rows leave the settings screen, so the value slot stays empty: an em dash there
             // would read as a missing setting rather than as a doorway.
-            valueRow(R.string.donate_row, "") { activity.startActivity(Intents.donate(activity)) }
-            valueRow(R.string.report_row, "") { copyReport() }
+            valueRow(
+                R.string.donate_row, "",
+                keywords = listOf("support", "donate", "حمایت", "کمک")
+            ) { activity.startActivity(Intents.donate(activity)) }
+            valueRow(
+                R.string.report_row, "",
+                keywords = listOf("report", "problem", "گزارش", "مشکل")
+            ) { copyReport() }
             if (BuildConfig.DEBUG) {
                 switchRow(
                     R.string.debug_support_preview_row,
@@ -417,12 +650,24 @@ class SettingsPanelController(
         // The update row only exists where Bazaar is installed: the store SDK cannot answer
         // without it, and a dead row would read as a broken app rather than as a missing store.
         if (AppUpdateChecker.isSupported(activity)) {
-            section(R.string.section_update)
-            valueRow(R.string.update_row, "") { checkForUpdate() }
+            category(SettingsCategory.UPDATE)
+            valueRow(
+                R.string.update_row, "",
+                keywords = listOf("update", "بروزرسانی", "دانلود")
+            ) { checkForUpdate() }
         }
 
-        section(R.string.section_about)
-        valueRow(R.string.about_row_title, "") { activity.startActivity(Intents.about(activity)) }
+        category(SettingsCategory.ABOUT)
+        valueRow(
+            R.string.about_row_title, "",
+            keywords = listOf("about", "version", "درباره", "نسخه")
+        ) { activity.startActivity(Intents.about(activity)) }
+
+        currentCategory = null
+        currentBody = null
+        // The field survived the rebuild, so the result of what is in it has to be repainted too;
+        // otherwise a switch flipped inside a search result would leave the stale list on screen.
+        applyFilter()
     }
 
     /**
@@ -523,37 +768,121 @@ class SettingsPanelController(
         }
     }
 
+    /** The category being filled and the body its rows go into; both reset between categories. */
+    private var currentCategory: SettingsCategory? = null
+    private var currentBody: LinearLayout? = null
+
+    /** One entry per painted header/row, in build order: what the search filter walks. */
+    private val headers = ArrayList<HeaderEntry>()
+    private val rowEntries = ArrayList<RowEntry>()
+
     // ---- row builders ---------------------------------------------------------------------------
 
-    private fun section(titleRes: Int) {
-        val view = LayoutInflater.from(activity).inflate(R.layout.item_section, binding.settingsContainer, false)
-        view.findViewById<TextView>(R.id.section_title).setText(titleRes)
+    /** The body of the category being filled; a row never lands outside one. */
+    private fun bodyTarget(): LinearLayout = currentBody ?: binding.settingsContainer
+
+    /**
+     * One category: a header card plus the body its rows are added to.
+     *
+     * The header is the same `item_section` the theme and widget pickers inflate, so the icon, the
+     * subtitle and the chevron are all filled here instead of in the layout. Every body starts
+     * closed: eleven open sections in one scroll is the list this replaces.
+     */
+    private fun category(category: SettingsCategory) {
+        val view = LayoutInflater.from(activity)
+            .inflate(R.layout.item_section, binding.settingsContainer, false)
+        view.findViewById<TextView>(R.id.section_title).setText(category.titleRes)
+        view.findViewById<ImageView>(R.id.section_icon).apply {
+            setImageResource(category.iconRes)
+            visibility = View.VISIBLE
+        }
+        val subtitle = subtitleFor(category)
+        view.findViewById<TextView>(R.id.section_subtitle).apply {
+            text = subtitle
+            visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
+        }
+        val chevron = view.findViewById<ImageView>(R.id.section_chevron).apply {
+            visibility = View.VISIBLE
+        }
+        val body = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val open = category.id in expanded
+        body.visibility = if (open) View.VISIBLE else View.GONE
+        chevron.rotation = if (open) OPEN_ROTATION else CLOSED_ROTATION
+        view.setOnClickListener { onHeaderClick(category, body, chevron) }
+
         binding.settingsContainer.addView(view)
+        binding.settingsContainer.addView(body)
+        headers += HeaderEntry(category, view, body, chevron)
+        currentCategory = category
+        currentBody = body
+    }
+
+    /**
+     * The one-line summary under a category title: what the category is currently set to, so the
+     * closed header still answers the question the user opened it for. Null hides the line.
+     */
+    private fun subtitleFor(category: SettingsCategory): String? = when (category) {
+        SettingsCategory.LOCATION -> ScheduleRepository.get(activity).positionLabel(activity)
+        SettingsCategory.CALCULATION ->
+            activity.getString(CalculationMethod.labelRes(settings.methodId)) + SEPARATOR + asrLabel()
+        SettingsCategory.PRAYERS -> activity.getString(
+            R.string.settings_summary_prayers,
+            Prayer.alarmOrder.count { settings.isEnabled(it) },
+            Prayer.alarmOrder.size
+        )
+        SettingsCategory.SOUND ->
+            if (settings.volume < 0f) activity.getString(R.string.volume_device)
+            else activity.getString(R.string.percent_value, (settings.volume * 100).toInt())
+        SettingsCategory.ADHAN_SCREEN -> launchModeLabel()
+        SettingsCategory.DISPLAY -> styleLabel() + SEPARATOR + layoutLabel()
+        SettingsCategory.UPDATE -> BuildConfig.VERSION_NAME
+        else -> null
     }
 
     private fun valueRow(
         titleRes: Int,
         value: Any?,
         indent: Boolean = false,
+        prayer: Prayer? = null,
+        keywords: List<String> = emptyList(),
         onClick: () -> Unit
     ) {
+        val parent = bodyTarget()
         val view = LayoutInflater.from(activity)
-            .inflate(R.layout.item_setting_value, binding.settingsContainer, false)
-        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
-        view.findViewById<TextView>(R.id.setting_value).text = value?.toString() ?: "\u2014"
+            .inflate(R.layout.item_setting_value, parent, false)
+        val titleView = view.findViewById<TextView>(R.id.setting_title)
+        titleView.setText(titleRes)
+        val shownValue = value?.toString() ?: "\u2014"
+        // The value is a capsule now, so "" would draw as an empty pill. The doorway rows pass ""
+        // on purpose to read as plain rows, so an empty value hides the capsule instead.
+        view.findViewById<TextView>(R.id.setting_value).apply {
+            text = shownValue
+            visibility = if (shownValue.isEmpty()) View.GONE else View.VISIBLE
+        }
         if (indent) {
             val edge = (20 * activity.resources.displayMetrics.density).toInt()
             view.setPadding(edge, view.paddingTop, view.paddingRight, view.paddingBottom)
         }
         view.setOnClickListener { onClick() }
-        binding.settingsContainer.addView(view)
+        parent.addView(view)
+        registerRow(view, titleView, titleRes, shownValue, prayer, keywords)
     }
 
-    private fun textRow(textRes: Int) {
+    private fun textRow(textRes: Int, keywords: List<String> = emptyList()) {
+        val parent = bodyTarget()
         val view = LayoutInflater.from(activity)
-            .inflate(R.layout.item_setting_text, binding.settingsContainer, false)
-        view.findViewById<TextView>(R.id.setting_text).setText(textRes)
-        binding.settingsContainer.addView(view)
+            .inflate(R.layout.item_setting_text, parent, false)
+        val textView = view.findViewById<TextView>(R.id.setting_text)
+        textView.setText(textRes)
+        parent.addView(view)
+        // A hint has no title of its own: its whole sentence is what the user reads and searches.
+        registerRow(view, null, textRes, null, null, keywords)
     }
 
     private fun switchRow(
@@ -561,16 +890,20 @@ class SettingsPanelController(
         checked: Boolean,
         value: String? = null,
         indent: Boolean = false,
+        prayer: Prayer? = null,
+        keywords: List<String> = emptyList(),
         onChange: (Boolean) -> Unit
     ) {
+        val parent = bodyTarget()
         val view = LayoutInflater.from(activity)
-            .inflate(R.layout.item_setting_switch, binding.settingsContainer, false)
+            .inflate(R.layout.item_setting_switch, parent, false)
         // Every row shares the same android:id `setting_switch`, so on an activity recreate Android
         // would restore one row's checked state onto every row - and fire its listener, writing a
         // wrong value to a different setting. State is always re-derived from SettingsStore when the
         // list is rebuilt, so save/restore for this subtree is not just unwanted, it is harmful.
         view.isSaveFromParentEnabled = false
-        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+        val titleView = view.findViewById<TextView>(R.id.setting_title)
+        titleView.setText(titleRes)
         if (value != null) {
             view.findViewById<TextView>(R.id.setting_value).apply {
                 text = value
@@ -588,13 +921,24 @@ class SettingsPanelController(
         toggle.isChecked = checked
         toggle.setOnCheckedChangeListener { _: CompoundButton, on -> onChange(on) }
         view.setOnClickListener { toggle.toggle() }
-        binding.settingsContainer.addView(view)
+        parent.addView(view)
+        registerRow(view, titleView, titleRes, value, prayer, keywords)
     }
 
-    private fun stepperRow(titleRes: Int, value: Int, min: Int, max: Int, step: Int, onChange: (Int) -> Unit) {
+    private fun stepperRow(
+        titleRes: Int,
+        value: Int,
+        min: Int,
+        max: Int,
+        step: Int,
+        keywords: List<String> = emptyList(),
+        onChange: (Int) -> Unit
+    ) {
+        val parent = bodyTarget()
         val view = LayoutInflater.from(activity)
-            .inflate(R.layout.item_setting_stepper, binding.settingsContainer, false)
-        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+            .inflate(R.layout.item_setting_stepper, parent, false)
+        val titleView = view.findViewById<TextView>(R.id.setting_title)
+        titleView.setText(titleRes)
         val label = view.findViewById<TextView>(R.id.stepper_value)
         val down = view.findViewById<View>(R.id.stepper_down)
         val up = view.findViewById<View>(R.id.stepper_up)
@@ -616,7 +960,8 @@ class SettingsPanelController(
             current = (current + step).coerceAtMost(max)
             show(); onChange(current)
         }
-        binding.settingsContainer.addView(view)
+        parent.addView(view)
+        registerRow(view, titleView, titleRes, label.text, null, keywords)
     }
 
     /**
@@ -624,14 +969,16 @@ class SettingsPanelController(
      * often has a single quiet speaker, so being able to push past the media volume via the alarm
      * stream is the difference between hearing the Adhan and not.
      */
-    private fun sliderRow(titleRes: Int, initial: Float) {
+    private fun sliderRow(titleRes: Int, initial: Float, keywords: List<String> = emptyList()) {
+        val parent = bodyTarget()
         val view = LayoutInflater.from(activity)
-            .inflate(R.layout.item_setting_slider, binding.settingsContainer, false)
+            .inflate(R.layout.item_setting_slider, parent, false)
         // Same duplicate-id collision as switchRow: `setting_slider` reappears on every row, so a
         // recreate would restore one row's progress onto all of them and rewrite the volume. The
         // progress is set from the store here, so no saved state is wanted.
         view.isSaveFromParentEnabled = false
-        view.findViewById<TextView>(R.id.setting_title).setText(titleRes)
+        val titleView = view.findViewById<TextView>(R.id.setting_title)
+        titleView.setText(titleRes)
         val label = view.findViewById<TextView>(R.id.slider_value)
         val bar = view.findViewById<SeekBar>(R.id.setting_slider)
         bar.isSaveEnabled = false
@@ -639,8 +986,9 @@ class SettingsPanelController(
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
         bar.max = max
         bar.progress = if (initial < 0f) max else (initial * max).toInt().coerceIn(0, max)
-        label.text = if (initial < 0f) activity.getString(R.string.volume_device)
+        val shownValue = if (initial < 0f) activity.getString(R.string.volume_device)
         else activity.getString(R.string.percent_value, (initial * 100).toInt())
+        label.text = shownValue
         bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seek: SeekBar?, progress: Int, fromUser: Boolean) {
                 val ratio = progress.toFloat() / max
@@ -659,6 +1007,9 @@ class SettingsPanelController(
                 ) {
                     showSoundPlayFailed()
                 }
+                // The sound header prints the volume, so it repaints once the thumb is released
+                // instead of waiting for the next unrelated rebuild.
+                rebuildSoon()
             }
         })
         view.findViewById<View>(R.id.slider_preview).setOnClickListener {
@@ -672,7 +1023,45 @@ class SettingsPanelController(
                 showSoundPlayFailed()
             }
         }
-        binding.settingsContainer.addView(view)
+        parent.addView(view)
+        registerRow(view, titleView, titleRes, shownValue, null, keywords)
+    }
+
+    /**
+     * Records one row for the search.
+     *
+     * The haystack is the words the user can see on this row - category, title, the current value -
+     * plus the prayer name for a per-prayer child and the handful of synonyms the caller passes in.
+     * Nothing here is drawn; it only decides whether the row survives a query.
+     */
+    private fun registerRow(
+        view: View,
+        titleView: TextView?,
+        titleRes: Int,
+        value: CharSequence?,
+        prayer: Prayer?,
+        keywords: List<String>
+    ) {
+        val category = currentCategory ?: return
+        val baseTitle = activity.getString(titleRes)
+        val parts = ArrayList<String>(4 + keywords.size)
+        parts += activity.getString(category.titleRes)
+        parts += baseTitle
+        val shownValue = value?.toString().orEmpty()
+        if (shownValue.isNotEmpty() && shownValue != "\u2014") parts += shownValue
+        val prayerName = prayer?.let { activity.getString(prayerLabel(it)) }
+        if (prayerName != null) parts += prayerName
+        parts += keywords
+        rowEntries += RowEntry(
+            view = view,
+            category = category,
+            // Normalised once here: the field normalises the query on every keystroke, and this
+            // string never changes between builds.
+            haystack = SettingsSearch.normalize(parts.joinToString(" ")),
+            titleView = titleView,
+            baseTitle = baseTitle,
+            prayerName = prayerName
+        )
     }
 
     // ---- pickers --------------------------------------------------------------------------------
@@ -1377,11 +1766,65 @@ class SettingsPanelController(
         WidgetUpdater.updateAll(activity)
     }
 
+    /** A painted category header and the body it opens; kept so the search can hide it as a unit. */
+    private class HeaderEntry(
+        val category: SettingsCategory,
+        val view: View,
+        val body: LinearLayout,
+        val chevron: ImageView
+    )
+
+    /**
+     * A painted row or hint. [baseTitle] is what build() wrote, so showing the prayer name in front
+     * during a search is reversible; [prayerName] is null for a row that belongs to no prayer.
+     */
+    private class RowEntry(
+        val view: View,
+        val category: SettingsCategory,
+        val haystack: String,
+        val titleView: TextView?,
+        val baseTitle: String,
+        val prayerName: String?
+    )
+
+    /**
+     * The settings screen's table of contents, in the order it is drawn.
+     *
+     * `id` is what [expanded] and the saved instance state store, so renaming a title or swapping an
+     * icon never loses which sections the user had open.
+     */
+    private enum class SettingsCategory(
+        val id: String,
+        val titleRes: Int,
+        val iconRes: Int
+    ) {
+        LOCATION("location", R.string.section_location, R.drawable.ic_setting_location),
+        CALCULATION("calculation", R.string.section_calculation, R.drawable.ic_setting_calculation),
+        PRAYERS("prayers", R.string.section_prayers, R.drawable.ic_setting_prayers),
+        SOUND("sound", R.string.section_sound, R.drawable.ic_setting_sound),
+        ADHAN_SCREEN("adhan_screen", R.string.section_adhan_screen, R.drawable.ic_setting_adhan),
+        OVERLAY("overlay", R.string.section_overlay, R.drawable.ic_setting_overlay),
+        DISPLAY("display", R.string.section_display, R.drawable.ic_setting_display),
+        DIAGNOSTICS("diagnostics", R.string.section_diagnostics, R.drawable.ic_setting_support),
+        SUPPORT("support", R.string.section_support, R.drawable.ic_setting_support),
+        UPDATE("update", R.string.section_update, R.drawable.ic_setting_update),
+        ABOUT("about", R.string.section_about, R.drawable.ic_setting_about)
+    }
+
     private companion object {
         const val STATE_FINDING_LOCATION = "findingLocation"
         const val STATE_LOCATION_PERMISSION_REQUEST_ID = "locationPermissionRequestId"
         const val STATE_SOUND_TARGET_PRAYER = "soundTargetPrayer"
         const val STATE_SOUND_USES_DOCUMENT = "soundUsesDocument"
+        const val STATE_SEARCH_QUERY = "settingsSearchQuery"
+        const val STATE_EXPANDED = "settingsExpandedCategories"
+
+        /** Between a category subtitle's two halves and in front of a per-prayer search hit. */
+        const val SEPARATOR = " · "
+
+        /** The chevron points at the end while closed and turns down once the body is open. */
+        const val CLOSED_ROTATION = 0f
+        const val OPEN_ROTATION = -90f
 
         /** The mini-player preview runs for this many seconds and the progress bar counts to it. */
         const val PREVIEW_SECONDS = 8

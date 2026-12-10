@@ -104,12 +104,6 @@
         android:text="@string/widget_cust_show_zikr" />
 
     <CheckBox
-        android:id="@+id/check_show_ayah"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/widget_cust_show_ayah" />
-
-    <CheckBox
         android:id="@+id/check_show_prayer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

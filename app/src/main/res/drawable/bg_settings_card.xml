@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings row and search-bar surface. ?attr/azCard is a drawable in this theme, not a colour,
+     so the fill uses the same colour token and hairline that drawable is built from, with the
+     tighter 14dp radius the settings cards use. Simple ripple + shape so API 24 inflates it. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/azRowPressed">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azSurface" />
+            <stroke
+                android:width="1dp"
+                android:color="?attr/azStrokeEdge" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</ripple>

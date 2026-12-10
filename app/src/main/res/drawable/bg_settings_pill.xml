@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The value capsule at the end of a settings row. ?attr/azRow is a drawable, so the fill is the
+     selected-row colour token, which carries the same accent tint in every skin. No stroke: a
+     token-alpha border is not expressible here, and the primary-coloured text already separates it. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/azRowPressed">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/azRowSelected" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+</ripple>

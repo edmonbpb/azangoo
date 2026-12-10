@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- About category: info ring with a separate bar and dot, so the ring stays open on every path
+     renderer instead of depending on the fill direction of two nested circles. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M12,3a9,9 0 1 0 0,18a9,9 0 0 0 0,-18zM12,5.25a6.75,6.75 0 1 1 0,13.5a6.75,6.75 0 0 1 0,-13.5z" />
+
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M11.05,10.8h1.9v6.4h-1.9z" />
+
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,6.9a1.2,1.2 0 1 0 0,2.4a1.2,1.2 0 0 0 0,-2.4z" />
+</vector>

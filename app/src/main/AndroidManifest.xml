@@ -230,23 +230,10 @@
             android:name=".alarm.NotificationActionReceiver"
             android:exported="false" />
 
-        <!-- Home-screen next-prayer widget. Not exported: APPWIDGET_UPDATE is broadcast by the
-             system, which reaches a private receiver, so no other app can drive our repaint. -->
-        <receiver
-            android:name=".widget.NextPrayerWidgetProvider"
-            android:label="@string/widget_description"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/next_prayer_widget_info" />
-        </receiver>
-
-        <!-- The 4x1 bar. Same reasoning as the standard size: the style arrives through
-             WidgetPrefs by provider type, and the receiver stays private because only the system
-             sends APPWIDGET_UPDATE, by explicit component name. -->
+        <!-- Home-screen widgets, two sizes only: a 4x1 bar and a 2x2 square. Neither receiver is
+             exported: APPWIDGET_UPDATE is broadcast by the system, which reaches a private receiver,
+             so no other app can drive our repaint. The style arrives through WidgetPrefs by provider
+             type; the cell size itself is fixed in each widget info file, not resizable. -->
         <receiver
             android:name=".widget.SlimPrayerWidgetProvider"
             android:label="@string/widget_description"
@@ -259,7 +246,8 @@
                 android:resource="@xml/widget_slim_info" />
         </receiver>
 
-        <!-- The 2x2 square. -->
+        <!-- The 2x2 square. Same private receiver pattern and the same style lookup; only the info
+             file and the provider class differ. -->
         <receiver
             android:name=".widget.SquarePrayerWidgetProvider"
             android:label="@string/widget_description"
@@ -270,19 +258,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_square_info" />
-        </receiver>
-
-        <!-- The 4x3 full card. -->
-        <receiver
-            android:name=".widget.FullPrayerWidgetProvider"
-            android:label="@string/widget_description"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_full_info" />
         </receiver>
 
         <!-- The widget buttons. No intent filter and no meta-data: it is only ever started by an
