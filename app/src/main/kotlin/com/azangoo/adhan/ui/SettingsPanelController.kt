@@ -102,6 +102,15 @@ class SettingsPanelController(
      */
     private val expanded = LinkedHashSet<String>()
 
+    /**
+     * Categories the user closed while a query was on screen, by stable id.
+     *
+     * A search forces every matching category open, so a header tap during a search cannot mean
+     * "open it". It collapses the body for this search only: the set is cleared as soon as the
+     * field is empty, and it never writes to [expanded], which stays the accordion the user chose.
+     */
+    private val collapsedWhileSearching = LinkedHashSet<String>()
+
     /** The live search text. Held out of the field so a rebuild cannot clear what was typed. */
     private var searchQuery = ""
 
@@ -162,13 +171,16 @@ class SettingsPanelController(
         }
         val label = ScheduleRepository.get(activity).positionLabel(activity)
         val launchMode = modeFromPreference()
+        val adhanStyle = settings.adhanScreenStyle
         if (label != shownPositionLabel ||
             overlayGranted != shownOverlayGranted ||
-            launchMode != shownLaunchMode
+            launchMode != shownLaunchMode ||
+            adhanStyle != shownAdhanStyle
         ) {
             shownPositionLabel = label
             shownOverlayGranted = overlayGranted
             shownLaunchMode = launchMode
+            shownAdhanStyle = adhanStyle
             rebuildSoon()
         }
     }
@@ -211,6 +223,7 @@ class SettingsPanelController(
         searchQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "").orEmpty()
         expanded.clear()
         savedInstanceState.getStringArrayList(STATE_EXPANDED)?.let { expanded.addAll(it) }
+        keepOnlyLastOpen()
     }
 
     private fun resumeLocationFixIfNeeded() {
@@ -247,6 +260,7 @@ class SettingsPanelController(
     private var shownPositionLabel: String? = null
     private var shownOverlayGranted: Boolean? = null
     private var shownLaunchMode: AdhanDisplayMode? = null
+    private var shownAdhanStyle: String? = null
 
     /**
      * True while a check is unanswered: a second tap on the row is dropped instead of stacking a
@@ -291,6 +305,7 @@ class SettingsPanelController(
         binding.settingsSearch.setText("")
         // An already empty field fires no watcher, so the accordion is restored explicitly.
         searchQuery = ""
+        collapsedWhileSearching.clear()
         binding.settingsSearchClear.visibility = View.GONE
         applyFilter()
     }
@@ -299,17 +314,19 @@ class SettingsPanelController(
      * Paints the search result over the rows [build] already laid out.
      *
      * No query: the accordion, with exactly the bodies in [expanded] open. With a query: a category
-     * is shown when its own title matches or one of its rows does, and every shown category is forced
-     * open. Forcing open must not write to [expanded], or clearing the field would leave every
-     * category stuck open.
+     * is shown when its own title matches or one of its rows does, and every shown category is
+     * forced open unless the user closed it for this search. Forcing open must not write to
+     * [expanded], or clearing the field would leave every category stuck open.
      */
     private fun applyFilter() {
         if (SettingsSearch.normalize(searchQuery).isEmpty()) {
+            keepOnlyLastOpen()
+            collapsedWhileSearching.clear()
             for (header in headers) {
                 val open = header.category.id in expanded
                 header.view.visibility = View.VISIBLE
                 header.body.visibility = if (open) View.VISIBLE else View.GONE
-                header.chevron.rotation = if (open) OPEN_ROTATION else CLOSED_ROTATION
+                header.chevron.visibility = header.body.visibility
             }
             for (row in rowEntries) {
                 row.view.visibility = View.VISIBLE
@@ -327,9 +344,10 @@ class SettingsPanelController(
             val titleMatches = SettingsSearch.matches(searchQuery, activity.getString(header.category.titleRes))
             val matching = rows.filter { SettingsSearch.matches(searchQuery, it.haystack) }
             val visible = titleMatches || matching.isNotEmpty()
+            val bodyShown = visible && header.category.id !in collapsedWhileSearching
             header.view.visibility = if (visible) View.VISIBLE else View.GONE
-            header.body.visibility = if (visible) View.VISIBLE else View.GONE
-            header.chevron.rotation = OPEN_ROTATION
+            header.body.visibility = if (bodyShown) View.VISIBLE else View.GONE
+            header.chevron.visibility = header.body.visibility
             for (row in rows) {
                 val shown = titleMatches || row in matching
                 row.view.visibility = if (shown) View.VISIBLE else View.GONE
@@ -349,13 +367,50 @@ class SettingsPanelController(
     }
 
     private fun onHeaderClick(category: SettingsCategory, body: LinearLayout, chevron: ImageView) {
-        // A tap means "show me this section", which is already true while a query is on screen;
-        // toggling here would remember an open state the user never chose.
-        if (SettingsSearch.normalize(searchQuery).isNotEmpty()) return
-        if (!expanded.remove(category.id)) expanded.add(category.id)
-        val open = category.id in expanded
-        body.visibility = if (open) View.VISIBLE else View.GONE
-        chevron.rotation = if (open) OPEN_ROTATION else CLOSED_ROTATION
+        // A tap means "show me this section". While a query is on screen every matching category is
+        // already open, so the tap can only mean the opposite; it is remembered for this search only.
+        if (SettingsSearch.normalize(searchQuery).isNotEmpty()) {
+            if (!collapsedWhileSearching.remove(category.id)) collapsedWhileSearching.add(category.id)
+            val shown = category.id !in collapsedWhileSearching
+            body.visibility = if (shown) View.VISIBLE else View.GONE
+            chevron.visibility = body.visibility
+            return
+        }
+        // Normal mode is a single-open accordion: opening a section closes whatever was open before,
+        // and tapping the already-open section closes it. Repaint every header because the previous
+        // open section must leave the screen, not just this one.
+        if (!expanded.remove(category.id)) {
+            expanded.clear()
+            expanded.add(category.id)
+        }
+        for (header in headers) {
+            val shown = header.category.id == category.id && header.category.id in expanded
+            header.body.visibility = if (shown) View.VISIBLE else View.GONE
+            header.chevron.visibility = header.body.visibility
+        }
+    }
+
+    /** Collapses [expanded] to the one section opened last; a saved bundle or a search clear can hold several ids. */
+    private fun keepOnlyLastOpen() {
+        while (expanded.size > 1) expanded.remove(expanded.first())
+    }
+
+    /**
+     * Closes the category that was opened last, for the back button.
+     *
+     * A query owns the search field and the forced-open bodies, so back leaves it alone. The list is
+     * not rebuilt: only the one header is repainted, which keeps the scroll position.
+     */
+    fun closeTopOpenCategory(): Boolean {
+        if (SettingsSearch.normalize(searchQuery).isNotEmpty()) return false
+        if (expanded.isEmpty()) return false
+        // Insertion order is opening order, so the last id is the section the user opened most recently.
+        val id = expanded.last()
+        expanded.remove(id)
+        val header = headers.firstOrNull { it.category.id == id } ?: return true
+        header.body.visibility = View.GONE
+        header.chevron.visibility = View.GONE
+        return true
     }
 
     private fun build() {
@@ -368,6 +423,7 @@ class SettingsPanelController(
         currentBody = null
         shownOverlayGranted = OverlayAccess.canDrawOverlays(activity)
         shownLaunchMode = modeFromPreference()
+        shownAdhanStyle = settings.adhanScreenStyle
 
         category(SettingsCategory.LOCATION)
         val positionLabel = ScheduleRepository.get(activity).positionLabel(activity)
@@ -519,6 +575,13 @@ class SettingsPanelController(
         }
 
         category(SettingsCategory.ADHAN_SCREEN)
+        valueRow(
+            R.string.pref_adhan_style,
+            adhanStyleLabel(),
+            keywords = listOf("adhan", "theme", "style", "اذان", "طراحی", "گرافیک")
+        ) {
+            activity.startActivity(Intents.adhanStylePicker(activity))
+        }
         valueRow(R.string.pref_launch_mode, launchModeLabel()) { pickLaunchMode() }
         switchRow(R.string.pref_auto_dismiss, settings.autoDismissAdhanScreen) {
             settings.autoDismissAdhanScreen = it
@@ -802,7 +865,7 @@ class SettingsPanelController(
             visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
         }
         val chevron = view.findViewById<ImageView>(R.id.section_chevron).apply {
-            visibility = View.VISIBLE
+            contentDescription = activity.getString(R.string.settings_collapse_section)
         }
         val body = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -813,8 +876,9 @@ class SettingsPanelController(
         }
         val open = category.id in expanded
         body.visibility = if (open) View.VISIBLE else View.GONE
-        chevron.rotation = if (open) OPEN_ROTATION else CLOSED_ROTATION
+        chevron.visibility = body.visibility
         view.setOnClickListener { onHeaderClick(category, body, chevron) }
+        chevron.setOnClickListener { onHeaderClick(category, body, chevron) }
 
         binding.settingsContainer.addView(view)
         binding.settingsContainer.addView(body)
@@ -839,7 +903,7 @@ class SettingsPanelController(
         SettingsCategory.SOUND ->
             if (settings.volume < 0f) activity.getString(R.string.volume_device)
             else activity.getString(R.string.percent_value, (settings.volume * 100).toInt())
-        SettingsCategory.ADHAN_SCREEN -> launchModeLabel()
+        SettingsCategory.ADHAN_SCREEN -> adhanStyleLabel() + SEPARATOR + launchModeLabel()
         SettingsCategory.DISPLAY -> styleLabel() + SEPARATOR + layoutLabel()
         SettingsCategory.UPDATE -> BuildConfig.VERSION_NAME
         else -> null
@@ -1674,6 +1738,8 @@ class SettingsPanelController(
 
     private fun launchModeLabel() = launchModeName(modeFromPreference())
 
+    private fun adhanStyleLabel() = activity.getString(AdhanScreenStyle.fromKey(settings.adhanScreenStyle).titleRes)
+
     private fun launchModeName(mode: AdhanDisplayMode) = activity.getString(
         when (mode) {
             AdhanDisplayMode.FULL_SCREEN_INTENT -> R.string.launch_full_screen
@@ -1821,10 +1887,6 @@ class SettingsPanelController(
 
         /** Between a category subtitle's two halves and in front of a per-prayer search hit. */
         const val SEPARATOR = " · "
-
-        /** The chevron points at the end while closed and turns down once the body is open. */
-        const val CLOSED_ROTATION = 0f
-        const val OPEN_ROTATION = -90f
 
         /** The mini-player preview runs for this many seconds and the progress bar counts to it. */
         const val PREVIEW_SECONDS = 8

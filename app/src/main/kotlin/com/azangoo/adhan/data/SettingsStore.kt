@@ -386,6 +386,11 @@ class SettingsStore private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
         set(value) = prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
 
+    /** Which graphical Adhan playback screen style is active; see ui/AdhanScreenStyle. */
+    var adhanScreenStyle: String
+        get() = prefs.getString(KEY_ADHAN_SCREEN_STYLE, "mihrab") ?: "mihrab"
+        set(value) = prefs.edit().putString(KEY_ADHAN_SCREEN_STYLE, value).apply()
+
     // ---- bookkeeping --------------------------------------------------------------------------
 
     var lastScheduledDay: String
@@ -575,6 +580,7 @@ class SettingsStore private constructor(context: Context) {
         private const val KEY_LAUNCH_MODE = "adhan_launch_mode"
         private const val KEY_AUTO_DISMISS = "auto_dismiss_adhan"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_ADHAN_SCREEN_STYLE = "adhan_screen_style"
         private const val KEY_LAST_SCHEDULED = "last_scheduled_day"
         private const val KEY_ONBOARDED = "onboarding_done"
         private const val KEY_ONBOARDING_VERSION = "onboarding_version"

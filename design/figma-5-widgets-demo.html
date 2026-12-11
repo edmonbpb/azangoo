@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>اذان‌گو (Azangoo) · ۵ دموی ویجت فیگما</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --page-bg: #0B1116;
+    --panel: #121A22;
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #F2EFE6;
+    --muted: #9DAFAA;
+    --gold: #D9B45C;
+    --teal-top: #0E6E63;
+    --teal-bot: #084A43;
+    --ink: #F2EFE6;
+    --ink-soft: #D8E4E0;
+    --glass-bg: rgba(10, 42, 38, 0.88);
+    --glass-border: rgba(217, 180, 92, 0.45);
+    --paper-bg: #F6F1E6;
+    --paper-ink: #1D3430;
+    --paper-soft: #5A6E69;
+    --paper-border: #D9C9A3;
+    --paper-accent: #0E6E63;
+    --paper-chip: rgba(29, 52, 48, 0.08);
+    --hc-bg: #0A0D0C;
+    --hc-ink: #FFFFFF;
+    --hc-accent: #F4D06F;
+  }
+
+  body.night {
+    --teal-top: #1B2C29;
+    --teal-bot: #0E1413;
+    --ink: #E8E6DE;
+    --ink-soft: #9DAFAA;
+    --glass-bg: rgba(18, 26, 25, 0.90);
+    --paper-bg: #1F1D19;
+    --paper-ink: #F2ECE0;
+    --paper-soft: #B2A998;
+    --paper-border: #4A4335;
+    --paper-accent: #D9B45C;
+    --paper-chip: rgba(242, 236, 224, 0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at 20% 0%, rgba(14,110,99,.22), transparent 45%), var(--page-bg);
+    color: var(--text);
+    padding: 28px 18px 64px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  .top {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .top h1 { font-size: 21px; font-weight: 800; }
+  .top p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(217,180,92,0.35);
+    background: rgba(217,180,92,0.14);
+    color: var(--gold);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn.active { background: var(--gold); color: #0b1116; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .card-title {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .badge {
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(217,180,92,0.14);
+    border: 1px solid rgba(217,180,92,0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .aw {
+    width: 320px;
+    border-radius: 20px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 28px rgba(0,0,0,.38);
+    user-select: none;
+  }
+  .h2 { height: 152px; }
+  .h3 { height: 226px; }
+  .bg-teal { background: linear-gradient(180deg, var(--teal-top), var(--teal-bot)); border: 1.5px solid var(--gold); color: var(--ink); }
+  .bg-glass { background: var(--glass-bg); border: 1.5px solid var(--glass-border); color: var(--ink); backdrop-filter: blur(10px); }
+  .bg-paper { background: var(--paper-bg); border: 1.5px solid var(--paper-border); color: var(--paper-ink); }
+  .bg-hc { background: var(--hc-bg); border: 2px solid var(--hc-accent); color: var(--hc-ink); }
+
+  .row-sb { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .meta { font-size: 11px; color: var(--ink-soft); }
+  .prayer { font-size: 18px; font-weight: 800; }
+  .time { font-size: 24px; font-weight: 800; color: var(--gold); }
+  .time-box {
+    background: rgba(11,59,54,0.32);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 8px 13px;
+  }
+  .chip {
+    background: rgba(242,239,230,0.14);
+    border: 1px solid rgba(242,239,230,0.28);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  .chip.on { background: rgba(217,180,92,0.25); border-color: var(--gold); color: var(--gold); }
+  .chip-paper { background: var(--paper-chip); border: 1px solid var(--paper-border); color: var(--paper-ink); }
+  .chip-hc { background: rgba(244,208,111,0.15); border: 1.5px solid var(--hc-accent); color: var(--hc-ink); }
+
+  .strip5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .grid3x2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .cell {
+    background: rgba(242,239,230,0.10);
+    border-radius: 10px;
+    padding: 5px 3px;
+    text-align: center;
+    font-size: 10.5px;
+  }
+  .cell.next { background: rgba(217,180,92,0.24); border: 1px solid var(--gold); }
+  .cell.past { opacity: 0.6; }
+  .cell b { display: block; font-size: 11.5px; margin-top: 1px; }
+  .cell.next b { color: var(--gold); }
+
+  .pbar { width: 100%; height: 6px; border-radius: 4px; background: rgba(242,239,230,0.20); overflow: hidden; }
+  .pbar > div { width: 68%; height: 100%; background: var(--gold); border-radius: 4px; }
+
+  .cal {
+    width: 78px;
+    border-radius: 14px;
+    overflow: hidden;
+    text-align: center;
+    background: rgba(29,52,48,0.06);
+    border: 1px solid var(--paper-border);
+    flex-shrink: 0;
+  }
+  .cal-head { background: rgba(14,110,99,0.14); color: var(--paper-accent); font-size: 10px; font-weight: 700; padding: 4px; }
+  .cal-day { font-size: 24px; font-weight: 800; line-height: 1.15; padding-top: 5px; }
+  .cal-mon { font-size: 10px; color: var(--paper-soft); padding-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>اذان‌گو (Azangoo) · ۵ دموی ویجت فیگما</h1>
+      <p>پیش‌نمایش تعاملی ۵ طرح ساخته‌شده در فیگما با امکان تغییر تم روز/شب و دکمهٔ بی‌صدا</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">تم: روز</button>
+      <a class="btn active" href="https://www.figma.com/design/hIYAG0NpdNzzT9xi9lj6UV" target="_blank">باز کردن در فیگما ↗</a>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Demo 1 -->
+    <section class="card">
+      <div class="card-title"><span>Demo 1 · آرامِ فیروزه‌ای</span><span class="badge">4×2</span></div>
+      <div class="aw h2 bg-teal">
+        <div class="row-sb meta"><span>پنج‌شنبه · ۱۹ آذر ۱۴۰۵</span><span>تهران</span></div>
+        <div class="row-sb">
+          <div>
+            <div class="meta">نمازِ بعدی</div>
+            <div class="prayer">عصر</div>
+            <div class="meta" id="d1Status">صدای اذان فعال است</div>
+          </div>
+          <div class="time-box"><div class="time">۱۵:۱۱</div></div>
+        </div>
+        <div class="row-sb">
+          <button class="chip" style="flex:1">قبله‌نما</button>
+          <button class="chip" id="d1Mute" style="flex:1" onclick="toggleMute()">بی‌صدا کردن</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo 2 -->
+    <section class="card">
+      <div class="card-title"><span>Demo 2 · نوار ۵ نماز</span><span class="badge">4×2</span></div>
+      <div class="aw h2 bg-teal">
+        <div class="row-sb meta"><span>پنج‌شنبه · ۱۹ آذر ۱۴۰۵</span><span>تهران</span></div>
+        <div class="row-sb">
+          <span class="prayer" style="font-size:16px">عصر</span>
+          <span class="time" style="font-size:20px">۱۵:۱۱</span>
+          <button class="chip" style="padding:4px 10px">قبله‌نما</button>
+        </div>
+        <div class="strip5">
+          <div class="cell past">صبح<b>۰۵:۲۱</b></div>
+          <div class="cell past">ظهر<b>۱۲:۰۳</b></div>
+          <div class="cell next">عصر<b>۱۵:۱۱</b></div>
+          <div class="cell">مغرب<b>۱۷:۱۵</b></div>
+          <div class="cell">عشاء<b>۱۸:۲۰</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo 3 -->
+    <section class="card">
+      <div class="card-title"><span>Demo 3 · شیشه‌ای خطِ زمان</span><span class="badge">4×2</span></div>
+      <div class="aw h2 bg-glass">
+        <div class="row-sb meta"><span>پنج‌شنبه · ۱۹ آذر ۱۴۰۵</span><span>تهران</span></div>
+        <div class="row-sb">
+          <span class="prayer">عصر</span>
+          <span class="time">۱۵:۱۱</span>
+        </div>
+        <div>
+          <div class="pbar"><div></div></div>
+          <div class="row-sb meta" style="margin-top:6px">
+            <span style="color:var(--gold);font-weight:700">۶۸٪ تا عصر</span>
+            <span>از ظهر (۱۲:۰۳)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo 4 -->
+    <section class="card">
+      <div class="card-title"><span>Demo 4 · کاغذی تقویم‌دار</span><span class="badge">4×2</span></div>
+      <div class="aw h2 bg-paper" style="justify-content:center">
+        <div class="row-sb" style="gap:12px">
+          <div class="cal">
+            <div class="cal-head">پنج‌شنبه</div>
+            <div class="cal-day">۱۹</div>
+            <div class="cal-mon">آذر ۱۴۰۵</div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:10.5px;color:var(--paper-soft)">تهران · ۱۹ جمادی‌الثانی ۱۴۴۸</div>
+            <div class="row-sb">
+              <span class="prayer" style="font-size:17px">عصر</span>
+              <span class="time" style="font-size:21px;color:var(--paper-accent)">۱۵:۱۱</span>
+            </div>
+            <div class="row-sb">
+              <span style="font-size:10.5px;color:var(--paper-soft)">بعدی: مغرب · ۱۷:۱۵</span>
+              <button class="chip chip-paper" style="padding:4px 10px">قبله‌نما</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo 5 -->
+    <section class="card">
+      <div class="card-title"><span>Demo 5 · کنتراست بالا کامل</span><span class="badge">4×3</span></div>
+      <div class="aw h3 bg-hc">
+        <div class="row-sb" style="font-size:11px"><span>پنج‌شنبه · ۱۹ آذر ۱۴۰۵</span><b style="color:var(--hc-accent)">تهران</b></div>
+        <div class="row-sb">
+          <span class="prayer" style="font-size:19px">عصر</span>
+          <span class="time" style="color:var(--hc-accent);font-size:25px">۱۵:۱۱</span>
+        </div>
+        <div class="grid3x2">
+          <div class="cell past">صبح<b>۰۵:۲۱</b></div>
+          <div class="cell past">طلوع<b>۰۶:۵۱</b></div>
+          <div class="cell past">ظهر<b>۱۲:۰۳</b></div>
+          <div class="cell next" style="background:rgba(244,208,111,0.22);border-color:var(--hc-accent)">عصر<b style="color:var(--hc-accent)">۱۵:۱۱</b></div>
+          <div class="cell">مغرب<b>۱۷:۱۵</b></div>
+          <div class="cell">عشاء<b>۱۸:۲۰</b></div>
+        </div>
+        <div class="row-sb" style="gap:6px">
+          <button class="chip chip-hc" style="flex:1">قبله‌نما</button>
+          <button class="chip chip-hc" id="d5Mute" style="flex:1" onclick="toggleMute()">بی‌صدا</button>
+          <button class="chip chip-hc" style="flex:1">گزارش نماز</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let night = false, muted = false;
+function toggleTheme() {
+  night = !night;
+  document.body.classList.toggle('night', night);
+  document.getElementById('themeBtn').textContent = night ? 'تم: شب' : 'تم: روز';
+}
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('d1Status').textContent = muted ? 'این اذان بی‌صدا شده' : 'صدای اذان فعال است';
+  document.getElementById('d1Status').style.color = muted ? 'var(--gold)' : 'var(--ink-soft)';
+  const b1 = document.getElementById('d1Mute');
+  b1.textContent = muted ? 'لغو بی‌صدا' : 'بی‌صدا کردن';
+  b1.classList.toggle('on', muted);
+  const b5 = document.getElementById('d5Mute');
+  b5.textContent = muted ? 'لغو بی‌صدا' : 'بی‌صدا';
+  b5.classList.toggle('on', muted);
+}
+</script>
+</body>
+</html>

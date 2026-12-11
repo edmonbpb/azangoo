@@ -17,6 +17,7 @@ import com.azangoo.adhan.core.JalaliDate
 import com.azangoo.adhan.core.PersianCalendarText
 import com.azangoo.adhan.data.SettingsStore
 import com.azangoo.adhan.databinding.ActivityThemePickerBinding
+import com.azangoo.adhan.databinding.IncludeHeaderBandBinding
 import com.azangoo.adhan.util.TimeFormat
 import java.time.LocalDate
 import java.time.LocalTime
@@ -189,9 +190,14 @@ class ThemePickerActivity : LocalizedActivity() {
         showPreview()
     }
 
-    /** Same contract for the header box: preview first, write only on Apply. */
+    /**
+     * Same contract for the header box: preview first, write only on Apply.
+     *
+     * A tap on the row that is already stored still opens the panel: it is the only way to see the
+     * composition large and in its own colours before deciding to keep it, and the checked row
+     * used to behave as if the tap had been dropped.
+     */
     private fun previewHeader(style: String) {
-        if (style == settings.headerStyle) return
         pendingHeader = style
         pendingLayout = null
         showPreview()
@@ -218,12 +224,35 @@ class ThemePickerActivity : LocalizedActivity() {
                     .setOnClickListener { applyPending() }
             }
         val host = panel.findViewById<ViewGroup>(R.id.preview_host)
-        val card = LayoutInflater.from(this)
-            .inflate(R.layout.preview_header_card, host, false)
-        fillPreviewCard(card)
         host.removeAllViews()
-        host.addView(card)
-        // The card is one stand-in for all six arrangements, so the title names what is being tried.
+        val header = pendingHeader
+        if (header != null) {
+            // The real composition, not a stand-in: the six boxes come from the same include the
+            // times screen uses, so what is previewed is literally what Apply will show.
+            val band = IncludeHeaderBandBinding.inflate(layoutInflater, host, false)
+            // The band carries no padding of its own; on the times screen the list around it
+            // supplies screen_margin, so this copy brings its own.
+            val margin = resources.getDimensionPixelSize(R.dimen.screen_margin)
+            band.root.setPadding(margin, margin, margin, margin)
+            val lines = HeaderTextBuilder.lines(this)
+            // On the times screen a one-second tick fills the clock; this copy has no tick.
+            HeaderTextBuilder.fill(
+                band,
+                lines.copy(
+                    clock = TimeFormat.civil(
+                        LocalTime.now(), !settings.display24Hour, App.locale()
+                    )
+                )
+            )
+            HeaderTextBuilder.show(band, header)
+            host.addView(band.root)
+        } else {
+            val card = LayoutInflater.from(this)
+                .inflate(R.layout.preview_header_card, host, false)
+            fillPreviewCard(card)
+            host.addView(card)
+        }
+        // The title names what is being tried, since the panel is shared by both pickers.
         val pending = pendingLayout?.let { layoutDescRes(it) } ?: headerDescRes(pendingHeader ?: "")
         panel.findViewById<TextView>(R.id.preview_title).text =
             getString(R.string.widget_preview_title) + " · " + getString(pending)

@@ -10,39 +10,48 @@ import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
+import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import androidx.appcompat.app.AppCompatActivity
+import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AdhanService
 import com.azangoo.adhan.alarm.AlarmReceiver
+import com.azangoo.adhan.core.HijriDate
+import com.azangoo.adhan.core.HijriText
+import com.azangoo.adhan.core.JalaliDate
+import com.azangoo.adhan.core.PersianCalendarText
 import com.azangoo.adhan.core.Prayer
+import com.azangoo.adhan.data.HijriCalendarStore
+import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.data.SettingsStore
-import com.azangoo.adhan.databinding.ActivityAdhanBinding
 import com.azangoo.adhan.notif.Notifier
+import com.azangoo.adhan.util.TimeFormat
+import java.time.LocalDate
+import java.time.LocalTime
 
 /**
- * The full-screen call-to-prayer page.
- *
- * It is reached in one of two sanctioned ways and never by an overlay: a `CATEGORY_ALARM`
- * notification's full-screen intent, which Android 10 explicitly allows from the background, or a
- * direct tap. `showWhenLocked` and `turnScreenOn` in the manifest do the lock-screen half, so
- * SYSTEM_ALERT_WINDOW is not consulted anywhere on this path.
- *
- * singleInstance + noHistory mean that answering the Adhan cannot leave a stale task behind, and that
- * pressing home or letting it time out really does destroy it - which matters on a Go device where
- * a retained Activity is retained RAM.
+ * The full-screen call-to-prayer page supporting 6 selectable graphical styles.
  */
 class AdhanActivity : LocalizedActivity() {
 
-    private lateinit var binding: ActivityAdhanBinding
     private lateinit var settings: SettingsStore
     private var prayer: Prayer = Prayer.FAJR
     private var eventId: Int = 0
     private var preview = false
     private var totalSeconds = 0
     private var autoCloseScheduled = false
+    private var elapsed = 0
     private val handler = Handler(Looper.getMainLooper())
+
+    private var textClock: TextView? = null
+    private var textSubtitle: TextView? = null
+    private var textRemain: TextView? = null
+    private var progressBar: ProgressBar? = null
+    private var ringProgress: AdhanCircularProgressView? = null
+    private var equalizer: AdhanEqualizerView? = null
+    private var resonance: AdhanResonanceView? = null
 
     private val stoppedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -65,8 +74,11 @@ class AdhanActivity : LocalizedActivity() {
         prayer = Intents.prayerOf(intent)
         eventId = intent.getIntExtra(Intents.EXTRA_EVENT_ID, prayer.name.hashCode())
         preview = eventId == PREVIEW_EVENT
-        binding = ActivityAdhanBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+
+        val chosenStyle = AdhanScreenStyle.fromKey(
+            intent.getStringExtra(Intents.EXTRA_ADHAN_STYLE) ?: settings.adhanScreenStyle
+        )
+        setContentView(chosenStyle.layoutRes)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             @Suppress("DEPRECATION")
@@ -85,21 +97,51 @@ class AdhanActivity : LocalizedActivity() {
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
 
-        binding.textPrayer.setText(labelOf(prayer))
-        binding.textSubtitle.setText(R.string.adhan_subtitle)
-        binding.buttonStop.setOnClickListener { stopEverything() }
-        binding.buttonDismiss.setOnClickListener { stopEverything() }
-        binding.textOverlayNote.visibility =
+        textClock = findViewById(R.id.text_clock)
+        textSubtitle = findViewById(R.id.text_subtitle)
+        textRemain = findViewById(R.id.text_remain)
+        progressBar = findViewById(R.id.progress_adhan)
+        ringProgress = findViewById(R.id.ring_progress)
+        equalizer = findViewById(R.id.adhan_eq)
+        resonance = findViewById(R.id.adhan_resonance)
+
+        findViewById<AdhanSkyHorizonView>(R.id.adhan_sky)?.setPrayer(prayer)
+        if (chosenStyle == AdhanScreenStyle.RESONANCE) {
+            ringProgress?.configure(0x285EEAD4, 0xFF5EEAD4.toInt(), strokeDp = 4f, fillInside = false)
+        } else {
+            ringProgress?.configure(0x22FFFFFF, 0xFFD9B45C.toInt(), strokeDp = 5f, fillInside = true)
+        }
+        equalizer?.setBarColor(
+            when (chosenStyle) {
+                AdhanScreenStyle.GIRIH, AdhanScreenStyle.RESONANCE -> 0xFF4FD1C5.toInt()
+                else -> 0xFFE9C874.toInt()
+            }
+        )
+
+        val prayerLabel = getString(labelOf(prayer))
+        findViewById<TextView>(R.id.text_prayer)?.text = getString(R.string.adhan_prayer_header_fmt, prayerLabel)
+        findViewById<TextView>(R.id.text_location_date)?.text = buildLocationDateLine()
+        updateClockText()
+        textSubtitle?.text = ADHAN_PHRASES.first()
+
+        findViewById<View>(R.id.button_stop)?.setOnClickListener { stopEverything() }
+        findViewById<View>(R.id.button_dismiss)?.setOnClickListener { stopEverything() }
+        findViewById<View>(R.id.text_overlay_note)?.visibility =
             if (settings.adhanLaunchMode == SettingsStore.LAUNCH_FULL_SCREEN_INTENT) View.GONE
             else View.VISIBLE
 
-        // Real alarm screens only display the service-owned call; previews stay silent and manual.
         if (preview) {
-            binding.progressAdhan.visibility = View.GONE
-            binding.buttonStop.visibility = View.GONE
-            binding.textRemain.text = getString(R.string.adhan_preview_silent)
+            // Keep sample artwork & controls visible during silent preview so users can judge the design.
+            ringProgress?.progress = 340
+            progressBar?.progress = 340
+            equalizer?.setAnimating(true)
+            resonance?.setAnimating(true)
+            textRemain?.text = getString(R.string.adhan_preview_silent)
+            handler.postDelayed(previewPulse, 1_000L)
         } else {
             if (!AdhanService.Playing.active) AdhanService.start(this, prayer, eventId)
+            equalizer?.setAnimating(true)
+            resonance?.setAnimating(true)
             syncTotal(AdhanService.Playing.totalSeconds)
             startProgressPulse()
         }
@@ -109,7 +151,6 @@ class AdhanActivity : LocalizedActivity() {
         super.onResume()
         LocalBroadcastManager.getInstance(this)
             .registerReceiver(stoppedReceiver, IntentFilter(Intents.ACTION_PLAYING))
-        // A cold-started service can resolve the length before this screen starts listening.
         syncTotal(AdhanService.Playing.totalSeconds)
     }
 
@@ -120,24 +161,71 @@ class AdhanActivity : LocalizedActivity() {
         super.onPause()
     }
 
+    private fun updateClockText() {
+        val schedule = ScheduleRepository.get(this)
+        val locale = App.locale()
+        val time = LocalTime.now(schedule.zone())
+        textClock?.text = TimeFormat.civil(time, !settings.display24Hour, locale)
+    }
+
+    private fun buildLocationDateLine(): String {
+        val schedule = ScheduleRepository.get(this)
+        val today = LocalDate.now(schedule.zone())
+        val locale = App.locale()
+        val jalali = JalaliDate.of(today)
+        val jMonths = JALALI_MONTH_RES.map { getString(it) }
+        val jDate = PersianCalendarText.line(
+            date = jalali,
+            monthNames = jMonths,
+            pattern = getString(R.string.jalali_with_year),
+            dayText = TimeFormat.number(jalali.day, locale),
+            yearText = TimeFormat.number(jalali.year, locale)
+        )
+        val hijri = HijriCalendarStore.get(this)?.hijriOf(today) ?: HijriDate.of(today, settings.hijriOffsetDays)
+        val hMonths = HIJRI_MONTH_RES.map { getString(it) }
+        val hDate = HijriText.format(
+            date = hijri,
+            monthNames = hMonths,
+            pattern = getString(R.string.hijri_with_year),
+            dayText = TimeFormat.number(hijri.day, locale),
+            yearText = TimeFormat.number(hijri.year, locale)
+        )
+        val city = schedule.positionLabel(this)
+        // Isolate each segment so an LTR city name (e.g. "Tehran") cannot reorder neighboring RTL numerals.
+        return "\u2068$city\u2069 · \u2068$jDate\u2069 · \u2068$hDate\u2069"
+    }
+
     /** Only ticks the bar; the audio itself is owned by the service, never by this Activity. */
     private fun startProgressPulse() {
         handler.removeCallbacks(pulse)
         handler.postDelayed(pulse, 1_000L)
     }
 
+    private val previewPulse = object : Runnable {
+        override fun run() {
+            elapsed++
+            updateClockText()
+            textSubtitle?.text = ADHAN_PHRASES[(elapsed / 5) % ADHAN_PHRASES.size]
+            val p = ((elapsed * 18) % 1000).coerceAtLeast(120)
+            ringProgress?.progress = p
+            progressBar?.progress = p
+            handler.postDelayed(this, 1_000L)
+        }
+    }
+
     private val pulse = object : Runnable {
         override fun run() {
+            updateClockText()
+            textSubtitle?.text = ADHAN_PHRASES[(elapsed / 7) % ADHAN_PHRASES.size]
             if (totalSeconds <= 0) syncTotal(AdhanService.Playing.totalSeconds)
             if (totalSeconds > 0) {
                 val remaining = (totalSeconds - elapsed).coerceAtLeast(0)
-                binding.progressAdhan.progress = 1000 - remaining * 1000 / totalSeconds
-                binding.textRemain.text = getString(R.string.adhan_seconds_left, remaining)
+                val progress = 1000 - remaining * 1000 / totalSeconds
+                progressBar?.progress = progress
+                ringProgress?.progress = progress
+                textRemain?.text = getString(R.string.adhan_seconds_left, remaining)
             }
             elapsed++
-            // When this screen started the service itself, the flag is set on a later main-thread
-            // pass than the first tick, and a cold-started service can trail it by seconds on a
-            // Go device. Hold the screen through that window before concluding nothing is playing.
             if (AdhanService.Playing.active || elapsed < STARTUP_GRACE_SECONDS) {
                 handler.postDelayed(this, 1_000L)
             } else {
@@ -146,12 +234,6 @@ class AdhanActivity : LocalizedActivity() {
         }
     }
 
-    private var elapsed = 0
-
-    /**
-     * Adopts the length the service resolved. The sound file decides how long the call lasts, so the
-     * screen cannot close on a timer it scheduled before that number was known.
-     */
     private fun syncTotal(seconds: Int) {
         if (preview || autoCloseScheduled || seconds <= 0) return
         totalSeconds = seconds
@@ -173,6 +255,8 @@ class AdhanActivity : LocalizedActivity() {
     }
 
     private fun close() {
+        equalizer?.setAnimating(false)
+        resonance?.setAnimating(false)
         handler.removeCallbacksAndMessages(null)
         finish()
         overridePendingTransitionSafely()
@@ -185,12 +269,6 @@ class AdhanActivity : LocalizedActivity() {
     @Suppress("DEPRECATION")
     override fun onBackPressed() = stopEverything()
 
-    /**
-     * During a real (non-preview) adhan, the volume-down and power keys kill the whole alert
-     * (sound + vibrate + flash) exactly like the on-screen Stop button, because [stopEverything]
-     * stops the service that owns all three. Previews stay silent and manual, so they never
-     * interfere here.
-     */
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val isRealAdhan = !preview
         val isKillKey = keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_POWER
@@ -202,6 +280,8 @@ class AdhanActivity : LocalizedActivity() {
     }
 
     override fun onDestroy() {
+        equalizer?.setAnimating(false)
+        resonance?.setAnimating(false)
         handler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -216,11 +296,31 @@ class AdhanActivity : LocalizedActivity() {
     }
 
     companion object {
-        /** Not a real scheduled event, so it never collides with a scheduled notification id. */
         const val PREVIEW_EVENT = -1
-
-        /** How long the screen waits for a service it started itself to raise its flag. */
         private const val STARTUP_GRACE_SECONDS = 5
+
+        private val ADHAN_PHRASES = listOf(
+            "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ",
+            "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ",
+            "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ",
+            "حَيَّ عَلَى الصَّلَاةِ",
+            "حَيَّ عَلَى الْفَلَاحِ",
+            "حَيَّ عَلَىٰ خَيْرِ الْعَمَلِ"
+        )
+
+        private val JALALI_MONTH_RES = intArrayOf(
+            R.string.jalali_month_1, R.string.jalali_month_2, R.string.jalali_month_3,
+            R.string.jalali_month_4, R.string.jalali_month_5, R.string.jalali_month_6,
+            R.string.jalali_month_7, R.string.jalali_month_8, R.string.jalali_month_9,
+            R.string.jalali_month_10, R.string.jalali_month_11, R.string.jalali_month_12
+        )
+
+        private val HIJRI_MONTH_RES = intArrayOf(
+            R.string.hijri_month_1, R.string.hijri_month_2, R.string.hijri_month_3,
+            R.string.hijri_month_4, R.string.hijri_month_5, R.string.hijri_month_6,
+            R.string.hijri_month_7, R.string.hijri_month_8, R.string.hijri_month_9,
+            R.string.hijri_month_10, R.string.hijri_month_11, R.string.hijri_month_12
+        )
 
         fun intent(context: Context, prayer: Prayer, eventId: Int): Intent =
             Intents.adhanScreen(context, prayer, eventId)

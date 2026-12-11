@@ -149,6 +149,13 @@
             android:parentActivityName=".ui.MainActivity" />
 
         <activity
+            android:name=".ui.AdhanStylePickerActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
+            android:exported="false"
+            android:label="@string/pref_adhan_style"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <activity
             android:name=".ui.WidgetPickerActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|locale|layoutDirection|uiMode|density|fontScale"
             android:exported="false"
@@ -230,10 +237,24 @@
             android:name=".alarm.NotificationActionReceiver"
             android:exported="false" />
 
-        <!-- Home-screen widgets, two sizes only: a 4x1 bar and a 2x2 square. Neither receiver is
-             exported: APPWIDGET_UPDATE is broadcast by the system, which reaches a private receiver,
-             so no other app can drive our repaint. The style arrives through WidgetPrefs by provider
-             type; the cell size itself is fixed in each widget info file, not resizable. -->
+        <!-- Home-screen widgets, four natural sizes (4x1 bar, 2x2 square, 4x2 standard, 4x3 full),
+             all resizable horizontally and vertically. No receiver is exported: APPWIDGET_UPDATE is
+             broadcast by the system, which reaches a private receiver, so no other app can drive our
+             repaint. The style arrives through WidgetPrefs by provider type; onUpdate and
+             onAppWidgetOptionsChanged both repaint per widget id through WidgetUpdater.updateWidget. -->
+        <receiver
+            android:name=".widget.NextPrayerWidgetProvider"
+            android:label="@string/widget_description"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_prayer_widget_info" />
+        </receiver>
+
+        <!-- The 4x1 slim bar. -->
         <receiver
             android:name=".widget.SlimPrayerWidgetProvider"
             android:label="@string/widget_description"
@@ -258,6 +279,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_square_info" />
+        </receiver>
+
+        <!-- The 4x3 full card. -->
+        <receiver
+            android:name=".widget.FullPrayerWidgetProvider"
+            android:label="@string/widget_description"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_full_info" />
         </receiver>
 
         <!-- The widget buttons. No intent filter and no meta-data: it is only ever started by an

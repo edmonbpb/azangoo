@@ -88,6 +88,7 @@
     <string name="settings_search_hint">جستجو در تنظیمات…</string>
     <string name="settings_search_clear">پاک کردن جستجو</string>
     <string name="settings_search_empty">گزینه‌ای با این عبارت پیدا نشد.</string>
+    <string name="settings_collapse_section">بستن این بخش</string>
     <string name="settings_summary_prayers">%1$d از %2$d وعده فعال</string>
 
     <!-- settings: rows -->
@@ -705,7 +706,7 @@
     <string name="widget_open_hint">برای باز کردن، لمس کنید</string>
     <string name="widget_section">ویجتِ صفحهٔ اصلی</string>
     <string name="widget_picker_title">ویجتِ صفحهٔ اصلی</string>
-    <string name="widget_picker_hint">اندازه را انتخاب کنید، برای پیش‌نمایش روی یک سبک بزنید و سپس اعمال کنید. همه سبک‌ها در هر دو اندازه موجودند.</string>
+    <string name="widget_picker_hint">یک سبک را انتخاب و «اعمال» را بزنید؛ ویجت روی صفحهٔ اصلی به‌روزرسانی می‌شود یا از شما برای افزودنش تأیید می‌گیرد و بعد به صفحهٔ اصلی می‌روید. روی صفحهٔ اصلی می‌توانید اندازهٔ ویجت را هم تغییر دهید.</string>
     <string name="widget_preview_title">پیش‌نمایش</string>
     <string name="widget_apply">اعمال</string>
     <string name="widget_cancel">انصراف</string>
@@ -743,6 +744,25 @@
     <string name="widget_style_d10">کاغذی سنتی</string>
     <string name="widget_style_d11">آسمان شب</string>
     <string name="widget_style_d12">معنوی جامع</string>
+    <string name="widget_category_simple">ویجت‌های ساده — جمع‌وجور و نمایشی</string>
+    <string name="widget_category_advanced">ویجت‌های پیشرفته — تعاملی و چندبخشی</string>
+    <string name="widget_style_d01_desc">تقویم هفتگی شمسی با هایلایت امروز و مناسبت‌ها؛ عدد کنار ذکر روز را برای شمارش بزنید و با دکمه ↺ شمارنده را صفر کنید.</string>
+    <string name="widget_style_d02_desc">تقویم ۷ روزه شمسی، سه تاریخ (شمسی/قمری/میلادی)، مناسبت‌های امروز و نماز بعدی (نمای کامل و خلوت بدون دکمه مزاحم).</string>
+    <string name="widget_style_d03_desc">نوار باریک کم‌جا با ساعت زنده، تاریخ، نزدیک‌ترین مناسبت، نماز بعدی و شمارنده سریع؛ با لمس دکمه شمارنده، ذکر را بشمارید.</string>
+    <string name="widget_style_d04_desc">کارت جمع‌وجور با ساعت، تاریخ شمسی، نزدیک‌ترین مناسبت و نماز بعدی؛ روی دکمه پایین کارت بزنید تا ذکر روز تا ۱۰۰ شمرده شود.</string>
+    <string name="widget_style_d05_desc">پس‌زمینه مشکی خالص برای کاهش مصرف باتری، همراه با هفته شمسی، مناسبت و شمارنده تعاملی؛ با لمس شمارنده تعداد ذکر ذخیره می‌شود.</string>
+    <string name="widget_style_d06_desc">کارت نیمه‌شفاف هماهنگ با تصویر زمینه، همراه با تقویم هفتگی، مناسبت‌ها و ذکر؛ با زدن دکمه کنار ذکر بشمارید و نوار پیشرفت را ببینید.</string>
+    <string name="widget_style_d07_desc">نمای کاشی ایرانی با هفته شمسی، سه تاریخ و شمارنده ذکر روز؛ برای شمارش روی دکمه شمارنده و برای شروع مجدد روی ↺ بزنید.</string>
+    <string name="widget_style_d08_desc">نوار پیشرفت درصد باقی‌مانده از نماز قبلی تا بعدی، ساعت هر ۵ نوبت نماز با مشخص‌شدن نوبت بعدی و نزدیک‌ترین مناسبت مذهبی.</string>
+    <string name="widget_style_d09_desc">متن عربی و ترجمه تعقیب اختصاصی هر نماز؛ نوبت را از نوار بالای کارت یا دکمه تغییر عوض کنید، عدد کنار آن را برای شمارش تا سقف بزنید یا قبله‌نما را باز کنید.</string>
+    <string name="widget_style_d10_desc">ظاهر کرم و خوانا با کنتراست بالا در روز، تقویم هفتگی و شمارش ذکر؛ لمس شمارنده هر بار یک واحد اضافه و دکمه ↺ آن را بازنشانی می‌کند.</string>
+    <string name="widget_style_d11_desc">تم سرمه‌ای شبانه با رنگ تاکید بنفش/طلایی، هفته شمسی، مناسبت مذهبی و شمارشگر ذکر روز با قابلیت تنظیم رنگ و اندازه فونت.</string>
+    <string name="widget_style_d12_desc">کامل‌ترین ویجت: هفته شمسی، سه تاریخ، آیه روز، وضعیت قمر/روزه، جدول ۶ نوبتی و ذکر؛ با دکمه‌های پایین مستقیم قبله‌نما را باز کنید یا فقط اذان بعدی را بی‌صدا کنید.</string>
+    <string name="widget_badge_slim">۴×۱</string>
+    <string name="widget_badge_square">۲×۲</string>
+    <string name="widget_badge_standard">۴×۲</string>
+    <string name="widget_badge_full">۴×۳</string>
+    <string name="widget_pin_unsupported_hint">لانچر گوشی شما افزودن ویجت از داخل برنامه را پشتیبانی نمی‌کند؛ ویجت را دستی از فهرست ویجت‌های صفحهٔ اصلی اضافه کنید.</string>
     <string name="header_preview_hint">اول همین‌جا ببین، بعد اعمال کن.</string>
 
     <string-array name="widget_weekdays_short">
@@ -790,4 +810,34 @@
     <string name="widget_cust_show_ayah">نمایش آیه/حدیث روز</string>
     <string name="widget_cust_show_prayer">نمایش نوبت نماز بعدی</string>
     <string name="widget_cust_reset">بازنشانی تنظیمات</string>
+    <string name="widget_d12_tab_prayers">اوقات نماز</string>
+    <string name="widget_d12_tab_week">تقویم و ذکر</string>
+    <string name="widget_d12_tab_insights">آیه و مناسبت</string>
+    <string name="widget_d12_occasion_today_fmt">امروز %1$s %2$s %3$s</string>
+    <string name="widget_d12_nearest_today">امروز: %1$s</string>
+    <string name="widget_d12_nearest_tomorrow">۱ روز مانده به %1$s</string>
+    <string name="widget_d12_nearest_days">%2$s روز مانده به %1$s</string>
+    <string name="pref_adhan_style">طراحی گرافیکی صفحه اذان</string>
+    <string name="adhan_style_picker_hint">نوبت نماز نمونه را انتخاب کنید، یکی از ۶ طرح زیر را بزنید و پیش‌نمایش تمام‌صفحه یا اعمال را لمس کنید.</string>
+    <string name="adhan_style_fullscreen_preview">پیش‌نمایش تمام‌صفحه</string>
+    <string name="adhan_prayer_header_fmt">اذان %1$s</string>
+    <string name="adhan_style_mihrab">محرابِ نور (قوس معماری)</string>
+    <string name="adhan_style_mihrab_desc">قوس محراب طلایی با فانوس راس محراب و حلقهٔ پیشرفت مدور در مرکز.</string>
+    <string name="adhan_style_horizon">سپیده و افق (آسمان پویا)</string>
+    <string name="adhan_style_horizon_desc">رنگ آسمان، ستاره‌ها و جایگاه خورشید/ماه متناسب با هر نوبت نماز تغییر می‌کند.</string>
+    <string name="adhan_style_resonance">طنین و موج صوتی (مینیمال)</string>
+    <string name="adhan_style_resonance_desc">حلقه‌های موج زنده و نوار پیشرفت مدور روی پس‌زمینهٔ آرام و کم‌مصرف تیره.</string>
+    <string name="adhan_style_girih">کاشی فیروزه‌ای اصفهان (گره‌چینی)</string>
+    <string name="adhan_style_girih_desc">گره‌چینی فیروزه‌ای‌طلایی هماهنگ با هنر ایرانی همراه با کادر ذکر ورود وقت.</string>
+    <string name="adhan_style_amoled">شبانه امولد (بیدارباش سحر)</string>
+    <string name="adhan_style_amoled_desc">مشکی خالص بدون خیرگی چشم در سحر با کارت‌های Bento و دکمه عریض توقف.</string>
+    <string name="adhan_style_shamsa">شمسه و کاغذ مُذَهَّب (تم روز)</string>
+    <string name="adhan_style_shamsa_desc">پالت کرم روشن با نقش شمسه و کنتراست بالا مناسب نور مستقیم روز.</string>
+    <string name="adhan_style_girih_dua_label">ذکرِ هنگام ورود وقت</string>
+    <string name="adhan_style_girih_dua_note">لحظه‌ای برای آرامش قلب و آمادگی نماز</string>
+    <string name="adhan_style_amoled_live">در حال پخش</string>
+    <string name="adhan_style_amoled_remain_lbl">زمان باقی‌مانده</string>
+    <string name="adhan_style_amoled_phrase_lbl">عبارت فعلی</string>
+    <string name="adhan_style_amoled_key_hint">کلید پاور یا ولوم پایین نیز اذان را قطع می‌کند</string>
+    <string name="adhan_style_shamsa_emblem">اذان</string>
 </resources>

@@ -19,14 +19,14 @@ class LocationHeaderTest {
 
     @Test
     fun mainLayoutExposesLocationLabel() {
-        val document = parse(locate("src/main/res/layout/activity_main.xml"))
+        val document = parse(locate("src/main/res/layout/include_header_band.xml"))
         val nodes = document.getElementsByTagName("*")
         val all = (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
         for (suffix in BLOCK_SUFFIXES) {
             val location = all.firstOrNull {
                 it.getAttributeNS(ANDROID, "id") == "@+id/text_location_$suffix"
             } ?: throw AssertionError(
-                "activity_main.xml has no @+id/text_location_$suffix view, so the location name " +
+                "include_header_band.xml has no @+id/text_location_$suffix view, so the location name " +
                     "cannot be shown in the $suffix header block"
             )
             assertTrue(
@@ -67,17 +67,16 @@ class LocationHeaderTest {
 
     @Test
     fun mainActivityUsesHorizonLabelAndSharedLocationPolicy() {
-        val source = locate("src/main/kotlin/com/azangoo/adhan/ui/MainActivity.kt").readText()
-        val header = renderHeaderBody(source)
+        val source = locate("src/main/kotlin/com/azangoo/adhan/ui/HeaderTextBuilder.kt").readText()
         assertTrue(
-            "MainActivity.kt renderHeader() must read the location label through the shared policy " +
-                "(getString(R.string.prayer_horizon, schedule.positionLabel(this)))",
-            Regex("""prayer_horizon\s*,?\s*[\s\S]{0,80}?schedule\s*\.\s*positionLabel\s*\(\s*this\s*\)""")
-                .containsMatchIn(header)
+            "HeaderTextBuilder.kt must read the location label through the shared policy " +
+                "(getString(R.string.prayer_horizon, schedule.positionLabel(activity)))",
+            Regex("""prayer_horizon\s*,?\s*[\s\S]{0,80}?positionLabel\s*\(\s*activity\s*\)""")
+                .containsMatchIn(source)
         )
         assertTrue(
-            "MainActivity.kt renderHeader() must fill every header block's location line with that label",
-            Regex("""t\s*\.\s*location\s*\.\s*text\s*=\s*locationText""").containsMatchIn(header)
+            "HeaderTextBuilder.fill() must fill every header block's location line with that label",
+            Regex("""t\s*\.\s*location\s*\.\s*text\s*=\s*lines\s*\.\s*location""").containsMatchIn(source)
         )
     }
 

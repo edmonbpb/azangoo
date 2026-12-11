@@ -26,6 +26,7 @@ object WidgetPrefs {
     private const val KEY_ZIKR_DAY = "zikr_day"
     private const val KEY_TAQIB_COUNT = "taqib_count"
     private const val KEY_TAQIB_PRAYER = "taqib_prayer"
+    private const val KEY_D12_TAB = "d12_tab"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -46,10 +47,10 @@ object WidgetPrefs {
     }
 
     fun fontScale(context: Context): Float =
-        prefs(context).getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.85f, 1.25f)
+        prefs(context).getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.85f, 1.65f)
 
     fun setFontScale(context: Context, scale: Float) {
-        prefs(context).edit().putFloat(KEY_FONT_SCALE, scale.coerceIn(0.85f, 1.25f)).apply()
+        prefs(context).edit().putFloat(KEY_FONT_SCALE, scale.coerceIn(0.85f, 1.65f)).apply()
     }
 
     /** 0 means use the widget skin's default text color. */
@@ -137,6 +138,14 @@ object WidgetPrefs {
         return WidgetMath.DAILY_FIVE.firstOrNull { it.name == stored } ?: fallback
     }
 
+    /** Selects [prayer] as the shown taqib and restarts its counter from zero. */
+    fun selectTaqibPrayer(context: Context, prayer: Prayer) {
+        prefs(context).edit()
+            .putString(KEY_TAQIB_PRAYER, prayer.name)
+            .putInt(KEY_TAQIB_COUNT, 0)
+            .apply()
+    }
+
     fun cycleTaqibPrayer(context: Context, current: Prayer) {
         val list = WidgetMath.DAILY_FIVE
         val idx = list.indexOf(current).let { if (it < 0) 0 else (it + 1) % list.size }
@@ -157,5 +166,12 @@ object WidgetPrefs {
 
     fun resetTaqibCount(context: Context) {
         prefs(context).edit().putInt(KEY_TAQIB_COUNT, 0).apply()
+    }
+
+    /** Selected Bento page tab (0 = prayers grid, 1 = week + zikr, 2 = ayah + occasions) for d12. */
+    fun d12Tab(context: Context): Int = prefs(context).getInt(KEY_D12_TAB, 0).coerceIn(0, 2)
+
+    fun setD12Tab(context: Context, tab: Int) {
+        prefs(context).edit().putInt(KEY_D12_TAB, tab.coerceIn(0, 2)).apply()
     }
 }

@@ -44,6 +44,7 @@ object ReligiousCalendar {
         (1 to 13) to Occasion("روز طبیعت", "Nature Day", false),
         (3 to 14) to Occasion("رحلت امام خمینی (ره)", "Imam Khomeini Passing", false),
         (3 to 15) to Occasion("قیام ۱۵ خرداد", "15 Khordad Uprising", false),
+        (6 to 1) to Occasion("روز پزشک", "Doctor's Day", false),
         (9 to 16) to Occasion("روز دانشجو", "Student Day", false),
         (9 to 19) to Occasion("روز حقوق بشر و کرامت انسانی", "Human Dignity Day", false),
         (9 to 20) to Occasion("روز پژوهش و فناوری", "Research & Tech Day", false),
@@ -53,7 +54,7 @@ object ReligiousCalendar {
     )
 
     private val HIJRI_OCCASIONS: Map<Pair<Int, Int>, Occasion> = mapOf(
-        (1 to 1) to Occasion("آغاز ماه محرم و سال نو قمری", "1st Muharram (Islamic New Year)", true),
+        (1 to 1) to Occasion("ماه محرم", "1st Muharram (Islamic New Year)", true),
         (1 to 9) to Occasion("تاسوعای حسینی", "Tasu'a", true),
         (1 to 10) to Occasion("عاشورای حسینی", "Ashura", true),
         (2 to 20) to Occasion("اربعین حسینی", "Arbaeen", true),
@@ -193,6 +194,12 @@ object ReligiousCalendar {
 
     fun taqibForPrayer(prayer: Prayer): PrayerTaqib =
         TAQIBAT[prayer] ?: TAQIBAT.getValue(Prayer.FAJR)
+
+    /**
+     * Strips redundant parenthesized dates like "(۱۶ آذر)" while keeping honorifics like "(ره)" or "(ع)".
+     */
+    fun stripDateSuffix(title: String): String =
+        title.replace(Regex("\\s*\\([0-9۰-۹][^)]*\\)\\s*$"), "").trim()
 
     fun moonBadge(hijri: HijriDate, weekdayIndex: Int, persian: Boolean): String {
         return when {

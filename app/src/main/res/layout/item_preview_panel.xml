@@ -26,6 +26,8 @@
         android:layout_marginTop="8dp"
         android:minHeight="120dp" />
 
+    <!-- Filled by the activity with the selected style's own description (descRes) plus the
+         shared resize/apply tip. Placeholder text here is only shown before the first tap. -->
     <TextView
         android:id="@+id/preview_hint"
         android:layout_width="match_parent"

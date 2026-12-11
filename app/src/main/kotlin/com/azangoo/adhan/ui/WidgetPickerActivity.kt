@@ -1,7 +1,12 @@
 package com.azangoo.adhan.ui
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
@@ -20,10 +25,16 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.databinding.ActivityWidgetPickerBinding
+import com.azangoo.adhan.widget.FullPrayerWidgetProvider
+import com.azangoo.adhan.widget.NextPrayerWidgetProvider
 import com.azangoo.adhan.widget.SlimPrayerWidgetProvider
 import com.azangoo.adhan.widget.SquarePrayerWidgetProvider
+import com.azangoo.adhan.widget.WidgetCategory
 import com.azangoo.adhan.widget.WidgetPrefs
 import com.azangoo.adhan.widget.WidgetProvider
 import com.azangoo.adhan.widget.WidgetRenderer
@@ -41,8 +52,18 @@ class WidgetPickerActivity : LocalizedActivity() {
 
     private var pending: WidgetStyle? = null
     private var previewPanel: View? = null
-    private var lastAppliedProvider: WidgetProvider = WidgetProvider.SLIM
-    private var selectedProvider: WidgetProvider = WidgetProvider.SLIM
+    private var pendingHomeAfterPin: Boolean = false
+    private val styleRows = LinkedHashMap<WidgetStyle, View>()
+
+    private val pinCompleteReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intents.ACTION_WIDGET_PIN_COMPLETED) return
+            if (pendingHomeAfterPin) {
+                pendingHomeAfterPin = false
+                navigateHomeWithoutClosing()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,42 +71,28 @@ class WidgetPickerActivity : LocalizedActivity() {
         setContentView(binding.root)
         binding.buttonBack.setOnClickListener { finish() }
         binding.toolbarTitle.setText(R.string.widget_picker_title)
-        binding.pinBlock.visibility = View.GONE
-        binding.buttonSizeSlim.setOnClickListener { selectSize(WidgetProvider.SLIM) }
-        binding.buttonSizeSquare.setOnClickListener { selectSize(WidgetProvider.SQUARE) }
-        refreshSizeButtons()
         build()
     }
 
-    /** One gallery for both sizes: the switch only re-labels the list and the previews. */
-    private fun selectSize(provider: WidgetProvider) {
-        if (provider == selectedProvider) return
-        selectedProvider = provider
-        refreshSizeButtons()
-        closePreview()
-        build()
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(
+            this,
+            pinCompleteReceiver,
+            IntentFilter(Intents.ACTION_WIDGET_PIN_COMPLETED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
 
-    /**
-     * The selected size is shown at full opacity and the other one is faded but still tappable.
-     * Colours stay in the theme, so this works in light and dark without a second button style.
-     */
-    private fun refreshSizeButtons() {
-        val slimSelected = selectedProvider == WidgetProvider.SLIM
-        binding.buttonSizeSlim.isSelected = slimSelected
-        binding.buttonSizeSlim.alpha = if (slimSelected) 1.0f else 0.55f
-        binding.buttonSizeSquare.isSelected = !slimSelected
-        binding.buttonSizeSquare.alpha = if (slimSelected) 0.55f else 1.0f
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updatePinBlock()
+    override fun onStop() {
+        runCatching { unregisterReceiver(pinCompleteReceiver) }
+        super.onStop()
     }
 
     private fun build() {
         val container: LinearLayout = binding.pickerContainer
         container.removeAllViews()
+        styleRows.clear()
         previewPanel = null
         pending = null
 
@@ -96,7 +103,8 @@ class WidgetPickerActivity : LocalizedActivity() {
 
         addCustomizerPanel(container)
 
-        addSection(container, selectedProvider, WidgetStyle.ALL)
+        addSection(container, R.string.widget_category_simple, WidgetStyle.forCategory(WidgetCategory.SIMPLE))
+        addSection(container, R.string.widget_category_advanced, WidgetStyle.forCategory(WidgetCategory.ADVANCED))
     }
 
     private fun addCustomizerPanel(container: LinearLayout) {
@@ -126,7 +134,7 @@ class WidgetPickerActivity : LocalizedActivity() {
         val sizeLabel = panel.findViewById<TextView>(R.id.label_font_size)
         val sizeSeek = panel.findViewById<SeekBar>(R.id.seek_font_size)
         val currentScale = WidgetPrefs.fontScale(this)
-        sizeSeek.progress = ((currentScale - 0.85f) / 0.05f).roundToInt().coerceIn(0, 8)
+        sizeSeek.progress = ((currentScale - 0.85f) / 0.05f).roundToInt().coerceIn(0, 16)
         sizeLabel.text = getString(R.string.widget_cust_font_size, (currentScale * 100).roundToInt())
         sizeSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -211,22 +219,50 @@ class WidgetPickerActivity : LocalizedActivity() {
         pending?.let { renderPreviewIntoPanel(it) }
     }
 
-    private fun addSection(container: LinearLayout, provider: WidgetProvider, styles: List<WidgetStyle>) {
+    private fun addSection(container: LinearLayout, headerRes: Int, styles: List<WidgetStyle>) {
         val header = LayoutInflater.from(this).inflate(R.layout.item_section, container, false)
-        header.findViewById<TextView>(R.id.section_title).setText(sectionLabelRes(provider))
+        header.findViewById<TextView>(R.id.section_title).setText(headerRes)
         container.addView(header)
 
-        val active = WidgetPrefs.styleFor(this, provider)
         for (style in styles) {
             val row = LayoutInflater.from(this)
                 .inflate(R.layout.item_widget_style, container, false)
             bindMiniThumbnail(row, style)
-            row.findViewById<TextView>(R.id.widget_style_name).setText(labelRes(style))
-            row.findViewById<ImageView>(R.id.widget_style_check).visibility =
-                if (style == active) View.VISIBLE else View.INVISIBLE
+            row.findViewById<TextView>(R.id.widget_style_name).setText(style.titleRes)
+            row.findViewById<TextView>(R.id.widget_style_size).setText(badgeRes(style.provider))
+            row.findViewById<TextView>(R.id.widget_style_desc).setText(style.descRes)
+            styleRows[style] = row
             row.setOnClickListener { showPreview(style) }
             container.addView(row)
         }
+        refreshSelectionUi()
+    }
+
+    /**
+     * Highlights the currently tapped row immediately in the gallery so clicking another theme
+     * visibly moves selection off the default (e.g. Teal Classic) before Apply is tapped.
+     */
+    private fun refreshSelectionUi() {
+        val activePending = pending
+        for ((style, row) in styleRows) {
+            val savedForProvider = WidgetPrefs.styleFor(this, style.provider)
+            val isPending = activePending == style
+            val showCheck = if (activePending != null && style.provider == activePending.provider) {
+                isPending
+            } else {
+                savedForProvider == style
+            }
+            row.isSelected = isPending
+            row.findViewById<ImageView>(R.id.widget_style_check).visibility =
+                if (showCheck) View.VISIBLE else View.INVISIBLE
+        }
+    }
+
+    private fun badgeRes(provider: WidgetProvider): Int = when (provider) {
+        WidgetProvider.SLIM -> R.string.widget_badge_slim
+        WidgetProvider.SQUARE -> R.string.widget_badge_square
+        WidgetProvider.STANDARD -> R.string.widget_badge_standard
+        WidgetProvider.FULL -> R.string.widget_badge_full
     }
 
     private fun bindMiniThumbnail(row: View, style: WidgetStyle) {
@@ -262,14 +298,15 @@ class WidgetPickerActivity : LocalizedActivity() {
         accentLine.setBackgroundColor(accentColor)
 
         val lp = box.layoutParams
-        lp.width = dp(if (selectedProvider == WidgetProvider.SQUARE) 36 else 52)
-        box.minimumHeight = dp(if (selectedProvider == WidgetProvider.SQUARE) 36 else 20)
+        lp.width = dp(if (style.provider == WidgetProvider.SQUARE) 36 else 52)
+        box.minimumHeight = dp(if (style.provider == WidgetProvider.SQUARE) 36 else 20)
         box.layoutParams = lp
-        bottomLine.visibility = if (selectedProvider == WidgetProvider.SLIM) View.GONE else View.VISIBLE
+        bottomLine.visibility = if (style.provider == WidgetProvider.SLIM) View.GONE else View.VISIBLE
     }
 
     private fun showPreview(style: WidgetStyle) {
         pending = style
+        refreshSelectionUi()
         val container: LinearLayout = binding.pickerContainer
         val panel = previewPanel ?: LayoutInflater.from(this)
             .inflate(R.layout.item_preview_panel, container, false)
@@ -284,8 +321,10 @@ class WidgetPickerActivity : LocalizedActivity() {
 
         renderPreviewIntoPanel(style)
 
-        val title = getString(R.string.widget_preview_title) + " · " + getString(labelRes(style))
+        val title = getString(R.string.widget_preview_title) + " · " + getString(style.titleRes)
         panel.findViewById<TextView>(R.id.preview_title).text = title
+        panel.findViewById<TextView>(R.id.preview_hint).text =
+            getString(style.descRes) + " " + getString(R.string.header_preview_hint)
         panel.post {
             (container.parent as? ScrollView)?.smoothScrollTo(0, panel.top)
         }
@@ -294,7 +333,7 @@ class WidgetPickerActivity : LocalizedActivity() {
     private fun renderPreviewIntoPanel(style: WidgetStyle) {
         val panel = previewPanel ?: return
         val host = panel.findViewById<ViewGroup>(R.id.preview_host)
-        val rendered = runCatching { WidgetRenderer.render(this, style, selectedProvider) }.getOrElse { failure ->
+        val rendered = runCatching { WidgetRenderer.renderPreview(this, style) }.getOrElse { failure ->
             Log.w(TAG, "could not render the preview for ${style.key}", failure)
             null
         }
@@ -305,105 +344,91 @@ class WidgetPickerActivity : LocalizedActivity() {
                 null
             }
             if (applied != null) {
-                val widthPx = if (selectedProvider == WidgetProvider.SQUARE) {
-                    previewHeightPx(WidgetProvider.SQUARE)
+                val widthPx = if (style.provider == WidgetProvider.SQUARE) {
+                    previewHeightPx(style.provider)
                 } else {
                     ViewGroup.LayoutParams.MATCH_PARENT
                 }
                 val params = FrameLayout.LayoutParams(
                     widthPx,
-                    previewHeightPx(selectedProvider),
+                    previewHeightPx(style.provider),
                     Gravity.CENTER_HORIZONTAL
                 )
                 host.addView(applied, params)
             }
         }
+        host.layoutParams = host.layoutParams.apply {
+            height = previewHeightPx(style.provider)
+        }
     }
 
     private fun applyPending() {
         val style = pending ?: return
-        lastAppliedProvider = selectedProvider
-        WidgetPrefs.setStyle(this, selectedProvider, style)
+        val provider = style.provider
+        WidgetPrefs.setStyle(this, provider, style)
         WidgetUpdater.updateAll(this)
         closePreview()
         build()
-        updatePinBlock()
+
+        val manager = AppWidgetManager.getInstance(this)
+        val component = ComponentName(this, providerClassFor(provider))
+        val placedIds = runCatching { manager.getAppWidgetIds(component) }.getOrDefault(IntArray(0))
+
+        if (placedIds.isNotEmpty()) {
+            navigateHomeWithoutClosing()
+            return
+        }
+
+        if (runCatching { manager.isRequestPinAppWidgetSupported }.getOrDefault(false)) {
+            pendingHomeAfterPin = true
+            val callback = PendingIntent.getBroadcast(
+                this,
+                RC_PIN_COMPLETE,
+                Intent(Intents.ACTION_WIDGET_PIN_COMPLETED).setPackage(packageName),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val pinned = runCatching { manager.requestPinAppWidget(component, null, callback) }.getOrDefault(false)
+            if (!pinned) {
+                pendingHomeAfterPin = false
+                Toast.makeText(this, R.string.widget_pin_unsupported_hint, Toast.LENGTH_LONG).show()
+            }
+        } else {
+            Toast.makeText(this, R.string.widget_pin_unsupported_hint, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun navigateHomeWithoutClosing() {
+        startActivity(Intents.homeScreen())
+    }
+
+    private fun providerClassFor(provider: WidgetProvider): Class<*> = when (provider) {
+        WidgetProvider.STANDARD -> NextPrayerWidgetProvider::class.java
+        WidgetProvider.SLIM -> SlimPrayerWidgetProvider::class.java
+        WidgetProvider.SQUARE -> SquarePrayerWidgetProvider::class.java
+        WidgetProvider.FULL -> FullPrayerWidgetProvider::class.java
     }
 
     private fun closePreview() {
         previewPanel?.let { binding.pickerContainer.removeView(it) }
         previewPanel = null
         pending = null
-    }
-
-    private fun updatePinBlock() {
-        val placed = runCatching { placedWidgetCount() }.getOrElse { failure ->
-            Log.w(TAG, "could not read the placed widgets", failure)
-            0
-        }
-        if (placed > 0) {
-            binding.pinBlock.visibility = View.GONE
-            return
-        }
-        binding.pinBlock.visibility = View.VISIBLE
-        val manager = AppWidgetManager.getInstance(this)
-        val supported = runCatching { manager.isRequestPinAppWidgetSupported }.getOrDefault(false)
-        binding.buttonPin.visibility = if (supported) View.VISIBLE else View.GONE
-        binding.buttonPin.setOnClickListener { requestPin() }
-    }
-
-    private fun requestPin() {
-        val manager = AppWidgetManager.getInstance(this)
-        val providerClass = when (lastAppliedProvider) {
-            WidgetProvider.SLIM -> SlimPrayerWidgetProvider::class.java
-            WidgetProvider.SQUARE -> SquarePrayerWidgetProvider::class.java
-        }
-        val target = ComponentName(this, providerClass)
-        runCatching { manager.requestPinAppWidget(target, null, null) }
-            .onFailure { Log.w(TAG, "the launcher refused the pin request", it) }
-    }
-
-    private fun placedWidgetCount(): Int {
-        val manager = AppWidgetManager.getInstance(this)
-        return PROVIDERS.sumOf { manager.getAppWidgetIds(ComponentName(this, it)).size }
+        refreshSelectionUi()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun previewHeightPx(provider: WidgetProvider): Int {
         val dpVal = when (provider) {
-            WidgetProvider.SLIM -> 64
-            WidgetProvider.SQUARE -> 156
+            WidgetProvider.SLIM -> 68
+            WidgetProvider.SQUARE -> 164
+            WidgetProvider.STANDARD -> 222
+            WidgetProvider.FULL -> 310
         }
         return dp(dpVal)
     }
 
-    private fun sectionLabelRes(provider: WidgetProvider): Int = when (provider) {
-        WidgetProvider.SLIM -> R.string.widget_size_slim
-        WidgetProvider.SQUARE -> R.string.widget_size_square
-    }
-
-    private fun labelRes(style: WidgetStyle): Int = when (style) {
-        WidgetStyle.DEMO_1 -> R.string.widget_style_d01
-        WidgetStyle.DEMO_2 -> R.string.widget_style_d02
-        WidgetStyle.DEMO_3 -> R.string.widget_style_d03
-        WidgetStyle.DEMO_4 -> R.string.widget_style_d04
-        WidgetStyle.DEMO_5 -> R.string.widget_style_d05
-        WidgetStyle.DEMO_6 -> R.string.widget_style_d06
-        WidgetStyle.DEMO_7 -> R.string.widget_style_d07
-        WidgetStyle.DEMO_8 -> R.string.widget_style_d08
-        WidgetStyle.DEMO_9 -> R.string.widget_style_d09
-        WidgetStyle.DEMO_10 -> R.string.widget_style_d10
-        WidgetStyle.DEMO_11 -> R.string.widget_style_d11
-        WidgetStyle.DEMO_12 -> R.string.widget_style_d12
-    }
-
     private companion object {
         private const val TAG = "WidgetPickerActivity"
-
-        private val PROVIDERS = listOf(
-            SlimPrayerWidgetProvider::class.java,
-            SquarePrayerWidgetProvider::class.java
-        )
+        private const val RC_PIN_COMPLETE = 4211
     }
 }

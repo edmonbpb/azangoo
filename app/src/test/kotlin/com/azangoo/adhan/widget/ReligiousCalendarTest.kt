@@ -61,10 +61,14 @@ class ReligiousCalendarTest {
     }
 
     @Test
-    fun shamsiOccasion_detects_nowruz() {
+    fun shamsiOccasion_detects_nowruz_and_doctors_day() {
         val nowruz = JalaliDate(1405, 1, 1)
         val occ = ReligiousCalendar.shamsiOccasion(nowruz)
         assertNotNull(occ)
         assertTrue(occ!!.titleFa.contains("نوروز"))
+        val doctorsDay = ReligiousCalendar.shamsiOccasion(JalaliDate(1405, 6, 1))
+        assertNotNull(doctorsDay)
+        assertEquals("روز پزشک", doctorsDay!!.titleFa)
+        assertEquals("روز دانشجو", ReligiousCalendar.stripDateSuffix("روز دانشجو (۱۶ آذر)"))
     }
 }

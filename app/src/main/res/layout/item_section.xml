@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A category header. The theme and widget pickers inflate this layout as well and set only
      section_title, so the icon, subtitle and chevron default to gone and the row has to look
-     finished without them. The chevron is rotated by the controller, never by this file. -->
+     finished without them. The chevron points down and is shown by the controller only while the
+     body is open; it is its own tap target that collapses the section. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -52,11 +53,13 @@
 
     <ImageView
         android:id="@+id/section_chevron"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_marginStart="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@null"
-        android:src="@drawable/ic_chevron"
+        android:padding="10dp"
+        android:src="@drawable/ic_chevron_down"
         android:visibility="gone"
         app:tint="?android:attr/textColorSecondary" />
 </LinearLayout>

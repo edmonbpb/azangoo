@@ -1,25 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One shell for every 2x2 style: the skin supplies colours and the background, the renderer fills
-     the texts. Colours here are neutral defaults and are overwritten at repaint time.
-     The ribbon is an ImageView, not a View: RemoteViews only inflates classes annotated
-     @RemoteView, and a plain View is rejected outright at inflate time in the launcher. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="10dp"
+    android:padding="9dp"
     android:gravity="center_horizontal"
     android:background="@drawable/widget_bg_teal">
-
-    <ImageView
-        android:id="@+id/widget_ribbon"
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layout_marginBottom="6dp"
-        android:background="@color/widget_ink"
-        android:scaleType="fitXY"
-        android:contentDescription="@null" />
 
     <TextClock
         android:id="@+id/widget_clock"
@@ -28,9 +15,10 @@
         android:fontFamily="@font/vazir"
         android:format12Hour="hh:mm"
         android:format24Hour="HH:mm"
-        android:textSize="18sp"
+        android:includeFontPadding="false"
+        android:textSize="26sp"
         android:textStyle="bold"
-        android:textColor="@color/widget_ink" />
+        android:textColor="@color/widget_accent" />
 
     <TextView
         android:id="@+id/widget_date"
@@ -39,9 +27,11 @@
         android:layout_marginTop="2dp"
         android:gravity="center"
         android:fontFamily="@font/vazir"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:ellipsize="end"
-        android:textSize="10sp"
+        android:textSize="13sp"
+        android:textStyle="bold"
         android:textColor="@color/widget_ink" />
 
     <TextView
@@ -51,10 +41,11 @@
         android:layout_marginTop="2dp"
         android:gravity="center"
         android:fontFamily="@font/vazir"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:ellipsize="end"
-        android:textSize="9sp"
-        android:textColor="@color/widget_ink" />
+        android:textSize="11.5sp"
+        android:textColor="@color/widget_ink_soft" />
 
     <LinearLayout
         android:id="@+id/widget_prayer_box"
@@ -68,9 +59,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/vazir"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:textSize="11sp"
+            android:includeFontPadding="false"
+            android:textSize="13.5sp"
             android:textStyle="bold"
             android:textColor="@color/widget_ink" />
         <TextView
@@ -79,9 +69,10 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:fontFamily="@font/vazir"
-            android:textSize="12sp"
+            android:includeFontPadding="false"
+            android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="@color/widget_ink" />
+            android:textColor="@color/widget_accent" />
     </LinearLayout>
 
     <Button
@@ -89,13 +80,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minWidth="0dp"
-        android:minHeight="28dp"
+        android:minHeight="32dp"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
         android:fontFamily="@font/vazir"
+        android:includeFontPadding="false"
         android:background="@drawable/widget_counter_pill"
         android:textAllCaps="false"
-        android:textSize="9.5sp"
+        android:textSize="12.5sp"
         android:textStyle="bold"
         android:textColor="@color/widget_ink" />
 </LinearLayout>

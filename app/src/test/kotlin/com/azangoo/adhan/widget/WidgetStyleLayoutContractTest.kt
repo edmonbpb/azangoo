@@ -1,7 +1,6 @@
 package com.azangoo.adhan.widget
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -11,238 +10,227 @@ import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Two fixed sizes over one shared shell each, and nothing older may creep back.
+ * Contract for the restored 12-style / 4-provider widget suite (docs/CONTRACT-widgets12-restore.md).
  *
- * Everything here is a file read. A third provider would appear as a third size in the launcher's
- * widget list with no layout to paint; a style without a skin branch would draw the wrong surface;
- * a `RemoteViews` write to an id a shell does not declare is not a compile error and not a crash
- * here - the launcher drops that one action at apply time and the defect shows as a line that never
- * changes. The checks fail on the shape they describe rather than passing vacuously on source that
+ * Everything here is a file read or a plain enum read. A provider without a manifest entry never
+ * appears in the launcher's widget list; a style in the wrong picker category or order shows the
+ * wrong group; info metadata with resizeMode="none" cannot be stretched and its initialLayout
+ * shell never paints; a `RemoteViews` write to an id a layout does not declare is not a compile
+ * error - the launcher drops that one action and the defect shows as a line that never changes.
+ * The checks fail on the shape they describe rather than passing vacuously on source that
  * stopped matching it.
  */
 class WidgetStyleLayoutContractTest {
 
     @Test
-    fun providers_are_exactly_two_sizes() {
+    fun providers_are_exactly_four_sizes() {
         val keys = WidgetProvider.entries.map { it.prefKey }
         assertEquals(
-            "WidgetProvider no longer offers exactly the 4x1 bar and the 2x2 square; any extra entry " +
-                "becomes another size in the launcher's widget list with no shell to paint it: $keys",
-            listOf("slim", "square"),
+            "WidgetProvider must offer STANDARD, SLIM, SQUARE and FULL in that order; any extra or " +
+                "missing entry changes the launcher's widget list: $keys",
+            listOf("standard", "slim", "square", "full"),
             keys
         )
-    }
-
-    @Test
-    fun every_style_has_a_skin_branch() {
-        val file = locate(SKINS)
-        if (!file.isFile) fail("could not find $SKINS from ${File("").absolutePath}")
-        val text = file.readText()
-        val forStyle = text.substringAfter("fun forStyle(", "")
-        if (forStyle.isEmpty()) {
-            fail("WidgetSkins.kt has no fun forStyle(, so no style has a skin at all")
-        }
-
-        val missing = WidgetStyle.entries.map { it.name }.filterNot { forStyle.contains("WidgetStyle.$it ->") }
-        if (missing.isNotEmpty()) {
-            fail("WidgetSkins.kt forStyle() has no WidgetStyle.<name> -> branch for: ${missing.joinToString(", ")}")
-        }
-
-        val branches = Regex("WidgetStyle\\.DEMO_").findAll(forStyle).count()
-        assertTrue(
-            "WidgetSkins.kt forStyle() names only $branches styles, not one branch per style; a " +
-                "collapsed else -> would paint unrelated styles with one skin",
-            branches >= TWELVE
+        assertEquals(
+            "WidgetProvider must have exactly 4 entries",
+            4,
+            WidgetProvider.entries.size
         )
     }
 
     @Test
-    fun widget_metadata_is_fixed_4x1_and_2x2() {
-        val slim = locate("app/src/main/res/xml/widget_slim_info.xml")
-        val square = locate("app/src/main/res/xml/widget_square_info.xml")
-        assertProviderShape(
-            slim, cellWidth = "4", cellHeight = "1",
-            initialLayout = "@layout/widget_shell_slim"
-        )
-        assertProviderShape(
-            square, cellWidth = "2", cellHeight = "2",
-            initialLayout = "@layout/widget_shell_square"
-        )
-    }
-
-    @Test
-    fun retired_sizes_are_gone() {
-        val retired = RETIRED_FILES.filter { locate(it).exists() }
-        if (retired.isNotEmpty()) {
-            fail(
-                "these files belong to the deleted third and fourth widget sizes and must not exist: " +
-                    retired.joinToString(", ")
-            )
-        }
-
+    fun manifest_and_updater_name_all_four_providers() {
         val manifest = locate("app/src/main/AndroidManifest.xml")
         if (!manifest.isFile) fail("could not find app/src/main/AndroidManifest.xml from ${File("").absolutePath}")
-        val text = manifest.readText()
-        val leftover = RETIRED_MANIFEST_TOKENS.filter { text.contains(it) }
-        if (leftover.isNotEmpty()) {
+        val manifestText = manifest.readText()
+        val missingInManifest = PROVIDER_CLASSES.filterNot { manifestText.contains(it) }
+        if (missingInManifest.isNotEmpty()) {
             fail(
-                "AndroidManifest.xml still registers a retired widget size: ${leftover.joinToString(", ")}; " +
-                    "the launcher would list a size with no shell"
+                "AndroidManifest.xml does not register every provider class; the launcher would " +
+                    "never list it: ${missingInManifest.joinToString(", ")}"
             )
         }
-
-        val blocks = Regex(Regex.escape("android.appwidget.provider")).findAll(text).count()
+        val blocks = Regex(Regex.escape("android.appwidget.provider")).findAll(manifestText).count()
         assertEquals(
-            "AndroidManifest.xml must declare exactly the two widget info blocks (4x1 and 2x2), " +
+            "AndroidManifest.xml must declare exactly the four widget provider blocks, " +
                 "found $blocks android.appwidget.provider entries",
-            2,
+            4,
             blocks
         )
-    }
 
-    @Test
-    fun renderer_layouts_are_the_two_shells() {
-        val file = locate(RENDERER)
-        if (!file.isFile) fail("could not find $RENDERER from ${File("").absolutePath}")
-        val text = file.readText()
-
-        val layouts = Regex("R\\.layout\\.([A-Za-z0-9_]+)")
-            .findAll(text)
-            .map { it.groupValues[1] }
-            .toSet()
-        val unexpected = layouts - SHELLS
-        if (unexpected.isNotEmpty()) {
+        val updater = locate(UPDATER)
+        if (!updater.isFile) fail("could not find $UPDATER from ${File("").absolutePath}")
+        val updaterText = updater.readText()
+        val missingInUpdater = PROVIDER_CLASSES.map { "com.azangoo.adhan.widget.$it" }
+            .filterNot { updaterText.contains(it) }
+        if (missingInUpdater.isNotEmpty()) {
             fail(
-                "WidgetRenderer.kt still inflates a per-demo layout: ${unexpected.sorted().joinToString(", ")}; " +
-                    "only widget_shell_slim and widget_shell_square exist now"
-            )
-        }
-        assertTrue(
-            "WidgetRenderer.kt names fewer than two R.layout. resources, so it cannot draw both sizes",
-            Regex("R\\.layout\\.").findAll(text).count() >= 2
-        )
-
-        assertTrue(
-            "WidgetRenderer.kt has no fun layoutFor(provider: WidgetProvider), so a size cannot resolve its shell",
-            Regex("fun layoutFor\\(\\s*provider: WidgetProvider\\s*\\)").containsMatchIn(text)
-        )
-        val renderSignature = text.substringAfter("fun render(", "").substringBefore(")")
-        assertTrue(
-            "WidgetRenderer.kt has no fun render( with a provider: WidgetProvider parameter, so the " +
-                "renderer cannot size its writes per widget",
-            renderSignature.contains("provider: WidgetProvider")
-        )
-    }
-
-    @Test
-    fun renderer_writes_only_ids_the_two_shells_declare() {
-        val file = locate(RENDERER)
-        if (!file.isFile) fail("could not find $RENDERER from ${File("").absolutePath}")
-        val written = Regex("R\\.id\\.([A-Za-z0-9_]+)")
-            .findAll(file.readText())
-            .map { it.groupValues[1] }
-            .toSet()
-
-        val declared = declaredIds(locate("app/src/main/res/layout/widget_shell_slim.xml")) +
-            declaredIds(locate("app/src/main/res/layout/widget_shell_square.xml"))
-
-        assertTrue(
-            "WidgetRenderer.kt writes no R.id. at all, so the subset check below proved nothing",
-            written.isNotEmpty()
-        )
-        assertTrue(
-            "the two shells declare only ${declared.size} ids, so the id check is not comparing against a real shell",
-            declared.size >= MIN_DECLARED_IDS
-        )
-
-        val unknown = written - declared
-        if (unknown.isNotEmpty()) {
-            fail(
-                "WidgetRenderer.kt writes ids no shell declares, so the launcher silently drops those " +
-                    "actions: ${unknown.sorted().joinToString(", ")}"
+                "WidgetUpdater.kt does not name every provider's fully-qualified class, so that " +
+                    "size would never repaint: ${missingInUpdater.joinToString(", ")}"
             )
         }
     }
 
     @Test
-    fun both_shells_declare_the_shared_core() {
-        val slim = declaredIds(locate("app/src/main/res/layout/widget_shell_slim.xml"))
-        val square = declaredIds(locate("app/src/main/res/layout/widget_shell_square.xml"))
-
-        val slimMissing = (SHARED_CORE + "widget_caption").filterNot { it in slim }
-        if (slimMissing.isNotEmpty()) {
-            fail("widget_shell_slim.xml does not declare: ${slimMissing.joinToString(", ")}")
-        }
-        val squareMissing = (SHARED_CORE + "widget_nearest").filterNot { it in square }
-        if (squareMissing.isNotEmpty()) {
-            fail("widget_shell_square.xml does not declare: ${squareMissing.joinToString(", ")}")
-        }
-        assertFalse(
-            "widget_shell_square.xml declares widget_caption, which only the slim bar has room for; " +
-                "the renderer never fills it there",
-            "widget_caption" in square
-        )
-    }
-
-    @Test
-    fun updater_maps_only_two_components() {
-        val file = locate(UPDATER)
-        if (!file.isFile) fail("could not find $UPDATER from ${File("").absolutePath}")
-        val text = file.readText()
-
-        val updateAll = text.substringAfter("fun updateAll(", "").substringBefore("fun buildViews(")
-        assertTrue(
-            "WidgetUpdater.kt updateAll() no longer loops WidgetProvider.entries, so a size would stop repainting",
-            updateAll.contains("WidgetProvider.entries")
-        )
-
-        val components = Regex("\"com\\.azangoo\\.adhan\\.widget\\.([A-Za-z0-9_]+)\"")
-            .findAll(text)
-            .map { it.groupValues[1] }
-            .toSet()
+    fun every_style_has_category_title_and_description() {
         assertEquals(
-            "WidgetUpdater.kt must name exactly the slim and square provider classes; any other name " +
-                "would repaint a receiver that no longer exists",
-            setOf("SlimPrayerWidgetProvider", "SquarePrayerWidgetProvider"),
-            components
+            "WidgetStyle must have exactly 12 styles",
+            TWELVE,
+            WidgetStyle.entries.size
         )
 
-        assertFalse(
-            "WidgetUpdater.kt still carries the deleted STANDARD size branch",
-            text.contains("STANDARD")
+        val simple = WidgetStyle.entries.filter { it.category == WidgetCategory.SIMPLE }
+        assertEquals(
+            "SIMPLE must be exactly DEMO_3, DEMO_4 and DEMO_2: ${simple.map { it.name }}",
+            setOf(WidgetStyle.DEMO_3, WidgetStyle.DEMO_4, WidgetStyle.DEMO_2),
+            simple.toSet()
         )
-        assertFalse(
-            "WidgetUpdater.kt still carries the deleted FULL size branch",
-            text.contains("FULL")
+        val advanced = WidgetStyle.entries.filter { it.category == WidgetCategory.ADVANCED }
+        assertEquals(
+            "ADVANCED must be the other 9 styles: ${advanced.map { it.name }}",
+            setOf(
+                WidgetStyle.DEMO_1, WidgetStyle.DEMO_5, WidgetStyle.DEMO_6, WidgetStyle.DEMO_7,
+                WidgetStyle.DEMO_8, WidgetStyle.DEMO_9, WidgetStyle.DEMO_10, WidgetStyle.DEMO_11,
+                WidgetStyle.DEMO_12
+            ),
+            advanced.toSet()
         )
+
+        assertEquals(
+            "forCategory(SIMPLE) picker order must be d03, d04, d02",
+            listOf(WidgetStyle.DEMO_3, WidgetStyle.DEMO_4, WidgetStyle.DEMO_2),
+            WidgetStyle.forCategory(WidgetCategory.SIMPLE)
+        )
+        assertEquals(
+            "forCategory(ADVANCED) picker order must be d12, d09, d08, d01, d07, d06, d05, d10, d11",
+            listOf(
+                WidgetStyle.DEMO_12, WidgetStyle.DEMO_9, WidgetStyle.DEMO_8, WidgetStyle.DEMO_1,
+                WidgetStyle.DEMO_7, WidgetStyle.DEMO_6, WidgetStyle.DEMO_5, WidgetStyle.DEMO_10,
+                WidgetStyle.DEMO_11
+            ),
+            WidgetStyle.forCategory(WidgetCategory.ADVANCED)
+        )
+
+        // Resource ids cannot be resolved in a plain unit test; assert the fields exist,
+        // are non-zero, distinct per style, and title != desc for each style.
+        for (style in WidgetStyle.entries) {
+            assertTrue("${style.name} titleRes must be a non-zero resource id", style.titleRes != 0)
+            assertTrue("${style.name} descRes must be a non-zero resource id", style.descRes != 0)
+            assertTrue(
+                "${style.name} descRes must differ from its titleRes",
+                style.descRes != style.titleRes
+            )
+        }
+        assertEquals(
+            "every style must have a distinct titleRes",
+            TWELVE,
+            WidgetStyle.entries.map { it.titleRes }.distinct().size
+        )
+        assertEquals(
+            "every style must have a distinct descRes",
+            TWELVE,
+            WidgetStyle.entries.map { it.descRes }.distinct().size
+        )
+    }
+
+    @Test
+    fun widget_metadata_is_resizable_with_real_initial_layouts() {
+        // STANDARD, SLIM, SQUARE, FULL -> their real per-size layouts, never the deleted shells.
+        assertInfoShape(
+            "app/src/main/res/xml/next_prayer_widget_info.xml",
+            initialLayout = "@layout/widget_d01_calm"
+        )
+        assertInfoShape(
+            "app/src/main/res/xml/widget_slim_info.xml",
+            initialLayout = "@layout/widget_d03_slim"
+        )
+        assertInfoShape(
+            "app/src/main/res/xml/widget_square_info.xml",
+            initialLayout = "@layout/widget_d04_square"
+        )
+        assertInfoShape(
+            "app/src/main/res/xml/widget_full_info.xml",
+            initialLayout = "@layout/widget_d12_full"
+        )
+    }
+
+    @Test
+    fun all_twelve_layouts_exist_and_shells_are_gone() {
+        val missing = TWELVE_LAYOUTS.filterNot { locate("app/src/main/res/layout/$it.xml").isFile }
+        if (missing.isNotEmpty()) {
+            fail(
+                "these widget layouts must exist under res/layout: " +
+                    missing.joinToString(", ") { "$it.xml" }
+            )
+        }
+
+        val shells = SHELL_LAYOUTS.filter { locate("app/src/main/res/layout/$it.xml").exists() }
+        if (shells.isNotEmpty()) {
+            fail(
+                "the deleted two-shell layouts must not exist; the 12 per-style layouts replaced " +
+                    "them: ${shells.joinToString(", ") { "$it.xml" }}"
+            )
+        }
+    }
+
+    @Test
+    fun every_layout_declares_widget_root() {
+        for (layout in TWELVE_LAYOUTS) {
+            val ids = declaredIds(locate("app/src/main/res/layout/$layout.xml"))
+            assertTrue(
+                "$layout.xml must declare widget_root, the root every renderer write hangs from",
+                "widget_root" in ids
+            )
+        }
+    }
+
+    @Test
+    fun controls_layout_declares_taqib_tabs() {
+        val ids = declaredIds(locate("app/src/main/res/layout/widget_d09_controls.xml"))
+        val missing = (0..4).map { "button_taqib_tab$it" }.filterNot { it in ids }
+        if (missing.isNotEmpty()) {
+            fail(
+                "widget_d09_controls.xml must declare the 5 per-prayer taqib tabs; " +
+                    "missing: ${missing.joinToString(", ")}"
+            )
+        }
+    }
+
+    @Test
+    fun responsive_containers_are_where_the_layouts_report_says() {
+        // Mirrors .superpowers/sdd/widgets12-restore/task-layouts-report.md exactly:
+        // present in the listed layouts, absent everywhere else (d03/d04/d08 have none of these).
+        val declaredByLayout = TWELVE_LAYOUTS.associateWith { layout ->
+            declaredIds(locate("app/src/main/res/layout/$layout.xml"))
+        }
+        for ((containerId, expectedLayouts) in RESPONSIVE_CONTAINERS) {
+            val actual = TWELVE_LAYOUTS.filter { containerId in declaredByLayout.getValue(it) }
+            assertEquals(
+                "$containerId must appear in exactly ${expectedLayouts.joinToString(", ")}; " +
+                    "a missing wrapper means the renderer cannot hide that section when space is short",
+                expectedLayouts.toSet(),
+                actual.toSet()
+            )
+        }
     }
 
     // ---- metadata -------------------------------------------------------------------------------
 
-    private fun assertProviderShape(
-        file: File,
-        cellWidth: String,
-        cellHeight: String,
-        initialLayout: String
-    ) {
-        if (!file.isFile) fail("could not find ${file.name} from ${File("").absolutePath}")
+    private fun assertInfoShape(relativePath: String, initialLayout: String) {
+        val file = locate(relativePath)
+        if (!file.isFile) fail("could not find $relativePath from ${File("").absolutePath}")
         val root = parse(file).documentElement as? Element
             ?: throw AssertionError("${file.name} has no root element")
 
+        val resizeMode = root.getAttributeNS(ANDROID, "resizeMode")
         assertEquals(
-            "${file.name} targetCellWidth must be $cellWidth: the size is fixed, not chosen at runtime",
-            cellWidth,
-            root.getAttributeNS(ANDROID, "targetCellWidth")
+            "${file.name} resizeMode must be horizontal|vertical so the widget can be resized",
+            "horizontal|vertical",
+            resizeMode
         )
-        assertEquals(
-            "${file.name} targetCellHeight must be $cellHeight: the size is fixed, not chosen at runtime",
-            cellHeight,
-            root.getAttributeNS(ANDROID, "targetCellHeight")
-        )
-        assertEquals(
-            "${file.name} resizeMode must be none: a stretched widget has no second layout to fall back on",
-            "none",
-            root.getAttributeNS(ANDROID, "resizeMode")
+        assertTrue(
+            "${file.name} resizeMode must never be none",
+            resizeMode != "none"
         )
         assertEquals(
             "${file.name} updatePeriodMillis must be 0: repaints come from the alarm layer, not a wake-up timer",
@@ -250,7 +238,7 @@ class WidgetStyleLayoutContractTest {
             root.getAttributeNS(ANDROID, "updatePeriodMillis")
         )
         assertEquals(
-            "${file.name} initialLayout must be $initialLayout, the shell the renderer actually fills",
+            "${file.name} initialLayout must be $initialLayout, the real layout for its size",
             initialLayout,
             root.getAttributeNS(ANDROID, "initialLayout")
         )
@@ -299,48 +287,49 @@ class WidgetStyleLayoutContractTest {
     private companion object {
         private const val ANDROID = "http://schemas.android.com/apk/res/android"
         private const val TWELVE = 12
-        private const val MIN_DECLARED_IDS = 9
 
-        private const val RENDERER = "src/main/kotlin/com/azangoo/adhan/widget/WidgetRenderer.kt"
-        private const val SKINS = "src/main/kotlin/com/azangoo/adhan/widget/WidgetSkins.kt"
         private const val UPDATER = "src/main/kotlin/com/azangoo/adhan/widget/WidgetUpdater.kt"
 
-        private val SHELLS = setOf("widget_shell_slim", "widget_shell_square")
-
-        private val SHARED_CORE = listOf(
-            "widget_root",
-            "widget_ribbon",
-            "widget_clock",
-            "widget_date",
-            "widget_prayer_box",
-            "widget_prayer",
-            "widget_time",
-            "button_zikr_count"
-        )
-
-        private val RETIRED_FILES = listOf(
-            "src/main/res/xml/next_prayer_widget_info.xml",
-            "src/main/res/xml/widget_full_info.xml",
-            "src/main/res/layout/widget_next_prayer.xml",
-            "src/main/res/layout/widget_d01_calm.xml",
-            "src/main/res/layout/widget_d02_strip.xml",
-            "src/main/res/layout/widget_d03_slim.xml",
-            "src/main/res/layout/widget_d04_square.xml",
-            "src/main/res/layout/widget_d05_contrast.xml",
-            "src/main/res/layout/widget_d06_glass.xml",
-            "src/main/res/layout/widget_d07_calendar.xml",
-            "src/main/res/layout/widget_d08_timeline.xml",
-            "src/main/res/layout/widget_d09_controls.xml",
-            "src/main/res/layout/widget_d10_paper.xml",
-            "src/main/res/layout/widget_d11_dual.xml",
-            "src/main/res/layout/widget_d12_full.xml"
-        )
-
-        private val RETIRED_MANIFEST_TOKENS = listOf(
+        private val PROVIDER_CLASSES = listOf(
             "NextPrayerWidgetProvider",
-            "FullPrayerWidgetProvider",
-            "next_prayer_widget_info",
-            "widget_full_info"
+            "SlimPrayerWidgetProvider",
+            "SquarePrayerWidgetProvider",
+            "FullPrayerWidgetProvider"
+        )
+
+        private val TWELVE_LAYOUTS = listOf(
+            "widget_d01_calm",
+            "widget_d02_strip",
+            "widget_d03_slim",
+            "widget_d04_square",
+            "widget_d05_contrast",
+            "widget_d06_glass",
+            "widget_d07_calendar",
+            "widget_d08_timeline",
+            "widget_d09_controls",
+            "widget_d10_paper",
+            "widget_d11_dual",
+            "widget_d12_full"
+        )
+
+        private val SHELL_LAYOUTS = listOf("widget_shell_slim", "widget_shell_square")
+
+        // Exact presence per the layouts report: ayah box only in d12; occasions box in d12 and
+        // d02; taqib tabs/fa only in d09; subdates and week strip in the 8 layouts that have
+        // that section. d03, d04 and d08 declare none of these.
+        private val RESPONSIVE_CONTAINERS: Map<String, List<String>> = mapOf(
+            "widget_ayah_box" to listOf("widget_d12_full"),
+            "widget_occasions_box" to listOf("widget_d02_strip", "widget_d12_full"),
+            "widget_taqib_tabs" to listOf("widget_d09_controls"),
+            "widget_taqib_fa" to listOf("widget_d09_controls"),
+            "widget_subdates" to listOf(
+                "widget_d01_calm", "widget_d02_strip", "widget_d05_contrast", "widget_d06_glass",
+                "widget_d07_calendar", "widget_d10_paper", "widget_d11_dual", "widget_d12_full"
+            ),
+            "widget_week_strip" to listOf(
+                "widget_d01_calm", "widget_d02_strip", "widget_d05_contrast", "widget_d06_glass",
+                "widget_d07_calendar", "widget_d10_paper", "widget_d11_dual", "widget_d12_full"
+            )
         )
     }
 }

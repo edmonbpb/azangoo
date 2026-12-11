@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اذان‌گو — پیش‌نمایش آفلاین ۱۲ استایل ویجت (d01 تا d12)</title>
+  <style>
+    @font-face {
+      font-family: 'VazirLocal';
+      src: url('app/src/main/res/font/vazir.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+    }
+
+    :root {
+      --scale: 1;
+      --custom-ink: ;
+      --custom-accent: ;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'VazirLocal', Tahoma, sans-serif;
+      background: #0F1716;
+      color: #F2EFE6;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .toolbar {
+      background: #182221;
+      border: 1px solid #2A3A38;
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toolbar h1 { font-size: 19px; font-weight: 700; color: #F2EFE6; }
+    .toolbar p { font-size: 12px; color: #9DAFAA; }
+
+    .offline-badge {
+      background: #0E6E63;
+      color: #F2EFE6;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #101817;
+      border: 1px solid #2A3A38;
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    .ctrl select, .ctrl input[type="range"] {
+      font-family: inherit;
+      background: #182221;
+      color: #F2EFE6;
+      border: 1px solid #334744;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #D9B45C;
+      border-bottom: 1px solid #263533;
+      padding-bottom: 6px;
+    }
+
+    .grid-std {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-other {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .item-lbl {
+      font-size: 11.5px;
+      color: #9DAFAA;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    /* Widget Skins matching res/drawable/widget_bg_*.xml */
+    .w-card {
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+      font-size: calc(11px * var(--scale));
+    }
+
+    .bg-teal { background: linear-gradient(180deg, #0E6E63 0%, #084A43 100%); border: 1px solid #D9B45C; color: #F2EFE6; }
+    .bg-amoled { background: #0B100F; border: 1px solid #223230; color: #FFFFFF; }
+    .bg-glass { background: rgba(10, 42, 38, 0.72); border: 1px solid rgba(217, 180, 92, 0.45); color: #F2EFE6; backdrop-filter: blur(8px); }
+    .bg-kashi { background: linear-gradient(180deg, #0B5D5A 0%, #0A3A4A 100%); border: 1px solid #E8A33D; color: #F2EFE6; }
+    .bg-paper { background: #F6F1E6; border: 1px solid #D9C9A3; color: #1D3430; }
+    .bg-celestial { background: linear-gradient(180deg, #2E2A72 0%, #16143D 100%); border: 1px solid #A79BFF; color: #F2F3FF; }
+
+    .w-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .w-date { font-size: calc(11.5px * var(--scale)); font-weight: 700; }
+    .w-sub { font-size: calc(9.5px * var(--scale)); opacity: 0.78; }
+    .w-clock { font-size: calc(17px * var(--scale)); font-weight: 700; direction: ltr; color: #D9B45C; }
+    .bg-amoled .w-clock { color: #5EEAD4; }
+    .bg-kashi .w-clock { color: #E8A33D; }
+    .bg-paper .w-clock { color: #0E6E63; }
+    .bg-celestial .w-clock { color: #A79BFF; }
+
+    .w-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .w-day {
+      background: rgba(242, 239, 230, 0.10);
+      border-radius: 9px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: calc(8.5px * var(--scale));
+    }
+    .w-day strong { display: block; font-size: calc(10px * var(--scale)); }
+    .bg-paper .w-day { background: rgba(29, 52, 48, 0.08); }
+    .w-day.today { background: #D9B45C !important; color: #1D3430 !important; font-weight: 700; }
+
+    .w-zikr {
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: 12px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bg-paper .w-zikr { background: rgba(29, 52, 48, 0.07); border: 1px solid #D9C9A3; }
+
+    .w-zikr-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .w-zikr-txt { font-size: calc(10.5px * var(--scale)); font-weight: 700; }
+
+    .btn-zikr {
+      border: 1.5px solid #D9B45C;
+      background: rgba(217, 180, 92, 0.20);
+      color: inherit;
+      font-family: inherit;
+      font-size: calc(9.5px * var(--scale));
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .bg-paper .btn-zikr { background: #E7F2F0; border-color: #0E6E63; color: #1D3430; }
+    .btn-zikr.circle { border-radius: 50px; background: #FFFFFF; color: #1D3430; border-width: 2px; }
+    .btn-zikr.thumb { border-radius: 10px; background: #E7F2F0; color: #084A43; border-color: #0E6E63; }
+    .btn-zikr.explicit { border-radius: 9px; background: #D9B45C; color: #1D3430; }
+
+    .btn-mini {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: inherit;
+      font-family: inherit;
+      font-size: calc(9.5px * var(--scale));
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .bg-paper .btn-mini { border-color: #D9C9A3; background: rgba(29,52,48,0.08); }
+
+    .prog-track {
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill { height: 100%; background: #D9B45C; width: 42%; border-radius: 999px; }
+
+    .w-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: calc(9.5px * var(--scale));
+    }
+
+    .accent-txt { color: #D9B45C; font-weight: 700; }
+    .bg-amoled .accent-txt { color: #F4D06F; }
+    .bg-kashi .accent-txt { color: #E8A33D; }
+    .bg-paper .accent-txt { color: #0E6E63; }
+    .bg-celestial .accent-txt { color: #A79BFF; }
+
+    /* Prayer grid */
+    .p-strip5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .p-strip6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .p-cell {
+      background: rgba(242, 239, 230, 0.10);
+      border-radius: 9px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: calc(8.5px * var(--scale));
+    }
+    .p-cell strong { display: block; font-size: calc(9.5px * var(--scale)); }
+    .p-cell.next { background: rgba(217, 180, 92, 0.22); border: 1px solid #D9B45C; }
+    .p-cell.next strong { color: #D9B45C; }
+
+    /* Square 2x2 */
+    .w-square {
+      max-width: 195px;
+      min-height: 185px;
+      text-align: center;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Slim 4x1 */
+    .w-slim {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+    }
+
+    /* Taqibat tabs */
+    .t-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .t-tab {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: inherit;
+      font-family: inherit;
+      font-size: calc(10px * var(--scale));
+      padding: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .t-tab.active { background: #E8A33D; color: #15242A; font-weight: 700; border-color: #E8A33D; }
+
+    body.custom-ink .w-card,
+    body.custom-ink .w-card * { color: var(--custom-ink); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="toolbar">
+      <div class="toolbar-top">
+        <div>
+          <h1>اذان‌گو — نمایش آفلاین ۱۲ استایل ویجت (widget_d01 تا widget_d12)</h1>
+          <p>بدون نیاز به اینترنت • استفاده از فونت محلی Vazir پروژه و رنگ‌های واقعی Android XML</p>
+        </div>
+        <span class="offline-badge">۱۰۰٪ آفلاین</span>
+      </div>
+
+      <div class="controls">
+        <label class="ctrl">
+          <span>مدل شمارنده ذکر:</span>
+          <select id="counterModel">
+            <option value="smart">۲) کپسول هوشمند (👆 بشمار +)</option>
+            <option value="circle">۱) دایره برجسته (+۱)</option>
+            <option value="thumb">۳) پد لمسی بزرگ</option>
+            <option value="explicit">۴) دکمه صریح + و نوار</option>
+          </select>
+        </label>
+
+        <label class="ctrl">
+          <span>اندازه فونت (<span id="scaleTxt">۱۰۰٪</span>):</span>
+          <input type="range" id="scaleRange" min="0.85" max="1.25" step="0.05" value="1" />
+        </label>
+
+        <label class="ctrl">
+          <span>رنگ متن سفارشی:</span>
+          <select id="inkSelect">
+            <option value="">پیش‌فرض هر تم</option>
+            <option value="#FFFFFF">سفید خالص</option>
+            <option value="#F2EFE6">کرم</option>
+            <option value="#5EEAD4">فیروزه‌ای روشن</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <h2 class="section-title">دسته استاندارد (۴×۲) — ۹ استایل (d01, d02, d05, d06, d07, d08, d09, d10, d11)</h2>
+    <section class="grid-std" id="stdGrid"></section>
+
+    <h2 class="section-title">سایر سایزها — Slim (4×1: d03)، Square (2×2: d04) و Full جامع معنوی (4×3: d12)</h2>
+    <section class="grid-other" id="otherGrid"></section>
+  </div>
+
+  <script>
+    const WEEK_SHORT = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    const DAILY_ZIKR = [
+      'یا رَبَّ الْعالَمینَ',
+      'یا ذَاالْجَلالِ وَ الْإِکْرامِ',
+      'یا قاضِیَ الْحاجاتِ',
+      'یا أَرْحَمَ الرّاحِمینَ',
+      'یا حَیُّ یا قَیُّومُ',
+      'لا إلهَ إلّا اللهُ المَلِکُ الحَقُّ المُبینُ',
+      'اللّهُمَّ صَلِّ عَلی مُحَمَّدٍ وَ آلِ مُحَمَّدٍ'
+    ];
+
+    const TAQIBAT = [
+      { id: 'صبح', target: 10, meta: 'تعقیب نماز صبح · ۱۰ مرتبه', ar: 'سُبْحَانَ اللّٰهِ الْعَظِيمِ وَبِحَمْدِهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ', fa: 'پاک و منزه است خداوند بزرگ و ستایش از آنِ اوست.' },
+      { id: 'ظهر', target: 3, meta: 'تعقیب نماز ظهر · ۳ مرتبه', ar: 'اَللّٰهُمَّ مَا بِنَا مِنْ نِعْمَةٍ فَمِنْكَ، لَا إِلٰهَ إِلَّا أَنْتَ', fa: 'خدایا هر نعمتی داریم از توست، معبودی جز تو نیست.' },
+      { id: 'عصر', target: 70, meta: 'تعقیب نماز عصر · ۷۰ مرتبه', ar: 'أَسْتَغْفِرُ اللّٰهَ رَبِّي وَأَتُوبُ إِلَيْهِ', fa: 'از پروردگارم آمرزش می‌خواهم و به سوی او توبه می‌کنم.' },
+      { id: 'مغرب', target: 3, meta: 'تعقیب نماز مغرب · ۳ مرتبه', ar: 'مَا شَاءَ اللّٰهُ كَانَ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ', fa: 'آنچه خدا بخواهد همان می‌شود.' },
+      { id: 'عشا', target: 3, meta: 'تعقیب نماز عشا · ۳ مرتبه', ar: 'اَللّٰهُمَّ إِنَّهُ لَيْسَ لِي عِلْمٌ بِمَوْضِعِ رِزْقِي', fa: 'خدایا من جای روزی خود را نمی‌دانم.' }
+    ];
+
+    const now = new Date();
+    const satIdx = (now.getDay() + 1) % 7;
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(now.getTime() + (i - satIdx) * 86400000);
+      let num = String(i + 14);
+      try {
+        num = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric' }).format(d);
+      } catch (_) {}
+      return { lbl: WEEK_SHORT[i], num, today: i === satIdx };
+    });
+
+    let shamsiLine = 'پنجشنبه · ۱۹ آذر ۱۴۰۵';
+    let subLine = '۱ رجب ۱۴۴۸ • 10 Dec 2026';
+    try {
+      const sh = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+      const hi = new Intl.DateTimeFormat('fa-IR-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+      const gr = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).format(now);
+      shamsiLine = sh;
+      subLine = `${hi} • ${gr}`;
+    } catch (_) {}
+
+    let zikrCount = 0;
+    let taqibIdx = 0;
+    let taqibCount = 0;
+    let counterModel = 'smart';
+
+    function weekHtml() {
+      return `<div class="w-week">${weekDays.map(d =>
+        `<div class="w-day${d.today ? ' today' : ''}"><span>${d.lbl}</span><strong>${d.num}</strong></div>`
+      ).join('')}</div>`;
+    }
+
+    function zikrBtnLabel() {
+      const c = zikrCount.toLocaleString('fa-IR');
+      if (counterModel === 'circle') return `(+۱) ${c}/۱۰۰`;
+      if (counterModel === 'thumb') return `+ لمس شمارش · ${c}/۱۰۰`;
+      if (counterModel === 'explicit') return `+ شمارش · ${c}/۱۰۰`;
+      return zikrCount === 0 ? '👆 بشمار + | ۰' : `+ | ${c}/۱۰۰`;
+    }
+
+    function zikrBtnClass() {
+      if (counterModel === 'circle') return 'btn-zikr circle';
+      if (counterModel === 'thumb') return 'btn-zikr thumb';
+      if (counterModel === 'explicit') return 'btn-zikr explicit';
+      return 'btn-zikr';
+    }
+
+    function themedWeekZikrHtml(skinClass, title, code) {
+      const showBar = counterModel === 'explicit' || (counterModel === 'smart' && zikrCount > 0);
+      return `
+        <div class="item">
+          <div class="item-lbl"><span>${title}</span><span>${code}</span></div>
+          <article class="w-card ${skinClass}">
+            <div class="w-head">
+              <div><div class="w-date">${shamsiLine}</div><div class="w-sub">${subLine}</div></div>
+              <div style="text-align:left"><div class="w-clock" data-clock>--:--</div><div class="w-sub">هشتگرد</div></div>
+            </div>
+            ${weekHtml()}
+            <div class="w-zikr">
+              <div class="w-zikr-row">
+                <div><div class="w-sub">ذکر روز</div><div class="w-zikr-txt">${DAILY_ZIKR[satIdx]}</div></div>
+                <div style="display:flex;gap:4px;align-items:center;">
+                  <button class="${zikrBtnClass()}" data-zikr-inc type="button">${zikrBtnLabel()}</button>
+                  <button class="btn-mini" data-zikr-rst type="button">↺</button>
+                </div>
+              </div>
+              ${showBar ? `<div class="prog-track"><div class="prog-fill" style="width:${zikrCount}%"></div></div>` : ''}
+            </div>
+            <div class="w-foot">
+              <span class="accent-txt">مناسبت مذهبی امروز: ولادت امام باقر (ع)</span>
+              <span><strong>صبح</strong> <span class="accent-txt">۰۵:۳۰</span></span>
+            </div>
+          </article>
+        </div>`;
+    }
+
+    function renderAll() {
+      const stdGrid = document.getElementById('stdGrid');
+      const otherGrid = document.getElementById('otherGrid');
+
+      const d02 = `
+        <div class="item">
+          <div class="item-lbl"><span>d02 — تقویم هفتگی و مناسبت‌ها</span><span>widget_d02_strip.xml</span></div>
+          <article class="w-card bg-teal">
+            <div class="w-head">
+              <div><div class="w-date">${shamsiLine}</div><div class="w-sub">${subLine}</div></div>
+              <div class="w-clock" data-clock>--:--</div>
+            </div>
+            ${weekHtml()}
+            <div class="w-zikr">شمسی: روز حقوق بشر و کرامت انسانی | قمری: ولادت امام محمد باقر (ع)</div>
+            <div class="w-foot">
+              <span class="accent-txt">مناسبت مذهبی امروز: ولادت امام باقر (ع)</span>
+              <span><strong>صبح</strong> <span class="accent-txt">۰۵:۳۰</span></span>
+            </div>
+          </article>
+        </div>`;
+
+      const d08 = `
+        <div class="item">
+          <div class="item-lbl"><span>d08 — خط زمان و ۵ نوبت نماز</span><span>widget_d08_timeline.xml</span></div>
+          <article class="w-card bg-teal">
+            <div class="w-head">
+              <div><div class="w-date">${shamsiLine}</div><div class="w-sub">هشتگرد</div></div>
+              <div class="w-clock" data-clock>--:--</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;"><span>صبح</span><span class="accent-txt">۰۵:۳۰</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:65%"></div></div>
+            <div class="w-sub">از عشا (۱۸:۲۷)</div>
+            <div class="p-strip5">
+              <div class="p-cell next"><span>صبح</span><strong>۰۵:۳۰</strong></div>
+              <div class="p-cell"><span>ظهر</span><strong>۱۲:۰۱</strong></div>
+              <div class="p-cell"><span>عصر</span><strong>۱۴:۴۶</strong></div>
+              <div class="p-cell"><span>مغرب</span><strong>۱۷:۰۱</strong></div>
+              <div class="p-cell"><span>عشا</span><strong>۱۸:۲۷</strong></div>
+            </div>
+            <div class="accent-txt" style="font-size:calc(9.5px * var(--scale))">مناسبت مذهبی امروز: ولادت امام باقر (ع)</div>
+          </article>
+        </div>`;
+
+      const t = TAQIBAT[taqibIdx];
+      const d09 = `
+        <div class="item">
+          <div class="item-lbl"><span>d09 — تعقیبات و ذکر هر نوبت نماز</span><span>widget_d09_controls.xml</span></div>
+          <article class="w-card bg-kashi">
+            <div class="w-head">
+              <div class="w-clock" data-clock>--:--</div>
+              <div class="w-date">${shamsiLine}</div>
+              <button class="btn-mini" data-taqib-next type="button">${t.id} ⇄</button>
+            </div>
+            <div class="t-tabs">
+              ${TAQIBAT.map((p, i) => `<button class="t-tab${i === taqibIdx ? ' active' : ''}" data-taqib-tab="${i}" type="button">${p.id}</button>`).join('')}
+            </div>
+            <div class="w-zikr">
+              <div class="accent-txt" style="font-size:calc(9px * var(--scale))">${t.meta}</div>
+              <div class="w-zikr-txt">${t.ar}</div>
+              <div class="w-sub">${t.fa}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn-zikr" style="flex:1;" data-taqib-inc type="button">+ ${taqibCount.toLocaleString('fa-IR')} / ${t.target.toLocaleString('fa-IR')}${taqibCount >= t.target ? ' ✓' : ''}</button>
+              <button class="btn-mini" data-taqib-rst type="button">↺</button>
+              <button class="btn-mini" type="button">قبله‌نما</button>
+            </div>
+          </article>
+        </div>`;
+
+      stdGrid.innerHTML = [
+        themedWeekZikrHtml('bg-teal', 'd01 — سبزآبی کلاسیک (تقویم و ذکر)', 'widget_d01_calm.xml'),
+        d02,
+        themedWeekZikrHtml('bg-amoled', 'd05 — شبانه امولد (AMOLED)', 'widget_d05_contrast.xml'),
+        themedWeekZikrHtml('bg-glass', 'd06 — شیشه‌ای روشن', 'widget_d06_glass.xml'),
+        themedWeekZikrHtml('bg-kashi', 'd07 — کاشی فیروزه‌ای', 'widget_d07_calendar.xml'),
+        d08,
+        d09,
+        themedWeekZikrHtml('bg-paper', 'd10 — کاغذی سنتی', 'widget_d10_paper.xml'),
+        themedWeekZikrHtml('bg-celestial', 'd11 — آسمان شب', 'widget_d11_dual.xml'),
+      ].join('');
+
+      const d03 = `
+        <div class="item">
+          <div class="item-lbl"><span>d03 — نوار باریک (۴×۱)</span><span>widget_d03_slim.xml</span></div>
+          <article class="w-card bg-amoled w-slim">
+            <div class="w-clock" data-clock>--:--</div>
+            <div style="flex:1;padding:0 8px;">
+              <div class="w-date">${shamsiLine}</div>
+              <div class="w-sub">نزدیک‌ترین: ولادت امام باقر (ع)</div>
+            </div>
+            <div style="text-align:left;margin-left:6px;">
+              <div class="w-sub">صبح</div>
+              <div class="accent-txt">۰۵:۳۰</div>
+            </div>
+            <button class="btn-zikr" data-zikr-inc type="button">+ ${zikrCount.toLocaleString('fa-IR')}</button>
+          </article>
+        </div>`;
+
+      const d04 = `
+        <div class="item">
+          <div class="item-lbl"><span>d04 — مربعی (۲×۲)</span><span>widget_d04_square.xml</span></div>
+          <article class="w-card bg-teal w-square">
+            <div class="w-clock" data-clock>--:--</div>
+            <div class="w-date">${shamsiLine}</div>
+            <div class="w-sub accent-txt">ولادت امام باقر (ع)</div>
+            <div><strong>صبح</strong> <span class="accent-txt">۰۵:۳۰</span></div>
+            <button class="btn-zikr" style="width:100%" data-zikr-inc type="button">+ ${zikrCount.toLocaleString('fa-IR')} / ۱۰۰</button>
+          </article>
+        </div>`;
+
+      const showBar = counterModel === 'explicit' || (counterModel === 'smart' && zikrCount > 0);
+      const d12 = `
+        <div class="item">
+          <div class="item-lbl"><span>d12 — جامع معنوی کامل (۴×۳)</span><span>widget_d12_full.xml</span></div>
+          <article class="w-card bg-teal">
+            <div class="w-head">
+              <div><div class="w-date">${shamsiLine}</div><div class="w-sub">${subLine}</div></div>
+              <div style="text-align:left"><div class="w-clock" data-clock>--:--</div><div class="w-sub">هشتگرد</div></div>
+            </div>
+            ${weekHtml()}
+            <div class="w-zikr">
+              <div class="w-zikr-row">
+                <div><div class="w-sub">ذکر روز</div><div class="w-zikr-txt">${DAILY_ZIKR[satIdx]}</div></div>
+                <div style="display:flex;gap:4px;align-items:center;">
+                  <button class="${zikrBtnClass()}" data-zikr-inc type="button">${zikrBtnLabel()}</button>
+                  <button class="btn-mini" data-zikr-rst type="button">↺</button>
+                </div>
+              </div>
+              ${showBar ? `<div class="prog-track"><div class="prog-fill" style="width:${zikrCount}%"></div></div>` : ''}
+            </div>
+            <div style="font-size:calc(10px * var(--scale))">«وَأَحْسِنُوا إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ» — بقره ۱۹۵</div>
+            <div class="w-sub">شمسی: روز حقوق بشر و کرامت انسانی | قمری: ولادت امام محمد باقر (ع)</div>
+            <div class="w-foot">
+              <span class="accent-txt">مناسبت مذهبی امروز: ولادت امام باقر (ع)</span>
+              <span>🌙 روزه مستحبی دوشنبه/پنجشنبه</span>
+            </div>
+            <div class="p-strip6">
+              <div class="p-cell next"><span>صبح</span><strong>۰۵:۳۰</strong></div>
+              <div class="p-cell"><span>طلوع</span><strong>۰۷:۰۰</strong></div>
+              <div class="p-cell"><span>ظهر</span><strong>۱۲:۰۱</strong></div>
+              <div class="p-cell"><span>عصر</span><strong>۱۴:۴۶</strong></div>
+              <div class="p-cell"><span>مغرب</span><strong>۱۷:۰۱</strong></div>
+              <div class="p-cell"><span>عشا</span><strong>۱۸:۲۷</strong></div>
+            </div>
+            <div class="w-foot">
+              <span><strong>صبح</strong> <span class="accent-txt">۰۵:۳۰</span></span>
+              <div style="display:flex;gap:4px;"><button class="btn-mini" type="button">قبله‌نما</button><button class="btn-mini" type="button">بی‌صدا</button></div>
+            </div>
+          </article>
+        </div>`;
+
+      otherGrid.innerHTML = d03 + d04 + d12;
+      bindEvents();
+      updateClock();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-zikr-inc]').forEach(el => {
+        el.onclick = () => { zikrCount = (zikrCount + 1) % 101; renderAll(); };
+      });
+      document.querySelectorAll('[data-zikr-rst]').forEach(el => {
+        el.onclick = () => { zikrCount = 0; renderAll(); };
+      });
+      document.querySelectorAll('[data-taqib-next]').forEach(el => {
+        el.onclick = () => { taqibIdx = (taqibIdx + 1) % TAQIBAT.length; taqibCount = 0; renderAll(); };
+      });
+      document.querySelectorAll('[data-taqib-tab]').forEach(el => {
+        el.onclick = () => { taqibIdx = parseInt(el.dataset.taqibTab, 10); taqibCount = 0; renderAll(); };
+      });
+      document.querySelectorAll('[data-taqib-inc]').forEach(el => {
+        el.onclick = () => {
+          const target = TAQIBAT[taqibIdx].target;
+          taqibCount = taqibCount < target ? taqibCount + 1 : 0;
+          renderAll();
+        };
+      });
+      document.querySelectorAll('[data-taqib-rst]').forEach(el => {
+        el.onclick = () => { taqibCount = 0; renderAll(); };
+      });
+    }
+
+    function updateClock() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const t = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      document.querySelectorAll('[data-clock]').forEach(el => el.textContent = t);
+    }
+
+    document.getElementById('counterModel').addEventListener('change', (e) => {
+      counterModel = e.target.value;
+      renderAll();
+    });
+    document.getElementById('scaleRange').addEventListener('input', (e) => {
+      document.documentElement.style.setProperty('--scale', e.target.value);
+      document.getElementById('scaleTxt').textContent = `${Math.round(e.target.value * 100).toLocaleString('fa-IR')}٪`;
+    });
+    document.getElementById('inkSelect').addEventListener('change', (e) => {
+      if (e.target.value) {
+        document.body.classList.add('custom-ink');
+        document.documentElement.style.setProperty('--custom-ink', e.target.value);
+      } else {
+        document.body.classList.remove('custom-ink');
+      }
+    });
+
+    renderAll();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

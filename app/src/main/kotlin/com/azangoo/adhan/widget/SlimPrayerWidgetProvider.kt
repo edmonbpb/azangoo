@@ -6,12 +6,12 @@ import android.content.Context
 import android.os.Bundle
 
 /**
- * The 4x1 bar's system entry point - one of exactly two widget sizes.
+ * The 4x1 bar's system entry point (SLIM size).
  *
- * No rendering here: the style comes from [WidgetPrefs] by provider type, so applying a style in
- * the in-app gallery repaints every placed bar of this size. The options callback takes the same
- * path, so a widget the launcher re-measures still reads the current style instead of keeping the
- * one it was first inflated with.
+ * No rendering here: every repaint goes through [WidgetUpdater.updateWidget] per widget id, so the
+ * style comes from [WidgetPrefs] by provider type and the layout matches each widget's current size.
+ * The options callback takes the same path with the new size bundle, so a widget resized on the home
+ * screen re-renders at its new dimensions instead of keeping the one it was first inflated with.
  */
 class SlimPrayerWidgetProvider : AppWidgetProvider() {
 
@@ -21,9 +21,10 @@ class SlimPrayerWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         val appContext = context.applicationContext
-        val views = WidgetUpdater.buildViews(appContext, WidgetProvider.SLIM)
-        val manager = AppWidgetManager.getInstance(appContext)
-        appWidgetIds.forEach { manager.updateAppWidget(it, views) }
+        appWidgetIds.forEach { id ->
+            val options = runCatching { appWidgetManager.getAppWidgetOptions(id) }.getOrNull()
+            WidgetUpdater.updateWidget(appContext, WidgetProvider.SLIM, id, options)
+        }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -32,10 +33,11 @@ class SlimPrayerWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle
     ) {
-        val appContext = context.applicationContext
-        AppWidgetManager.getInstance(appContext).updateAppWidget(
+        WidgetUpdater.updateWidget(
+            context.applicationContext,
+            WidgetProvider.SLIM,
             appWidgetId,
-            WidgetUpdater.buildViews(appContext, WidgetProvider.SLIM)
+            newOptions
         )
     }
 }

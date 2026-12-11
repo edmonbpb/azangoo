@@ -107,6 +107,7 @@
     <string name="settings_search_hint">Search settings…</string>
     <string name="settings_search_clear">Clear search</string>
     <string name="settings_search_empty">No setting matches this phrase.</string>
+    <string name="settings_collapse_section">Collapse section</string>
     <string name="settings_summary_prayers">%1$d of %2$d prayers on</string>
 
     <!-- settings: rows -->
@@ -743,7 +744,7 @@
     <string name="widget_open_hint">Tap to open</string>
     <string name="widget_section">Home-screen widget</string>
     <string name="widget_picker_title">Home-screen widget</string>
-    <string name="widget_picker_hint">Pick a size, tap a style to preview it, then apply. Every style is available in both sizes.</string>
+    <string name="widget_picker_hint">Pick a style and tap Apply; the widget will update on your home screen or ask you to confirm adding it, then take you home. You can also resize the widget on your home screen.</string>
     <string name="widget_preview_title">Preview</string>
     <string name="widget_apply">Apply</string>
     <string name="widget_cancel">Cancel</string>
@@ -781,6 +782,25 @@
     <string name="widget_style_d10">Warm Paper</string>
     <string name="widget_style_d11">Celestial Indigo</string>
     <string name="widget_style_d12">Comprehensive Spiritual</string>
+    <string name="widget_category_simple">Simple widgets — compact and display-only</string>
+    <string name="widget_category_advanced">Advanced widgets — interactive and multi-section</string>
+    <string name="widget_style_d01_desc">A weekly Shamsi calendar with today highlighted and the occasions; tap the number next to the daily zikr to count and the ↺ button to reset the counter.</string>
+    <string name="widget_style_d02_desc">A 7-day Shamsi calendar, three dates (Shamsi/Hijri/Gregorian), today\'s occasions and the next prayer (complete and quiet, with no distracting buttons).</string>
+    <string name="widget_style_d03_desc">A slim compact bar with a live clock, date, nearest occasion, next prayer and a quick counter; tap the counter button to count the zikr.</string>
+    <string name="widget_style_d04_desc">A compact card with the clock, Shamsi date, nearest occasion and next prayer; tap the button at the bottom of the card to count the daily zikr up to 100.</string>
+    <string name="widget_style_d05_desc">A pure-black background to save battery, with the Shamsi week, occasions and an interactive counter; tap the counter to store the zikr count.</string>
+    <string name="widget_style_d06_desc">A translucent card that matches your wallpaper, with the weekly calendar, occasions and zikr; tap the button next to the zikr to count and see the progress bar.</string>
+    <string name="widget_style_d07_desc">An Iranian tile design with the Shamsi week, three dates and the daily zikr counter; tap the counter button to count and ↺ to start over.</string>
+    <string name="widget_style_d08_desc">A progress bar showing the percentage left from the previous prayer to the next, the time of all five prayers with the next one highlighted, and the nearest religious occasion.</string>
+    <string name="widget_style_d09_desc">Arabic text and translation of the post-prayer ta\'qibat for each prayer; change the turn from the bar at the top of the card or the change button, tap the number next to it to count up to the limit, or open the Qibla compass.</string>
+    <string name="widget_style_d10_desc">A cream, readable look with high contrast in daylight, the weekly calendar and zikr counting; tapping the counter adds one each time and the ↺ button resets it.</string>
+    <string name="widget_style_d11_desc">A midnight-blue night theme with violet/gold accents, the Shamsi week, the religious occasion and a daily zikr counter with adjustable color and font size.</string>
+    <string name="widget_style_d12_desc">The most complete widget: Shamsi week, three dates, the daily verse, moon/fast status, the six-row prayer table and zikr; use the bottom buttons to open the Qibla compass directly or silence only the next adhan.</string>
+    <string name="widget_badge_slim">4×1</string>
+    <string name="widget_badge_square">2×2</string>
+    <string name="widget_badge_standard">4×2</string>
+    <string name="widget_badge_full">4×3</string>
+    <string name="widget_pin_unsupported_hint">Your launcher doesn\'t allow pinning from the app. Add the widget manually from your home screen\'s widget list.</string>
     <string name="header_preview_hint">See it here first, then apply.</string>
 
     <string-array name="widget_weekdays_short">
@@ -828,4 +848,34 @@
     <string name="widget_cust_show_ayah">Show daily Ayah / Hadith</string>
     <string name="widget_cust_show_prayer">Show next prayer</string>
     <string name="widget_cust_reset">Reset customizations</string>
+    <string name="widget_d12_tab_prayers">Prayers</string>
+    <string name="widget_d12_tab_week">Week &amp; Zikr</string>
+    <string name="widget_d12_tab_insights">Ayah &amp; Events</string>
+    <string name="widget_d12_occasion_today_fmt">Today %1$s %2$s: %3$s</string>
+    <string name="widget_d12_nearest_today">Today: %1$s</string>
+    <string name="widget_d12_nearest_tomorrow">1 day until %1$s</string>
+    <string name="widget_d12_nearest_days">%2$s days until %1$s</string>
+    <string name="pref_adhan_style">Adhan screen design</string>
+    <string name="adhan_style_picker_hint">Pick a prayer to preview, tap any visual style, then preview full screen or apply.</string>
+    <string name="adhan_style_fullscreen_preview">Full-screen preview</string>
+    <string name="adhan_prayer_header_fmt">%1$s Adhan</string>
+    <string name="adhan_style_mihrab">Mihrab of Light (Sacred Arch)</string>
+    <string name="adhan_style_mihrab_desc">Pointed golden Mihrab arch with apex lantern and circular countdown ring.</string>
+    <string name="adhan_style_horizon">Sky Horizon (Dynamic Atmosphere)</string>
+    <string name="adhan_style_horizon_desc">Sky gradient, stars, and sun/moon orb that adapt to Fajr, Dhuhr, Asr, Maghrib, and Isha.</string>
+    <string name="adhan_style_resonance">Acoustic Resonance (Minimal)</string>
+    <string name="adhan_style_resonance_desc">Concentric breathing wave rings and circular progress around a tranquil dark center.</string>
+    <string name="adhan_style_girih">Isfahan Turquoise (Girih Tile)</string>
+    <string name="adhan_style_girih_desc">Geometric Persian tile cornice with golden border plaque and prayer-entry remembrance card.</string>
+    <string name="adhan_style_amoled">AMOLED Nightstand (Glare-Free)</string>
+    <string name="adhan_style_amoled_desc">Pure black eye-friendly wake layout with high-contrast Bento cards and a wide Stop button.</string>
+    <string name="adhan_style_shamsa">Illuminated Shamsa (Daylight)</string>
+    <string name="adhan_style_shamsa_desc">Warm sunlit parchment palette with Shamsa rosette, designed for bright daytime legibility.</string>
+    <string name="adhan_style_girih_dua_label">Remembrance at prayer entry</string>
+    <string name="adhan_style_girih_dua_note">Take a calm breath as the prayer time begins</string>
+    <string name="adhan_style_amoled_live">Playing live</string>
+    <string name="adhan_style_amoled_remain_lbl">Time left</string>
+    <string name="adhan_style_amoled_phrase_lbl">Current phrase</string>
+    <string name="adhan_style_amoled_key_hint">Power or Volume Down also stops the call</string>
+    <string name="adhan_style_shamsa_emblem">Adhan</string>
 </resources>

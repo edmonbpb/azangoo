@@ -10,6 +10,7 @@ import com.azangoo.adhan.data.ScheduleRepository
 import com.azangoo.adhan.overlay.OverlayService
 import com.azangoo.adhan.ui.AboutActivity
 import com.azangoo.adhan.ui.AdhanActivity
+import com.azangoo.adhan.ui.AdhanStylePickerActivity
 import com.azangoo.adhan.ui.CityPickerActivity
 import com.azangoo.adhan.ui.DocumentActivity
 import com.azangoo.adhan.ui.DonateActivity
@@ -32,6 +33,8 @@ object Intents {
 
     const val EXTRA_PRAYER = "prayer"
     const val EXTRA_EVENT_ID = "event_id"
+    const val EXTRA_ADHAN_STYLE = "adhan_style"
+    const val EXTRA_TAB = "tab"
     const val EXTRA_LEAD_MINUTES = "lead_minutes"
     const val EXTRA_REMINDER = "reminder"
 
@@ -75,17 +78,21 @@ object Intents {
     const val ACTION_WIDGET_TAQIB_INC = "com.azangoo.adhan.action.WIDGET_TAQIB_INC"
     const val ACTION_WIDGET_TAQIB_RESET = "com.azangoo.adhan.action.WIDGET_TAQIB_RESET"
     const val ACTION_WIDGET_TAQIB_NEXT = "com.azangoo.adhan.action.WIDGET_TAQIB_NEXT"
+    const val ACTION_WIDGET_TAQIB_SELECT = "com.azangoo.adhan.action.WIDGET_TAQIB_SELECT"
+    const val ACTION_WIDGET_D12_TAB = "com.azangoo.adhan.action.WIDGET_D12_TAB"
+    const val ACTION_WIDGET_PIN_COMPLETED = "com.azangoo.adhan.action.WIDGET_PIN_COMPLETED"
 
     fun refreshPosition(context: Context): Intent =
         Intent(context, AlarmReceiver::class.java).apply {
             action = ACTION_REFRESH_POSITION
         }
 
-    fun adhanScreen(context: Context, prayer: Prayer, eventId: Int): Intent =
+    fun adhanScreen(context: Context, prayer: Prayer, eventId: Int, styleKey: String? = null): Intent =
         Intent(context, AdhanActivity::class.java).apply {
             data = android.net.Uri.parse("azangoo://adhan-screen")
             putExtra(EXTRA_PRAYER, prayer.name)
             putExtra(EXTRA_EVENT_ID, eventId)
+            if (styleKey != null) putExtra(EXTRA_ADHAN_STYLE, styleKey)
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TASK or
@@ -97,6 +104,16 @@ object Intents {
     fun main(context: Context): Intent =
         Intent(context, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+
+    /**
+     * The device home screen, without finishing this app's activities: the app stays alive in
+     * the background so returning to it lands back where the user left off.
+     */
+    fun homeScreen(): Intent =
+        Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
     fun alarm(context: Context, event: ScheduleRepository.Event): Intent =
@@ -145,6 +162,9 @@ object Intents {
 
     fun themePicker(context: Context): Intent =
         Intent(context, ThemePickerActivity::class.java)
+
+    fun adhanStylePicker(context: Context): Intent =
+        Intent(context, AdhanStylePickerActivity::class.java)
 
     fun qibla(context: Context): Intent =
         Intent(context, QiblaActivity::class.java)

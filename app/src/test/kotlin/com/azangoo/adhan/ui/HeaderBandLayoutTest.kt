@@ -27,7 +27,7 @@ class HeaderBandLayoutTest {
         val nodes = parse(locateLayout()).getElementsByTagName("*")
         for (blockId in HEADER_BLOCKS) {
             val block = elementById(nodes, blockId)
-                ?: throw AssertionError("activity_main.xml has no element with id @+id/$blockId")
+                ?: throw AssertionError("include_header_band.xml has no element with id @+id/$blockId")
             val visibility = block.getAttributeNS(ANDROID, "visibility")
             assertTrue(
                 "block $blockId must start hidden (android:visibility=\"gone\") so exactly one is " +
@@ -101,22 +101,23 @@ class HeaderBandLayoutTest {
 
     @Test
     fun headerFillLoopRendersEveryTextField() {
-        val source = locateRelative("app/src/main/kotlin/com/azangoo/adhan/ui/MainActivity.kt").readText()
-        val renderHeader = bracedBody(
+        val source = locateRelative("app/src/main/kotlin/com/azangoo/adhan/ui/HeaderTextBuilder.kt").readText()
+        val fill = bracedBody(
             source,
-            Regex("""\bfun\s+renderHeader\s*\([^{}]*\)\s*\{""").find(source)
-                ?: throw AssertionError("MainActivity.kt has no renderHeader() function body")
+            Regex("""\bfun\s+fill\s*\([^{}]*\)\s*\{""").find(source)
+                ?: throw AssertionError("HeaderTextBuilder.kt has no fill() function body")
         )
         val loop = bracedBody(
-            renderHeader,
-            Regex("""for\s*\(\s*t\s+in\s+headerTexts\s*\(\s*\)\s*\)\s*\{""").find(renderHeader)
+            fill,
+            Regex("""for\s*\(\s*t\s+in\s+texts\s*\(\s*binding\s*\)\s*\)\s*\{""").find(fill)
                 ?: throw AssertionError(
-                    "renderHeader() must fill every header block through one `for (t in headerTexts()) { ... }` loop"
+                    "HeaderTextBuilder.fill() must write every header block through one " +
+                        "`for (t in texts(binding)) { ... }` loop"
                 )
         )
         for (field in HEADER_TEXT_FIELDS) {
             assertTrue(
-                "renderHeader's `for (t in headerTexts())` loop must assign t.$field.text, " +
+                "fill's `for (t in texts(binding))` loop must assign t.$field.text, " +
                     "otherwise that header line stays empty in every block",
                 Regex("""t\s*\.\s*$field\s*\.\s*text\s*=""").containsMatchIn(loop)
             )
@@ -197,7 +198,7 @@ class HeaderBandLayoutTest {
         return factory.newDocumentBuilder().parse(file)
     }
 
-    private fun locateLayout(): File = locateRelative("app/src/main/res/layout/activity_main.xml")
+    private fun locateLayout(): File = locateRelative("app/src/main/res/layout/include_header_band.xml")
 
     private fun locateDrawable(name: String): File =
         locateRelative("app/src/main/res/drawable/$name").takeIf { it.isFile }

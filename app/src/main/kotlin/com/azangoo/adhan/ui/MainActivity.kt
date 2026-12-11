@@ -23,14 +23,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.R as AppCompatR
 import com.azangoo.adhan.BuildConfig
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.azangoo.adhan.App
 import com.azangoo.adhan.Intents
 import com.azangoo.adhan.R
 import com.azangoo.adhan.alarm.AlarmScheduler
-import com.azangoo.adhan.core.CalculationMethod
 import com.azangoo.adhan.core.HijriCalendar
 import com.azangoo.adhan.core.HijriDate
-import com.azangoo.adhan.core.HijriText
 import com.azangoo.adhan.core.JalaliDate
 import com.azangoo.adhan.data.CalendarEvents
 import com.azangoo.adhan.core.PersianCalendarText
@@ -49,8 +46,6 @@ import com.azangoo.adhan.util.TimeFormat
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /**
  * The whole app on one screen: where you are, what time it is, what comes next.
@@ -80,6 +75,9 @@ class MainActivity : LocalizedActivity() {
     }
     private val backToTimes = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
+            // An open settings card is the nearest thing on screen, so back closes it before the
+            // tab changes; without this the accordion state the user built would vanish in one tap.
+            if (activeTab == TAB_SETTINGS && settingsPanel?.closeTopOpenCategory() == true) return
             selectTab(TAB_TIMES)
         }
     }
@@ -119,7 +117,9 @@ class MainActivity : LocalizedActivity() {
         applyLayoutStyle()
         applyHeaderStyle()
         buildRows()
-        for (t in headerTexts()) t.location.setOnClickListener { startActivity(Intents.cityPicker(this)) }
+        for (location in headerLocations()) {
+            location.setOnClickListener { startActivity(Intents.cityPicker(this)) }
+        }
 
         activeTab = savedInstanceState?.getInt(STATE_ACTIVE_TAB, TAB_TIMES) ?: TAB_TIMES
         onBackPressedDispatcher.addCallback(this, backToTimes)
@@ -277,25 +277,18 @@ class MainActivity : LocalizedActivity() {
         }
     }
 
-    /** One copy of every data field for a header block; all copies are written, only one is shown. */
-    private data class HeaderTexts(
-        val location: TextView, val clock: TextView, val jalali: TextView,
-        val hijri: TextView, val gregorian: TextView, val occasion: TextView, val method: TextView
+    /** The six clock views, for the one-second tick. Filling them all keeps the tick out of the builder. */
+    private fun headerClocks(): List<TextView> = listOf(
+        binding.headerBand.textClockCenter, binding.headerBand.textClockSpread,
+        binding.headerBand.textClockChips, binding.headerBand.textClockColumns,
+        binding.headerBand.textClockTrio, binding.headerBand.textClockGlass
     )
 
-    private fun headerTexts(): List<HeaderTexts> = listOf(
-        HeaderTexts(binding.textLocationCenter, binding.textClockCenter, binding.textJalaliCenter,
-            binding.textHijriCenter, binding.textGregorianCenter, binding.textOccasionCenter, binding.textMethodCenter),
-        HeaderTexts(binding.textLocationSpread, binding.textClockSpread, binding.textJalaliSpread,
-            binding.textHijriSpread, binding.textGregorianSpread, binding.textOccasionSpread, binding.textMethodSpread),
-        HeaderTexts(binding.textLocationChips, binding.textClockChips, binding.textJalaliChips,
-            binding.textHijriChips, binding.textGregorianChips, binding.textOccasionChips, binding.textMethodChips),
-        HeaderTexts(binding.textLocationColumns, binding.textClockColumns, binding.textJalaliColumns,
-            binding.textHijriColumns, binding.textGregorianColumns, binding.textOccasionColumns, binding.textMethodColumns),
-        HeaderTexts(binding.textLocationTrio, binding.textClockTrio, binding.textJalaliTrio,
-            binding.textHijriTrio, binding.textGregorianTrio, binding.textOccasionTrio, binding.textMethodTrio),
-        HeaderTexts(binding.textLocationGlass, binding.textClockGlass, binding.textJalaliGlass,
-            binding.textHijriGlass, binding.textGregorianGlass, binding.textOccasionGlass, binding.textMethodGlass)
+    /** The six location pills, each of which opens the city picker. */
+    private fun headerLocations(): List<TextView> = listOf(
+        binding.headerBand.textLocationCenter, binding.headerBand.textLocationSpread,
+        binding.headerBand.textLocationChips, binding.headerBand.textLocationColumns,
+        binding.headerBand.textLocationTrio, binding.headerBand.textLocationGlass
     )
 
     // ---- rendering ------------------------------------------------------------------------------
@@ -305,72 +298,16 @@ class MainActivity : LocalizedActivity() {
         if (force || renderedDay != today) {
             renderedDay = today
             buildRows()
-            renderHeader(today)
+            renderHeader()
             renderCalendar(today)
             renderRows(schedule.timesFor(today))
         }
         renderCountdown()
     }
 
-    private fun renderHeader(today: LocalDate) {
-        // ofLocalizedDate emits ASCII digits even for an Arabic-script locale, so the header date
-        // needs the same rewrite the clock times get. Idempotent: an already-mapped digit is left alone.
-        val gregorianText = TimeFormat.toArabicIndicDigits(
-            today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(App.locale())),
-            App.locale()
-        )
-        // One Hijri date per screen. The measured table wins when it covers today, because it is
-        // the official month starts; the arithmetic calendar is only the fallback for a date
-        // outside the table's range, where the header still needs something to show.
-        val calendar = HijriCalendarStore.get(this)
-        val measured = calendar?.hijriOf(today)
-        val showHijri = settings.showHijri
-        val hijriText = if (showHijri) hijriLine(measured ?: HijriDate.of(today, settings.hijriOffsetDays)) else ""
-        val jalaliText = jalaliLine(JalaliDate.of(today))
-        val hijri = calendar
-        val occasions = OccasionStore.get(this)
-        val occasionExpanded = if (hijri == null) null else run {
-            val decadeDay = CalendarEvents.decadeDay(today, hijri, 1)
-            if (decadeDay != null) {
-                getString(
-                    R.string.event_decade_day,
-                    TimeFormat.number(decadeDay, resources.configuration.locales[0]),
-                    getString(R.string.hijri_month_1)
-                )
-            } else {
-                val next = CalendarEvents.next(today, hijri, occasions)
-                if (next != null) {
-                    val titleRes = CalendarText.titleRes(next.first.key)
-                    if (titleRes != 0) {
-                        getString(
-                            R.string.event_days_until,
-                            TimeFormat.number(next.second, resources.configuration.locales[0]),
-                            getString(titleRes)
-                        )
-                    } else null
-                } else null
-            }
-        }
-        val methodText = getString(
-            R.string.calculation_method_label,
-            getString(CalculationMethod.labelRes(settings.methodId))
-        )
-        val locationText = getString(
-            R.string.prayer_horizon,
-            schedule.positionLabel(this)
-        )
-        for (t in headerTexts()) {
-            t.location.text = locationText
-            t.clock.text = ""
-            t.jalali.text = jalaliText
-            t.hijri.text = hijriText
-            t.hijri.visibility = if (showHijri) View.VISIBLE else View.GONE
-            val occasionText = occasionExpanded
-            t.occasion.visibility = if (occasionText != null) View.VISIBLE else View.GONE
-            t.occasion.text = occasionText ?: ""
-            t.gregorian.text = gregorianText
-            t.method.text = methodText
-        }
+    /** Delegates every header field to [HeaderTextBuilder]; the one-second tick fills the clocks. */
+    private fun renderHeader() {
+        HeaderTextBuilder.fill(binding.headerBand, HeaderTextBuilder.lines(this))
     }
 
     private fun renderCalendar(today: LocalDate) {
@@ -523,56 +460,6 @@ class MainActivity : LocalizedActivity() {
         renderCalendar(LocalDate.now(schedule.zone()))
     }
 
-    /**
-     * The Hijri line, in the app's own language: month names, digits and word order all resolved
-     * from the effective locale.
-     *
-     * This line used to be `HijriDate.format(Locale.getDefault().language == "ar")`, which had two
-     * separate faults. It asked the *system* locale, not the one the user picked in Settings, so it
-     * disagreed with the rest of the screen whenever the app language differed. And it compared the
-     * language code against the literal string "ar", so the only thing that ever switched script was
-     * a code this app does not even offer - a Persian reader got Latin month names with ASCII
-     * digits.
-     *
-     * The script question is now answered by `TimeFormat.usesArabicIndicDigits`, which reads the
-     * locale's script rather than a hardcoded language list, and which `TimeFormat.number` below
-     * already applies to both numbers. One predicate now drives the digits and the resource lookup
-     * that supplies the names, and neither has a hardcoded "ar" left in it.
-     *
-     * Note the year is kept for every locale. The old `arabic` branch dropped it while the Latin
-     * branch kept it, which reads as an oversight rather than a design - and now that Persian
-     * resolves to the Arabic-script branch, dropping it would take the year away from exactly the
-     * audience that most expects to see it. `R.string.hijri_without_year` is kept as the
-     * translatable carrier of the short form for a locale that wants it.
-     */
-    private fun hijriLine(date: HijriDate): String {
-        val locale = App.locale()
-        // The Application context, not `this`: this Activity's base context already carries the
-        // text-size step, so scaling it again here would square the multiplier. Only strings are
-        // read from the result, and a string lookup ignores fontScale, but a second scaling is a
-        // trap for whoever later reads a dimension through this context.
-        val context = (application as App).localized()
-        return HijriText.format(
-            date = date,
-            monthNames = HIJRI_MONTH_RES.map { context.getString(it) },
-            pattern = context.getString(R.string.hijri_with_year),
-            dayText = TimeFormat.number(date.day, locale),
-            yearText = TimeFormat.number(date.year, locale)
-        )
-    }
-
-    private fun jalaliLine(date: JalaliDate): String {
-        val locale = App.locale()
-        // See hijriLine: `this` is already scaled, so the Application is the unwrapped source.
-        val context = (application as App).localized()
-        return PersianCalendarText.line(
-            date = date,
-            monthNames = JALALI_MONTH_RES.map { context.getString(it) },
-            pattern = context.getString(R.string.jalali_with_year),
-            dayText = TimeFormat.number(date.day, locale),
-            yearText = TimeFormat.number(date.year, locale)
-        )
-    }
 
     private fun renderRows(times: PrayerTimes) {
         val hour12 = !settings.display24Hour
@@ -626,7 +513,7 @@ class MainActivity : LocalizedActivity() {
         // dropping the scrim in the non-celestial branch would put the header text back on the
         // light end of the gradient (measured glass 1.9-3.0:1, clay 2.0-3.1:1, skeuo 3.4-5.2:1).
         // The celestial branch layers the same scrim with the star field.
-        binding.headerBand.setBackgroundResource(
+        binding.headerBand.root.setBackgroundResource(
             if (Layouts.isCelestial(style)) R.drawable.bg_header_celestial
             else R.drawable.bg_header_scrim
         )
@@ -637,13 +524,7 @@ class MainActivity : LocalizedActivity() {
 
     /** Shows exactly one header box; the other five stay hidden. Defaults to the center clock. */
     private fun applyHeaderStyle() {
-        val selected = settings.headerStyle
-        binding.headerCenter.visibility = if (selected == SettingsStore.HERO_CENTER) View.VISIBLE else View.GONE
-        binding.headerSpread.visibility = if (selected == SettingsStore.HERO_SPREAD) View.VISIBLE else View.GONE
-        binding.headerChips.visibility = if (selected == SettingsStore.HERO_CHIPS) View.VISIBLE else View.GONE
-        binding.headerColumns.visibility = if (selected == SettingsStore.HERO_COLUMNS) View.VISIBLE else View.GONE
-        binding.headerTrio.visibility = if (selected == SettingsStore.HERO_TRIO) View.VISIBLE else View.GONE
-        binding.headerGlass.visibility = if (selected == SettingsStore.HERO_GLASS) View.VISIBLE else View.GONE
+        HeaderTextBuilder.show(binding.headerBand, settings.headerStyle)
     }
 
     private fun renderCountdown() {
@@ -651,7 +532,7 @@ class MainActivity : LocalizedActivity() {
         val clockText = TimeFormat.civil(
             now.toLocalTime(), !settings.display24Hour, resources.configuration.locales[0]
         )
-        for (t in headerTexts()) t.clock.text = clockText
+        for (clock in headerClocks()) clock.text = clockText
         val next = runCatching { schedule.countdown(now) }.getOrNull()
         if (next == null) {
             binding.textCountdown.setText(R.string.all_prayers_disabled)
@@ -780,17 +661,9 @@ class MainActivity : LocalizedActivity() {
         )
 
         /**
-         * `R.string.hijri_month_1` ... `hijri_month_12`, in Hijri month order.
-         *
-         * Month names are resource ids rather than a Kotlin array so a locale can spell them in its
-         * own script; the index is the arithmetic's business and stays here.
+         * `R.string.jalali_month_1` ... `jalali_month_12`, in Jalali month order. The Hijri names
+         * live in [HeaderTextBuilder], which is now the only place that formats a header date.
          */
-        val HIJRI_MONTH_RES = intArrayOf(
-            R.string.hijri_month_1, R.string.hijri_month_2, R.string.hijri_month_3,
-            R.string.hijri_month_4, R.string.hijri_month_5, R.string.hijri_month_6,
-            R.string.hijri_month_7, R.string.hijri_month_8, R.string.hijri_month_9,
-            R.string.hijri_month_10, R.string.hijri_month_11, R.string.hijri_month_12
-        )
         val JALALI_MONTH_RES = intArrayOf(
             R.string.jalali_month_1, R.string.jalali_month_2, R.string.jalali_month_3,
             R.string.jalali_month_4, R.string.jalali_month_5, R.string.jalali_month_6,

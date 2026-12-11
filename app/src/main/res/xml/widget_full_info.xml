@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- updatePeriodMillis is 0 on purpose: the app pushes every repaint from the alarm layer, which
+     already re-arms on boot, clock change, city change and each adhan. A periodic wake-up would only
+     burn battery to redraw text that had not changed.
+
+     resizeMode is horizontal|vertical: the FULL 4x3 card can be stretched or shrunk on the home
+     screen, and the size-aware renderer (WidgetUpdater.updateWidget) swaps the layout to match the
+     new width/height. initialLayout is the real 4x3 layout the launcher paints first. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_d12_full"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:maxResizeWidth="400dp"
+    android:maxResizeHeight="400dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="0"
+    android:description="@string/widget_description" />

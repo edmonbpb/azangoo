@@ -3,16 +3,20 @@
      already re-arms on boot, clock change, city change and each adhan. A periodic wake-up would only
      burn battery to redraw text that had not changed.
 
-     resizeMode is none on purpose: we ship exactly two sizes, this 2x2 square and a 4x1 bar, so a
-     stretched widget would have no layout to fall back on. initialLayout is the square's real shell;
-     the launcher paints it with its XML defaults until our first push. -->
+     resizeMode is horizontal|vertical: the SQUARE 2x2 card can be stretched or shrunk on the home
+     screen, and the size-aware renderer (WidgetUpdater.updateWidget) swaps the layout to match the
+     new width/height. initialLayout is the real 2x2 layout the launcher paints first. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:initialLayout="@layout/widget_shell_square"
+    android:initialLayout="@layout/widget_d04_square"
     android:minWidth="110dp"
     android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:maxResizeWidth="400dp"
+    android:maxResizeHeight="400dp"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:resizeMode="none"
+    android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
     android:description="@string/widget_description" />

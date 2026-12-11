@@ -48,6 +48,19 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 WidgetPrefs.cycleTaqibPrayer(appContext, prayer)
                 WidgetUpdater.updateAll(appContext)
             }
+            Intents.ACTION_WIDGET_TAQIB_SELECT -> {
+                val prayerName = intent.getStringExtra(Intents.EXTRA_PRAYER)
+                val prayer = WidgetMath.DAILY_FIVE.firstOrNull { it.name == prayerName }
+                if (prayer != null) {
+                    WidgetPrefs.selectTaqibPrayer(appContext, prayer)
+                }
+                WidgetUpdater.updateAll(appContext)
+            }
+            Intents.ACTION_WIDGET_D12_TAB -> {
+                WidgetPrefs.setD12Tab(appContext, intent.getIntExtra(Intents.EXTRA_TAB, 0))
+                WidgetUpdater.updateAll(appContext)
+            }
+            Intents.ACTION_WIDGET_PIN_COMPLETED -> WidgetUpdater.updateAll(appContext)
         }
     }
 
