@@ -1,8 +1,7 @@
 # azangoo — اذان‌گو for Android 10 Go Edition
 
 An offline-first call-to-prayer app for the lowest-spec devices: 1–2 GB RAM, Android 10 (Go),
-no Google Play Services, no accounts. Prayer times, location and alarms are computed and kept on
-the phone; the only way a stored location fix leaves it is a report the user chooses to send.
+no Google Play Services, no accounts. Prayer times, location and alarms never leave the phone.
 The app makes three network requests, all optional and all started by the user: the city lookup in
 `CitySearchOnline` (sends just the text typed into the search box, and only when the offline list
 has no match), an in-app update check through Cafe Bazaar's own updater (only when the user taps

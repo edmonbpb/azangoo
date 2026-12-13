@@ -11,15 +11,15 @@ Cafe Bazaar in-app update check, and the report form (`ReportClient`).
 **Does your app collect or share any of the required user data types? — Yes.**
 Data leaves the phone only when the user does one of three things: search for a city the offline
 list cannot answer, tap the update check on a phone with Cafe Bazaar installed, or send the report
-form. Alarms, prayer times and settings never leave the phone. The report path additionally carries
-the stored location fix and a diagnostics block about the app itself (§2).
+form. Alarms, prayer times, settings and the stored location fix never leave the phone. The report
+path carries a diagnostics block about the app itself, but no coordinate values (§2).
 
 | Data type | Collected | Shared | Optional | Purpose | Evidence |
 |---|---|---|---|---|---|
-| Location → Approximate / precise location | **Yes**, only inside a report the user sends | **Yes** (Cloudflare relay, then the project's GitHub issue tracker) | **Yes** | app functionality, support | the app stores the fix only in `SettingsStore`; the one outbound copy is the rounded `coords` field of the diagnostics block in `ReportClient` |
+| Location → Approximate / precise location | **No** | **No** | — | app functionality, on device only | `LocationController` writes to `SettingsStore`; no network client reads `latitude`, `longitude` or `elevationMeters` |
 | App activity → In-app search history | **Yes** | **Yes** (Open-Meteo, service provider) | **Yes** | app functionality | `CitySearchOnline.request()` sends the typed text; the offline list answers first |
 | App activity → Other user-generated content (the report or suggestion you send) | **Yes** | **Yes** (Cloudflare relay, then the project's GitHub issue tracker) | **Yes** | app functionality, support | `ReportClient.buildPayload()` sends `type`, `text`, `app_version`, `device` and a diagnostics block, and only after the user taps send |
-| App info and performance → Diagnostics (this app's own state, inside that report) | **Yes** | **Yes** (same relay) | **Yes** | app functionality, support | `DiagnosticsFormat.block()`: calculation method, rounded coordinates, timezone, chosen sounds, notification permission, the last two days of the app's own prayer log and any prayer that passed without an alert |
+| App info and performance → Diagnostics (this app's own state, inside that report) | **Yes** | **Yes** (same relay) | **Yes** | app functionality, support | `DiagnosticsFormat.block()`: calculation method, location *source* (gps/city/manual, not values), timezone, chosen sounds, notification permission, the last two days of the app's own prayer log and any prayer that passed without an alert |
 | Personal info, financial info, health, messages, photos, files, contacts, calendar, web browsing, device or other IDs | No | No | — | — | no such API in the app |
 
 The search text is not linked to any account or device identifier: there is no
@@ -29,22 +29,20 @@ account, and the request carries only the text, `count=12`, `language=fa` and
 advertising ID or install identifier. Neither path is used for advertising,
 profiling or analytics.
 
-The report form's diagnostics block is attached automatically, so one value in it is
-not a separate choice: when the phone already knows a location, the block includes a
-`coords` line with the stored latitude and longitude rounded to two decimals (about a
-kilometre) plus elevation — the same values the prayer maths uses. A user with no
-stored fix sends `coords=none`. This is the only way a location fix leaves the phone
-(§2).
+The diagnostics block reports how the times were derived, not where the phone is.
+`Diagnostics.origin()` emits one token from the stored location *mode* — `gps`, `city`,
+`manual` or `other` — so a maintainer can tell a hand-typed coordinate from a GPS fix
+without receiving either. No latitude, longitude or elevation is written into a report
+at any point (`docs/CONTRACT-2026-12-13-report-without-coordinates.md`).
 
-## 2. Location — when it leaves the phone
+## 2. Location — why the answer is "not collected"
 
 Play means *transmitted off the device* by the app. The app reads location only
 through the platform `LocationManager` and stores latitude, longitude, elevation,
 timezone, city name and fix time in its own `SharedPreferences`
-(`SettingsStore`). No location API is called with those values, and the project's two
-`HttpURLConnection` clients — `CitySearchOnline` and `ReportClient` — are never handed
-a fix. The one outbound copy is the rounded `coords` line inside a report the user
-chose to send (§1), which is why the Location row answers **Yes, optional**.
+(`SettingsStore`). No network client in the project — `CitySearchOnline` or
+`ReportClient` — is given a fix, and the diagnostics path no longer reads the
+coordinate fields at all; it reads the location *mode* and sends only its name.
 
 Two platform paths can still move the values off the phone without the app opening a
 socket, and both are described in the policy:
@@ -105,9 +103,11 @@ revocation on newer releases.
 2. Confirm the network clients are still exactly these two, and that neither is given
    a location fix: `grep -rn "openConnection\|HttpURLConnection" app/src/main`.
 3. Confirm the policy text still says what §1 and §2 say (same optionality, same
-   recipient, same mention of the coordinates in the diagnostics block).
-4. Confirm `Diagnostics.coordinates()` still rounds to two decimals and still returns
-   `none` when `SettingsStore` has no fix.
+   recipient, same statement that a report carries no coordinates).
+4. Confirm `Diagnostics.origin()` still returns only `gps`, `city`, `manual` or `other`,
+   and that `Diagnostics.kt` reads no `latitude`, `longitude` or `elevationMeters`:
+   `grep -n "latitude\|longitude\|elevationMeters" app/src/main/kotlin/com/azangoo/adhan/data/Diagnostics.kt`
+   must print nothing.
 5. Keep `docs/PRIVACY-POLICY.md` at a public URL and paste that URL into Play
    Console → App content → Privacy policy. There is no website yet, so this file is the
    source of that page: publish it (a GitHub Gist or Pages, or a store's own policy field)

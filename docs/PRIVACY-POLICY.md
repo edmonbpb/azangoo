@@ -36,7 +36,9 @@ or from coordinates typed by hand, and it never asks for location on first launc
   geocoder for a city name.
 - **Where it goes.** Nowhere. The coordinates are written into the app's private
   `SharedPreferences` on this phone so the prayer times survive a restart. They are
-  not uploaded to any server, and the developer never sees them.
+  not uploaded to any server — the report form does not include them either; it
+  records only whether the times came from GPS, a chosen city or typed coordinates —
+  and the developer never sees them.
 - **Reverse geocoding.** The city name comes from the platform `Geocoder`, and only
   when `Geocoder.isPresent()`; on many Android 10 Go builds it is absent and the
   app uses the nearest row of the bundled city list instead. On ROMs where the
@@ -94,9 +96,10 @@ The report form is optional and only runs when the user taps send.
 
 - **What is sent.** The text you typed, whether you marked it a bug or a suggestion, the app
   version, your phone model and Android version, and a short diagnostic block about this app's
-  own state: the calculation method, your stored coordinates if any, the timezone, the chosen
-  recitation sound, the notification permission state, the last two days of this app's own
-  prayer log, and any prayer time that passed without an alert.
+  own state: the calculation method, how your times were set (by GPS, by city, or by coordinates
+  you typed — the source only, never the values), the timezone, the chosen recitation sound, the
+  notification permission state, the last two days of this app's own prayer log, and any prayer
+  time that passed without an alert.
 - **Where it goes.** One HTTPS `POST` to a small relay run for this project. It is not an
   analytics service and it holds no account for you.
 - **When it does not.** Nothing is sent when the form is empty. If there is no connection the

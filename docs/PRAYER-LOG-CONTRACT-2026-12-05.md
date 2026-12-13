@@ -1,5 +1,11 @@
 # Prayer log + diagnostics contract (2026-12-05)
 
+> **Partly superseded (2026-12-13).** The `env: coords=` header line in the sample block below is
+> gone: a report now carries `env: origin=gps|city|manual|other` instead, so no coordinate value
+> leaves the phone. See [CONTRACT-2026-12-13-report-without-coordinates.md](CONTRACT-2026-12-13-report-without-coordinates.md).
+> Everything else in this file — the log, the misses, the blocking and the 48-hour window — still
+> describes the shipped build.
+
 Two deliverables, one shared data layer:
 
 1. **In-app daily report** — a screen listing, per day, which prayers played and which did not, with the reason.

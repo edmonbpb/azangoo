@@ -32,7 +32,7 @@ Read these when changing the area they cover; they are the reason the code looks
 |---|---|
 | Platform and release | `TARGET-SDK-34-CONTRACT.md`, `BAZAAR-UPDATER-CONTRACT.md`, `CONTRACT-2026-12-09-bazaar-release.md` |
 | Adhan playback | `ADHAN-DURATION-CONTRACT-2026-12-06.md`, `SOUNDS-CONTRACT.md`, `NUMBERED-ADHAN-CONTRACT.md`, `.sound-replacement-contract.md` (at the repository root) |
-| Prayer log and reports | `PRAYER-LOG-CONTRACT-2026-12-05.md`, `REPORT-FORM-CONTRACT-2026-12-05.md` |
+| Prayer log and reports | `PRAYER-LOG-CONTRACT-2026-12-05.md`, `REPORT-FORM-CONTRACT-2026-12-05.md`, `CONTRACT-2026-12-13-report-without-coordinates.md` |
 | Home-screen widgets | `widget-contract.md`, `CONTRACT-2026-12-09-widgets-suite.md`, `CONTRACT-2026-12-10-settings-search-two-sizes.md`, `CONTRACT-widgets12-restore.md` |
 | Settings and header | `CONTRACT-2026-12-11-accordion-back-header-preview.md` |
 | Theme and type | `THEME-CONTRACT.md`, `FOUR-THEMES-CONTRACT.md`, `SKINS-CONTRACT.md`, `TYPE-AND-TEXT-CONTRACT.md`, `CONTRAST-CONTRACT-2026-11-19.md`, `LARGE-TEXT-CONTRACT.md`, `TOOLBAR-ACCENT-CONTRACT.md`, `HERO-INK-CONTRACT.md`, `GLASS-NIGHT-CONTRACT.md`, `GLASS-NIGHT-BAND-CONTRACT.md` |
