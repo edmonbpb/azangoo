@@ -34,7 +34,7 @@ class DiagnosticsFormatTest {
         appVersion = "2.1.0",
         device = "samsung SM-A155F / Android 16 (36)",
         method = "TEHRAN",
-        coords = "35.70,51.42 elev=1200",
+        origin = "manual",
         zone = "Asia/Tehran",
         sound = DiagnosticsFormat.soundTokens(
             specs = mapOf(
@@ -74,7 +74,7 @@ class DiagnosticsFormatTest {
             env: app=2.1.0
             env: device=samsung SM-A155F / Android 16 (36)
             env: method=TEHRAN
-            env: coords=35.70,51.42 elev=1200
+            env: origin=manual
             env: zone=Asia/Tehran
             env: sound=FAJR=bundled DHUHR=file ASR=silent MAGHRIB=bundled ISHA=bundled
             env: volume=0.70
@@ -88,6 +88,17 @@ class DiagnosticsFormatTest {
         """.trimIndent()
 
         assertEquals(expected, DiagnosticsFormat.block(sampleSnapshot()))
+    }
+
+    @Test fun blockCarriesNoCoordinates() {
+        val block = DiagnosticsFormat.block(sampleSnapshot())
+
+        assertTrue("coords line must be gone", !block.contains("coords="))
+        assertTrue("elevation must be gone", !block.contains("elev="))
+        assertTrue(
+            "no latitude,longitude pair may appear",
+            !Regex("""-?\d{1,3}\.\d+,-?\d{1,3}\.\d+""").containsMatchIn(block)
+        )
     }
 
     @Test fun blockStartsWithTheHeaderLine() {

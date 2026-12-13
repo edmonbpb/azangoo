@@ -13,8 +13,11 @@ data class DiagnosticsSnapshot(
     val device: String,
     /** "TEHRAN" or "CUSTOM fajr=18.0 isha=17.0". */
     val method: String,
-    /** "35.70,51.42 elev=1200" or "none". */
-    val coords: String,
+    /**
+     * "gps", "city", "manual" or "other": which stored setting the times came from.
+     * A setting, never a coordinate: no location value rides in the report.
+     */
+    val origin: String,
     /** Stored tz id or "device". */
     val zone: String,
     /** "FAJR=bundled DHUHR=file ..." over the enabled prayers. */
@@ -114,7 +117,7 @@ object DiagnosticsFormat {
         env("app", snapshot.appVersion),
         env("device", snapshot.device),
         env("method", snapshot.method),
-        env("coords", snapshot.coords),
+        env("origin", snapshot.origin),
         env("zone", snapshot.zone),
         env("sound", snapshot.sound),
         env("volume", snapshot.volume),

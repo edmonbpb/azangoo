@@ -42,7 +42,7 @@ object Diagnostics {
             appVersion = BuildConfig.VERSION_NAME,
             device = device(),
             method = method(settings),
-            coords = coordinates(settings),
+            origin = origin(settings),
             zone = settings.timezoneId.ifEmpty { "device" },
             sound = DiagnosticsFormat.soundTokens(sounds(settings, enabled), enabled),
             volume = volume(settings),
@@ -72,18 +72,12 @@ object Diagnostics {
             settings.methodId
         }
 
-    private fun coordinates(settings: SettingsStore): String =
-        if (!settings.hasCoordinates) {
-            "none"
-        } else {
-            String.format(
-                Locale.US,
-                "%.2f,%.2f elev=%d",
-                settings.latitude,
-                settings.longitude,
-                settings.elevationMeters.toInt()
-            )
-        }
+    private fun origin(settings: SettingsStore): String = when (settings.locationMode) {
+        SettingsStore.MODE_GPS -> "gps"
+        SettingsStore.MODE_CITY -> "city"
+        SettingsStore.MODE_MANUAL -> "manual"
+        else -> "other"
+    }
 
     /** A negative setting means "follow the phone's own volume", not a number below zero. */
     private fun volume(settings: SettingsStore): String =
