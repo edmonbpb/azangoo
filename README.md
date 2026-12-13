@@ -1,11 +1,13 @@
 # azangoo — اذان‌گو for Android 10 Go Edition
 
 An offline-first call-to-prayer app for the lowest-spec devices: 1–2 GB RAM, Android 10 (Go),
-no Google Play Services, no accounts. Prayer times, location and alarms never leave the phone.
-The app makes two network requests, both optional: the city lookup in `CitySearchOnline` (sends
-just the text typed into the search box, and only when the offline list has no match), and an
-in-app update check through Cafe Bazaar's own updater, which runs only when the user taps
-"Check for updates" on a phone with Cafe Bazaar installed. See
+no Google Play Services, no accounts. Prayer times, location and alarms are computed and kept on
+the phone; the only way a stored location fix leaves it is a report the user chooses to send.
+The app makes three network requests, all optional and all started by the user: the city lookup in
+`CitySearchOnline` (sends just the text typed into the search box, and only when the offline list
+has no match), an in-app update check through Cafe Bazaar's own updater (only when the user taps
+"Check for updates" on a phone with Cafe Bazaar installed), and the report form (`ReportClient`),
+which posts what the user wrote plus this app's own diagnostics only when they tap send. See
 [docs/PRIVACY-POLICY.md](docs/PRIVACY-POLICY.md) and
 [docs/DATA-SAFETY.md](docs/DATA-SAFETY.md).
 
@@ -48,6 +50,22 @@ whole workaround: with every visual path denied, the Adhan is still audible and 
 same thing is `R.string.overlay_explained`, shown on the Adhan screen when the user has chosen a
 non-full-screen mode and translated into English and Persian.
 
+## Widgets, the Adhan screen and settings
+
+The home screen offers twelve widget styles across four layouts: a 4×1 slim bar, a 2×2 square, a
+standard card and a full Bento page. The Bento page tabs between the prayer grid, the Shamsi week
+with zikr counters, and an ayah with the day's occasions. `WidgetPrefs` stores the chosen style per
+layout, and every provider repaints through `WidgetUpdater`, so a settings change or a resize lands
+on all placed widgets.
+
+The Adhan screen has six styles — Mihrab, Horizon, Resonance, Girih, AMOLED and Shamsa — picked in
+`AdhanStylePickerActivity` from live mini previews. A style is a colour-and-type layer over the same
+`AdhanActivity`: audio, exclusive alarm focus, the full-screen intent and the fallback notification
+are unchanged by it.
+
+Settings are an accordion: each category stays closed until tapped, and a search field filters rows
+live and opens only the categories that match, so a 1 GB device never inflates every control at once.
+
 ## Accuracy
 
 Prayer times are computed from solar position, not from a lookup table:
@@ -73,10 +91,16 @@ Dhaka and DST-boundary dates. Running the tests needs no network: the fixture fi
 
 ## Build and dependencies
 
-Everything is Google's or Maven Central's, under Apache-2.0 or similar: AndroidX (core, appcompat,
-preference, recyclerview, localbroadcastmanager, lifecycle) and Material. Nothing is fetched at
-runtime, and the release build is `minifyEnabled` + `shrinkResources` signed with the debug key so a
-size check is reproducible without a keystore.
+Everything comes from Google, Maven Central or JitPack, under Apache-2.0 or similar: AndroidX
+core-ktx, appcompat, localbroadcastmanager and core-splashscreen, plus the Cafe Bazaar in-app
+updater (`com.github.cafebazaar:bazaarUpdater`, resolved from JitPack — the only repository scoped
+to that group). Nothing is fetched at runtime.
+
+The release build is `minifyEnabled` + `shrinkResources` and must be signed with the upload key.
+`keystore.properties` (gitignored, outside the repository) supplies `storeFile`, `storePassword`,
+`keyAlias` and `keyPassword`; without it a `release` task fails with an explicit message instead of
+falling back to the debug certificate, because a package signed with the wrong key can never
+replace the published one. `assembleDebug` and the unit tests never need the keystore.
 
 `gradle.properties` sets `-Xmx1536m` and enables the build cache: this project is meant to be
 buildable on the same class of machine that runs the app.
@@ -84,7 +108,7 @@ buildable on the same class of machine that runs the app.
 ## Building and verifying
 
 ```
-./gradlew :app:testDebugUnitTest     # 197 tests, incl. the 47-row published-times fixture
+./gradlew :app:testDebugUnitTest     # unit suite, incl. the 47-row published-times fixture
 ./gradlew :app:assembleDebug
 ```
 
@@ -105,7 +129,10 @@ Verified on an Android 10 (API 29) emulator with the app's process stopped and t
 intent. Release APK: 10.1 MB, of which ~7.0 MB is the 26 bundled Sibseiah recitations (MP3) and
 1.9 MB the city gazetteer. The per-track ownership and encoding notes are in `ASSETS.md` §1.6.
 
-`:app:testDebugUnitTest` is 378 tests, including a comparison against 47 rows of published timetables.
+`:app:testDebugUnitTest` runs the whole unit suite — prayer maths, Hijri calendar, Qibla,
+high-latitude rules, widgets, settings search and the report payload — including a comparison
+against 47 rows of published timetables. `testDebugUnitTest` is the reference run; the count grows
+with every feature, so it is not pinned here.
 `lintVitalRelease` is clean; the `ExpiredTargetSdkVersion` error that used to sit here disappeared when
 the target moved to 34, and the ignore rule that silenced it was deleted with it.
 
@@ -140,11 +167,16 @@ The code is MIT (see [`LICENSE`](LICENSE)); asset ownership is recorded per file
 
 ```
 core/      astronomy, prayer-time solver, calculation methods, Hijri calendar, Qibla
-data/      settings (the single source of user intent), city gazetteer, schedule, sound specs, GPS
+data/      settings (the single source of user intent), city gazetteer, schedule, sound specs, GPS,
+           diagnostics, the report client and the Bazaar update check (data/updater)
 alarm/     exact-alarm scheduling, the receiver that Android wakes, boot re-arming, the audio service
+audio/     recitation durations and the single MediaPlayer owner
 notif/     channels and the launch planner that decides how the screen appears
 overlay/   the optional ticker, and the permission probes
-ui/        main, Adhan screen, settings, city picker, health check
+widget/    the four widget layouts, one renderer, per-widget style prefs and the Bento page tabs
+ui/        main, the six Adhan screen styles and their picker, accordion settings with live search,
+           city picker, health check, widget picker, report form, Qibla and the calendar
+util/      time formatting, digit shaping and connectivity
 ```
 
 ## Diagnostic screen
