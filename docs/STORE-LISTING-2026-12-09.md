@@ -1,8 +1,11 @@
-# Store listing — Cafe Bazaar (2026-12-09)
+# Store listing — Cafe Bazaar (2026-12-09, updated 2026-12-13)
 
 Text for the Bazaar publisher panel. Nothing here is code; it is pasted into the listing form.
 Two languages, same facts. The app name has exactly two allowed forms: `azangoo` (Latin) and
 «اذان‌گو» (Persian). Do not add a third spelling anywhere.
+
+The 2026-12-13 update adds the Bento widgets, the six Adhan screen styles and the report form to
+the copy below; the store screenshots must be refreshed from the same build before submitting.
 
 ---
 
@@ -30,11 +33,18 @@ Two languages, same facts. The app name has exactly two allowed forms: `azangoo`
 - انتخاب‌کردن تلاوت از میان ۲۶ اذان مختلف، با پیش‌نمایش.
 - یادآوری پیش از نماز، حالت سایلنت + لرزش، و چشمک‌زدن چراغ در حین اذان.
 - قبله‌نما با قطب‌نمای گوشی.
+- ویجت‌های صفحهٔ اصلی در چهار چیدمان — نوار باریک ۴×۱، مربع ۲×۲، کارت استاندارد و صفحهٔ کامل
+  بنتو — با دوازده استایل؛ صفحهٔ بنتو بین جدول اوقات، هفتهٔ شمسی با ذکرشمار و آیه با مناسبت‌های
+  روز جابه‌جا می‌شود.
+- شش ظاهر برای صفحهٔ اذان (محراب، افق، طنین، گره، امولد و شمسه) با پیش‌نمایش زندهٔ هر ظاهر.
+- تنظیمات دسته‌بندی‌شده با جست‌وجوی زنده، تا روی گوشی کم‌حافظه هر بخش فقط وقتی باز شود که لازم است.
 - چند ظاهر و چند طرح، انتخاب قلم فارسی، و پشتیبانی از فارسی و انگلیسی.
 
-آفلاین و بی‌دردسر: نه حساب کاربری می‌خواهد، نه تبلیغ دارد، نه داده‌ای از شما جمع می‌کند. تنها
-استفاده‌های اختیاری از اینترنت عبارت‌اند از جست‌وجوی شهر وقتی فهرست آفلاین جواب نمی‌دهد، و
-بررسی به‌روزرسانی از طریق خود بازار که فقط با زدن دکمه انجام می‌شود.
+آفلاین و بی‌دردسر: نه حساب کاربری می‌خواهد، نه تبلیغ دارد، و هیچ داده‌ای را بدون اقدام خودتان
+نمی‌فرستد. سه استفادهٔ اختیاری از اینترنت وجود دارد و هر سه با کار خود شما شروع می‌شوند:
+جست‌وجوی شهر وقتی فهرست آفلاین جواب نمی‌دهد، بررسی به‌روزرسانی از طریق خود بازار که فقط با زدن
+دکمه انجام می‌شود، و فرم گزارش یا پیشنهاد که فقط با زدن دکمهٔ ارسال، متن شما را همراه با وضعیت
+خود برنامه برای پیگیری می‌فرستد.
 
 نوار «نمایش روی برنامه‌های دیگر» اختیاری است و تنها برای نوار کوچک نماز بعدی به کار می‌رود؛ همهٔ
 هشدارهای اذان بدون آن هم کار می‌کنند.
@@ -55,11 +65,19 @@ What is inside:
 - Choose from 26 different recitations, with a preview before saving.
 - A pre-prayer reminder, a silent + vibrate mode, and an optional torch blink while the Adhan plays.
 - A Qibla compass that uses the phone's sensor.
+- Home-screen widgets in four layouts — a 4×1 slim bar, a 2×2 square, a standard card and a full
+  Bento page — with twelve styles; the Bento page tabs between the prayer grid, the Shamsi week
+  with zikr counters, and an ayah with the day's occasions.
+- Six Adhan screen styles (Mihrab, Horizon, Resonance, Girih, AMOLED and Shamsa), each with a live
+  preview in the picker.
+- Settings grouped into accordions with a live search, so a low-memory phone only lays out the
+  section you opened.
 - Several appearances and layouts, a choice of Persian fonts, and both Persian and English.
 
-Offline and out of the way: no account, no ads, no data collection. The only optional internet
-uses are a city search when the offline list cannot answer, and an in-app update check through
-Bazaar that runs only when you tap its button.
+Offline and out of the way: no account, no ads, and nothing is sent without your own action. Three
+optional internet uses exist, each started by you: a city search when the offline list cannot
+answer, an in-app update check through Bazaar that runs only when you tap its button, and the
+report form, which sends your text plus the app's own state only when you tap send.
 
 The "display over other apps" permission is optional and used only for the small next-prayer
 ticker; every Adhan alert works without it.
